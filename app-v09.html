@@ -66,9 +66,10 @@ function install(){
 
   w.vw08ExtraFields=function(type){
    if(type!=="diagnosis")return originalFields(type);
-
-   return `
+return `
+   <input id="vw08code" type="hidden" value="">
    <div class="vw09Intro">
+ 
     <b>Automatisches Prüfprotokoll</b>
     <p>Prüfe die einzelnen Bereiche und wähle den jeweiligen Status.</p>
    </div>
