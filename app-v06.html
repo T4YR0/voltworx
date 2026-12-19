@@ -1,0 +1,473 @@
+
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>VOLT WORX v0.6</title>
+<style>
+:root{--bg:#0b0f13;--panel:#141b22;--panel2:#1b252e;--line:#293640;--cyan:#00d5d5;--text:#eaf2f5;--muted:#91a2ad}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:15px Arial,sans-serif}
+header{height:65px;display:flex;align-items:center;gap:15px;padding:0 18px;background:#10171d;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:10}
+.logo{font-size:21px;font-weight:900;letter-spacing:1.5px}.logo span{color:var(--cyan)}
+.menuBtn{background:none;border:0;color:white;font-size:25px;cursor:pointer}
+.layout{display:flex;min-height:calc(100vh - 65px)}
+.sidebar{width:245px;flex-shrink:0;background:#10171d;border-right:1px solid var(--line);padding:16px 11px;z-index:8}
+.sideTitle{font-size:10px;color:#71838e;letter-spacing:1.5px;padding:17px 12px 7px}
+.navbtn{display:flex;width:100%;text-align:left;gap:11px;align-items:center;background:transparent;border:0;color:#aab8c0;padding:12px;border-radius:8px;margin:2px 0}
+.navbtn:hover,.navbtn.active{background:#193039;color:#fff;border:1px solid #28515a}
+.navbtn.active{color:var(--cyan)}
+.navicon{width:20px;text-align:center;font-size:17px}
+main{flex:1;min-width:0;max-width:1300px;margin:0 auto;padding:22px}
+.page{display:none}.page.active{display:block}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:16px;margin-bottom:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:13px;margin:15px 0}
+.stat{font-size:29px;font-weight:bold;color:var(--cyan);margin-top:8px}
+h1{font-size:25px;margin:10px 0}h2{font-size:19px;margin:0 0 14px}
+p{color:var(--muted);line-height:1.5}
+small,label{color:var(--muted)}
+label{font-size:12px}
+input,select,textarea{width:100%;padding:11px;background:#0d141a;color:var(--text);border:1px solid var(--line);border-radius:8px;margin:5px 0 12px}
+textarea{min-height:75px}
+button{background:var(--panel2);color:var(--text);border:1px solid var(--line);padding:10px 13px;border-radius:9px;cursor:pointer}
+button:hover{border-color:var(--cyan)}
+button.primary{background:#063b40;border-color:var(--cyan);color:#bfffff}
+button.danger{border-color:#713b43;color:#ff9da8}
+.toolbar,.actions{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.toolbar>*{flex:1;min-width:130px}
+table{width:100%;border-collapse:collapse;min-width:650px}
+th,td{padding:11px 9px;border-bottom:1px solid var(--line);text-align:left;font-size:13px}
+th{color:var(--cyan);background:#111a21}
+.tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px}
+.tag{display:inline-block;padding:4px 7px;border-radius:6px;background:#20323a;color:#a8eeee;font-size:11px}
+.hero{background:linear-gradient(115deg,#14242b,#10171d 65%);border:1px solid #24404a;border-radius:16px;padding:24px;position:relative;overflow:hidden}
+.hero:after{content:"";position:absolute;width:150px;height:150px;border-radius:50%;right:5%;top:-50px;background:#00d5d5;filter:blur(75px);opacity:.2;animation:pulse 4s infinite}
+@keyframes pulse{50%{opacity:.42;transform:scale(1.25)}}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#51d69a;box-shadow:0 0 12px #51d69a;margin-right:7px}
+.overlay{display:none}
+.vehicleCard{border-left:3px solid var(--cyan)}
+.detailGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
+.detail{background:#0d141a;padding:12px;border-radius:8px}
+.detail b{display:block;color:var(--cyan);font-size:17px;margin-top:5px}
+.empty{padding:20px;text-align:center;color:var(--muted)}
+@media(max-width:800px){
+.sidebar{position:fixed;top:65px;bottom:0;left:0;width:260px;overflow-y:auto;transform:translateX(-105%);transition:transform .25s;box-shadow:10px 0 30px #0008}
+.sidebar.open{transform:translateX(0)}
+.overlay.show{display:block;position:fixed;inset:65px 0 0;background:#0009;z-index:7}
+main{padding:15px}
+}
+</style>
+</head>
+<body>
+<header>
+<button class="menuBtn" onclick="toggleMenu()">☰</button>
+<div class="logo">VOLT WOR<span>X</span></div>
+<div style="margin-left:auto;font-size:11px;color:var(--muted)">WORKSHOP SYSTEM · v0.6</div>
+</header>
+
+<div class="layout">
+<aside class="sidebar" id="sidebar">
+<div class="sideTitle">START</div>
+<button class="navbtn active" onclick="page('home',this)"><span class="navicon">⌂</span>Übersicht</button>
+
+<div class="sideTitle">FAHRZEUGE</div>
+<button class="navbtn" onclick="page('models',this)"><span class="navicon">▣</span>Modellkatalog</button>
+<button class="navbtn" onclick="page('compare',this)"><span class="navicon">⇄</span>Modellvergleich</button>
+<button class="navbtn" onclick="page('brands',this)"><span class="navicon">◈</span>Hersteller</button>
+<button class="navbtn" onclick="page('reports',this)"><span class="navicon">＋</span>Modell melden</button>
+
+<div class="sideTitle">WERKSTATT</div>
+<button class="navbtn" onclick="page('customers',this)"><span class="navicon">♙</span>Kunden</button>
+<button class="navbtn" onclick="page('vehicles',this)"><span class="navicon">🛴</span>Fahrzeugakten</button>
+<button class="navbtn" onclick="page('jobs',this)"><span class="navicon">▤</span>Reparaturaufträge</button>
+<button class="navbtn" onclick="page('history',this)"><span class="navicon">◷</span>Servicehistorie</button>
+
+<div class="sideTitle">DIAGNOSE</div>
+<button class="navbtn" onclick="page('diagnostics',this)"><span class="navicon">⌁</span>Diagnoseprotokoll</button>
+
+<div class="sideTitle">SYSTEM</div>
+<button class="navbtn" onclick="page('backup',this)"><span class="navicon">⇩</span>Datensicherung</button>
+</aside>
+<div class="overlay" id="overlay" onclick="toggleMenu()"></div>
+
+<main>
+<section id="home" class="page active">
+<div class="hero">
+<span class="tag"><span class="dot"></span>SYSTEM BEREIT</span>
+<h1>VOLT WORX</h1>
+<p>Die zentrale Plattform für E-Scooter-Service, Fahrzeugdaten und Werkstattdiagnose.</p>
+<small>Herstellerübergreifend. Übersichtlich. Schritt für Schritt erweitert.</small>
+</div>
+<div class="grid">
+<div class="card">Modelle<div class="stat" id="statModels">0</div></div>
+<div class="card">Kunden<div class="stat" id="statCustomers">0</div></div>
+<div class="card">Fahrzeuge<div class="stat" id="statVehicles">0</div></div>
+<div class="card">Aufträge<div class="stat" id="statJobs">0</div></div>
+</div>
+<div class="card">
+<h2>Werkstattstatus</h2>
+<p id="workshopStatus">Deine Werkstattdaten werden geladen.</p>
+</div>
+<div class="card">
+<h2>Zuletzt bearbeitete Fahrzeuge</h2>
+<div id="recentVehicles"></div>
+</div>
+</section>
+
+<section id="models" class="page">
+<h1>Modellkatalog</h1>
+<p>Technische Modellinformationen und Varianten verwalten.</p>
+<div class="toolbar">
+<input id="search" placeholder="Modell oder Hersteller suchen…" oninput="renderModels()">
+<select id="brandFilter" onchange="renderModels()"><option value="">Alle Hersteller</option></select>
+<button class="primary" onclick="editModel(null)">+ Modell hinzufügen</button>
+</div>
+<div class="tablewrap"><table>
+<thead><tr><th>Hersteller / Modell</th><th>Akku</th><th>Motor</th><th>Status</th><th>Aktionen</th></tr></thead>
+<tbody id="modelRows"></tbody>
+</table></div>
+</section>
+
+<section id="compare" class="page">
+<h1>Modellvergleich</h1>
+<p>Bis zu drei Modelle gegenüberstellen.</p>
+<div class="grid">
+<div class="card"><label>Scooter 1</label><select id="cmp1" onchange="renderCompare()"></select></div>
+<div class="card"><label>Scooter 2</label><select id="cmp2" onchange="renderCompare()"></select></div>
+<div class="card"><label>Scooter 3</label><select id="cmp3" onchange="renderCompare()"></select></div>
+</div>
+<div class="tablewrap"><table><thead id="compareHead"></thead><tbody id="compareRows"></tbody></table></div>
+</section>
+
+<section id="brands" class="page">
+<h1>Hersteller</h1>
+<div class="grid" id="brandCards"></div>
+</section>
+
+<section id="reports" class="page">
+<h1>Modell melden</h1>
+<div class="card">
+<label>Hersteller</label><input id="reportBrand" placeholder="z. B. VMAX">
+<label>Modell / Variante</label><input id="reportName" placeholder="Modellbezeichnung">
+<label>Bekannte Informationen</label><textarea id="reportInfo" placeholder="Technische Daten, Baujahr, Besonderheiten…"></textarea>
+<button class="primary" onclick="submitReport()">Meldung speichern</button>
+</div>
+<div id="reportList"></div>
+</section>
+
+<section id="customers" class="page">
+<h1>Kundenverwaltung</h1>
+<div class="card">
+<label>Name</label><input id="customerName" placeholder="Kundenname">
+<label>Telefon / Kontakt</label><input id="customerContact" placeholder="Telefon oder E-Mail">
+<label>E-Mail</label><input id="customerEmail" placeholder="E-Mail-Adresse">
+<label>Notizen</label><textarea id="customerNotes" placeholder="Interne Kundenhinweise"></textarea>
+<button class="primary" onclick="addCustomer()">Kunde speichern</button>
+</div>
+<div id="customerList"></div>
+</section>
+
+<section id="vehicles" class="page">
+<h1>Fahrzeugakten</h1>
+<p>Jeder Scooter bekommt eine eigene digitale Akte mit Besitzer, Identifikation und Serviceverlauf.</p>
+<div class="card">
+<h2>Fahrzeug aufnehmen</h2>
+<label>Besitzer / Kunde</label><select id="vehicleCustomer"></select>
+<label>Hersteller / Modell</label><select id="vehicleModel"></select>
+<label>Individuelle Bezeichnung</label><input id="vehicleName" placeholder="z. B. Kunden-Scooter">
+<label>Seriennummer</label><input id="vehicleSerial" placeholder="Seriennummer">
+<label>Baujahr</label><input id="vehicleYear" type="number" placeholder="z. B. 2025">
+<label>Kilometerstand</label><input id="vehicleKm" type="number" placeholder="Kilometer">
+<label>Farbe / Besonderheiten</label><input id="vehicleInfo" placeholder="Farbe, Umbauten, Ausstattung…">
+<button class="primary" onclick="addVehicle()">Fahrzeugakte anlegen</button>
+</div>
+<div class="toolbar">
+<input id="vehicleSearch" placeholder="Fahrzeug, Kunde oder Seriennummer suchen…" oninput="renderVehicles()">
+</div>
+<div id="vehicleList"></div>
+</section>
+
+<section id="jobs" class="page">
+<h1>Reparaturaufträge</h1>
+<div class="card">
+<label>Fahrzeugakte</label><select id="jobVehicle"></select>
+<label>Auftragsbeschreibung</label><textarea id="jobProblem" placeholder="Fehlerbeschreibung und gewünschte Arbeiten"></textarea>
+<label>Status</label>
+<select id="jobStatus"><option>Neu</option><option>In Bearbeitung</option><option>Wartet auf Ersatzteil</option><option>Abgeschlossen</option></select>
+<button class="primary" onclick="addJob()">Auftrag anlegen</button>
+</div>
+<div id="jobList"></div>
+</section>
+
+<section id="history" class="page">
+<h1>Servicehistorie</h1>
+<p>Arbeiten, Wartungen und Reparaturen direkt einer Fahrzeugakte zuordnen.</p>
+<div class="card">
+<label>Fahrzeug</label><select id="historyVehicle"></select>
+<label>Art der Arbeit</label>
+<select id="historyType"><option>Inspektion</option><option>Reparatur</option><option>Reifenwechsel</option><option>Bremsenservice</option><option>Akku / Elektrik</option><option>Diagnose</option><option>Sonstiges</option></select>
+<label>Kilometerstand</label><input id="historyKm" type="number" placeholder="Aktueller Kilometerstand">
+<label>Durchgeführte Arbeiten</label><textarea id="historyWork" placeholder="Was wurde gemacht? Welche Teile wurden verbaut?"></textarea>
+<label>Verwendete Ersatzteile</label><textarea id="historyParts" placeholder="Teile, Artikelnummern, Mengen…"></textarea>
+<label>Weitere Notizen</label><textarea id="historyNotes" placeholder="Messwerte, Hinweise, Empfehlungen…"></textarea>
+<button class="primary" onclick="addHistory()">Serviceeintrag speichern</button>
+</div>
+<div id="historyList"></div>
+</section>
+
+<section id="diagnostics" class="page">
+<h1>Diagnoseprotokoll</h1>
+<p>Manuelle Fehler- und Testerfassung. Noch keine direkte Verbindung zum Scooter.</p>
+<div class="card">
+<label>Fahrzeugakte</label><select id="diagVehicle"></select>
+<label>Fehlercode / Messwert</label><input id="diagCode" placeholder="Code oder Messwert">
+<label>Ergebnis / Notiz</label><textarea id="diagNote" placeholder="Beobachtung, Messung, Prüfung…"></textarea>
+<button class="primary" onclick="addDiagnostic()">Eintrag speichern</button>
+</div>
+<div id="diagList"></div>
+</section>
+
+<section id="backup" class="page">
+<h1>Datensicherung</h1>
+<div class="card">
+<p>Exportiere deine VOLT WORX-Daten als JSON-Datei. Der Import ersetzt den aktuellen Datenbestand.</p>
+<button class="primary" onclick="exportData()">JSON exportieren</button>
+<hr>
+<label>JSON-Datei importieren</label>
+<input type="file" id="importFile" accept=".json,application/json">
+<button onclick="importData()">Backup importieren</button>
+</div>
+</section>
+</main>
+</div>
+
+<script>
+const KEY="voltworx_v06",$=id=>document.getElementById(id);
+const knownBrands=["Segway / Ninebot","Xiaomi","VMAX","NIU","NAVEE","SOFLOW","KuKirin","Egret","ePowerFun","Pure Electric","IO HAWK","TRITTBRETT","RCB","Dualtron / Minimotors","Teverun","Kaabo","NAMI","Apollo","InMotion","OKAI","Streetbooster","SXT","E-TWOW","Joyor","Yadea","Ausom","iScooter","isinwheel","ODYS","Wizzard","Prophete","Taur","Unagi"];
+let db;
+
+function emptyDB(){return {models:[],customers:[],vehicles:[],jobs:[],reports:[],diagnostics:[],history:[]};}
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7);}
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function val(v){return v!==undefined&&v!==null&&v!==""?v:"Unbekannt";}
+function normalizeModel(m){return {...m,variant:m.variant||"",buildYear:m.buildYear||"",region:m.region||"",year:m.year||"",wh:m.wh||"",volt:m.volt||"",ah:m.ah||"",rated:m.rated||"",peak:m.peak||"",weight:m.weight||"",range:m.range||"",tyres:m.tyres||"",brakes:m.brakes||"",suspension:m.suspension||"",status:m.status||"Nicht verifiziert",source:m.source||"",notes:m.notes||""};}
+
+function loadDB(){
+ try{
+  let saved=localStorage.getItem(KEY);
+  if(saved)db=JSON.parse(saved);
+  else{
+   let old=localStorage.getItem("voltworx_v051")||localStorage.getItem("voltworx_v05")||localStorage.getItem("voltworx_v04")||localStorage.getItem("voltworx_v03");
+   db=old?JSON.parse(old):emptyDB();
+   db.models=(db.models||[]).map(normalizeModel);
+   db.customers=db.customers||[];
+   db.jobs=db.jobs||[];
+   db.reports=db.reports||db.submissions||[];
+   db.diagnostics=db.diagnostics||db.faults||[];
+   db.vehicles=db.vehicles||[];
+   db.history=db.history||[];
+   saveDB();
+  }
+ }catch(e){db=emptyDB();}
+ db={...emptyDB(),...db};
+ db.models=(db.models||[]).map(normalizeModel);
+}
+function saveDB(){localStorage.setItem(KEY,JSON.stringify(db));}
+function toggleMenu(){$("sidebar").classList.toggle("open");$("overlay").classList.toggle("show");}
+function page(id,btn){
+ document.querySelectorAll(".page").forEach(x=>x.classList.remove("active"));
+ $(id).classList.add("active");
+ document.querySelectorAll(".navbtn").forEach(x=>x.classList.remove("active"));
+ if(btn)btn.classList.add("active");
+ $("sidebar").classList.remove("open");$("overlay").classList.remove("show");
+ renderAll();
+}
+function brandOptions(){return [...new Set([...knownBrands,...db.models.map(m=>m.brand).filter(Boolean)])].sort();}
+function renderAll(){
+ renderStats();renderModels();renderCompareSelectors();renderBrands();renderReports();
+ renderCustomers();renderVehicleSelectors();renderVehicles();renderJobs();renderHistory();renderDiagnostics();renderRecent();
+}
+function renderStats(){
+ $("statModels").textContent=db.models.length;
+ $("statCustomers").textContent=db.customers.length;
+ $("statVehicles").textContent=db.vehicles.length;
+ $("statJobs").textContent=db.jobs.length;
+ $("workshopStatus").textContent=db.vehicles.length+" Fahrzeugakten · "+db.history.length+" Serviceeinträge · "+db.jobs.length+" Reparaturaufträge gespeichert.";
+}
+function renderModels(){
+ let filter=$("brandFilter").value,search=($("search").value||"").toLowerCase();
+ $("brandFilter").innerHTML='<option value="">Alle Hersteller</option>'+brandOptions().map(b=>`<option value="${esc(b)}">${esc(b)}</option>`).join("");
+ $("brandFilter").value=filter;
+ let list=db.models.filter(m=>(!filter||m.brand===filter)&&(`${m.brand} ${m.name} ${m.variant}`.toLowerCase().includes(search)));
+ $("modelRows").innerHTML=list.map(m=>`<tr><td><b>${esc(m.brand)} ${esc(m.name)}</b><br><small>${esc(m.variant||"")}</small></td><td>${val(m.wh)} ${m.wh?"Wh":""}<br><small>${val(m.volt)} V · ${val(m.ah)} Ah</small></td><td>${val(m.rated)} W<br><small>Peak: ${val(m.peak)} W</small></td><td><span class="tag">${esc(m.status)}</span></td><td><div class="actions"><button onclick="editModel('${m.id}')">Bearbeiten</button><button class="danger" onclick="deleteModel('${m.id}')">Löschen</button></div></td></tr>`).join("")||'<tr><td colspan="5">Keine Modelle gefunden.</td></tr>';
+}
+function editModel(id){
+ let m=id?db.models.find(x=>x.id===id):normalizeModel({id:uid(),brand:"",name:""});
+ let fields=[["brand","Hersteller"],["name","Modell"],["variant","Variante"],["year","Modelljahr"],["buildYear","Baujahr Fahrzeug"],["region","Region / Zulassung"],["wh","Akku Wh"],["volt","Spannung V"],["ah","Kapazität Ah"],["rated","Motor Nennleistung W"],["peak","Motor Peak W"],["weight","Gewicht kg"],["range","Reichweite km"],["tyres","Reifen"],["brakes","Bremsen"],["suspension","Federung"],["status","Datenstatus"],["source","Quelle / Link"],["notes","Notizen"]];
+ for(let [key,label] of fields){let answer=prompt(label+"\n\nAktueller Wert: "+(m[key]??""),m[key]??"");if(answer===null)return;m[key]=answer.trim();}
+ if(id){let i=db.models.findIndex(x=>x.id===id);db.models[i]=m;}else db.models.push(m);
+ saveDB();renderAll();
+}
+function deleteModel(id){if(!confirm("Modell wirklich löschen?"))return;db.models=db.models.filter(m=>m.id!==id);saveDB();renderAll();}
+function renderCompareSelectors(){
+ let opts='<option value="">Bitte auswählen</option>'+db.models.slice().sort((a,b)=>(a.brand+a.name).localeCompare(b.brand+b.name)).map(m=>`<option value="${m.id}">${esc(m.brand)} ${esc(m.name)} ${esc(m.variant)}</option>`).join("");
+ ["cmp1","cmp2","cmp3"].forEach(id=>{let old=$(id).value;$(id).innerHTML=opts;if(db.models.some(m=>m.id===old))$(id).value=old;});
+ renderCompare();
+}
+function renderCompare(){
+ let selected=["cmp1","cmp2","cmp3"].map(id=>db.models.find(m=>m.id===$(id).value)).filter(Boolean);
+ $("compareHead").innerHTML="<tr><th>Technische Daten</th>"+selected.map(m=>`<th>${esc(m.brand)}<br>${esc(m.name)}</th>`).join("")+"</tr>";
+ let rows=[["Variante","variant"],["Modelljahr","year"],["Baujahr","buildYear"],["Region","region"],["Akku","wh","Wh"],["Spannung","volt","V"],["Kapazität","ah","Ah"],["Motor Nennleistung","rated","W"],["Motor Peak","peak","W"],["Reichweite","range","km"],["Gewicht","weight","kg"],["Reifen","tyres"],["Bremsen","brakes"],["Federung","suspension"],["Datenstatus","status"],["Quelle","source"]];
+ $("compareRows").innerHTML=rows.map(([label,key,unit])=>`<tr><th>${label}</th>${selected.map(m=>`<td>${esc(val(m[key]))}${unit&&m[key]?" "+unit:""}</td>`).join("")}</tr>`).join("");
+}
+function renderBrands(){
+ let counts={};db.models.forEach(m=>counts[m.brand]=(counts[m.brand]||0)+1);
+ $("brandCards").innerHTML=brandOptions().map(b=>`<div class="card"><b>${esc(b)}</b><div class="stat">${counts[b]||0}</div><small>Modelle im Katalog</small></div>`).join("");
+}
+function submitReport(){
+ let brand=$("reportBrand").value.trim(),name=$("reportName").value.trim();
+ if(!brand||!name)return alert("Bitte Hersteller und Modell angeben.");
+ db.reports.unshift({id:uid(),brand,name,info:$("reportInfo").value,date:new Date().toLocaleDateString("de-DE"),status:"Zu prüfen"});
+ $("reportBrand").value=$("reportName").value=$("reportInfo").value="";
+ saveDB();renderAll();alert("Modellmeldung gespeichert.");
+}
+function renderReports(){
+ $("reportList").innerHTML=db.reports.map(r=>`<div class="card"><b>${esc(r.brand)} ${esc(r.name)}</b><p>${esc(r.info)}</p><span class="tag">${esc(r.status||"Zu prüfen")}</span> <small>${esc(r.date||"")}</small></div>`).join("")||"<p>Noch keine Modellmeldungen.</p>";
+}
+function addCustomer(){
+ let name=$("customerName").value.trim();if(!name)return alert("Bitte Namen eingeben.");
+ db.customers.push({id:uid(),name,contact:$("customerContact").value.trim(),email:$("customerEmail").value.trim(),notes:$("customerNotes").value.trim()});
+ $("customerName").value=$("customerContact").value=$("customerEmail").value=$("customerNotes").value="";
+ saveDB();renderAll();
+}
+function renderCustomers(){
+ $("customerList").innerHTML=db.customers.map(c=>`<div class="card"><b>${esc(c.name)}</b><p>${esc(c.contact)} · ${esc(c.email)}</p><small>${esc(c.notes)}</small><div class="actions"><button onclick="showCustomerVehicles('${c.id}')">Fahrzeuge anzeigen</button><button class="danger" onclick="removeItem('customers','${c.id}')">Löschen</button></div></div>`).join("")||"<p>Noch keine Kunden angelegt.</p>";
+}
+function renderVehicleSelectors(){
+ let customerOpts='<option value="">Kunde auswählen</option>'+db.customers.map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join("");
+ $("vehicleCustomer").innerHTML=customerOpts;
+ let modelOpts='<option value="">Modell auswählen</option>'+db.models.map(m=>`<option value="${m.id}">${esc(m.brand)} ${esc(m.name)} ${esc(m.variant)}</option>`).join("");
+ $("vehicleModel").innerHTML=modelOpts;
+ let vehicleOpts='<option value="">Fahrzeug auswählen</option>'+db.vehicles.map(v=>`<option value="${v.id}">${esc(vehicleLabel(v))} · ${esc(customerName(v.customer))}</option>`).join("");
+ ["jobVehicle","historyVehicle","diagVehicle"].forEach(id=>$(id).innerHTML=vehicleOpts);
+}
+function customerName(id){return db.customers.find(c=>c.id===id)?.name||"Unbekannter Kunde";}
+function vehicleLabel(v){
+ let m=db.models.find(x=>x.id===v.modelId);
+ return v.name||((m?m.brand+" "+m.name:v.modelText||"Unbekanntes Modell"));
+}
+function addVehicle(){
+ let customer=$("vehicleCustomer").value,modelId=$("vehicleModel").value;
+ if(!customer||!modelId)return alert("Bitte Kunde und Modell auswählen.");
+ let m=db.models.find(x=>x.id===modelId);
+ db.vehicles.unshift({id:uid(),customer,modelId,modelText:m?m.brand+" "+m.name:"",name:$("vehicleName").value.trim(),serial:$("vehicleSerial").value.trim(),year:$("vehicleYear").value,km:$("vehicleKm").value,info:$("vehicleInfo").value.trim(),created:new Date().toLocaleDateString("de-DE")});
+ $("vehicleName").value=$("vehicleSerial").value=$("vehicleYear").value=$("vehicleKm").value=$("vehicleInfo").value="";
+ saveDB();renderAll();alert("Fahrzeugakte angelegt.");
+}
+function renderVehicles(){
+ let q=($("vehicleSearch").value||"").toLowerCase();
+ let list=db.vehicles.filter(v=>(vehicleLabel(v)+" "+customerName(v.customer)+" "+v.serial).toLowerCase().includes(q));
+ $("vehicleList").innerHTML=list.map(v=>{
+  let jobs=db.jobs.filter(j=>j.vehicleId===v.id).length;
+  let hist=db.history.filter(h=>h.vehicleId===v.id).length;
+  return `<div class="card vehicleCard"><b>${esc(vehicleLabel(v))}</b><p>Besitzer: ${esc(customerName(v.customer))}</p><div class="detailGrid"><div class="detail"><small>Seriennummer</small><b>${esc(val(v.serial))}</b></div><div class="detail"><small>Baujahr</small><b>${esc(val(v.year))}</b></div><div class="detail"><small>Kilometer</small><b>${esc(val(v.km))} km</b></div><div class="detail"><small>Serviceeinträge</small><b>${hist}</b></div></div><p>${esc(v.info||"Keine weiteren Angaben")}</p><div class="actions"><button class="primary" onclick="openVehicle('${v.id}')">Fahrzeugakte öffnen</button><button onclick="editVehicle('${v.id}')">Daten ändern</button><button class="danger" onclick="deleteVehicle('${v.id}')">Löschen</button></div></div>`;
+ }).join("")||'<div class="empty">Noch keine Fahrzeugakten vorhanden.</div>';
+}
+function openVehicle(id){
+ let v=db.vehicles.find(x=>x.id===id);if(!v)return;
+ let jobs=db.jobs.filter(j=>j.vehicleId===id);
+ let history=db.history.filter(h=>h.vehicleId===id);
+ let diags=db.diagnostics.filter(d=>d.vehicleId===id);
+ let html=`<div class="card vehicleCard"><h2>${esc(vehicleLabel(v))}</h2><p>Besitzer: ${esc(customerName(v.customer))}</p><div class="detailGrid"><div class="detail"><small>Seriennummer</small><b>${esc(val(v.serial))}</b></div><div class="detail"><small>Baujahr</small><b>${esc(val(v.year))}</b></div><div class="detail"><small>Kilometerstand</small><b>${esc(val(v.km))} km</b></div></div><p>${esc(v.info)}</p></div>`;
+ html+="<div class='card'><h2>Servicehistorie ("+history.length+")</h2>"+(history.map(h=>`<p><b>${esc(h.type)}</b> · ${esc(h.date)}<br>${esc(h.work)}</p>`).join("")||"<p>Noch keine Serviceeinträge.</p>")+"</div>";
+ html+="<div class='card'><h2>Reparaturaufträge ("+jobs.length+")</h2>"+(jobs.map(j=>`<p><b>${esc(j.status)}</b> · ${esc(j.date)}<br>${esc(j.problem)}</p>`).join("")||"<p>Keine Aufträge.</p>")+"</div>";
+ html+="<div class='card'><h2>Diagnose ("+diags.length+")</h2>"+(diags.map(d=>`<p><b>${esc(d.code)}</b> · ${esc(d.date)}<br>${esc(d.note)}</p>`).join("")||"<p>Keine Diagnoseeinträge.</p>")+"</div>";
+ $("vehicleList").innerHTML=html+'<button onclick="page(\'vehicles\')">Zurück zu Fahrzeugakten</button>';
+}
+function editVehicle(id){
+ let v=db.vehicles.find(x=>x.id===id);if(!v)return;
+ let km=prompt("Aktueller Kilometerstand",v.km||"");if(km===null)return;
+ let serial=prompt("Seriennummer",v.serial||"");if(serial===null)return;
+ let info=prompt("Farbe / Besonderheiten",v.info||"");if(info===null)return;
+ v.km=km;v.serial=serial;v.info=info;saveDB();renderAll();
+}
+function deleteVehicle(id){
+ if(!confirm("Fahrzeugakte wirklich löschen? Zugehörige Aufträge und Einträge bleiben erhalten."))return;
+ db.vehicles=db.vehicles.filter(v=>v.id!==id);saveDB();renderAll();
+}
+function showCustomerVehicles(id){
+ $("vehicleSearch").value=customerName(id);page("vehicles");
+}
+function addJob(){
+ let vehicleId=$("jobVehicle").value,problem=$("jobProblem").value.trim();
+ if(!vehicleId||!problem)return alert("Bitte Fahrzeug auswählen und Auftrag beschreiben.");
+ let v=db.vehicles.find(x=>x.id===vehicleId);
+ db.jobs.unshift({id:uid(),vehicleId,customer:v?.customer||"",vehicle:vehicleLabel(v),problem,status:$("jobStatus").value,date:new Date().toLocaleDateString("de-DE")});
+ $("jobProblem").value="";saveDB();renderAll();alert("Reparaturauftrag angelegt.");
+}
+function renderJobs(){
+ $("jobList").innerHTML=db.jobs.map(j=>`<div class="card"><b>${esc(j.vehicle||"Fahrzeug")}</b><p>${esc(j.problem)}</p><span class="tag">${esc(j.status)}</span><p><small>${esc(customerName(j.customer))} · ${esc(j.date)}</small></p><div class="actions"><button onclick="changeJobStatus('${j.id}')">Status ändern</button><button class="danger" onclick="removeItem('jobs','${j.id}')">Löschen</button></div></div>`).join("")||"<p>Keine Aufträge vorhanden.</p>";
+}
+function changeJobStatus(id){
+ let j=db.jobs.find(x=>x.id===id);if(!j)return;
+ let statuses=["Neu","In Bearbeitung","Wartet auf Ersatzteil","Abgeschlossen"];
+ let next=prompt("Neuer Status:\n"+statuses.join("\n"),j.status);if(next===null)return;
+ if(!statuses.includes(next))return alert("Bitte einen gültigen Status eingeben.");
+ j.status=next;saveDB();renderAll();
+}
+function addHistory(){
+ let vehicleId=$("historyVehicle").value,work=$("historyWork").value.trim();
+ if(!vehicleId||!work)return alert("Bitte Fahrzeug auswählen und Arbeiten beschreiben.");
+ let v=db.vehicles.find(x=>x.id===vehicleId);
+ let km=$("historyKm").value;
+ db.history.unshift({id:uid(),vehicleId,customer:v?.customer||"",vehicle:vehicleLabel(v),type:$("historyType").value,km,work,parts:$("historyParts").value.trim(),notes:$("historyNotes").value.trim(),date:new Date().toLocaleDateString("de-DE")});
+ if(km&&v)v.km=km;
+ $("historyKm").value=$("historyWork").value=$("historyParts").value=$("historyNotes").value="";
+ saveDB();renderAll();alert("Serviceeintrag gespeichert.");
+}
+function renderHistory(){
+ $("historyList").innerHTML=db.history.map(h=>`<div class="card"><b>${esc(h.vehicle)} · ${esc(h.type)}</b><p>${esc(h.work)}</p><p><small>${esc(h.date)} · ${esc(h.km||"")} km</small></p>${h.parts?`<p>Ersatzteile: ${esc(h.parts)}</p>`:""}${h.notes?`<p>Notizen: ${esc(h.notes)}</p>`:""}<button class="danger" onclick="removeItem('history','${h.id}')">Löschen</button></div>`).join("")||"<p>Noch keine Serviceeinträge vorhanden.</p>";
+}
+function addDiagnostic(){
+ let vehicleId=$("diagVehicle").value,code=$("diagCode").value.trim();
+ if(!vehicleId||!code)return alert("Bitte Fahrzeug auswählen und Fehlercode/Messwert eingeben.");
+ let v=db.vehicles.find(x=>x.id===vehicleId);
+ db.diagnostics.unshift({id:uid(),vehicleId,vehicle:vehicleLabel(v),code,note:$("diagNote").value,date:new Date().toLocaleString("de-DE")});
+ $("diagCode").value=$("diagNote").value="";saveDB();renderAll();
+}
+function renderDiagnostics(){
+ $("diagList").innerHTML=db.diagnostics.map(d=>`<div class="card"><b>${esc(d.vehicle||"Fahrzeug")} · ${esc(d.code)}</b><p>${esc(d.note)}</p><small>${esc(d.date)}</small><br><button class="danger" onclick="removeItem('diagnostics','${d.id}')">Löschen</button></div>`).join("")||"<p>Noch keine Diagnoseeinträge.</p>";
+}
+function renderRecent(){
+ let recent=db.vehicles.slice(0,5);
+ $("recentVehicles").innerHTML=recent.map(v=>`<p><b>${esc(vehicleLabel(v))}</b> · ${esc(customerName(v.customer))}</p>`).join("")||"<p>Noch keine Fahrzeuge aufgenommen.</p>";
+}
+function removeItem(group,id){
+ if(!confirm("Eintrag wirklich löschen?"))return;
+ db[group]=db[group].filter(x=>x.id!==id);saveDB();renderAll();
+}
+function exportData(){
+ let blob=new Blob([JSON.stringify(db,null,2)],{type:"application/json"});
+ let url=URL.createObjectURL(blob),a=document.createElement("a");
+ a.href=url;a.download="voltworx-v06-backup.json";a.click();URL.revokeObjectURL(url);
+}
+function importData(){
+ let file=$("importFile").files[0];if(!file)return alert("Bitte zuerst eine JSON-Datei auswählen.");
+ let reader=new FileReader();
+ reader.onload=()=>{
+  try{
+   let data=JSON.parse(reader.result);
+   if(!Array.isArray(data.models))throw Error();
+   if(!confirm("Aktuelle Daten durch Backup ersetzen?"))return;
+   db={...emptyDB(),...data};
+   db.models=db.models.map(normalizeModel);
+   saveDB();renderAll();alert("Backup importiert.");
+  }catch(e){alert("Datei konnte nicht gelesen werden.");}
+ };
+ reader.readAsText(file);
+}
+loadDB();renderAll();
+</script>
+</body>
+</html>
