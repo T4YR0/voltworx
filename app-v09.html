@@ -8,7 +8,7 @@
 <style>
 *{box-sizing:border-box}
 html,body{margin:0;width:100%;height:100%;background:#0b0f13}
-iframe{width:100%;height:100%;border:0;display:block}
+iframe{display:block;width:100%;height:100%;border:0}
 </style>
 </head>
 <body>
@@ -17,129 +17,162 @@ iframe{width:100%;height:100%;border:0;display:block}
 
 <script>
 const base=document.getElementById("base");
-let attempts=0;
 
-function install(){
- try{
-  const v08=base.contentWindow;
-  const v071=v08.document.getElementById("base").contentWindow;
-  const inner=v071.document.getElementById("app");
-  const w=inner.contentWindow;
-  const d=w.document;
+base.addEventListener("load",function(){
+ const v08=base.contentWindow;
+ const inner=v08.document.getElementById("app");
 
-  if(typeof w.vw08ExtraFields!=="function"){
-   retry();
-   return;
-  }
+ if(!inner){
+  alert("VOLT WORX v0.8 konnte nicht geladen werden.");
+  return;
+ }
 
-  if(w.vw09Installed)return;
-  w.vw09Installed=true;
+ let attempts=0;
 
-  const originalFields=w.vw08ExtraFields;
-  const originalSave=w.vw08Save;
+ function install(){
+  try{
+   const w=inner.contentWindow;
+   const d=w.document;
 
-  const checks=[
-   ["Akku / BMS","Spannung, Zellwerte, Temperatur"],
-   ["Motor","Geräusche, Sensoren, Funktion"],
-   ["Controller","Fehlercodes, Zustand"],
-   ["Elektrik","Kabel, Stecker, Beleuchtung"],
-   ["Bremsen","Bremsfunktion, Sensoren"]
-  ];
+   if(!w.vw08ExtraFields||!w.vw08Save){
+    attempts++;
+    if(attempts<150){
+     setTimeout(install,150);
+    }else{
+     alert("VOLT WORX v0.9: Die Diagnose-Erweiterung konnte nicht geladen werden.");
+    }
+    return;
+   }
 
-  w.vw08ExtraFields=function(type){
-   let html=originalFields(type);
+   if(w.vw09Installed)return;
+   w.vw09Installed=true;
 
-   if(type!=="diagnosis")return html;
+   d.title="VOLT WORX v0.9";
 
-   html+=`
-   <div class="vw09Checks">
-    <h3>Diagnose-Prüfprotokoll</h3>
-    <p>Prüfe die einzelnen Bereiche und dokumentiere das Ergebnis.</p>
-    ${checks.map((c,i)=>`
+   const version=d.querySelector("header div:last-child");
+   if(version)version.textContent="WORKSHOP SYSTEM · v0.9";
+
+   const originalFields=w.vw08ExtraFields;
+   const originalSave=w.vw08Save;
+
+   const checks=[
+    ["akku","Akku / BMS","Spannung, Zellwerte, Temperatur"],
+    ["motor","Motor","Geräusche, Sensoren, Funktion"],
+    ["controller","Controller","Fehlercodes, Zustand"],
+    ["elektrik","Elektrik","Kabel, Stecker, Beleuchtung"],
+    ["bremsen","Bremsen","Bremsfunktion, Sensoren"]
+   ];
+
+   w.vw08ExtraFields=function(type){
+    if(type!=="diagnosis")return originalFields(type);
+
+    return `
+    <div class="vw09Intro">
+     <b>Automatisches Prüfprotokoll</b>
+     <p>Prüfe die einzelnen Bereiche und wähle den jeweiligen Status.</p>
+    </div>
+
+    ${checks.map(c=>`
      <div class="vw09Check">
-      <b>${c[0]}</b>
-      <small>${c[1]}</small>
-      <select id="vw09status${i}">
-       <option value="Offen">Offen</option>
-       <option value="Bestanden">Bestanden</option>
-       <option value="Fehler festgestellt">Fehler festgestellt</option>
+      <label>${c[1]}</label>
+      <small>${c[2]}</small>
+      <select id="vw09_${c[0]}">
+       <option>Offen</option>
+       <option>Bestanden</option>
+       <option>Fehler festgestellt</option>
       </select>
-      <input id="vw09note${i}" placeholder="Messwert / Bemerkung">
+      <input id="vw09_${c[0]}_note"
+       placeholder="Messwert / Bemerkung (optional)">
      </div>
-    `).join("")}
-   </div>`;
+    `).join("")}`;
+   };
 
-   return html;
-  };
+   w.vw08Save=function(id){
+    const type=d.getElementById("vw08type").value;
 
-  w.vw08Save=function(id){
-   const type=d.getElementById("vw08type")?.value;
+    if(type!=="diagnosis"){
+     originalSave(id);
+     return;
+    }
 
-   if(type==="diagnosis"){
-    const results=checks.map((c,i)=>{
-     const status=d.getElementById("vw09status"+i)?.value||"Offen";
-     const note=d.getElementById("vw09note"+i)?.value.trim()||"Keine Angabe";
-     return c[0]+": "+status+" – "+note;
-    });
+    const results=checks.map(c=>({
+     name:c[1],
+     status:d.getElementById("vw09_"+c[0]).value,
+     note:d.getElementById("vw09_"+c[0]+"_note").value.trim()
+    }));
+
+    const passed=results.filter(x=>x.status==="Bestanden").length;
+    const open=results.filter(x=>x.status==="Offen").length;
+    const failed=results.filter(x=>x.status==="Fehler festgestellt").length;
+
+    const overall=failed>0
+     ?"FEHLER FESTGESTELLT"
+     :open>0
+      ?"PRÜFUNG OFFEN"
+      :"BESTANDEN";
+
+    const report=
+     "DIAGNOSE-AUSWERTUNG\n"+
+     "Gesamtstatus: "+overall+"\n"+
+     "Bestanden: "+passed+"\n"+
+     "Offen: "+open+"\n"+
+     "Fehler festgestellt: "+failed+
+     "\n\nPRÜFPROTOKOLL\n"+
+     results.map(x=>
+      x.name+": "+x.status+
+      (x.note?" | "+x.note:"")
+     ).join("\n");
 
     const parts=d.getElementById("vw08parts");
-    const report="\n\nDIAGNOSE-PRÜFPROTOKOLL\n"+results.join("\n");
+    parts.value=(parts.value.trim()+"\n\n"+report).trim();
 
-    parts.value=(parts.value.trim()+report).trim();
-   }
+    originalSave(id);
+   };
 
-   originalSave(id);
-  };
+   const style=d.createElement("style");
+   style.textContent=`
+    .vw09Intro{
+     background:#12242a;
+     border:1px solid #28515a;
+     border-radius:10px;
+     padding:13px;
+     margin:12px 0;
+    }
+    .vw09Intro b{color:#00d5d5}
+    .vw09Intro p{font-size:12px;margin:6px 0 0;color:#aab8c0}
+    .vw09Check{
+     background:#111920;
+     border:1px solid #293640;
+     border-radius:10px;
+     padding:12px;
+     margin:10px 0;
+    }
+    .vw09Check label{
+     display:block;
+     font-weight:bold;
+     margin-bottom:4px;
+    }
+    .vw09Check small{
+     display:block;
+     color:#91a2ad;
+     margin-bottom:9px;
+    }
+    .vw09Check select,
+    .vw09Check input{
+     width:100%;
+     margin-top:5px;
+    }
+   `;
+   d.head.appendChild(style);
 
-  const style=d.createElement("style");
-  style.textContent=`
-   .vw09Checks{
-    margin-top:18px;
-    padding:14px;
-    background:#101820;
-    border:1px solid #28515a;
-    border-radius:12px
-   }
-   .vw09Checks h3{margin:0 0 7px;color:#00d5d5}
-   .vw09Checks>p{font-size:12px;color:#91a2ad}
-   .vw09Check{
-    padding:12px 0;
-    border-bottom:1px solid #293640
-   }
-   .vw09Check:last-child{border:0}
-   .vw09Check b,.vw09Check small{display:block}
-   .vw09Check small{
-    color:#91a2ad;
-    margin:4px 0 9px
-   }
-   .vw09Check select,.vw09Check input{
-    width:100%;
-    margin:4px 0;
-    padding:11px;
-    border-radius:8px;
-    background:#0b1117;
-    color:#fff;
-    border:1px solid #354550
-   }
-  `;
-  d.head.appendChild(style);
-
-  d.title="VOLT WORX v0.9";
-  const version=d.querySelector("header div:last-child");
-  if(version)version.textContent="WORKSHOP SYSTEM · v0.9";
-
- }catch(err){
-  retry();
+  }catch(err){
+   alert("VOLT WORX v0.9: "+err.message);
+  }
  }
-}
 
-function retry(){
- attempts++;
- if(attempts<100)setTimeout(install,200);
- else alert("VOLT WORX v0.9: Startproblem. Bitte Seite neu laden.");
-}
-
-base.addEventListener("load",install);
+ install();
+});
 </script>
+
 </body>
 </html>
