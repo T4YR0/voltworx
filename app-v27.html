@@ -1,0 +1,204 @@
+
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>VOLT WORX v2.7</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;background:#0b0f13}
+iframe{display:block;width:100%;height:100%;border:0}
+</style>
+</head>
+<body>
+<iframe id="base" src="app-v18-1.html"></iframe>
+<script>
+const base=document.getElementById("base");
+let attempts=0,installed=false,lastError="";
+
+function findAppFrame(win,depth=0){
+ if(!win||depth>40)return null;
+ try{
+  const doc=win.document;
+  const app=doc.getElementById("app");
+  if(app&&app.contentWindow)return app;
+  for(const frame of doc.querySelectorAll("iframe")){
+   try{
+    const found=findAppFrame(frame.contentWindow,depth+1);
+    if(found)return found;
+   }catch(e){}
+  }
+ }catch(e){}
+ return null;
+}
+
+function retry(){
+ attempts++;
+ if(attempts<250)setTimeout(install,200);
+ else alert("VOLT WORX v2.7 konnte nicht gestartet werden.\n"+
+  (lastError?"Ursache: "+lastError:"App-Oberfläche wurde nicht gefunden."));
+}
+
+function install(){
+ if(installed)return;
+ try{
+  const app=findAppFrame(base.contentWindow);
+  if(!app)return retry();
+  const w=app.contentWindow;
+  const d=w.document;
+  if(typeof w.openVehicle!=="function")return retry();
+  if(typeof w.vw08Save!=="function")return retry();
+  if(typeof w.saveDB!=="function")return retry();
+  installed=true;
+
+  // DIAGNOSE-SPEICHERUNG – AUS v2.6 BEIBEHALTEN
+  const originalSave=w.vw08Save;
+  w.vw08Save=function(id){
+   try{
+    const type=d.getElementById("vw08type");
+    if(!type||type.value!=="diagnosis")return originalSave.call(this,id);
+    const data=w.eval("db");
+    if(!data||!Array.isArray(data.diagnostics))throw new Error("Diagnosedatenbank nicht verfügbar.");
+    const vehicle=data.vehicles.find(x=>x.id===id);
+    if(!vehicle)throw new Error("Fahrzeug nicht gefunden.");
+    const getValue=field=>{
+     const el=d.getElementById(field);
+     return el?el.value.trim():"";
+    };
+    let work=getValue("vw08work");
+    const km=getValue("vw08km");
+    let parts=getValue("vw08parts");
+    const code=getValue("vw08code");
+    if(!work)work="Diagnose – Prüfprotokoll";
+
+    const checks=[
+     ["akku","Akku / BMS"],["motor","Motor"],["controller","Controller"],
+     ["elektrik","Elektrik"],["bremsen","Bremsen"]
+    ];
+    const results=checks.map(([key,name])=>{
+     const status=d.getElementById("vw09_"+key);
+     const note=d.getElementById("vw09_"+key+"_note");
+     return status?{name,status:status.value,note:note?note.value.trim():""}:null;
+    }).filter(Boolean);
+
+    if(results.length){
+     const passed=results.filter(x=>x.status==="Bestanden").length;
+     const open=results.filter(x=>x.status==="Offen").length;
+     const failed=results.filter(x=>x.status==="Fehler festgestellt").length;
+     const overall=failed>0?"FEHLER FESTGESTELLT":open>0?"PRÜFUNG OFFEN":"BESTANDEN";
+     const report="DIAGNOSE-AUSWERTUNG\n"+
+      "Gesamtstatus: "+overall+"\nBestanden: "+passed+"\nOffen: "+open+
+      "\nFehler festgestellt: "+failed+"\n\nPRÜFPROTOKOLL\n"+
+      results.map(x=>x.name+": "+x.status+(x.note?" | "+x.note:"")).join("\n");
+     parts=(parts+"\n\n"+report).trim();
+    }
+
+    const entry={
+     id:w.uid(),vehicleId:id,customer:vehicle.customer,vehicle:w.vehicleLabel(vehicle),
+     date:new Date().toLocaleDateString("de-DE"),createdAt:Date.now(),
+     code:code||"Manuelle Diagnose",note:work,extra:parts
+    };
+    data.diagnostics.unshift(entry);
+    if(km)vehicle.km=km;
+    w.saveDB();
+    const saved=w.eval("db").diagnostics.some(x=>x.id===entry.id);
+    if(!saved)throw new Error("Eintrag wurde nicht gespeichert.");
+    w.renderAll();
+    w.openVehicle(id);
+   }catch(err){
+    alert("Diagnose konnte nicht gespeichert werden:\n"+err.message);
+   }
+  };
+
+  // SCHNELLAKTIONEN
+  const style=d.createElement("style");
+  style.textContent=`
+   .vw27Action{
+    display:flex;align-items:center;justify-content:center;gap:8px;
+    width:100%;min-height:46px;margin-top:13px;padding:12px;
+    border:1px solid #00bfc5;border-radius:9px;background:#087e83;
+    color:#fff;font-size:14px;font-weight:700;cursor:pointer;
+   }
+   .vw27Action:active{transform:scale(.99)}
+   .vw27Action span{font-size:18px}
+   .vw18Heading{flex-wrap:wrap}
+   .vw18Heading .vw27Action{flex-basis:100%}
+  `;
+  d.head.appendChild(style);
+
+  let currentVehicleId=null;
+  const actions={
+   diagnosis:["Neue Diagnose","diagnosis"],
+   repair:["Reparatur erfassen","repair"],
+   service:["Serviceeintrag erstellen","service"],
+   all:["Neuer Werkstattauftrag","repair"]
+  };
+
+  function updateAction(){
+   const heading=d.querySelector(".vw18Heading");
+   const tabs=d.querySelector(".vw17Tabs");
+   if(!heading||!tabs)return;
+   const active=tabs.querySelector(".vw17Tab.active");
+   if(!active)return;
+   const section=active.dataset.section;
+   let button=heading.querySelector(".vw27Action");
+   if(!actions[section]){
+    if(button)button.remove();
+    return;
+   }
+   const [label,kind]=actions[section];
+   if(!button){
+    button=d.createElement("button");
+    button.type="button";
+    button.className="vw27Action";
+    heading.appendChild(button);
+   }
+   if(button.dataset.action!==section){
+    button.innerHTML="<span>＋</span>"+label;
+    button.dataset.action=section;
+   }
+   button.onclick=function(){
+    if(!currentVehicleId)return;
+    w.vw08OpenForm(currentVehicleId,kind);
+    const form=d.getElementById("vw08Form");
+    if(form)form.scrollIntoView({behavior:"smooth",block:"start"});
+   };
+  }
+
+  // KEIN GLOBALER MUTATIONOBSERVER
+  function watchTabs(){
+   const tabs=d.querySelector(".vw17Tabs");
+   if(!tabs)return;
+   if(tabs.dataset.vw27!=="1"){
+    tabs.dataset.vw27="1";
+    tabs.addEventListener("click",()=>{
+     w.setTimeout(updateAction,80);
+    });
+   }
+   updateAction();
+  }
+
+  const originalOpen=w.openVehicle;
+  w.openVehicle=function(id){
+   currentVehicleId=id;
+   const result=originalOpen.call(this,id);
+   // Basis-Versionen bauen ihre Tabs zeitversetzt auf.
+   w.setTimeout(watchTabs,650);
+   return result;
+  };
+
+  d.title="VOLT WORX v2.7";
+  const version=d.querySelector("header div:last-child");
+  if(version)version.textContent="WORKSHOP SYSTEM · v2.7";
+  w.setTimeout(watchTabs,700);
+
+ }catch(err){
+  lastError=err&&err.message?err.message:String(err);
+  retry();
+ }
+}
+base.addEventListener("load",install);
+</script>
+</body>
+</html>
