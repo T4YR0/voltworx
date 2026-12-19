@@ -1,0 +1,186 @@
+
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VOLT WORX v0.7</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;background:#0b0f13}
+iframe{display:block;width:100%;height:100%;border:0}
+</style>
+</head>
+<body>
+
+<iframe id="app" src="app-v06.html"></iframe>
+
+<script>
+const frame=document.getElementById("app");
+
+frame.addEventListener("load",function(){
+ const w=frame.contentWindow;
+ const d=w.document;
+
+ d.title="VOLT WORX v0.7";
+ const version=d.querySelector("header div:last-child");
+ if(version)version.textContent="WORKSHOP SYSTEM · v0.7";
+
+ w.openVehicle=function(id){
+  const v=w.db.vehicles.find(x=>x.id===id);
+  if(!v)return;
+
+  const jobs=w.db.jobs.filter(x=>x.vehicleId===id);
+  const history=w.db.history.filter(x=>x.vehicleId===id);
+  const diags=w.db.diagnostics.filter(x=>x.vehicleId===id);
+  const e=w.esc;
+  const label=w.vehicleLabel(v);
+
+  let html=`
+  <div class="card vehicleCard">
+   <h2>${e(label)}</h2>
+   <p>Besitzer: ${e(w.customerName(v.customer))}</p>
+   <div class="detailGrid">
+    <div class="detail"><small>Seriennummer</small><b>${e(w.val(v.serial))}</b></div>
+    <div class="detail"><small>Baujahr</small><b>${e(w.val(v.year))}</b></div>
+    <div class="detail"><small>Kilometerstand</small><b>${e(w.val(v.km))} km</b></div>
+   </div>
+   <p>${e(v.info||"")}</p>
+   <div class="actions">
+    <button onclick="editVehicle('${id}')">Fahrzeugdaten ändern</button>
+   </div>
+  </div>
+
+  <div class="card">
+   <h2>＋ Service hinzufügen</h2>
+   <label>Art der Arbeit</label>
+   <select id="v7HistoryType">
+    <option>Inspektion</option><option>Reparatur</option>
+    <option>Reifenwechsel</option><option>Bremsenservice</option>
+    <option>Akku / Elektrik</option><option>Diagnose</option>
+    <option>Sonstiges</option>
+   </select>
+   <label>Kilometerstand</label>
+   <input id="v7HistoryKm" type="number" value="${e(v.km||"")}" placeholder="Kilometerstand">
+   <label>Durchgeführte Arbeiten</label>
+   <textarea id="v7HistoryWork" placeholder="Was wurde gemacht?"></textarea>
+   <label>Verwendete Ersatzteile</label>
+   <textarea id="v7HistoryParts" placeholder="Teile, Artikelnummern, Mengen…"></textarea>
+   <label>Weitere Notizen</label>
+   <textarea id="v7HistoryNotes" placeholder="Messwerte und Hinweise…"></textarea>
+   <button class="primary" onclick="saveV7History('${id}')">Serviceeintrag speichern</button>
+  </div>
+
+  <div class="card">
+   <h2>＋ Reparaturauftrag erstellen</h2>
+   <label>Auftragsbeschreibung</label>
+   <textarea id="v7JobProblem" placeholder="Fehlerbeschreibung und gewünschte Arbeiten"></textarea>
+   <label>Status</label>
+   <select id="v7JobStatus">
+    <option>Neu</option><option>In Bearbeitung</option>
+    <option>Wartet auf Ersatzteil</option><option>Abgeschlossen</option>
+   </select>
+   <button class="primary" onclick="saveV7Job('${id}')">Reparaturauftrag speichern</button>
+  </div>
+
+  <div class="card">
+   <h2>＋ Diagnose erfassen</h2>
+   <label>Fehlercode / Messwert</label>
+   <input id="v7DiagCode" placeholder="Code oder Messwert">
+   <label>Ergebnis / Notiz</label>
+   <textarea id="v7DiagNote" placeholder="Beobachtung, Messung, Prüfung…"></textarea>
+   <button class="primary" onclick="saveV7Diagnostic('${id}')">Diagnose speichern</button>
+  </div>
+
+  <div class="card">
+   <h2>Servicehistorie (${history.length})</h2>
+   ${history.map(h=>`
+    <p><b>${e(h.type)}</b> · ${e(h.date)} · ${e(h.km||"")} km<br>
+    ${e(h.work)}
+    ${h.parts?"<br>Ersatzteile: "+e(h.parts):""}
+    ${h.notes?"<br>Notizen: "+e(h.notes):""}</p>
+   `).join("")||"<p>Noch keine Serviceeinträge.</p>"}
+  </div>
+
+  <div class="card">
+   <h2>Reparaturaufträge (${jobs.length})</h2>
+   ${jobs.map(j=>`
+    <p><b>${e(j.status)}</b> · ${e(j.date)}<br>${e(j.problem)}</p>
+   `).join("")||"<p>Keine Aufträge.</p>"}
+  </div>
+
+  <div class="card">
+   <h2>Diagnosen (${diags.length})</h2>
+   ${diags.map(x=>`
+    <p><b>${e(x.code)}</b> · ${e(x.date)}<br>${e(x.note)}</p>
+   `).join("")||"<p>Keine Diagnoseeinträge.</p>"}
+  </div>
+  `;
+
+  d.getElementById("vehicleList").innerHTML=
+   html+'<button onclick="page(\\'vehicles\\')">Zurück zu Fahrzeugakten</button>';
+ };
+
+ w.saveV7History=function(id){
+  const v=w.db.vehicles.find(x=>x.id===id);
+  const work=d.getElementById("v7HistoryWork").value.trim();
+  if(!v||!work)return w.alert("Bitte die durchgeführten Arbeiten eintragen.");
+
+  const km=d.getElementById("v7HistoryKm").value;
+  w.db.history.unshift({
+   id:w.uid(),vehicleId:id,customer:v.customer||"",
+   vehicle:w.vehicleLabel(v),
+   type:d.getElementById("v7HistoryType").value,
+   km,work,
+   parts:d.getElementById("v7HistoryParts").value.trim(),
+   notes:d.getElementById("v7HistoryNotes").value.trim(),
+   date:new Date().toLocaleDateString("de-DE")
+  });
+
+  if(km)v.km=km;
+  w.saveDB();
+  w.openVehicle(id);
+  w.renderStats();
+  w.renderRecent();
+  w.alert("Serviceeintrag gespeichert.");
+ };
+
+ w.saveV7Job=function(id){
+  const v=w.db.vehicles.find(x=>x.id===id);
+  const problem=d.getElementById("v7JobProblem").value.trim();
+  if(!v||!problem)return w.alert("Bitte den Auftrag beschreiben.");
+
+  w.db.jobs.unshift({
+   id:w.uid(),vehicleId:id,customer:v.customer||"",
+   vehicle:w.vehicleLabel(v),problem,
+   status:d.getElementById("v7JobStatus").value,
+   date:new Date().toLocaleDateString("de-DE")
+  });
+
+  w.saveDB();
+  w.openVehicle(id);
+  w.renderStats();
+  w.alert("Reparaturauftrag gespeichert.");
+ };
+
+ w.saveV7Diagnostic=function(id){
+  const v=w.db.vehicles.find(x=>x.id===id);
+  const code=d.getElementById("v7DiagCode").value.trim();
+  if(!v||!code)return w.alert("Bitte Fehlercode oder Messwert eintragen.");
+
+  w.db.diagnostics.unshift({
+   id:w.uid(),vehicleId:id,vehicle:w.vehicleLabel(v),
+   code,note:d.getElementById("v7DiagNote").value.trim(),
+   date:new Date().toLocaleString("de-DE")
+  });
+
+  w.saveDB();
+  w.openVehicle(id);
+  w.renderStats();
+  w.alert("Diagnose gespeichert.");
+ };
+});
+</script>
+
+</body>
+</html>
