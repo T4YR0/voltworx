@@ -363,7 +363,10 @@ base.addEventListener("load",function(){
     start();
     return;
    }
-  }catch(err){}
+    }catch(err){
+   alert("VOLT WORX Fehler: "+err.message);
+   return;
+  }
 
   attempts++;
 
