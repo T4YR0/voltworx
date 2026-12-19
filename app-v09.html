@@ -66,14 +66,12 @@ function install(){
 
   w.vw08ExtraFields=function(type){
    if(type!=="diagnosis")return originalFields(type);
-return `
+   return `
    <input id="vw08code" type="hidden" value="">
    <div class="vw09Intro">
- 
     <b>Automatisches Prüfprotokoll</b>
     <p>Prüfe die einzelnen Bereiche und wähle den jeweiligen Status.</p>
    </div>
-
    ${checks.map(c=>`
     <div class="vw09Check">
      <label>${c[1]}</label>
@@ -131,7 +129,8 @@ return `
    originalSave(id);
   };
 
-    // VOLT WORX v0.9 – Diagnosebericht
+  // VOLT WORX v0.9 – Diagnosebericht
+
   const originalOpenForReport=w.openVehicle;
 
   function reportDate(x){
@@ -240,30 +239,62 @@ return `
    popup.focus();
   };
 
-  w.openVehicle=function(id){
-   originalOpenForReport(id);
+  // Diagnosebericht-Button zuverlässig nach dem Öffnen einsetzen
+
+  let activeReportVehicleId=null;
+
+  function addReportButtons(){
+   if(!activeReportVehicleId)return;
 
    const data=w.eval("db");
    const diagnoses=data.diagnostics
-    .filter(x=>x.vehicleId===id)
+    .filter(x=>x.vehicleId===activeReportVehicleId)
     .sort((a,b)=>reportDate(b)-reportDate(a));
 
-   const entries=[...d.querySelectorAll(".vwEntry")]
-.filter(x=>x.querySelector(".vwEntryText b")?.textContent.trim()==="Diagnose");
+   const entries=[...d.querySelectorAll("#vehicleList .vwEntry")]
+    .filter(entry=>{
+     const title=entry.querySelector(".vwEntryText b")
+      ?.textContent.trim();
+     const icon=entry.querySelector(".vwEntryIcon")
+      ?.textContent.trim();
+     return title==="Diagnose"||icon==="⚡";
+    });
 
    entries.forEach((entry,index)=>{
     const diagnosis=diagnoses[index];
     if(!diagnosis)return;
+    if(entry.querySelector(".vw09ReportButton"))return;
 
     const button=d.createElement("button");
     button.className="vw09ReportButton";
     button.textContent="📄 Bericht erstellen";
+    button.style.cssText=
+     "display:block;margin-top:12px;padding:10px 14px;"+
+     "background:#00aeb5;color:#071115;border:0;"+
+     "border-radius:8px;font-weight:bold;";
+
     button.onclick=()=>w.vw09Report(diagnosis.id);
 
-    entry.querySelector(".vwEntryText")?.appendChild(button);
+    entry.querySelector(".vwEntryText")
+     ?.appendChild(button);
    });
+  }
+
+  const reportObserver=new w.MutationObserver(addReportButtons);
+
+  reportObserver.observe(d.body,{
+   childList:true,
+   subtree:true
+  });
+
+  w.openVehicle=function(id){
+   activeReportVehicleId=id;
+   originalOpenForReport(id);
+   w.setTimeout(addReportButtons,100);
   };
- const style=d.createElement("style");
+
+  const style=d.createElement("style");
+
   style.textContent=`
    .vw09Intro{
     background:#12242a;
@@ -297,6 +328,7 @@ return `
     margin-top:5px;
    }
   `;
+
   d.head.appendChild(style);
 
  }catch(err){
