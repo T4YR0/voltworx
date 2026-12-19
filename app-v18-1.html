@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>VOLT WORX v1.8.1</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;background:#0b0f13}
+iframe{display:block;width:100%;height:100%;border:0}
+</style>
+</head>
+<body>
+<iframe id="base" src="app-v17.html"></iframe>
+<script>
+const base=document.getElementById("base");
+let attempts=0,installed=false;
+
+function retry(){
+ attempts++;
+ if(attempts<200)setTimeout(install,150);
+ else alert("VOLT WORX v1.8.1 konnte nicht gestartet werden. Bitte Seite neu laden.");
+}
+
+function install(){
+ try{
+  const v17=base.contentWindow;
+  const inner=v17.document.getElementById("base");
+  if(!inner)return retry();
+  let cur=inner.contentWindow;
+
+  for(let i=0;i<9;i++){
+   const frame=cur.document.getElementById("base");
+   if(!frame)return retry();
+   cur=frame.contentWindow;
+  }
+
+  const app=cur.document.getElementById("app");
+  if(!app)return retry();
+
+  const w=app.contentWindow;
+  const d=w.document;
+  if(typeof w.openVehicle!=="function")return retry();
+  if(installed)return;
+  installed=true;
+
+  const style=d.createElement("style");
+  style.textContent=`
+   .vw18Heading{
+    display:flex;align-items:center;justify-content:space-between;
+    gap:10px;margin:20px 0 12px;padding:13px 14px;
+    background:#111b23;border:1px solid #263945;
+    border-left:3px solid #00d5d5;border-radius:9px;
+   }
+   .vw18Heading strong{display:block;color:#e7f2f6;font-size:13px;letter-spacing:.8px}
+   .vw18Heading span{color:#8da3af;font-size:11px;white-space:nowrap}
+   .vw18Heading small{display:block;color:#8498a3;font-size:11px;margin-top:4px;letter-spacing:0;font-weight:400}
+   .vw18Empty{
+    padding:25px 15px;text-align:center;color:#91a2ad;
+    background:#101820;border:1px dashed #35434e;
+    border-radius:10px;margin:12px 0;font-size:13px;
+   }
+   .vw17Tabs{margin-bottom:18px}
+   .vwEntry{margin-bottom:10px}
+  `;
+  d.head.appendChild(style);
+
+  function setup(){
+   const list=d.getElementById("vehicleList");
+   if(!list)return;
+
+   const tabs=list.querySelector(".vw17Tabs");
+   const historyHead=list.querySelector(".vwHistoryHead");
+   const historyCard=historyHead?.closest(".card");
+   if(!tabs||!historyHead||!historyCard)return;
+
+   const entries=[...historyCard.querySelectorAll(".vwEntry")];
+   const counts={diagnosis:0,repair:0,service:0};
+
+   entries.forEach(entry=>{
+    let kind=entry.dataset.vw16Kind;
+    if(!kind){
+     const icon=entry.querySelector(".vwEntryIcon")?.textContent.trim();
+     kind=icon==="⚡"?"diagnosis":icon==="🧰"?"repair":"service";
+     entry.dataset.vw16Kind=kind;
+    }
+    if(counts[kind]!==undefined)counts[kind]++;
+   });
+
+   historyHead.style.display="none";
+   historyCard.querySelectorAll(".vw17Empty").forEach(el=>el.remove());
+
+   let heading=historyCard.querySelector(".vw18Heading");
+   if(!heading){
+    heading=d.createElement("div");
+    heading.className="vw18Heading";
+    historyCard.insertBefore(heading,historyCard.firstChild);
+   }
+
+   let empty=historyCard.querySelector(".vw18Empty");
+   if(!empty){
+    empty=d.createElement("div");
+    empty.className="vw18Empty";
+    historyCard.appendChild(empty);
+   }
+
+   const details={
+    data:["FAHRZEUGDATEN","Stammdaten und Informationen zum Fahrzeug"],
+    diagnosis:["DIAGNOSE","Alle dokumentierten Diagnoseeinträge"],
+    repair:["REPARATUREN","Alle durchgeführten Reparaturen"],
+    service:["SERVICE","Wartungen und Servicearbeiten"],
+    all:["GESAMTER VERLAUF","Alle Werkstattaktivitäten in zeitlicher Reihenfolge"]
+   };
+
+   function update(){
+    const active=tabs.querySelector(".vw17Tab.active");
+    if(!active)return;
+    const section=active.dataset.section;
+    const info=details[section];
+    if(!info)return;
+
+    let visible=0;
+    entries.forEach(entry=>{
+     const show=section==="all"||entry.dataset.vw16Kind===section;
+     entry.style.display=show?"":"none";
+     if(show)visible++;
+    });
+
+    const count=section==="diagnosis"?counts.diagnosis:
+     section==="repair"?counts.repair:
+     section==="service"?counts.service:entries.length;
+
+    heading.innerHTML="<div><strong>"+info[0]+"</strong><small>"+info[1]+"</small></div>"+
+     (section==="data"?"":"<span>"+count+" "+(count===1?"Eintrag":"Einträge")+"</span>");
+
+    empty.style.display=section!=="data"&&visible===0?"block":"none";
+    empty.textContent="Noch keine Einträge in diesem Bereich vorhanden.";
+   }
+
+   if(!tabs.dataset.vw181){
+    tabs.dataset.vw181="1";
+    tabs.addEventListener("click",()=>setTimeout(update,30));
+   }
+   update();
+  }
+
+  const originalOpen=w.openVehicle;
+  w.openVehicle=function(id){
+   originalOpen(id);
+   w.setTimeout(setup,220);
+   w.setTimeout(setup,500);
+  };
+
+  d.title="VOLT WORX v1.8.1";
+  const version=d.querySelector("header div:last-child");
+  if(version)version.textContent="WORKSHOP SYSTEM · v1.8.1";
+  setup();
+ }catch(err){retry();}
+}
+base.addEventListener("load",install);
+</script>
+</body>
+</html>
