@@ -349,13 +349,34 @@ base.addEventListener("load",function(){
    oldList.dataset.vw08="ready";
   }
  }
+ let attempts=0;
 
- if(inner.contentDocument&&inner.contentDocument.readyState==="complete"){
-  start();
- }else{
-  inner.addEventListener("load",start,{once:true});
+ function waitForV071(){
+  try{
+   const w=inner.contentWindow;
+   const ready=w&&w.document&&w.document.readyState==="complete"
+    &&typeof w.saveV071History==="function"
+    &&typeof w.openVehicle==="function"
+    &&w.eval("typeof db !== 'undefined'");
+
+   if(ready){
+    start();
+    return;
+   }
+  }catch(err){}
+
+  attempts++;
+
+  if(attempts<100){
+   setTimeout(waitForV071,100);
+  }else{
+   alert("VOLT WORX v0.8 konnte nicht gestartet werden. Bitte Seite neu laden.");
+  }
  }
+
+ waitForV071();
 });
 </script>
+
 </body>
 </html>
