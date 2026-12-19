@@ -1,0 +1,442 @@
+
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#101820">
+<title>VOLT WORX v0.3</title>
+<style>
+:root{--bg:#0b1117;--panel:#131e27;--panel2:#192631;--line:#263944;--cyan:#00d5d5;--text:#e9f1f5;--muted:#91a5b1;--red:#ff7777;--green:#57d69a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,sans-serif}
+header{height:68px;background:#101820;border-bottom:1px solid var(--line);display:flex;align-items:center;padding:0 16px;gap:15px;position:sticky;top:0;z-index:5}
+.menuBtn{background:none;border:0;color:var(--cyan);font-size:27px;cursor:pointer;padding:5px}
+.brand{font-size:21px;font-weight:800;letter-spacing:1.5px}
+.brand span{color:var(--cyan)}
+.version{margin-left:auto;color:var(--muted);font-size:11px}
+main{max-width:1100px;margin:auto;padding:22px 16px 60px}
+h1{font-size:25px;margin:0 0 7px}
+h2{font-size:19px;margin:0 0 15px}
+h3{font-size:15px;margin:0 0 8px}
+p{color:var(--muted);line-height:1.5}
+small,.muted{color:var(--muted)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:16px;margin:13px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:12px}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px}
+.stat strong{display:block;color:var(--cyan);font-size:25px;margin-top:8px}
+button,.btn{background:var(--cyan);color:#071417;border:0;border-radius:8px;padding:10px 14px;font-weight:700;cursor:pointer;font-size:13px}
+button.secondary,.btn.secondary{background:var(--panel2);color:var(--text);border:1px solid var(--line)}
+button.danger{background:#49272b;color:#ffaaaa}
+button:disabled{opacity:.4;cursor:not-allowed}
+input,select,textarea{width:100%;background:#0d171e;border:1px solid var(--line);border-radius:8px;padding:11px;color:var(--text);margin:5px 0 12px;font:inherit}
+textarea{min-height:85px;resize:vertical}
+label{font-size:12px;color:var(--muted)}
+.formgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:8px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.item{padding:13px 0;border-bottom:1px solid var(--line)}
+.item:last-child{border:0}
+.tag{display:inline-block;background:#17343b;color:var(--cyan);padding:4px 8px;border-radius:20px;font-size:11px;margin:3px 4px 3px 0}
+.tag.green{background:#17372c;color:var(--green)}
+.tag.red{background:#40272b;color:#ffaaaa}
+.hidden{display:none!important}
+.drawer{position:fixed;inset:0;z-index:10;pointer-events:none}
+.drawer.open{pointer-events:auto}
+.shade{position:absolute;inset:0;background:#0009;opacity:0;transition:.2s}
+.drawer.open .shade{opacity:1}
+.sidebar{position:absolute;top:0;bottom:0;left:0;width:min(310px,86vw);background:#101a22;border-right:1px solid var(--line);padding:18px;overflow:auto;transform:translateX(-105%);transition:.22s}
+.drawer.open .sidebar{transform:translateX(0)}
+.sidehead{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px}
+.navgroup{margin:18px 0}
+.navtitle{font-size:11px;color:var(--cyan);text-transform:uppercase;letter-spacing:1px;margin:12px 8px}
+.navitem{display:block;width:100%;text-align:left;background:none;color:var(--text);border:0;padding:11px 10px;border-radius:7px;font-weight:400}
+.navitem:hover,.navitem.active{background:#1b303a;color:var(--cyan)}
+.subnav{padding-left:12px}
+.actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:9px}
+hr{border:0;border-top:1px solid var(--line);margin:15px 0}
+.empty{padding:25px;text-align:center;color:var(--muted)}
+footer{text-align:center;color:var(--muted);font-size:11px;padding:25px}
+@media(min-width:850px){main{padding-top:30px}}
+</style>
+</head>
+<body>
+<header>
+<button class="menuBtn" onclick="toggleMenu()" aria-label="Menü öffnen">☰</button>
+<div class="brand">VOLT WOR<span>X</span></div>
+<div class="version">WORKSHOP SOFTWARE · v0.3</div>
+</header>
+
+<div class="drawer" id="drawer">
+<div class="shade" onclick="toggleMenu()"></div>
+<nav class="sidebar">
+<div class="sidehead"><div class="brand">VOLT WOR<span>X</span></div><button class="secondary" onclick="toggleMenu()">✕</button></div>
+<div class="navgroup">
+<div class="navtitle">Allgemein</div>
+<button class="navitem active" onclick="showPage('home',this)">⌂ Übersicht</button>
+</div>
+<div class="navgroup">
+<div class="navtitle">Fahrzeuge</div>
+<button class="navitem" onclick="showPage('manufacturers',this)">▦ Hersteller</button>
+<button class="navitem" onclick="showPage('models',this)">▣ Modellkatalog</button>
+<button class="navitem" onclick="showPage('report',this)">＋ Modell melden</button>
+<button class="navitem" onclick="showPage('review',this)">◷ Gemeldete Modelle</button>
+<button class="navitem" onclick="showPage('compare',this)">⇄ Modellvergleich</button>
+<button class="navitem" onclick="showPage('favorites',this)">☆ Favoriten</button>
+</div>
+<div class="navgroup">
+<div class="navtitle">Werkstatt</div>
+<button class="navitem" onclick="showPage('customers',this)">♙ Kunden</button>
+<button class="navitem" onclick="showPage('jobs',this)">▤ Reparaturaufträge</button>
+</div>
+<div class="navgroup">
+<div class="navtitle">Diagnose</div>
+<button class="navitem" onclick="showPage('faults',this)">⚠ Fehlercodes</button>
+<button class="navitem" onclick="showPage('tests',this)">⌁ Testergebnisse</button>
+</div>
+<div class="navgroup">
+<div class="navtitle">Daten</div>
+<button class="navitem" onclick="showPage('backup',this)">⇧ Daten sichern</button>
+</div>
+</nav>
+</div>
+
+<main>
+<section id="home" class="page">
+<h1>Willkommen bei VOLT WORX</h1>
+<p>Die zentrale Plattform für E-Scooter-Service, Modellverwaltung und Diagnose.</p>
+<div class="grid">
+<div class="stat">Hersteller<strong id="countBrands">0</strong></div>
+<div class="stat">Modelle<strong id="countModels">0</strong></div>
+<div class="stat">Gemeldete Modelle<strong id="countReports">0</strong></div>
+<div class="stat">Favoriten<strong id="countFavs">0</strong></div>
+</div>
+<div class="card">
+<h2>Schnellzugriff</h2>
+<div class="actions">
+<button onclick="showPage('models')">Modellkatalog öffnen</button>
+<button class="secondary" onclick="showPage('report')">Modell melden</button>
+<button class="secondary" onclick="showPage('jobs')">Auftrag anlegen</button>
+</div>
+</div>
+<div class="card">
+<h2>Letzte Aktivitäten</h2>
+<div id="activityList" class="muted">Noch keine Aktivitäten.</div>
+</div>
+<p class="muted">Hinweis: Ein Katalogeintrag bedeutet nicht automatisch, dass eine Diagnose technisch unterstützt oder getestet wurde.</p>
+</section>
+
+<section id="manufacturers" class="page hidden">
+<h1>Hersteller</h1>
+<p>Alle Marken im VOLT-WORX-Katalog.</p>
+<div class="card">
+<label>Hersteller hinzufügen</label>
+<div class="row"><input id="newBrand" placeholder="Herstellername" style="flex:1;margin:0"><button onclick="addBrand()">Hinzufügen</button></div>
+</div>
+<div class="card" id="brandList"></div>
+</section>
+
+<section id="models" class="page hidden">
+<h1>Modellkatalog</h1>
+<p>Markenübergreifende Datenbank mit Varianten und Prüfstatus.</p>
+<div class="card">
+<div class="formgrid">
+<div><label>Suche</label><input id="modelSearch" placeholder="Hersteller oder Modell..." oninput="renderModels()"></div>
+<div><label>Hersteller</label><select id="brandFilter" onchange="renderModels()"><option value="">Alle Hersteller</option></select></div>
+<div><label>Prüfstatus</label><select id="statusFilter" onchange="renderModels()"><option value="">Alle Status</option><option>Ungetestet</option><option>Technisch dokumentiert</option><option>Erkannt</option><option>Verbunden</option><option>Ausgelesen</option><option>Verifiziert</option></select></div>
+</div>
+<button onclick="showPage('addmodel')">＋ Modell hinzufügen</button>
+</div>
+<div id="modelList" class="card"></div>
+</section>
+
+<section id="addmodel" class="page hidden">
+<h1>Modell hinzufügen</h1>
+<p>Neuen Eintrag direkt in den lokalen Katalog aufnehmen.</p>
+<div class="card">
+<div class="formgrid">
+<div><label>Hersteller</label><input id="mBrand" placeholder="z. B. IO HAWK"></div>
+<div><label>Modell</label><input id="mName" placeholder="z. B. Elite X"></div>
+<div><label>Variante</label><input id="mVariant" placeholder="z. B. 2.0"></div>
+<div><label>Baujahr</label><input id="mYear" placeholder="z. B. 2025"></div>
+<div><label>Motor</label><input id="mMotor" placeholder="Leistung / Typ"></div>
+<div><label>Akku</label><input id="mBattery" placeholder="Spannung / Kapazität"></div>
+<div><label>Controller</label><input id="mController" placeholder="Typ / Hersteller"></div>
+<div><label>Bluetooth</label><input id="mBluetooth" placeholder="Modul / bekannt?"></div>
+</div>
+<label>Weitere technische Informationen</label>
+<textarea id="mNotes" placeholder="Besonderheiten, Firmware, Bauteile ..."></textarea>
+<label>Prüfstatus</label>
+<select id="mStatus"><option>Ungetestet</option><option>Technisch dokumentiert</option><option>Erkannt</option><option>Verbunden</option><option>Ausgelesen</option><option>Verifiziert</option></select>
+<div class="actions"><button onclick="saveModel()">Modell speichern</button><button class="secondary" onclick="showPage('models')">Abbrechen</button></div>
+</div>
+</section>
+
+<section id="report" class="page hidden">
+<h1>Modell melden</h1>
+<p>Ein unbekanntes Modell zur Prüfung und Aufnahme in den zentralen Katalog vorschlagen.</p>
+<div class="card">
+<div class="formgrid">
+<div><label>Hersteller</label><input id="rBrand" placeholder="z. B. RCB"></div>
+<div><label>Modell</label><input id="rName" placeholder="Modellbezeichnung"></div>
+<div><label>Variante</label><input id="rVariant" placeholder="Variante / Generation"></div>
+<div><label>Baujahr</label><input id="rYear" placeholder="Baujahr, falls bekannt"></div>
+</div>
+<label>Woher stammt die Information?</label>
+<select id="rSource"><option>Eigenes Fahrzeug / Werkstatt</option><option>Kundenfahrzeug</option><option>Herstellerunterlagen</option><option>Recherche</option><option>Sonstiges</option></select>
+<label>Technische Informationen und Hinweise</label>
+<textarea id="rNotes" placeholder="Motor, Akku, Controller, Display, Bluetooth, Besonderheiten ..."></textarea>
+<label>Kontakt- oder Quellenhinweis (optional)</label>
+<input id="rReference" placeholder="z. B. Typenschild, Dokumentation oder Fundstelle">
+<button onclick="submitReport()">Modell zur Prüfung melden</button>
+</div>
+</section>
+
+<section id="review" class="page hidden">
+<h1>Gemeldete Modelle</h1>
+<p>Vorschläge prüfen, bevor sie in den Modellkatalog übernommen werden.</p>
+<div id="reportList" class="card"></div>
+</section>
+
+<section id="compare" class="page hidden">
+<h1>Modellvergleich</h1>
+<p>Zwei Katalogeinträge gegenüberstellen.</p>
+<div class="card">
+<label>Modell 1</label><select id="compareA"></select>
+<label>Modell 2</label><select id="compareB"></select>
+<button onclick="compareModels()">Vergleichen</button>
+<div id="compareResult"></div>
+</div>
+</section>
+
+<section id="favorites" class="page hidden">
+<h1>Favoriten</h1>
+<div id="favoriteList" class="card"></div>
+</section>
+
+<section id="customers" class="page hidden">
+<h1>Kundenverwaltung</h1>
+<div class="card">
+<label>Kundenname</label><input id="cName" placeholder="Vor- und Nachname">
+<label>Telefon / E-Mail</label><input id="cContact" placeholder="Kontakt">
+<label>Notizen</label><textarea id="cNotes" placeholder="Optionale Hinweise"></textarea>
+<button onclick="addCustomer()">Kunden speichern</button>
+</div>
+<div id="customerList" class="card"></div>
+</section>
+
+<section id="jobs" class="page hidden">
+<h1>Reparaturaufträge</h1>
+<div class="card">
+<label>Kunde</label><select id="jobCustomer"></select>
+<label>Fahrzeug / Modell</label><input id="jobVehicle" placeholder="Hersteller und Modell">
+<label>Problem / Auftrag</label><textarea id="jobProblem" placeholder="Fehlerbeschreibung und Kundenauftrag"></textarea>
+<label>Status</label><select id="jobStatus"><option>Angenommen</option><option>In Arbeit</option><option>Wartet auf Ersatzteil</option><option>Fertig</option><option>Abgeholt</option></select>
+<button onclick="addJob()">Auftrag anlegen</button>
+</div>
+<div id="jobList" class="card"></div>
+</section>
+
+<section id="faults" class="page hidden">
+<h1>Fehlercode-Datenbank</h1>
+<p>Fehlercodes dokumentieren und später modellbezogen erweitern.</p>
+<div class="card">
+<label>Hersteller</label><input id="fBrand" placeholder="Hersteller">
+<label>Fehlercode</label><input id="fCode" placeholder="z. B. E10">
+<label>Beschreibung / mögliche Ursache</label><textarea id="fDescription"></textarea>
+<label>Lösung / Prüfschritte</label><textarea id="fSolution"></textarea>
+<button onclick="addFault()">Fehlercode speichern</button>
+</div>
+<div id="faultList" class="card"></div>
+</section>
+
+<section id="tests" class="page hidden">
+<h1>Testergebnisse</h1>
+<p>Diagnoseversuche und technische Erkenntnisse nachvollziehbar festhalten.</p>
+<div class="card">
+<label>Hersteller und Modell</label><input id="tModel" placeholder="z. B. Ninebot G3 Max">
+<label>Testart</label><select id="tType"><option>Bluetooth / GATT</option><option>Akku / BMS</option><option>Controller</option><option>Display</option><option>Sensoren</option><option>Sonstiger Test</option></select>
+<label>Ergebnis</label><select id="tResult"><option>Nicht erfolgreich</option><option>Teilweise erfolgreich</option><option>Erfolgreich</option><option>Noch offen</option></select>
+<label>Firmware / Version</label><input id="tFirmware" placeholder="Falls bekannt">
+<label>Beobachtungen</label><textarea id="tNotes"></textarea>
+<button onclick="addTest()">Testergebnis speichern</button>
+</div>
+<div id="testList" class="card"></div>
+</section>
+
+<section id="backup" class="page hidden">
+<h1>Daten sichern</h1>
+<p>Exportiere deine lokalen VOLT-WORX-Daten als JSON-Datei. Diese Sicherung kannst du später wieder importieren.</p>
+<div class="card">
+<button onclick="exportData()">⇩ Daten exportieren</button>
+<hr>
+<label>Sicherungsdatei importieren</label>
+<input type="file" id="importFile" accept=".json,application/json">
+<button class="secondary" onclick="importData()">Sicherung importieren</button>
+<p class="muted">Beim Import werden die vorhandenen lokalen Daten durch die Sicherung ersetzt.</p>
+</div>
+</section>
+</main>
+<footer>VOLT WORX · E-SCOOTER SERVICE & DIAGNOSE · v0.3</footer>
+
+<script>
+const KEY='voltworx_v03';
+const seedBrands=['Segway / Ninebot','Xiaomi','SOFLOW','KuKirin','NIU','VMAX','Egret','ePowerFun','Pure Electric','Navee','RCB','TRITTBRETT','IO HAWK'];
+const seedModels=[
+['Segway / Ninebot','G3 Max','','','850 W','', '', '','Ungetestet'],
+['Segway / Ninebot','G30D','','','', '', '', '','Ungetestet'],
+['Segway / Ninebot','G2','','','','','','','Ungetestet'],
+['Segway / Ninebot','G2D','','','','','','','Ungetestet'],
+['Segway / Ninebot','F2','','','','','','','Ungetestet'],
+['Segway / Ninebot','F2 Plus','','','','','','','Ungetestet'],
+['Segway / Ninebot','F2 Pro','','','','','','','Ungetestet'],
+['Segway / Ninebot','F3','','','','','','','Ungetestet'],
+['Xiaomi','Electric Scooter 4','','','','','','','Ungetestet'],
+['VMAX','Modell noch offen','','','','','','','Ungetestet'],
+['SOFLOW','SO ONE','','','','','','','Ungetestet'],
+['KuKirin','G2','','','','','','','Ungetestet'],
+['NIU','KQi3','','','','','','','Ungetestet'],
+['Egret','Pro','','','','','','','Ungetestet'],
+['ePowerFun','ePF-2','','','','','','','Ungetestet'],
+['Pure Electric','Air','','','','','','','Ungetestet'],
+['Navee','N65','','','','','','','Ungetestet'],
+['RCB','D5','','','','','','','Ungetestet'],
+['TRITTBRETT','Kalle','','','','','','','Ungetestet'],
+['TRITTBRETT','Emma','','','','','','','Ungetestet'],
+['IO HAWK','Legacy','','','','','','','Ungetestet'],
+['IO HAWK','Elite X','','','','','','','Ungetestet']
+];
+function fresh(){return {brands:seedBrands,models:seedModels.map((a,i)=>({id:i+1,brand:a[0],name:a[1],variant:a[2],year:a[3],motor:a[4],battery:a[5],controller:a[6],bluetooth:a[7],status:a[8],notes:'',favorite:false})),reports:[],customers:[],jobs:[],faults:[],tests:[],activity:[]}}
+let db;
+try{db=JSON.parse(localStorage.getItem(KEY))||fresh()}catch(e){db=fresh()}
+function save(){localStorage.setItem(KEY,JSON.stringify(db));refresh()}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function log(s){db.activity.unshift(new Date().toLocaleString('de-DE')+' · '+s);db.activity=db.activity.slice(0,12)}
+function toggleMenu(){document.getElementById('drawer').classList.toggle('open')}
+function showPage(id,btn){
+ document.querySelectorAll('.page').forEach(p=>p.classList.add('hidden'));
+ document.getElementById(id)?.classList.remove('hidden');
+ document.querySelectorAll('.navitem').forEach(n=>n.classList.remove('active'));
+ if(btn)btn.classList.add('active');
+ toggleMenuIfOpen();refresh();
+ window.scrollTo(0,0);
+}
+function toggleMenuIfOpen(){document.getElementById('drawer').classList.remove('open')}
+function addBrand(){
+ let v=document.getElementById('newBrand').value.trim();
+ if(!v)return alert('Bitte einen Herstellernamen eingeben.');
+ if(db.brands.some(x=>x.toLowerCase()===v.toLowerCase()))return alert('Hersteller ist bereits vorhanden.');
+ db.brands.push(v);db.brands.sort();document.getElementById('newBrand').value='';log('Hersteller hinzugefügt: '+v);save();
+}
+function renderBrands(){
+ document.getElementById('brandList').innerHTML=db.brands.slice().sort().map(b=>`<div class="item"><strong>${esc(b)}</strong> <span class="tag">${db.models.filter(m=>m.brand===b).length} Modelle</span></div>`).join('')||'<div class="empty">Noch keine Hersteller.</div>';
+}
+function renderModels(){
+ let q=(document.getElementById('modelSearch')?.value||'').toLowerCase();
+ let b=document.getElementById('brandFilter')?.value||'';
+ let s=document.getElementById('statusFilter')?.value||'';
+ let list=db.models.filter(m=>(!q||(m.brand+' '+m.name+' '+m.variant).toLowerCase().includes(q))&&(!b||m.brand===b)&&(!s||m.status===s));
+ document.getElementById('modelList').innerHTML=list.map(m=>`
+ <div class="item">
+ <div class="row"><strong>${esc(m.brand)} ${esc(m.name)}</strong>${m.favorite?'<span class="tag green">★ Favorit</span>':''}<span class="tag">${esc(m.status)}</span></div>
+ <div class="muted">${esc(m.variant||'Keine Variante angegeben')} ${m.year?'· '+esc(m.year):''}</div>
+ <div class="muted">Motor: ${esc(m.motor||'Unbekannt')} · Akku: ${esc(m.battery||'Unbekannt')}</div>
+ <div class="actions">
+ <button class="secondary" onclick="viewModel(${m.id})">Details</button>
+ <button class="secondary" onclick="favorite(${m.id})">${m.favorite?'★ Entfernen':'☆ Favorit'}</button>
+ <button class="secondary" onclick="editStatus(${m.id})">Prüfstatus</button>
+ <button class="danger" onclick="deleteModel(${m.id})">Löschen</button>
+ </div></div>`).join('')||'<div class="empty">Keine passenden Modelle gefunden.</div>';
+}
+function saveModel(){
+ let brand=document.getElementById('mBrand').value.trim(),name=document.getElementById('mName').value.trim();
+ if(!brand||!name)return alert('Hersteller und Modell sind Pflichtfelder.');
+ if(!db.brands.includes(brand))db.brands.push(brand);
+ db.models.push({id:Date.now(),brand,name,variant:mVariant.value.trim(),year:mYear.value.trim(),motor:mMotor.value.trim(),battery:mBattery.value.trim(),controller:mController.value.trim(),bluetooth:mBluetooth.value.trim(),notes:mNotes.value.trim(),status:mStatus.value,favorite:false});
+ log('Modell hinzugefügt: '+brand+' '+name);save();showPage('models');
+}
+function viewModel(id){
+ let m=db.models.find(x=>x.id===id);if(!m)return;
+ alert(`${m.brand} ${m.name}\nVariante: ${m.variant||'Unbekannt'}\nBaujahr: ${m.year||'Unbekannt'}\nMotor: ${m.motor||'Unbekannt'}\nAkku: ${m.battery||'Unbekannt'}\nController: ${m.controller||'Unbekannt'}\nBluetooth: ${m.bluetooth||'Unbekannt'}\nStatus: ${m.status}\nNotizen: ${m.notes||'Keine'}`);
+}
+function favorite(id){let m=db.models.find(x=>x.id===id);m.favorite=!m.favorite;save()}
+function deleteModel(id){if(confirm('Modell wirklich löschen?')){db.models=db.models.filter(x=>x.id!==id);log('Modell gelöscht');save()}}
+function editStatus(id){
+ let m=db.models.find(x=>x.id===id),opts=['Ungetestet','Technisch dokumentiert','Erkannt','Verbunden','Ausgelesen','Verifiziert'];
+ let n=prompt('Neuen Prüfstatus eingeben:\n'+opts.join(' / '),m.status);
+ if(n&&opts.includes(n)){m.status=n;log('Prüfstatus geändert: '+m.brand+' '+m.name);save()}
+}
+function submitReport(){
+ let brand=rBrand.value.trim(),name=rName.value.trim();
+ if(!brand||!name)return alert('Hersteller und Modell sind Pflichtfelder.');
+ db.reports.unshift({id:Date.now(),brand,name,variant:rVariant.value.trim(),year:rYear.value.trim(),source:rSource.value,notes:rNotes.value.trim(),reference:rReference.value.trim(),date:new Date().toLocaleDateString('de-DE')});
+ log('Modell gemeldet: '+brand+' '+name);save();
+ ['rBrand','rName','rVariant','rYear','rNotes','rReference'].forEach(id=>document.getElementById(id).value='');
+ showPage('review');
+}
+function renderReports(){
+ document.getElementById('reportList').innerHTML=db.reports.map(r=>`<div class="item"><strong>${esc(r.brand)} ${esc(r.name)}</strong><div class="muted">${esc(r.variant)} ${esc(r.year)} · ${esc(r.date)} · ${esc(r.source)}</div><p>${esc(r.notes||'Keine weiteren Angaben')}</p><small>${esc(r.reference)}</small><div class="actions"><button onclick="approveReport(${r.id})">In Katalog übernehmen</button><button class="danger" onclick="removeReport(${r.id})">Ablehnen</button></div></div>`).join('')||'<div class="empty">Noch keine Modellmeldungen vorhanden.</div>';
+}
+function approveReport(id){
+ let r=db.reports.find(x=>x.id===id);if(!r)return;
+ if(!db.brands.includes(r.brand))db.brands.push(r.brand);
+ db.models.push({id:Date.now(),brand:r.brand,name:r.name,variant:r.variant,year:r.year,motor:'',battery:'',controller:'',bluetooth:'',notes:r.notes+' Quelle: '+r.source+' '+r.reference,status:'Ungetestet',favorite:false});
+ db.reports=db.reports.filter(x=>x.id!==id);log('Modell in Katalog übernommen: '+r.brand+' '+r.name);save();
+}
+function removeReport(id){if(confirm('Meldung wirklich ablehnen?')){db.reports=db.reports.filter(x=>x.id!==id);save()}}
+function renderCompare(){
+ let opts=db.models.map(m=>`<option value="${m.id}">${esc(m.brand+' '+m.name+' '+m.variant)}</option>`).join('');
+ compareA.innerHTML=opts;compareB.innerHTML=opts;
+}
+function compareModels(){
+ let a=db.models.find(m=>m.id==compareA.value),b=db.models.find(m=>m.id==compareB.value);
+ if(!a||!b)return;
+ let fields=['brand','name','variant','year','motor','battery','controller','bluetooth','status'];
+ compareResult.innerHTML='<hr><div class="grid"><div><h3>'+esc(a.brand+' '+a.name)+'</h3>'+fields.map(k=>`<p><small>${k.toUpperCase()}</small><br>${esc(a[k]||'Unbekannt')}</p>`).join('')+'</div><div><h3>'+esc(b.brand+' '+b.name)+'</h3>'+fields.map(k=>`<p><small>${k.toUpperCase()}</small><br>${esc(b[k]||'Unbekannt')}</p>`).join('')+'</div></div>';
+}
+function renderFavorites(){
+ let a=db.models.filter(m=>m.favorite);
+ favoriteList.innerHTML=a.map(m=>`<div class="item"><strong>${esc(m.brand)} ${esc(m.name)}</strong><span class="tag">${esc(m.status)}</span><button class="secondary" onclick="favorite(${m.id})">Entfernen</button></div>`).join('')||'<div class="empty">Noch keine Favoriten markiert.</div>';
+}
+function addCustomer(){
+ if(!cName.value.trim())return alert('Bitte Kundennamen eingeben.');
+ db.customers.push({id:Date.now(),name:cName.value.trim(),contact:cContact.value.trim(),notes:cNotes.value.trim()});log('Kunde angelegt: '+cName.value.trim());cName.value=cContact.value=cNotes.value='';save();
+}
+function renderCustomers(){
+ customerList.innerHTML=db.customers.map(c=>`<div class="item"><strong>${esc(c.name)}</strong><div class="muted">${esc(c.contact)}</div><p>${esc(c.notes)}</p></div>`).join('')||'<div class="empty">Noch keine Kunden angelegt.</div>';
+ jobCustomer.innerHTML='<option value="">Kein Kunde zugeordnet</option>'+db.customers.map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join('');
+}
+function addJob(){
+ if(!jobVehicle.value.trim()||!jobProblem.value.trim())return alert('Fahrzeug und Auftrag sind Pflichtfelder.');
+ db.jobs.unshift({id:Date.now(),customer:jobCustomer.value,vehicle:jobVehicle.value.trim(),problem:jobProblem.value.trim(),status:jobStatus.value,date:new Date().toLocaleDateString('de-DE')});log('Reparaturauftrag angelegt: '+jobVehicle.value.trim());jobVehicle.value=jobProblem.value='';save();
+}
+function renderJobs(){
+ jobList.innerHTML=db.jobs.map(j=>{let c=db.customers.find(x=>x.id==j.customer);return `<div class="item"><strong>${esc(j.vehicle)}</strong><span class="tag">${esc(j.status)}</span><div class="muted">${esc(j.date)} · ${esc(c?.name||'Kein Kunde zugeordnet')}</div><p>${esc(j.problem)}</p><button class="secondary" onclick="changeJob(${j.id})">Status ändern</button></div>`}).join('')||'<div class="empty">Noch keine Reparaturaufträge.</div>';
+}
+function changeJob(id){let j=db.jobs.find(x=>x.id===id),opts=['Angenommen','In Arbeit','Wartet auf Ersatzteil','Fertig','Abgeholt'];let s=prompt('Neuen Status eingeben:\n'+opts.join(' / '),j.status);if(s&&opts.includes(s)){j.status=s;save()}}
+function addFault(){
+ if(!fBrand.value.trim()||!fCode.value.trim())return alert('Hersteller und Fehlercode sind Pflichtfelder.');
+ db.faults.unshift({brand:fBrand.value.trim(),code:fCode.value.trim(),description:fDescription.value.trim(),solution:fSolution.value.trim()});log('Fehlercode erfasst: '+fCode.value.trim());fBrand.value=fCode.value=fDescription.value=fSolution.value='';save();
+}
+function renderFaults(){faultList.innerHTML=db.faults.map(f=>`<div class="item"><strong>${esc(f.brand)} · ${esc(f.code)}</strong><p>${esc(f.description)}</p><small>Prüfung / Lösung: ${esc(f.solution)}</small></div>`).join('')||'<div class="empty">Noch keine Fehlercodes hinterlegt.</div>'}
+function addTest(){
+ if(!tModel.value.trim())return alert('Bitte ein Modell angeben.');
+ db.tests.unshift({model:tModel.value.trim(),type:tType.value,result:tResult.value,firmware:tFirmware.value.trim(),notes:tNotes.value.trim(),date:new Date().toLocaleString('de-DE')});log('Testergebnis gespeichert: '+tModel.value.trim());tModel.value=tFirmware.value=tNotes.value='';save();
+}
+function renderTests(){testList.innerHTML=db.tests.map(t=>`<div class="item"><strong>${esc(t.model)}</strong><span class="tag">${esc(t.result)}</span><div class="muted">${esc(t.date)} · ${esc(t.type)} · ${esc(t.firmware)}</div><p>${esc(t.notes)}</p></div>`).join('')||'<div class="empty">Noch keine Testergebnisse gespeichert.</div>'}
+function exportData(){
+ let blob=new Blob([JSON.stringify(db,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='voltworx-backup.json';a.click();URL.revokeObjectURL(url);
+}
+function importData(){
+ let f=importFile.files[0];if(!f)return alert('Bitte eine JSON-Sicherungsdatei auswählen.');
+ let reader=new FileReader();reader.onload=()=>{try{let x=JSON.parse(reader.result);if(!x.models||!x.brands)throw Error();if(confirm('Vorhandene lokale Daten wirklich ersetzen?')){db=x;save();alert('Sicherung importiert.')}}catch(e){alert('Die Datei ist keine gültige VOLT-WORX-Sicherung.')}};reader.readAsText(f);
+}
+function refresh(){
+ countBrands.textContent=db.brands.length;countModels.textContent=db.models.length;countReports.textContent=db.reports.length;countFavs.textContent=db.models.filter(m=>m.favorite).length;
+ activityList.innerHTML=db.activity.length?db.activity.slice(0,8).map(x=>'<div class="item">'+esc(x)+'</div>').join(''):'Noch keine Aktivitäten.';
+ renderBrands();renderModels();renderReports();renderCompare();renderFavorites();renderCustomers();renderJobs();renderFaults();renderTests();
+ let current=document.querySelector('.page:not(.hidden)');if(current?.id==='models')renderModels();
+}
+refresh();
+</script>
+</body>
+</html>
