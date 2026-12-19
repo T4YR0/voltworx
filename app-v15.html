@@ -1,0 +1,399 @@
+
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>VOLT WORX v1.5</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;background:#0b0f13}
+iframe{display:block;width:100%;height:100%;border:0}
+</style>
+</head>
+<body>
+
+<iframe id="base" src="app-v14.html"></iframe>
+
+<script>
+const base=document.getElementById("base");
+let attempts=0,installed=false;
+
+function retry(){
+ attempts++;
+ if(attempts<200)setTimeout(install,150);
+ else alert("VOLT WORX v1.5 konnte nicht gestartet werden. Bitte Seite neu laden.");
+}
+
+function install(){
+ try{
+  const v14=base.contentWindow;
+  const f13=v14.document.getElementById("base");
+  if(!f13)return retry();
+
+  const v13=f13.contentWindow;
+  const f12=v13.document.getElementById("base");
+  if(!f12)return retry();
+
+  const v12=f12.contentWindow;
+  const f11=v12.document.getElementById("base");
+  if(!f11)return retry();
+
+  const v11=f11.contentWindow;
+  const f10=v11.document.getElementById("base");
+  if(!f10)return retry();
+
+  const v10=f10.contentWindow;
+  const f09=v10.document.getElementById("base");
+  if(!f09)return retry();
+
+  const v09=f09.contentWindow;
+  const f08=v09.document.getElementById("base");
+  if(!f08)return retry();
+
+  const v08=f08.contentWindow;
+  const f071=v08.document.getElementById("base");
+  if(!f071)return retry();
+
+  const v071=f071.contentWindow;
+  const app=v071.document.getElementById("app");
+  if(!app)return retry();
+
+  const w=app.contentWindow;
+  const d=w.document;
+
+  if(typeof w.renderCustomers!=="function")return retry();
+  if(typeof w.renderVehicles!=="function")return retry();
+  if(installed)return;
+  installed=true;
+
+  /* Diagnose: Service- und Reparaturfelder erhalten */
+  w.vw08ExtraFields=function(type){
+
+   if(type==="diagnosis"){
+    return `
+     <input type="hidden" id="vw08code" value="">
+
+     <div class="vw14Intro">
+      <b>Kurze Fahrzeugprüfung</b>
+      <p>Tippe pro Bereich einfach das passende Ergebnis an.</p>
+      <button type="button" class="vw14All"
+       onclick="vw14SetAll('Bestanden')">
+       ✓ Alles in Ordnung
+      </button>
+     </div>
+
+     ${[
+      ["akku","Akku / BMS"],
+      ["motor","Motor"],
+      ["controller","Controller"],
+      ["elektrik","Elektrik"],
+      ["bremsen","Bremsen"]
+     ].map(c=>`
+      <div class="vw14Check">
+       <b>${c[1]}</b>
+       <input type="hidden" id="vw09_${c[0]}" value="Offen">
+       <div class="vw14Buttons" id="vw14_${c[0]}">
+        <button type="button"
+         onclick="vw14Set('${c[0]}','Offen')">Offen</button>
+        <button type="button"
+         onclick="vw14Set('${c[0]}','Bestanden')">Bestanden</button>
+        <button type="button"
+         onclick="vw14Set('${c[0]}','Fehler festgestellt')">Fehler</button>
+       </div>
+      </div>
+     `).join("")}
+    `;
+   }
+
+   if(type==="service"){
+    return `
+     <label>Serviceart</label>
+     <select id="vw08service">
+      <option>Inspektion</option>
+      <option>Reifenwechsel</option>
+      <option>Bremsenservice</option>
+      <option>Akku / Elektrik</option>
+      <option>Wartung</option>
+      <option>Sonstiges</option>
+     </select>`;
+   }
+
+   return `
+    <label>Auftragsstatus</label>
+    <select id="vw08status">
+     <option>Neu</option>
+     <option>In Bearbeitung</option>
+     <option>Wartet auf Ersatzteil</option>
+     <option>Abgeschlossen</option>
+    </select>`;
+  };
+
+  w.vw14Set=function(key,value){
+   const field=d.getElementById("vw09_"+key);
+   const group=d.getElementById("vw14_"+key);
+   if(!field||!group)return;
+
+   field.value=value;
+
+   [...group.querySelectorAll("button")].forEach(btn=>{
+    btn.classList.toggle(
+     "active",
+     btn.textContent.trim()===(value==="Fehler festgestellt"?"Fehler":value)
+    );
+   });
+  };
+
+  w.vw14SetAll=function(value){
+   ["akku","motor","controller","elektrik","bremsen"]
+    .forEach(key=>w.vw14Set(key,value));
+  };
+
+  /* Gestaltung */
+  const style=d.createElement("style");
+  style.textContent=`
+   .vw15Search{
+    width:100%;
+    margin:10px 0 14px;
+    padding:14px;
+    border:1px solid #35434e;
+    border-radius:9px;
+    background:#111920;
+    color:#fff;
+    font-size:15px;
+   }
+
+   .vw15Form details{
+    border:1px solid #293640;
+    border-radius:12px;
+    background:#111920;
+    margin:18px 0;
+    overflow:hidden;
+   }
+
+   .vw15Form summary{
+    padding:16px;
+    color:#00d5d5;
+    font-weight:700;
+    cursor:pointer;
+    list-style:none;
+   }
+
+   .vw15Form summary::-webkit-details-marker{
+    display:none;
+   }
+
+   .vw15Form summary:after{
+    content:"＋";
+    float:right;
+    color:#00d5d5;
+   }
+
+   .vw15Form details[open] summary:after{
+    content:"−";
+   }
+
+   .vw15Form .card{
+    margin:0;
+    border:0;
+    border-radius:0;
+   }
+
+   .vw15Title{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:8px;
+    margin:16px 0 8px;
+   }
+
+   .vw15Count{
+    color:#9eabb5;
+    font-size:12px;
+   }
+
+   .vw14Intro{
+    background:#12242a;
+    border:1px solid #28515a;
+    border-radius:12px;
+    padding:14px;
+    margin:12px 0;
+   }
+
+   .vw14Intro b{color:#00d5d5}
+
+   .vw14Intro p{
+    color:#aab8c0;
+    font-size:13px;
+    margin:6px 0 12px;
+   }
+
+   .vw14All{
+    width:100%;
+    padding:14px;
+    border:0;
+    border-radius:9px;
+    background:#00aeb5;
+    color:#071115;
+    font-weight:bold;
+    font-size:15px;
+   }
+
+   .vw14Check{
+    background:#111920;
+    border:1px solid #293640;
+    border-radius:10px;
+    padding:13px;
+    margin:9px 0;
+   }
+
+   .vw14Check>b{
+    display:block;
+    font-size:14px;
+    margin-bottom:11px;
+   }
+
+   .vw14Buttons{
+    display:grid;
+    grid-template-columns:1fr 1fr 1fr;
+    gap:6px;
+   }
+
+   .vw14Buttons button{
+    min-height:43px;
+    padding:7px 3px;
+    border:1px solid #35434e;
+    border-radius:8px;
+    background:#1b252e;
+    color:#c6d0d7;
+    font-size:12px;
+    font-weight:600;
+   }
+
+   .vw14Buttons button.active{
+    background:#087e83;
+    border-color:#00d5d5;
+    color:#fff;
+   }
+  `;
+  d.head.appendChild(style);
+
+  /* Kunden- und Fahrzeugansicht umbauen */
+  function setupLayout(){
+
+   const customers=d.getElementById("customers");
+   const vehicles=d.getElementById("vehicles");
+
+   if(!customers||!vehicles)return false;
+
+   const customerCard=customers.querySelector(":scope > .card");
+   const customerList=d.getElementById("customerList");
+
+   if(customerCard&&customerList&&
+      !d.getElementById("vw15CustomerForm")){
+
+    const search=d.createElement("input");
+    search.id="vw15CustomerSearch";
+    search.className="vw15Search";
+    search.placeholder="Kunden suchen: Name, Telefon oder E-Mail …";
+    search.addEventListener("input",filterCustomers);
+
+    const wrap=d.createElement("div");
+    wrap.className="vw15Form";
+    wrap.id="vw15CustomerForm";
+
+    const details=d.createElement("details");
+    details.innerHTML=
+     "<summary>＋ Neuen Kunden anlegen</summary>";
+
+    customerList.parentNode.insertBefore(search,customerList);
+    customerList.parentNode.insertBefore(wrap,customerList);
+    wrap.appendChild(details);
+    details.appendChild(customerCard);
+   }
+
+   const vehicleCard=vehicles.querySelector(":scope > .card");
+   const vehicleList=d.getElementById("vehicleList");
+   const toolbar=vehicles.querySelector(".toolbar");
+
+   if(vehicleCard&&vehicleList&&toolbar&&
+      !d.getElementById("vw15VehicleForm")){
+
+    const search=d.createElement("input");
+    search.id="vw15VehicleSearch";
+    search.className="vw15Search";
+    search.placeholder="Fahrzeug, Kunde oder Seriennummer suchen …";
+
+    search.value=d.getElementById("vehicleSearch")?.value||"";
+
+    search.addEventListener("input",()=>{
+     const original=d.getElementById("vehicleSearch");
+     if(original){
+      original.value=search.value;
+      w.renderVehicles();
+     }
+    });
+
+    const wrap=d.createElement("div");
+    wrap.className="vw15Form";
+    wrap.id="vw15VehicleForm";
+
+    const details=d.createElement("details");
+    details.innerHTML=
+     "<summary>＋ Neues Fahrzeug aufnehmen</summary>";
+
+    vehicles.insertBefore(search,vehicleList);
+    vehicles.insertBefore(wrap,vehicleList);
+    wrap.appendChild(details);
+    details.appendChild(vehicleCard);
+
+    toolbar.style.display="none";
+   }
+
+   return true;
+  }
+
+  function filterCustomers(){
+   const q=(
+    d.getElementById("vw15CustomerSearch")?.value||""
+   ).toLowerCase().trim();
+
+   const list=d.getElementById("customerList");
+   if(!list)return;
+
+   [...list.children].forEach(card=>{
+    card.style.display=
+     card.textContent.toLowerCase().includes(q)?"":"none";
+   });
+  }
+
+  const oldCustomers=w.renderCustomers;
+  w.renderCustomers=function(){
+   oldCustomers();
+   setupLayout();
+   filterCustomers();
+  };
+
+  const oldVehicles=w.renderVehicles;
+  w.renderVehicles=function(){
+   oldVehicles();
+   setupLayout();
+  };
+
+  setupLayout();
+  filterCustomers();
+
+  const version=d.querySelector("header div:last-child");
+  if(version)version.textContent="WORKSHOP SYSTEM · v1.5";
+
+  d.title="VOLT WORX v1.5";
+
+ }catch(err){
+  retry();
+ }
+}
+
+base.addEventListener("load",install);
+</script>
+</body>
+</html>
