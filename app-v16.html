@@ -1,0 +1,211 @@
+
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>VOLT WORX v1.6</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;background:#0b0f13}
+iframe{display:block;width:100%;height:100%;border:0}
+</style>
+</head>
+<body>
+<iframe id="base" src="app-v15.html"></iframe>
+<script>
+const base=document.getElementById("base");
+let attempts=0,installed=false;
+
+function retry(){
+ attempts++;
+ if(attempts<200)setTimeout(install,150);
+ else alert("VOLT WORX v1.6 konnte nicht gestartet werden. Bitte Seite neu laden.");
+}
+
+function install(){
+ try{
+  const v15=base.contentWindow;
+  const f14=v15.document.getElementById("base");
+  if(!f14)return retry();
+  const v14=f14.contentWindow;
+  const f13=v14.document.getElementById("base");
+  if(!f13)return retry();
+  const v13=f13.contentWindow;
+  const f12=v13.document.getElementById("base");
+  if(!f12)return retry();
+  const v12=f12.contentWindow;
+  const f11=v12.document.getElementById("base");
+  if(!f11)return retry();
+  const v11=f11.contentWindow;
+  const f10=v11.document.getElementById("base");
+  if(!f10)return retry();
+  const v10=f10.contentWindow;
+  const f09=v10.document.getElementById("base");
+  if(!f09)return retry();
+  const v09=f09.contentWindow;
+  const f08=v09.document.getElementById("base");
+  if(!f08)return retry();
+  const v08=f08.contentWindow;
+  const f071=v08.document.getElementById("base");
+  if(!f071)return retry();
+  const v071=f071.contentWindow;
+  const app=v071.document.getElementById("app");
+  if(!app)return retry();
+
+  const w=app.contentWindow;
+  const d=w.document;
+
+  if(typeof w.openVehicle!=="function")return retry();
+  if(installed)return;
+  installed=true;
+
+  const style=d.createElement("style");
+  style.textContent=`
+   .vw16Tabs{
+    display:grid;
+    grid-template-columns:repeat(4,minmax(0,1fr));
+    gap:6px;
+    margin:14px 0;
+   }
+   .vw16Tab{
+    min-height:43px;
+    padding:8px 3px;
+    border:1px solid #35434e;
+    border-radius:9px;
+    background:#141d25;
+    color:#aebdc6;
+    font-size:12px;
+    font-weight:700;
+   }
+   .vw16Tab.active{
+    background:#087e83;
+    border-color:#00d5d5;
+    color:#fff;
+   }
+   .vw16Summary{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:8px;
+    margin:18px 0 8px;
+   }
+   .vw16Summary b{font-size:15px}
+   .vw16Summary small{color:#91a2ad}
+   .vw16Empty{
+    padding:18px 10px;
+    color:#91a2ad;
+    text-align:center;
+    border:1px dashed #35434e;
+    border-radius:10px;
+    margin:10px 0;
+   }
+   @media(max-width:380px){
+    .vw16Tab{font-size:11px}
+   }
+  `;
+  d.head.appendChild(style);
+
+  function setupHistory(){
+   const list=d.getElementById("vehicleList");
+   if(!list)return;
+
+   const historyHead=list.querySelector(".vwHistoryHead");
+   if(!historyHead)return;
+
+   const historyCard=historyHead.closest(".card");
+   if(!historyCard)return;
+
+   if(historyCard.querySelector(".vw16Tabs"))return;
+
+   const entries=[...historyCard.querySelectorAll(".vwEntry")];
+
+   const counts={
+    all:entries.length,
+    diagnosis:0,
+    repair:0,
+    service:0
+   };
+
+   entries.forEach(entry=>{
+    const icon=entry.querySelector(".vwEntryIcon")?.textContent.trim();
+    let kind="service";
+    if(icon==="⚡")kind="diagnosis";
+    else if(icon==="🧰")kind="repair";
+    entry.dataset.vw16Kind=kind;
+    counts[kind]++;
+   });
+
+   const tabs=d.createElement("div");
+   tabs.className="vw16Tabs";
+
+   const options=[
+    ["all","Alles",counts.all],
+    ["diagnosis","Diagnose",counts.diagnosis],
+    ["repair","Reparaturen",counts.repair],
+    ["service","Service",counts.service]
+   ];
+
+   const empty=d.createElement("div");
+   empty.className="vw16Empty";
+   empty.textContent="Für diesen Bereich gibt es noch keine Einträge.";
+   empty.style.display="none";
+
+   function filter(kind){
+    let visible=0;
+
+    entries.forEach(entry=>{
+     const show=kind==="all"||entry.dataset.vw16Kind===kind;
+     entry.style.display=show?"":"none";
+     if(show)visible++;
+    });
+
+    [...tabs.querySelectorAll("button")].forEach(button=>{
+     button.classList.toggle(
+      "active",
+      button.dataset.kind===kind
+     );
+    });
+
+    empty.style.display=visible?"none":"block";
+   }
+
+   options.forEach(([kind,label,count])=>{
+    const button=d.createElement("button");
+    button.type="button";
+    button.className="vw16Tab";
+    button.dataset.kind=kind;
+    button.textContent=label+" ("+count+")";
+    button.addEventListener("click",()=>filter(kind));
+    tabs.appendChild(button);
+   });
+
+   historyHead.insertAdjacentElement("afterend",tabs);
+   historyCard.appendChild(empty);
+   filter("all");
+  }
+
+  const originalOpen=w.openVehicle;
+  w.openVehicle=function(id){
+   originalOpen(id);
+   w.setTimeout(setupHistory,100);
+  };
+
+  const version=d.querySelector("header div:last-child");
+  if(version)version.textContent="WORKSHOP SYSTEM · v1.6";
+  d.title="VOLT WORX v1.6";
+
+  const current=d.getElementById("vehicleList");
+  if(current&&current.querySelector(".vwHistoryHead")){
+   setupHistory();
+  }
+
+ }catch(err){
+  retry();
+ }
+}
+
+base.addEventListener("load",install);
+</script>
+</body>
+</html>
