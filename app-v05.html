@@ -3,509 +3,329 @@
 <html lang="de">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#101820">
-<title>VOLT WORX v0.4</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VOLT WORX v0.5</title>
 <style>
-:root{--bg:#0d141b;--panel:#17222c;--panel2:#202f3b;--line:#30424f;--txt:#eaf2f7;--muted:#91a5b2;--cyan:#00d5d9;--green:#43d49a;--orange:#ffc46b;--red:#ff7180}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--txt);font:15px system-ui,-apple-system,Segoe UI,sans-serif}
-button,input,select,textarea{font:inherit}button{cursor:pointer}
-header{height:62px;background:#111b24;border-bottom:1px solid var(--line);display:flex;align-items:center;padding:0 15px;gap:14px;position:sticky;top:0;z-index:10}
-#menuBtn{background:none;border:0;color:var(--cyan);font-size:25px}.brand{font-weight:900;letter-spacing:1.5px;font-size:19px}.brand span{color:var(--cyan)}.version{margin-left:auto;color:var(--muted);font-size:10px}
-nav{display:none;position:fixed;z-index:20;top:62px;bottom:0;left:0;width:275px;max-width:85vw;background:#111b24;border-right:1px solid var(--line);padding:15px;overflow:auto;box-shadow:12px 0 30px #0008}
-nav.open{display:block}.navlabel{font-size:10px;color:#718795;letter-spacing:1.5px;font-weight:800;margin:18px 8px 6px}
-.navbtn{width:100%;border:0;background:none;color:#cbd8e0;text-align:left;padding:11px;border-radius:8px;margin:2px 0}.navbtn.active,.navbtn:hover{background:#203540;color:var(--cyan)}
-main{max-width:1150px;margin:auto;padding:20px 15px 65px}.page{display:none}.page.active{display:block}
-h1{font-size:25px;margin:4px 0}h2{font-size:17px;margin:0 0 12px}h3{font-size:14px;margin:0 0 6px}.sub{color:var(--muted);font-size:13px;margin:4px 0 19px}
-.hero{position:relative;overflow:hidden;padding:25px;border:1px solid #28525b;border-radius:16px;background:linear-gradient(115deg,#182b35,#14212a 65%,#102d32);margin-bottom:16px}
-.hero:before{content:"";position:absolute;width:250px;height:250px;right:-80px;top:-150px;background:var(--cyan);border-radius:50%;filter:blur(75px);opacity:.1;animation:glow 6s ease-in-out infinite alternate}
-.hero:after{content:"";position:absolute;top:0;left:-30%;width:160%;height:1px;background:linear-gradient(90deg,transparent,var(--cyan),transparent);opacity:.4;animation:scan 8s linear infinite}
-@keyframes glow{to{opacity:.2;transform:scale(1.2)}}@keyframes scan{to{transform:translateY(210px)}}
-@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important}}
-.hero small{color:var(--cyan);font-weight:800;letter-spacing:2px}.hero h1{font-size:29px;margin:8px 0}.hero p{color:#b7c8d1;margin:4px 0}
-.dot{display:inline-block;width:8px;height:8px;background:var(--green);border-radius:50%;margin-right:8px;animation:pulse 2.8s infinite}
-@keyframes pulse{70%{box-shadow:0 0 0 8px #43d49a00}0%{box-shadow:0 0 0 0 #43d49a88}}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:11px;margin:14px 0}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:12px}
-.stat strong{display:block;font-size:27px;color:var(--cyan)}.stat span{font-size:12px;color:var(--muted)}
-.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.between{justify-content:space-between}
-input,select,textarea{background:#0e171f;color:var(--txt);border:1px solid #344957;border-radius:8px;padding:10px;width:100%;min-width:0}
-input:focus,select:focus,textarea:focus{outline:1px solid var(--cyan);border-color:var(--cyan)}
-.field{flex:1;min-width:145px}.field label{display:block;color:var(--muted);font-size:11px;margin-bottom:5px}
-.formgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:10px}
-.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.toolbar input{flex:2;min-width:180px}.toolbar select{flex:1;min-width:135px}
-button.primary{background:var(--cyan);color:#062126;border:0;border-radius:8px;padding:10px 14px;font-weight:800}
-button.secondary{background:#263844;color:var(--txt);border:1px solid #405461;border-radius:8px;padding:9px 12px}
-button.danger{background:#48262e;color:#ff9eaa;border:1px solid #75434b;border-radius:8px;padding:8px 10px}
-button.small{font-size:11px;padding:7px 9px}
-.pill{display:inline-block;border:1px solid #3b5360;border-radius:30px;padding:3px 8px;font-size:10px;color:#c2d2db}
-.pill.good{color:var(--green);border-color:#286b54}.pill.warn{color:var(--orange);border-color:#765b34}.pill.cyan{color:var(--cyan);border-color:#24666b}
-.muted{color:var(--muted)}.tiny{font-size:11px}.notice{background:#2b281f;border-left:3px solid var(--orange);padding:10px;border-radius:5px;color:#decda9;font-size:12px;margin:12px 0}
-.model{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}.model p{font-size:12px;color:var(--muted);margin:5px 0}
-.model-actions{display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end}
-.tablewrap{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:12px}th,td{text-align:left;padding:9px;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--muted);font-size:10px;text-transform:uppercase}
-.empty{text-align:center;color:var(--muted);padding:22px}.sectiontitle{color:var(--cyan);font-size:11px;font-weight:800;letter-spacing:1.4px;margin:19px 0 9px}
-footer{text-align:center;color:#637581;font-size:10px;padding:22px}
+:root{--bg:#0b0f13;--panel:#141b22;--panel2:#1b252e;--line:#293640;--cyan:#00d5d5;--text:#eaf2f5;--muted:#91a2ad;--red:#ff6677;--green:#51d69a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:15px Arial,sans-serif}
+header{height:68px;display:flex;align-items:center;gap:15px;padding:0 18px;border-bottom:1px solid var(--line);background:#10171d;position:sticky;top:0;z-index:5}
+.logo{font-size:21px;font-weight:900;letter-spacing:1.5px}.logo span{color:var(--cyan)}
+.menuBtn{background:none;border:0;color:white;font-size:25px;cursor:pointer}
+main{max-width:1200px;margin:auto;padding:20px}
+nav{display:none;background:#111a21;border-bottom:1px solid var(--line);padding:10px;gap:8px;flex-wrap:wrap}
+nav.open{display:flex}
+button,.btn{background:var(--panel2);color:var(--text);border:1px solid var(--line);padding:10px 13px;border-radius:9px;cursor:pointer}
+button:hover,.btn:hover{border-color:var(--cyan)}
+button.primary{background:#063b40;border-color:var(--cyan);color:#bfffff}
+button.danger{border-color:#713b43;color:#ff9da8}
+input,select,textarea{width:100%;padding:11px;background:#0d141a;color:var(--text);border:1px solid var(--line);border-radius:8px;margin:5px 0 12px}
+textarea{min-height:75px}
+label{font-size:12px;color:var(--muted)}
+h1{font-size:25px;margin:10px 0}h2{font-size:19px;margin:0 0 14px}
+p,.muted{color:var(--muted);line-height:1.5}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:13px;margin:15px 0}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:16px;margin-bottom:14px}
+.stat{font-size:29px;font-weight:bold;color:var(--cyan);margin-top:8px}
+.page{display:none}.page.active{display:block}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.toolbar>*{flex:1;min-width:130px}
+table{width:100%;border-collapse:collapse;min-width:650px}
+th,td{padding:11px 9px;border-bottom:1px solid var(--line);text-align:left;font-size:13px}
+th{color:var(--cyan);background:#111a21}
+.tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px}
+.tag{display:inline-block;padding:4px 7px;border-radius:6px;background:#20323a;color:#a8eeee;font-size:11px}
+.hero{background:linear-gradient(115deg,#14242b,#10171d 65%);border:1px solid #24404a;border-radius:16px;padding:24px;position:relative;overflow:hidden}
+.hero:after{content:"";position:absolute;width:150px;height:150px;border-radius:50%;right:5%;top:-50px;background:#00d5d5;filter:blur(75px);opacity:.2;animation:pulse 4s infinite}
+@keyframes pulse{50%{opacity:.42;transform:scale(1.25)}}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--green);box-shadow:0 0 12px var(--green);margin-right:7px}
+.actions{display:flex;gap:7px;flex-wrap:wrap}
+small{color:var(--muted)}
+hr{border:0;border-top:1px solid var(--line);margin:17px 0}
+@media(max-width:600px){main{padding:13px}.hero{padding:18px}header{padding:0 12px}}
 </style>
 </head>
 <body>
 <header>
-<button id="menuBtn" aria-label="Menü öffnen">☰</button>
-<div class="brand">VOLT WOR<span>X</span></div>
-<div class="version">WORKSHOP PLATFORM · v0.4</div>
+<button class="menuBtn" onclick="toggleNav()">☰</button>
+<div class="logo">VOLT WOR<span>X</span></div>
+<div style="margin-left:auto;font-size:11px;color:var(--muted)">WORKSHOP SYSTEM · v0.5</div>
 </header>
 <nav id="nav">
-<div class="navlabel">START</div>
-<button class="navbtn active" data-page="home">⌂ Übersicht</button>
-<div class="navlabel">FAHRZEUGDATENBANK</div>
-<button class="navbtn" data-page="catalog">▦ Modellkatalog</button>
-<button class="navbtn" data-page="compare">⇄ Modellvergleich</button>
-<button class="navbtn" data-page="brands">◈ Hersteller</button>
-<button class="navbtn" data-page="submissions">＋ Modell melden</button>
-<div class="navlabel">WERKSTATT</div>
-<button class="navbtn" data-page="customers">♙ Kunden</button>
-<button class="navbtn" data-page="jobs">▤ Reparaturaufträge</button>
-<div class="navlabel">DIAGNOSE</div>
-<button class="navbtn" data-page="faults">⚠ Fehlercodes</button>
-<button class="navbtn" data-page="tests">✓ Testergebnisse</button>
-<div class="navlabel">DATEN</div>
-<button class="navbtn" data-page="backup">⇧ Datensicherung</button>
+<button onclick="page('home')">Übersicht</button>
+<button onclick="page('models')">Modellkatalog</button>
+<button onclick="page('compare')">Modellvergleich</button>
+<button onclick="page('brands')">Hersteller</button>
+<button onclick="page('reports')">Modell melden</button>
+<button onclick="page('customers')">Kunden</button>
+<button onclick="page('jobs')">Aufträge</button>
+<button onclick="page('diagnostics')">Diagnose</button>
+<button onclick="page('backup')">Datensicherung</button>
 </nav>
 <main>
-<section class="page active" id="home">
-<div class="hero"><small>THE WORKSHOP PLATFORM</small><h1>VOLT WORX</h1><p><span class="dot"></span>Deine markenübergreifende E-Scooter-Plattform.</p><p>Modelle erfassen. Technik vergleichen. Reparaturen dokumentieren.</p></div>
-<div class="grid">
-<div class="card stat"><strong id="statModels">0</strong><span>Modelle im Katalog</span></div>
-<div class="card stat"><strong id="statBrands">0</strong><span>Hersteller</span></div>
-<div class="card stat"><strong id="statCustomers">0</strong><span>Kunden</span></div>
-<div class="card stat"><strong id="statJobs">0</strong><span>Aufträge</span></div>
+
+<section id="home" class="page active">
+<div class="hero">
+<div class="tag"><span class="dot"></span> SYSTEM BEREIT</div>
+<h1>VOLT WORX</h1>
+<p>Die zentrale Plattform für E-Scooter-Service, Fahrzeugdaten und Werkstattdiagnose.</p>
+<p><small>Herstellerübergreifend. Übersichtlich. Schritt für Schritt erweitert.</small></p>
 </div>
-<div class="card"><h2>Zuletzt im Katalog</h2><div id="recentModels"></div></div>
-<div class="card"><h2>Prototyp-Hinweis</h2><p class="muted tiny">Diese Version speichert lokal im Browser. Noch keine Cloud, Anmeldung, echte Bluetooth-Diagnose oder OEM-Firmware-Schnittstelle. Keine echten Kundendaten in dieser Testversion verwenden.</p></div>
+<div class="grid">
+<div class="card">Modelle<div class="stat" id="statModels">0</div></div>
+<div class="card">Hersteller<div class="stat" id="statBrands">0</div></div>
+<div class="card">Kunden<div class="stat" id="statCustomers">0</div></div>
+<div class="card">Aufträge<div class="stat" id="statJobs">0</div></div>
+</div>
+<div class="card">
+<h2>Projektstatus</h2>
+<p>Fahrzeugdatenbank und Vergleich sind lokal verfügbar. Bluetooth-Diagnose, Cloud-Synchronisierung und echte Steuergeräte-Kommunikation sind noch nicht integriert.</p>
+</div>
 </section>
-<section class="page" id="catalog">
-<h1>Modellkatalog</h1><p class="sub">Hersteller, Generationen und Varianten sauber getrennt.</p>
-<div class="toolbar"><input id="searchModel" placeholder="Modell oder Hersteller suchen …"><select id="filterBrand"><option value="">Alle Hersteller</option></select><select id="filterStatus"><option value="">Alle Datenstände</option><option>Herstellerangabe</option><option>Technisch dokumentiert</option><option>Diagnose getestet</option><option>Nicht verifiziert</option></select><button class="primary" id="addModelBtn">＋ Modell</button></div>
-<div id="modelList"></div>
+
+<section id="models" class="page">
+<h1>Modellkatalog</h1>
+<p>Modelle verwalten, technische Daten ergänzen und Varianten unterscheiden.</p>
+<div class="toolbar">
+<input id="search" placeholder="Modell oder Hersteller suchen…" oninput="renderModels()">
+<select id="brandFilter" onchange="renderModels()"><option value="">Alle Hersteller</option></select>
+<button class="primary" onclick="newModel()">+ Modell hinzufügen</button>
+</div>
+<div class="tablewrap"><table><thead><tr><th>Hersteller / Modell</th><th>Akku</th><th>Motor</th><th>Status</th><th>Aktionen</th></tr></thead><tbody id="modelRows"></tbody></table></div>
 </section>
-<section class="page" id="compare">
-<h1>Modellvergleich</h1><p class="sub">Bis zu drei Modelle direkt gegenüberstellen.</p>
-<div class="card"><div class="formgrid"><div class="field"><label>Modell 1</label><select id="compare1"></select></div><div class="field"><label>Modell 2</label><select id="compare2"></select></div><div class="field"><label>Modell 3</label><select id="compare3"></select></div></div><div class="toolbar"><button class="primary" id="runCompare">Vergleich anzeigen</button></div></div><div id="compareResult"></div>
+
+<section id="compare" class="page">
+<h1>Modellvergleich 2.0</h1>
+<p>Bis zu drei Scooter direkt gegenüberstellen – inklusive Akku, Motor, Baujahr und Ausstattung.</p>
+<div class="grid">
+<div class="card"><label>Scooter 1</label><select id="cmp1" onchange="renderCompare()"></select></div>
+<div class="card"><label>Scooter 2</label><select id="cmp2" onchange="renderCompare()"></select></div>
+<div class="card"><label>Scooter 3</label><select id="cmp3" onchange="renderCompare()"></select></div>
+</div>
+<div class="tablewrap"><table><thead id="compareHead"></thead><tbody id="compareRows"></tbody></table></div>
+<p class="muted">Hinweis: Hersteller-Reichweiten sind häufig Idealwerte. Modellvarianten, Länderzulassungen und Messbedingungen können die tatsächlichen Werte verändern.</p>
 </section>
-<section class="page" id="brands"><h1>Hersteller</h1><p class="sub">Markenübersicht und Katalogabdeckung.</p><div id="brandList" class="grid"></div></section>
-<section class="page" id="submissions">
-<h1>Modell melden</h1><p class="sub">Neue Modelle und Varianten zur Prüfung einreichen.</p>
-<div class="card"><div class="formgrid"><div class="field"><label>Hersteller</label><input id="subBrand" placeholder="Hersteller"></div><div class="field"><label>Modell / Variante</label><input id="subName" placeholder="Modell"></div><div class="field"><label>Generation / Modelljahr</label><input id="subYear" placeholder="z. B. 2025"></div><div class="field"><label>Quelle (URL)</label><input id="subSource" placeholder="https://…"></div></div><div class="field" style="margin-top:10px"><label>Hinweise</label><textarea id="subNotes" rows="3"></textarea></div><div class="toolbar"><button class="primary" id="submitModel">Einreichung speichern</button></div></div><div id="submissionList"></div>
+
+<section id="brands" class="page">
+<h1>Hersteller</h1>
+<p>Die Markenübersicht wächst mit dem Modellkatalog.</p>
+<div class="grid" id="brandCards"></div>
 </section>
-<section class="page" id="customers">
-<h1>Kunden</h1><p class="sub">Lokale Testverwaltung.</p><div class="card"><div class="formgrid"><div class="field"><label>Name</label><input id="custName" placeholder="Kundenname"></div><div class="field"><label>Kontakt</label><input id="custContact" placeholder="Telefon / E-Mail"></div></div><div class="toolbar"><button class="primary" id="addCustomer">Kunden anlegen</button></div></div><div id="customerList"></div>
+
+<section id="reports" class="page">
+<h1>Modell melden</h1>
+<p>Fehlende Modelle oder Varianten vorschlagen. Meldungen werden zunächst lokal gespeichert und müssen geprüft werden.</p>
+<div class="card">
+<label>Hersteller</label><input id="reportBrand" placeholder="z. B. VMAX">
+<label>Modell / Variante</label><input id="reportName" placeholder="Modellbezeichnung">
+<label>Bekannte Informationen</label><textarea id="reportInfo" placeholder="Technische Daten, Baujahr, Besonderheiten…"></textarea>
+<button class="primary" onclick="submitReport()">Meldung speichern</button>
+</div>
+<div id="reportList"></div>
 </section>
-<section class="page" id="jobs">
-<h1>Reparaturaufträge</h1><p class="sub">Aufträge und Werkstattstatus dokumentieren.</p><div class="card"><div class="formgrid"><div class="field"><label>Kunde</label><select id="jobCustomer"></select></div><div class="field"><label>Fahrzeug / Modell</label><input id="jobModel" placeholder="Modell"></div><div class="field"><label>Status</label><select id="jobStatus"><option>Neu</option><option>In Arbeit</option><option>Wartet auf Teile</option><option>Abgeschlossen</option></select></div></div><div class="field" style="margin-top:10px"><label>Fehlerbeschreibung / Arbeit</label><textarea id="jobNotes" rows="2"></textarea></div><div class="toolbar"><button class="primary" id="addJob">Auftrag speichern</button></div></div><div id="jobList"></div>
+
+<section id="customers" class="page">
+<h1>Kundenverwaltung</h1>
+<div class="card">
+<label>Name</label><input id="customerName" placeholder="Kundenname">
+<label>Telefon / Kontakt</label><input id="customerContact" placeholder="Telefon oder E-Mail">
+<button class="primary" onclick="addCustomer()">Kunde speichern</button>
+</div>
+<div id="customerList"></div>
 </section>
-<section class="page" id="faults">
-<h1>Fehlercodes</h1><p class="sub">Fehlercodes immer modellbezogen dokumentieren.</p><div class="card"><div class="formgrid"><div class="field"><label>Hersteller</label><input id="faultBrand"></div><div class="field"><label>Modell</label><input id="faultModel"></div><div class="field"><label>Fehlercode</label><input id="faultCode" placeholder="z. B. E10"></div></div><div class="field" style="margin-top:10px"><label>Beschreibung / Quelle</label><textarea id="faultDesc" rows="2"></textarea></div><div class="toolbar"><button class="primary" id="addFault">Fehlercode speichern</button></div></div><div id="faultList"></div>
+
+<section id="jobs" class="page">
+<h1>Reparaturaufträge</h1>
+<div class="card">
+<label>Kunde</label><select id="jobCustomer"></select>
+<label>Fahrzeug / Modell</label><input id="jobVehicle" placeholder="z. B. Ninebot G2">
+<label>Fehler / Auftrag</label><textarea id="jobProblem" placeholder="Fehlerbeschreibung und gewünschte Arbeiten"></textarea>
+<label>Status</label><select id="jobStatus"><option>Neu</option><option>In Bearbeitung</option><option>Wartet auf Ersatzteil</option><option>Abgeschlossen</option></select>
+<button class="primary" onclick="addJob()">Auftrag anlegen</button>
+</div>
+<div id="jobList"></div>
 </section>
-<section class="page" id="tests">
-<h1>Testergebnisse</h1><p class="sub">Werkstattprüfungen dokumentieren.</p><div class="card"><div class="formgrid"><div class="field"><label>Modell</label><input id="testModel"></div><div class="field"><label>Prüfung</label><select id="testType"><option>Akku / BMS</option><option>Bluetooth</option><option>Controller</option><option>Motor</option><option>Sensorik</option><option>Probefahrt</option><option>Sonstiges</option></select></div><div class="field"><label>Ergebnis</label><select id="testResult"><option>Bestanden</option><option>Fehler festgestellt</option><option>Nicht möglich</option><option>Offen</option></select></div></div><div class="field" style="margin-top:10px"><label>Notizen / Messwerte</label><textarea id="testNotes" rows="2"></textarea></div><div class="toolbar"><button class="primary" id="addTest">Prüfung dokumentieren</button></div></div><div id="testList"></div>
+
+<section id="diagnostics" class="page">
+<h1>Diagnoseprotokoll</h1>
+<p>Manuelle Fehler- und Testerfassung. Noch keine direkte Verbindung zum Scooter.</p>
+<div class="card">
+<label>Fahrzeug</label><input id="diagVehicle" placeholder="Modell / Seriennummer">
+<label>Fehlercode / Messwert</label><input id="diagCode" placeholder="Code oder Messwert">
+<label>Ergebnis / Notiz</label><textarea id="diagNote" placeholder="Beobachtung, Messung, Prüfung…"></textarea>
+<button class="primary" onclick="addDiagnostic()">Eintrag speichern</button>
+</div>
+<div id="diagList"></div>
 </section>
-<section class="page" id="backup">
-<h1>Datensicherung</h1><p class="sub">Daten aus diesem Browser exportieren oder wiederherstellen.</p>
-<div class="card"><h2>JSON-Backup</h2><p class="muted tiny">Modelle, Kunden, Aufträge, Fehlercodes, Tests, Favoriten und Einreichungen.</p><div class="toolbar"><button class="primary" id="exportData">Backup exportieren</button><button class="secondary" id="importButton">Backup importieren</button><input type="file" id="importFile" accept=".json,application/json" hidden></div></div>
-<div class="card"><h2>Datenmigration</h2><p class="muted tiny" id="migrationInfo">Prüfe v0.3-Daten …</p><button class="secondary" id="migrateButton">v0.3-Daten erneut übernehmen</button></div>
-<div class="notice">Browserdaten können beim Löschen von Website-Daten verloren gehen. Regelmäßig exportieren.</div>
+
+<section id="backup" class="page">
+<h1>Datensicherung</h1>
+<div class="card">
+<p>Exportiere deine lokal gespeicherten VOLT WORX-Daten als JSON-Datei. Import ersetzt den aktuellen Datenbestand.</p>
+<button class="primary" onclick="exportData()">JSON exportieren</button>
+<hr>
+<label>JSON-Datei importieren</label><input type="file" id="importFile" accept=".json,application/json">
+<button onclick="importData()">Backup importieren</button>
+</div>
 </section>
-<footer>VOLT WORX · v0.4 · WORKSHOP PLATFORM</footer>
+
 </main>
+
 <script>
-"use strict";
+const KEY="voltworx_v05";
 const $=id=>document.getElementById(id);
-const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
-const brands=["Segway / Ninebot","Xiaomi","VMAX","NIU","NAVEE","SOFLOW","KuKirin","Egret","ePowerFun","Pure Electric","IO HAWK","TRITTBRETT","RCB","Dualtron / Minimotors","Teverun","Kaabo","NAMI","Apollo","InMotion","OKAI","Streetbooster","SXT","E-TWOW","Joyor","Yadea","Ausom","iScooter","isinwheel","ODYS","Wizzard","Prophete","Taur","Unagi"];
-// Format: Marke, Modell, Modelljahr, Wh, Volt, Ah, Nenn-W, Peak-W, kg, Reichweite-km, Reifen, Bremsen, Federung, Datenstatus
-const raw=[
-["Segway / Ninebot","MAX G2 D",2023,551,36,15.3,450,1000,24.3,70,"10 Zoll tubeless","Trommel / elektronisch","Vorne + hinten","Herstellerangabe"],
-["Segway / Ninebot","MAX G3 D",2026,597,46.8,12.75,500,2000,24.6,75,"11 Zoll tubeless","Scheibenbremsen","Hydraulisch vorne + hinten","Herstellerangabe"],
-["Segway / Ninebot","MAX G3 Pro D",2026,null,null,null,null,2300,null,100,"Unbekannt","Unbekannt","Unbekannt","Nicht verifiziert"],
-["Segway / Ninebot","G30D II",2021,551,36,15.3,350,700,19.1,65,"10 Zoll tubeless","Trommel / elektronisch","Hinten","Technisch dokumentiert"],
-["Segway / Ninebot","G2D",2023,551,36,15.3,450,900,24.3,55,"10 Zoll tubeless","Trommel / elektronisch","Vorne + hinten","Technisch dokumentiert"],
-["Segway / Ninebot","F2 D",2023,367,36,10.2,350,700,17.5,40,"10 Zoll tubeless","Scheibe / elektronisch","Vorne","Herstellerangabe"],
-["Segway / Ninebot","F2 Plus D",2023,460,36,12.8,400,800,17.7,55,"10 Zoll tubeless","Scheibe / elektronisch","Vorne","Herstellerangabe"],
-["Segway / Ninebot","F2 Pro D",2023,460,36,12.8,450,900,18.5,55,"10 Zoll tubeless","Scheibe / elektronisch","Vorne","Herstellerangabe"],
-["Segway / Ninebot","F3 D",2025,477,36,13.2,450,1000,18.6,60,"10 Zoll tubeless","Scheibe / elektronisch","Vorne + hinten","Herstellerangabe"],
-["Segway / Ninebot","F3 Pro D",2025,null,null,null,500,1200,null,60,"Unbekannt","Unbekannt","Vorne + hinten","Nicht verifiziert"],
-["Segway / Ninebot","E3 D",2025,null,null,null,400,800,null,37,"10 Zoll","Unbekannt","Federung","Herstellerangabe"],
-["Segway / Ninebot","E3 Pro D",2025,null,null,null,400,800,null,47,"10 Zoll","Unbekannt","Federung","Herstellerangabe"],
-["Segway / Ninebot","ZT3 Pro D",2024,null,null,null,650,1600,29.7,56,"11 Zoll Offroad","Scheibe / elektronisch","Vorne + hinten","Herstellerangabe"],
-["Segway / Ninebot","ZT3 MAX D",2025,null,null,null,null,2200,null,72,"Unbekannt","Unbekannt","Unbekannt","Nicht verifiziert"],
-["Segway / Ninebot","GT3 D",2026,null,null,null,null,null,null,null,"Unbekannt","Unbekannt","Unbekannt","Nicht verifiziert"],
-["Segway / Ninebot","GT3 Pro",2026,null,null,null,null,null,null,null,"Unbekannt","Unbekannt","Unbekannt","Nicht verifiziert"],
-["Segway / Ninebot","E2 D",2023,220,36,5.1,250,450,14.2,25,"8,1 Zoll","Elektronisch","Keine","Nicht verifiziert"],
-["Segway / Ninebot","F40D",2021,367,36,10.2,350,700,17.5,40,"10 Zoll","Scheibe / elektronisch","Keine","Technisch dokumentiert"],
-["Xiaomi","Electric Scooter 4",2022,275.4,36,7.65,300,600,14.9,30,"10 Zoll","Scheibe / E-ABS","Unbekannt","Herstellerangabe"],
-["Xiaomi","Electric Scooter 4 Pro",2022,null,null,null,350,700,null,45,"10 Zoll","Scheibe / E-ABS","Unbekannt","Nicht verifiziert"],
-["Xiaomi","Electric Scooter 4 Ultra",2023,561,48,11.7,500,940,24.5,70,"10 Zoll tubeless","Doppelscheibe","Vorne + hinten","Herstellerangabe"],
-["Xiaomi","Electric Scooter 5",2025,null,null,null,null,null,null,null,"Unbekannt","Unbekannt","Unbekannt","Nicht verifiziert"],
-["Xiaomi","Electric Scooter 5 Pro",2025,null,null,null,null,null,null,null,"Unbekannt","Unbekannt","Unbekannt","Nicht verifiziert"],
-["Xiaomi","Electric Scooter 5 Max",2025,null,null,null,null,null,null,null,"Unbekannt","Unbekannt","Unbekannt","Nicht verifiziert"],
-["Xiaomi","Electric Scooter 6",2026,360,36,10,400,800,26.3,45,"12 Zoll tubeless","Trommel / E-ABS","Vorne + hinten","Herstellerangabe"],
-["VMAX","VX1",null,null,null,null,null,null,null,null,"Unbekannt","Unbekannt","Unbekannt","Nicht verifiziert"],
-["VMAX","VX2 LT",null,null,null,13,500,1300,null,35,"10 Zoll","Trommel / Rekuperation","Unbekannt","Herstellerangabe"],
-["VMAX","VX2 ST",null,null,null,15.3,500,1300,null,45,"10 Zoll","Trommel / Rekuperation","Unbekannt","Herstellerangabe"],
-["VMAX","VX2 GT",null,null,null,18.2,500,1300,null,60,"10 Zoll","Trommel / Rekuperation","Unbekannt","Herstellerangabe"],
-["VMAX","VX2 Lite",null,null,null,null,null,null,null,null,"Unbekannt","Unbekannt","Unbekannt","Nicht verifiziert"],
-["VMAX","VX2 PRO",null,null,null,null,null,null,null,null,"Unbekannt","Unbekannt","Unbekannt","Nicht verifiziert"],
-["VMAX","VX2 Extreme",null,null,null,null,null,null,null,null,"Unbekannt","Unbekannt","Unbekannt","Nicht verifiziert"],
-["VMAX","VX2 HUB",null,null,null,null,null,null,null,null,"Unbekannt","Unbekannt","Unbekannt","Nicht verifiziert"],
-["VMAX","VX2 GEAR",null,null,null,null,null,null,null,null,"Unbekannt","Unbekannt","Unbekannt","Nicht verifiziert"],
-["VMAX","VX3",null,null,null,null,null,null,null,null,"Unbekannt","Unbekannt","Unbekannt","Nicht verifiziert"],
-["VMAX","VX4 LT",null,624,48,13,500,1600,null,55,"10 Zoll tubeless","Trommel / Rekuperation","Vorne + hinten","Herstellerangabe"],
-["VMAX","VX4 ST",null,874,48,18.2,500,1600,null,75,"10 Zoll tubeless","Trommel / Rekuperation","Vorne + hinten","Herstellerangabe"],
-["VMAX","VX4 GT",null,1114,48,23.2,500,1600,null,100,"10 Zoll tubeless","Trommel / Rekuperation","Vorne + hinten","Herstellerangabe"],
-["VMAX","NEW VX4 V2",2025,1055,52,20.3,500,2800,null,100,"10 Zoll tubeless","Scheibe / Rekuperation","Vorne + hinten","Herstellerangabe"],
-["VMAX","VX5 ST",null,null,null,null,400,800,null,25,"Unbekannt","Unbekannt","Unbekannt","Herstellerangabe"],
-["VMAX","VX5 GT",null,null,null,null,400,800,null,35,"Unbekannt","Unbekannt","Unbekannt","Herstellerangabe"],
-["VMAX","VX5 PRO",null,null,null,null,400,800,null,null,"Unbekannt","Unbekannt","Unbekannt","Nicht verifiziert"],
-["VMAX","VX8",null,null,null,null,null,null,null,null,"Unbekannt","Unbekannt","Unbekannt","Nicht verifiziert"],
-["NIU","KQi1 Sport",null,null,null,null,null,null,null,null,"Unbekannt","Unbekannt","Unbekannt","Nicht verifiziert"],
-["NIU","KQi2 Pro",2022,365,48,7.8,300,600,18.4,40,"10 Zoll","Scheibe / Rekuperation","Keine","Technisch dokumentiert"],
-["NIU","KQi3 Pro",2022,486,48,10.1,350,700,20.3,50,"9,5 Zoll","Scheibe vorne + hinten","Keine","Herstellerangabe"],
-["NIU","KQi3 Max",2023,608,48,12.6,450,900,21.1,65,"9,5 Zoll","Scheibe vorne + hinten","Keine","Herstellerangabe"],
-["NIU","KQi Air",2023,451,48,9.4,350,700,11.7,50,"9,5 Zoll","Scheibe / Rekuperation","Keine","Herstellerangabe"],
-["NIU","KQi 100P",2024,null,null,null,null,null,null,null,null,"Unbekannt","Unbekannt","Nicht verifiziert"],
-["NIU","KQi 200P",2024,null,null,null,null,null,null,null,null,"Unbekannt","Unbekannt","Nicht verifiziert"],
-["NIU","KQi 300P",2024,null,null,null,null,null,null,null,null,"Unbekannt","Unbekannt","Nicht verifiziert"],
-["NAVEE","N65",null,null,null,null,null,null,null,null,"Unbekannt","Unbekannt","Unbekannt","Nicht verifiziert"],
-["NAVEE","ST3 Pro",2025,596.7,48,12.75,450,null,null,null,"10 Zoll","Unbekannt","Federung","Herstellerangabe"],
-["NAVEE","V50",null,null,null,null,null,null,null,null,"Unbekannt","Unbekannt","Unbekannt","Nicht verifiziert"],
-["NAVEE","S65",null,null,null,null,null,null,null,null,"Unbekannt","Unbekannt","Unbekannt","Nicht verifiziert"],
-["NAVEE","GT3",null,null,null,null,null,null,null,null,"Unbekannt","Unbekannt","Unbekannt","Nicht verifiziert"],
-["SOFLOW","SO ONE",null,249.6,36,6.9,350,null,17,null,"10 Zoll","Unbekannt","Unbekannt","Herstellerangabe"],
-["SOFLOW","SO ONE Pro",null,null,null,null,null,null,null,null,"Unbekannt","Unbekannt","Unbekannt","Nicht verifiziert"],
-["KuKirin","G2",null,720,48,15,800,null,25,55,"10 Zoll","Scheibe vorne + hinten","Vorne + hinten","Herstellerangabe"],
-["KuKirin","G2 Pro",null,null,null,null,null,null,null,null,"Unbekannt","Unbekannt","Unbekannt","Nicht verifiziert"],
-["KuKirin","G2 Max",null,960,48,20,1000,null,31,80,"10 Zoll","Scheibe vorne + hinten","Vorne + hinten","Herstellerangabe"],
-["KuKirin","G3 Pro",null,null,null,null,null,null,null,null,"Unbekannt","Unbekannt","Unbekannt","Nicht verifiziert"],
-["KuKirin","M4 Max",null,null,null,null,null,null,null,null,"Unbekannt","Unbekannt","Unbekannt","Nicht verifiziert"],
-["Egret","Egret Pro",null,840,48,17.5,500,null,22.5,80,"10 Zoll tubeless","Hydraulische Scheibe","Vorne + hinten","Herstellerangabe"],
-["Egret","Ey! 2",null,446,47.45,9.4,500,null,23.4,null,"Unbekannt","Unbekannt","Unbekannt","Herstellerangabe"],
-["ePowerFun","ePF-1",null,null,null,null,null,null,null,null,"Unbekannt","Unbekannt","Unbekannt","Nicht verifiziert"],
-["ePowerFun","ePF-2",null,null,null,null,null,null,null,null,"Unbekannt","Unbekannt","Unbekannt","Nicht verifiziert"],
-["ePowerFun","ePF-2 PRO 490 Wh",null,490,null,null,null,null,null,null,"Unbekannt","Unbekannt","Unbekannt","Herstellerangabe"],
-["ePowerFun","ePF-2 PRO 653 Wh",null,653,null,null,null,null,null,null,"Unbekannt","Unbekannt","Unbekannt","Herstellerangabe"],
-["ePowerFun","ePF-Pulse",null,null,null,null,null,null,null,null,"Unbekannt","Unbekannt","Unbekannt","Nicht verifiziert"],
-["Pure Electric","Air",null,null,null,null,null,null,null,null,"Unbekannt","Unbekannt","Unbekannt","Nicht verifiziert"],
-["Pure Electric","Advance",null,null,null,null,null,null,null,null,"Unbekannt","Unbekannt","Unbekannt","Nicht verifiziert"],
-["IO HAWK","Legacy",null,null,null,null,null,null,null,null,"Unbekannt","Unbekannt","Unbekannt","Nicht verifiziert"],
-["IO HAWK","Legend",null,null,null,null,null,null,null,null,"Unbekannt","Unbekannt","Unbekannt","Nicht verifiziert"],
-["IO HAWK","Exit-Cross",null,null,null,null,null,null,null,null,"Unbekannt","Unbekannt","Unbekannt","Nicht verifiziert"],
-["IO HAWK","Elite X",null,1200,48,25,2000,null,null,null,"Unbekannt","Unbekannt","Unbekannt","Herstellerangabe"],
-["IO HAWK","Nine",null,null,null,null,null,null,null,null,"Unbekannt","Unbekannt","Unbekannt","Nicht verifiziert"],
-["TRITTBRETT","Kalle",null,null,null,null,null,null,null,null,"Unbekannt","Unbekannt","Unbekannt","Nicht verifiziert"],
-["TRITTBRETT","Emma",null,null,null,null,null,null,null,null,"Unbekannt","Unbekannt","Unbekannt","Nicht verifiziert"],
-["TRITTBRETT","Paul",null,null,null,null,null,null,null,null,"Unbekannt","Unbekannt","Unbekannt","Nicht verifiziert"],
-["TRITTBRETT","Fritz",null,null,null,null,null,null,null,null,"Unbekannt","Unbekannt","Unbekannt","Nicht verifiziert"],
-["TRITTBRETT","Hilde",null,null,null,null,null,null,null,null,"Unbekannt","Unbekannt","Unbekannt","Nicht verifiziert"],
-["TRITTBRETT","Sultan",null,null,null,null,null,null,null,null,"Unbekannt","Unbekannt","Unbekannt","Nicht verifiziert"],
-["RCB","D5",null,null,null,null,null,null,null,null,"Unbekannt","Unbekannt","Unbekannt","Nicht verifiziert"],
-["Dualtron / Minimotors","Mini",null,null,null,null,null,null,null,null,"Unbekannt","Unbekannt","Unbekannt","Nicht verifiziert"],
-["Dualtron / Minimotors","Victor Luxury",null,null,null,null,null,null,null,null,"Unbekannt","Unbekannt","Unbekannt","Nicht verifiziert"],
-["Dualtron / Minimotors","Thunder 3",null,null,null,null,null,null,null,null,"Unbekannt","Unbekannt","Unbekannt","Nicht verifiziert"],
-["Teverun","Fighter Mini",null,null,null,null,null,null,null,null,"Unbekannt","Unbekannt","Unbekannt","Nicht verifiziert"],
-["Teverun","Fighter Supreme",null,null,null,null,null,null,null,null,"Unbekannt","Unbekannt","Unbekannt","Nicht verifiziert"],
-["Kaabo","Mantis 10",null,null,null,null,null,null,null,null,"Unbekannt","Unbekannt","Unbekannt","Nicht verifiziert"],
-["Kaabo","Wolf Warrior 11",null,null,null,null,null,null,null,null,"Unbekannt","Unbekannt","Unbekannt","Nicht verifiziert"],
-["NAMI","Burn-E 2",null,null,null,null,null,null,null,null,"Unbekannt","Unbekannt","Unbekannt","Nicht verifiziert"],
-["Apollo","City",null,null,null,null,null,null,null,null,"Unbekannt","Unbekannt","Unbekannt","Nicht verifiziert"],
-["Apollo","Phantom",null,null,null,null,null,null,null,null,"Unbekannt","Unbekannt","Unbekannt","Nicht verifiziert"],
-["InMotion","Climber",null,null,null,null,null,null,null,null,"Unbekannt","Unbekannt","Unbekannt","Nicht verifiziert"],
-["OKAI","Neon",null,null,null,null,null,null,null,null,"Unbekannt","Unbekannt","Unbekannt","Nicht verifiziert"],
-["Streetbooster","One",null,null,null,null,null,null,null,null,"Unbekannt","Unbekannt","Unbekannt","Nicht verifiziert"],
-["SXT","Light Plus",null,null,null,null,null,null,null,null,"Unbekannt","Unbekannt","Unbekannt","Nicht verifiziert"],
-["E-TWOW","GT Sport",null,null,null,null,null,null,null,null,"Unbekannt","Unbekannt","Unbekannt","Nicht verifiziert"],
-["Joyor","S10-S",null,null,null,null,null,null,null,null,"Unbekannt","Unbekannt","Unbekannt","Nicht verifiziert"],
-["Yadea","KS5 Pro",null,null,null,null,null,null,null,null,"Unbekannt","Unbekannt","Unbekannt","Nicht verifiziert"],
-["Ausom","Gallop",null,null,null,null,null,null,null,null,"Unbekannt","Unbekannt","Unbekannt","Nicht verifiziert"],
-["iScooter","iX5",null,null,null,null,null,null,null,null,"Unbekannt","Unbekannt","Unbekannt","Nicht verifiziert"],
-["isinwheel","GT2",null,null,null,null,null,null,null,null,"Unbekannt","Unbekannt","Unbekannt","Nicht verifiziert"],
-["ODYS","Alpha X10",null,null,null,null,null,null,null,null,"Unbekannt","Unbekannt","Unbekannt","Nicht verifiziert"],
-["Wizzard","2.5 Plus",null,null,null,null,null,null,null,null,"Unbekannt","Unbekannt","Unbekannt","Nicht verifiziert"],
-["Prophete","eScooter 500",null,null,null,null,null,null,null,null,"Unbekannt","Unbekannt","Unbekannt","Nicht verifiziert"],
-["Taur","Electric Scooter",null,null,null,null,null,null,null,null,"Unbekannt","Unbekannt","Unbekannt","Nicht verifiziert"],
-["Unagi","Model One",null,null,null,null,null,null,null,null,"Unbekannt","Unbekannt","Unbekannt","Nicht verifiziert"]
-];
-function makeModel(a){return {id:uid(),brand:a[0],name:a[1],year:a[2],wh:a[3],volt:a[4],ah:a[5],rated:a[6],peak:a[7],weight:a[8],range:a[9],tyres:a[10],brakes:a[11],suspension:a[12],status:a[13],source:"",notes:"",favorite:false,updated:new Date().toISOString()}}
-const KEY="voltworx_v04";
-let data={models:[],customers:[],jobs:[],faults:[],tests:[],submissions:[]};
-function save(){localStorage.setItem(KEY,JSON.stringify(data));renderAll()}
-function load(){
- try{const x=JSON.parse(localStorage.getItem(KEY));if(x&&Array.isArray(x.models)){data={...data,...x};return}}catch(e){}
- const old=localStorage.getItem("voltworx_v03");
- if(old){try{const x=JSON.parse(old);data.customers=x.customers||[];data.jobs=x.jobs||[];data.faults=x.faults||[];data.tests=x.tests||[];data.submissions=x.reports||x.submissions||[];data.models=(x.models||[]).map(m=>({...m,id:m.id||uid(),year:m.year??null,wh:m.wh??null,volt:m.volt??null,ah:m.ah??null,rated:m.rated??null,peak:m.peak??null,weight:m.weight??null,range:m.range??null,status:m.status||"Nicht verifiziert"}));}catch(e){}}
- const seen=new Set(data.models.map(m=>(m.brand+"|"+m.name).toLowerCase()));
- raw.forEach(a=>{const k=(a[0]+"|"+a[1]).toLowerCase();if(!seen.has(k)){data.models.push(makeModel(a));seen.add(k)}});
- localStorage.setItem(KEY,JSON.stringify(data));
+const knownBrands=["Segway / Ninebot","Xiaomi","VMAX","NIU","NAVEE","SOFLOW","KuKirin","Egret","ePowerFun","Pure Electric","IO HAWK","TRITTBRETT","RCB","Dualtron / Minimotors","Teverun","Kaabo","NAMI","Apollo","InMotion","OKAI","Streetbooster","SXT","E-TWOW","Joyor","Yadea","Ausom","iScooter","isinwheel","ODYS","Wizzard","Prophete","Taur","Unagi"];
+let db;
+
+function emptyDB(){return {models:[],customers:[],jobs:[],reports:[],diagnostics:[]};}
+function loadDB(){
+ try{
+  const saved=localStorage.getItem(KEY);
+  if(saved){db=JSON.parse(saved);}
+  else{
+   const old=localStorage.getItem("voltworx_v04")||localStorage.getItem("voltworx_v03");
+   db=old?JSON.parse(old):emptyDB();
+   db.models=db.models||[];
+   db.customers=db.customers||[];
+   db.jobs=db.jobs||[];
+   db.reports=db.reports||db.submissions||[];
+   db.diagnostics=db.diagnostics||db.faults||[];
+   db.models=db.models.map(normalizeModel);
+   saveDB();
+  }
+ }catch(e){db=emptyDB();}
+ db.models=(db.models||[]).map(normalizeModel);
+ db.customers=db.customers||[];
+ db.jobs=db.jobs||[];
+ db.reports=db.reports||[];
+ db.diagnostics=db.diagnostics||[];
 }
-function statusClass(s){return s==="Diagnose getestet"?"good":s==="Herstellerangabe"||s==="Technisch dokumentiert"?"cyan":"warn"}
+function normalizeModel(m){
+ return {...m,variant:m.variant||"",buildYear:m.buildYear||"",region:m.region||"",year:m.year||"",wh:m.wh||"",volt:m.volt||"",ah:m.ah||"",rated:m.rated||"",peak:m.peak||"",weight:m.weight||"",range:m.range||"",tyres:m.tyres||"",brakes:m.brakes||"",suspension:m.suspension||"",status:m.status||"Nicht verifiziert",source:m.source||"",notes:m.notes||""};
+}
+function saveDB(){localStorage.setItem(KEY,JSON.stringify(db));}
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7);}
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function toggleNav(){$("nav").classList.toggle("open");}
+function page(id){
+ document.querySelectorAll(".page").forEach(x=>x.classList.remove("active"));
+ $(id).classList.add("active");$("nav").classList.remove("open");
+ renderAll();
+}
+function val(v){return v!==undefined&&v!==null&&v!==""?v:"Unbekannt";}
+function renderAll(){renderStats();renderModels();renderCompareSelectors();renderBrands();renderReports();renderCustomers();renderJobs();renderDiagnostics();}
+function renderStats(){
+ $("statModels").textContent=db.models.length;
+ $("statBrands").textContent=new Set(db.models.map(m=>m.brand)).size;
+ $("statCustomers").textContent=db.customers.length;
+ $("statJobs").textContent=db.jobs.length;
+}
+function brandOptions(){
+ return [...new Set([...knownBrands,...db.models.map(m=>m.brand).filter(Boolean)])].sort();
+}
 function renderModels(){
- const q=$("searchModel").value.toLowerCase(),b=$("filterBrand").value,s=$("filterStatus").value;
- const arr=data.models.filter(m=>(!q||(m.name+" "+m.brand).toLowerCase().includes(q))&&(!b||m.brand===b)&&(!s||m.status===s));
- $("modelList").innerHTML=arr.length?arr.map(m=>`<div class="card model"><div><h3>${esc(m.brand)} · ${esc(m.name)}</h3><p>${m.year?("Modelljahr "+esc(m.year)+" · "):""}${m.wh?esc(m.wh)+" Wh · ":""}${m.rated?esc(m.rated)+" W Nennleistung · ":""}${m.weight?esc(m.weight)+" kg":"Gewicht unbekannt"}</p><span class="pill ${statusClass(m.status)}">${esc(m.status||"Nicht verifiziert")}</span> ${m.favorite?'<span class="pill">★ Favorit</span>':""}</div><div class="model-actions"><button class="secondary small" onclick="detailModel('${m.id}')">Details</button><button class="secondary small" onclick="favoriteModel('${m.id}')">☆</button><button class="secondary small" onclick="editModel('${m.id}')">Bearbeiten</button><button class="danger small" onclick="deleteModel('${m.id}')">×</button></div></div>`).join(""):'<div class="empty">Keine passenden Modelle gefunden.</div>';
+ const filter=$("brandFilter").value,search=($("search").value||"").toLowerCase();
+ const brands=brandOptions();
+ $("brandFilter").innerHTML='<option value="">Alle Hersteller</option>'+brands.map(b=>`<option>${esc(b)}</option>`).join("");
+ $("brandFilter").value=filter;
+ const list=db.models.filter(m=>(!filter||m.brand===filter)&&(`${m.brand} ${m.name} ${m.variant}`.toLowerCase().includes(search)));
+ $("modelRows").innerHTML=list.map(m=>`<tr>
+ <td><b>${esc(m.brand)} ${esc(m.name)}</b><br><small>${esc(m.variant||"")}</small></td>
+ <td>${val(m.wh)} ${m.wh?"Wh":""}<br><small>${val(m.volt)} V · ${val(m.ah)} Ah</small></td>
+ <td>${val(m.rated)} W<br><small>Peak: ${val(m.peak)} W</small></td>
+ <td><span class="tag">${esc(m.status)}</span></td>
+ <td><div class="actions"><button onclick="editModel('${m.id}')">Bearbeiten</button><button onclick="deleteModel('${m.id}')" class="danger">Löschen</button></div></td>
+ </tr>`).join("")||'<tr><td colspan="5">Keine Modelle gefunden.</td></tr>';
+}
+function newModel(){editModel(null);}
+function editModel(id){
+ const m=id?db.models.find(x=>x.id===id):normalizeModel({id:uid(),brand:"",name:""});
+ const fields=[
+ ["brand","Hersteller"],["name","Modell"],["variant","Variante / Ausführung"],["year","Modelljahr / Serienstart"],["buildYear","Baujahr dieses Fahrzeugs"],["region","Region / Zulassung"],
+ ["wh","Akku-Kapazität (Wh)"],["volt","Akku-Spannung (V)"],["ah","Akku-Kapazität (Ah)"],["rated","Motorleistung Nennleistung (W)"],["peak","Motorleistung Peak (W)"],["weight","Gewicht (kg)"],["range","Hersteller-Reichweite (km)"],["tyres","Reifen"],["brakes","Bremsen"],["suspension","Federung"],["status","Datenstatus"],["source","Quelle / Link"],["notes","Notizen"]];
+ for(const [key,label] of fields){
+  const current=m[key]??"";
+  const answer=prompt(label+"\n\nAktueller Wert: "+current,current);
+  if(answer===null)return;
+  m[key]=answer.trim();
+ }
+ if(!m.id)m.id=uid();
+ if(id){const i=db.models.findIndex(x=>x.id===id);db.models[i]=m;}else db.models.push(m);
+ saveDB();renderAll();
+}
+function deleteModel(id){
+ if(!confirm("Modell wirklich löschen?"))return;
+ db.models=db.models.filter(m=>m.id!==id);saveDB();renderAll();
+}
+function renderCompareSelectors(){
+ const opts='<option value="">Bitte auswählen</option>'+db.models.slice().sort((a,b)=>(a.brand+a.name).localeCompare(b.brand+b.name)).map(m=>`<option value="${m.id}">${esc(m.brand)} ${esc(m.name)} ${esc(m.variant)}</option>`).join("");
+ ["cmp1","cmp2","cmp3"].forEach(id=>{const old=$(id).value;$(id).innerHTML=opts;if(db.models.some(m=>m.id===old))$(id).value=old;});
+ renderCompare();
+}
+function renderCompare(){
+ const selected=["cmp1","cmp2","cmp3"].map(id=>db.models.find(m=>m.id===$(id).value)).filter(Boolean);
+ $("compareHead").innerHTML="<tr><th>Technische Daten</th>"+selected.map(m=>`<th>${esc(m.brand)}<br>${esc(m.name)}<br><small>${esc(m.variant)}</small></th>`).join("")+"</tr>";
+ const rows=[
+ ["Variante","variant"],["Modelljahr / Serienstart","year"],["Baujahr Fahrzeug","buildYear"],["Region / Zulassung","region"],["Akku-Kapazität","wh","Wh"],["Spannung","volt","V"],["Kapazität","ah","Ah"],["Motor Nennleistung","rated","W"],["Motor Peakleistung","peak","W"],["Reichweite Hersteller","range","km"],["Gewicht","weight","kg"],["Reifen","tyres"],["Bremsen","brakes"],["Federung","suspension"],["Datenstatus","status"],["Quelle","source"],["Notizen","notes"]];
+ $("compareRows").innerHTML=rows.map(([label,key,unit])=>`<tr><th>${label}</th>${selected.map(m=>`<td>${esc(val(m[key]))}${unit&&m[key]?" "+unit:""}</td>`).join("")}</tr>`).join("");
 }
 function renderBrands(){
- const counts={};data.models.forEach(m=>counts[m.brand]=(counts[m.brand]||0)+1);
- $("brandList").innerHTML=brands.map(b=>`<div class="card"><h3>${esc(b)}</h3><strong style="color:var(--cyan);font-size:23px">${counts[b]||0}</strong><div class="muted tiny">Katalogeinträge</div><button class="secondary small" style="margin-top:10px" onclick="brandFilter('${esc(b)}')">Modelle anzeigen</button></div>`).join("");
- $("filterBrand").innerHTML='<option value="">Alle Hersteller</option>'+[...new Set([...brands,...data.models.map(m=>m.brand)])].sort().map(b=>`<option>${esc(b)}</option>`).join("");
+ const counts={};db.models.forEach(m=>counts[m.brand]=(counts[m.brand]||0)+1);
+ $("brandCards").innerHTML=brandOptions().map(b=>`<div class="card"><b>${esc(b)}</b><div class="stat">${counts[b]||0}</div><small>Modelle im Katalog</small></div>`).join("");
 }
-function renderCompareOptions(){
- [1,2,3].forEach(n=>{$("compare"+n).innerHTML='<option value="">Modell auswählen</option>'+data.models.slice().sort((a,b)=>(a.brand+a.name).localeCompare(b.brand+b.name)).map(m=>`<option value="${m.id}">${esc(m.brand)} · ${esc(m.name)}</option>`).join("")});
+function submitReport(){
+ const brand=$("reportBrand").value.trim(),name=$("reportName").value.trim();
+ if(!brand||!name){alert("Bitte Hersteller und Modell angeben.");return;}
+ db.reports.unshift({id:uid(),brand,name,info:$("reportInfo").value,date:new Date().toLocaleDateString("de-DE"),status:"Zu prüfen"});
+ $("reportBrand").value=$("reportName").value=$("reportInfo").value="";
+ saveDB();renderAll();alert("Modellmeldung gespeichert.");
 }
-function renderHome(){
- $("statModels").textContent=data.models.length;$("statBrands").textContent=new Set(data.models.map(m=>m.brand)).size;$("statCustomers").textContent=data.customers.length;$("statJobs").textContent=data.jobs.length;
- $("recentModels").innerHTML=data.models.slice(-5).reverse().map(m=>`<p class="tiny">${esc(m.brand)} · ${esc(m.name)} <span class="muted">— ${esc(m.status||"Nicht verifiziert")}</span></p>`).join("")||'<p class="muted">Noch keine Modelle.</p>';
+function renderReports(){
+ $("reportList").innerHTML=db.reports.map(r=>`<div class="card"><b>${esc(r.brand)} ${esc(r.name)}</b><p>${esc(r.info)}</p><span class="tag">${esc(r.status||"Zu prüfen")}</span> <small>${esc(r.date||"")}</small></div>`).join("")||"<p>Noch keine Modellmeldungen.</p>";
+}
+function addCustomer(){
+ const name=$("customerName").value.trim();if(!name)return alert("Bitte Namen eingeben.");
+ db.customers.push({id:uid(),name,contact:$("customerContact").value.trim()});
+ $("customerName").value=$("customerContact").value="";
+ saveDB();renderAll();
 }
 function renderCustomers(){
- $("customerList").innerHTML=data.customers.map(c=>`<div class="card row between"><div><b>${esc(c.name)}</b><div class="muted tiny">${esc(c.contact||"")}</div></div><button class="danger small" onclick="removeItem('customers','${c.id}')">Löschen</button></div>`).join("")||'<div class="empty">Noch keine Kunden.</div>';
- $("jobCustomer").innerHTML='<option value="">Kein Kunde zugeordnet</option>'+data.customers.map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join("");
+ $("customerList").innerHTML=db.customers.map(c=>`<div class="card"><b>${esc(c.name)}</b><p>${esc(c.contact)}</p><button class="danger" onclick="removeItem('customers','${c.id}')">Löschen</button></div>`).join("")||"<p>Noch keine Kunden angelegt.</p>";
+ $("jobCustomer").innerHTML='<option value="">Kein Kunde zugeordnet</option>'+db.customers.map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join("");
+}
+function addJob(){
+ const vehicle=$("jobVehicle").value.trim(),problem=$("jobProblem").value.trim();
+ if(!vehicle||!problem)return alert("Bitte Fahrzeug und Auftrag beschreiben.");
+ db.jobs.unshift({id:uid(),customer:$("jobCustomer").value,vehicle,problem,status:$("jobStatus").value,date:new Date().toLocaleDateString("de-DE")});
+ $("jobVehicle").value=$("jobProblem").value="";
+ saveDB();renderAll();
 }
 function renderJobs(){
- $("jobList").innerHTML=data.jobs.map(j=>`<div class="card"><div class="row between"><b>${esc(j.model)}</b><span class="pill">${esc(j.status)}</span></div><p class="tiny muted">${esc(j.customerName||"Ohne Kunde")} · ${esc(j.notes||"")}</p><button class="danger small" onclick="removeItem('jobs','${j.id}')">Löschen</button></div>`).join("")||'<div class="empty">Keine Aufträge vorhanden.</div>';
+ $("jobList").innerHTML=db.jobs.map(j=>{const c=db.customers.find(x=>x.id===j.customer);return `<div class="card"><b>${esc(j.vehicle)}</b><p>${esc(j.problem)}</p><span class="tag">${esc(j.status)}</span><p><small>${esc(c?.name||"Kein Kunde")} · ${esc(j.date)}</small></p><button class="danger" onclick="removeItem('jobs','${j.id}')">Löschen</button></div>`}).join("")||"<p>Keine Aufträge vorhanden.</p>";
 }
-function renderFaults(){
- $("faultList").innerHTML=data.faults.map(f=>`<div class="card"><b>${esc(f.brand)} ${esc(f.model)} · ${esc(f.code)}</b><p class="tiny muted">${esc(f.desc)}</p><button class="danger small" onclick="removeItem('faults','${f.id}')">Löschen</button></div>`).join("")||'<div class="empty">Keine Fehlercodes dokumentiert.</div>';
+function addDiagnostic(){
+ const vehicle=$("diagVehicle").value.trim(),code=$("diagCode").value.trim();
+ if(!vehicle||!code)return alert("Bitte Fahrzeug und Fehlercode/Messwert angeben.");
+ db.diagnostics.unshift({id:uid(),vehicle,code,note:$("diagNote").value,date:new Date().toLocaleString("de-DE")});
+ $("diagVehicle").value=$("diagCode").value=$("diagNote").value="";
+ saveDB();renderAll();
 }
-function renderTests(){
- $("testList").innerHTML=data.tests.map(t=>`<div class="card"><b>${esc(t.model)} · ${esc(t.type)}</b><p class="tiny muted">${esc(t.result)} — ${esc(t.notes)}</p><button class="danger small" onclick="removeItem('tests','${t.id}')">Löschen</button></div>`).join("")||'<div class="empty">Noch keine Prüfungen dokumentiert.</div>';
+function renderDiagnostics(){
+ $("diagList").innerHTML=db.diagnostics.map(d=>`<div class="card"><b>${esc(d.vehicle)} · ${esc(d.code)}</b><p>${esc(d.note)}</p><small>${esc(d.date)}</small><br><button class="danger" onclick="removeItem('diagnostics','${d.id}')">Löschen</button></div>`).join("")||"<p>Noch keine Diagnoseeinträge.</p>";
 }
-function renderSubmissions(){
- $("submissionList").innerHTML=data.submissions.map(s=>`<div class="card"><b>${esc(s.brand)} · ${esc(s.name)}</b><p class="tiny muted">${esc(s.year||"Jahr offen")} · ${esc(s.notes||"")}</p><span class="pill warn">Zur Prüfung vorgemerkt</span></div>`).join("")||'<div class="empty">Noch keine Einreichungen.</div>';
-}
-function renderAll(){renderModels();renderBrands();renderCompareOptions();renderHome();renderCustomers();renderJobs();renderFaults();renderTests();renderSubmissions()}
-function showPage(id){
- document.querySelectorAll(".page").forEach(p=>p.classList.toggle("active",p.id===id));
- document.querySelectorAll(".navbtn").forEach(b=>b.classList.toggle("active",b.dataset.page===id));
- $("nav").classList.remove("open");window.scrollTo(0,0);
-}
-$("menuBtn").onclick=()=>$("nav").classList.toggle("open");
-document.querySelectorAll(".navbtn").forEach(b=>b.onclick=()=>showPage(b.dataset.page));
-$("searchModel").oninput=renderModels;$("filterBrand").onchange=renderModels;$("filterStatus").onchange=renderModels;
-function brandFilter(b){showPage("catalog");$("filterBrand").value=b;renderModels()}
-function detailModel(id){
- const m=data.models.find(x=>x.id===id);if(!m)return;
- alert(`${m.brand} · ${m.name}\n\nModelljahr: ${m.year??"Unbekannt"}\nAkku: ${m.wh??"?"} Wh\nSpannung: ${m.volt??"?"} V\nKapazität: ${m.ah??"?"} Ah\nNennleistung: ${m.rated??"?"} W\nPeakleistung: ${m.peak??"?"} W\nGewicht: ${m.weight??"?"} kg\nHerstellerreichweite: ${m.range??"?"} km\nReifen: ${m.tyres||"?"}\nBremsen: ${m.brakes||"?"}\nFederung: ${m.suspension||"?"}\nDatenstand: ${m.status}\nQuelle: ${m.source||"Noch keine Quelle hinterlegt"}\nNotizen: ${m.notes||"-"}`);
-}
-function favoriteModel(id){const m=data.models.find(x=>x.id===id);if(m){m.favorite=!m.favorite;save()}}
-function deleteModel(id){if(confirm("Modell wirklich löschen?")){data.models=data.models.filter(m=>m.id!==id);save()}}
-function editModel(id){
- const m=data.models.find(x=>x.id===id);if(!m)return;
- const fields=[["brand","Hersteller"],["name","Modell / Variante"],["year","Modelljahr"],["wh","Akku Wh"],["volt","Spannung V"],["ah","Kapazität Ah"],["rated","Nennleistung W"],["peak","Peakleistung W"],["weight","Gewicht kg"],["range","Reichweite km"],["tyres","Reifen"],["brakes","Bremsen"],["suspension","Federung"],["source","Quellen-URL"],["notes","Notizen"]];
- for(const [k,label] of fields){const v=prompt(label,m[k]??"");if(v===null)return;m[k]=["year","wh","volt","ah","rated","peak","weight","range"].includes(k)?(v.trim()===""?null:Number(v)):v.trim()}
- const st=prompt("Datenstatus",m.status||"Nicht verifiziert");if(st!==null)m.status=st;
- m.updated=new Date().toISOString();save();
-}
-function addModel(){
- const brand=prompt("Hersteller?");if(!brand)return;const name=prompt("Modell / genaue Variante?");if(!name)return;
- const m=makeModel([brand.trim(),name.trim(),null,null,null,null,null,null,null,null,"Unbekannt","Unbekannt","Unbekannt","Nicht verifiziert"]);
- data.models.push(m);save();editModel(m.id);
-}
-$("addModelBtn").onclick=addModel;
-$("runCompare").onclick=()=>{
- const ids=[1,2,3].map(n=>$("compare"+n).value).filter(Boolean);
- const ms=ids.map(id=>data.models.find(m=>m.id===id)).filter(Boolean);
- if(!ms.length){$("compareResult").innerHTML='<div class="empty">Bitte mindestens ein Modell auswählen.</div>';return}
- const fields=[["year","Modelljahr"],["wh","Akku (Wh)"],["volt","Spannung (V)"],["ah","Kapazität (Ah)"],["rated","Nennleistung (W)"],["peak","Peakleistung (W)"],["weight","Gewicht (kg)"],["range","Herstellerreichweite (km)"],["tyres","Reifen"],["brakes","Bremsen"],["suspension","Federung"],["status","Datenstatus"]];
- $("compareResult").innerHTML='<div class="card tablewrap"><table><thead><tr><th>Merkmal</th>'+ms.map(m=>`<th>${esc(m.brand)}<br>${esc(m.name)}</th>`).join("")+'</tr></thead><tbody>'+fields.map(([k,l])=>`<tr><th>${l}</th>${ms.map(m=>`<td>${esc(m[k]??"Unbekannt")}</td>`).join("")}</tr>`).join("")+'</tbody></table></div>';
-};
-$("submitModel").onclick=()=>{
- const brand=$("subBrand").value.trim(),name=$("subName").value.trim();if(!brand||!name){alert("Hersteller und Modell bitte eintragen.");return}
- data.submissions.push({id:uid(),brand,name,year:$("subYear").value,source:$("subSource").value,notes:$("subNotes").value});
- ["subBrand","subName","subYear","subSource","subNotes"].forEach(id=>$(id).value="");save();
-};
-$("addCustomer").onclick=()=>{
- const name=$("custName").value.trim();if(!name){alert("Bitte Namen eintragen.");return}
- data.customers.push({id:uid(),name,contact:$("custContact").value.trim()});$("custName").value="";$("custContact").value="";save();
-};
-$("addJob").onclick=()=>{
- const customer=data.customers.find(c=>c.id===$("jobCustomer").value);
- const model=$("jobModel").value.trim();if(!model){alert("Bitte Fahrzeug / Modell eintragen.");return}
- data.jobs.push({id:uid(),customerName:customer?.name||"",model,status:$("jobStatus").value,notes:$("jobNotes").value});
- $("jobModel").value="";$("jobNotes").value="";save();
-};
-$("addFault").onclick=()=>{
- const code=$("faultCode").value.trim();if(!code){alert("Bitte Fehlercode eintragen.");return}
- data.faults.push({id:uid(),brand:$("faultBrand").value,model:$("faultModel").value,code,desc:$("faultDesc").value});
- ["faultBrand","faultModel","faultCode","faultDesc"].forEach(id=>$(id).value="");save();
-};
-$("addTest").onclick=()=>{
- const model=$("testModel").value.trim();if(!model){alert("Bitte Modell eintragen.");return}
- data.tests.push({id:uid(),model,type:$("testType").value,result:$("testResult").value,notes:$("testNotes").value});
- $("testModel").value="";$("testNotes").value="";save();
-};
-function removeItem(type,id){if(confirm("Eintrag löschen?")){data[type]=data[type].filter(x=>x.id!==id);save()}}
-$("exportData").onclick=()=>{
- const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"}),url=URL.createObjectURL(blob),a=document.createElement("a");
+function removeItem(group,id){if(!confirm("Eintrag löschen?"))return;db[group]=db[group].filter(x=>x.id!==id);saveDB();renderAll();}
+function exportData(){
+ const blob=new Blob([JSON.stringify(db,null,2)],{type:"application/json"});
+ const url=URL.createObjectURL(blob),a=document.createElement("a");
  a.href=url;a.download="voltworx-backup.json";a.click();URL.revokeObjectURL(url);
-};
-$("importButton").onclick=()=>$("importFile").click();
-$("importFile").onchange=async e=>{
- const f=e.target.files[0];if(!f)return;
- try{const x=JSON.parse(await f.text());if(!Array.isArray(x.models))throw Error("Ungültiges Backup");
- if(!confirm("Vorhandene Daten durch dieses Backup ersetzen?"))return;
- data={...data,...x};save();alert("Backup importiert.");
- }catch(err){alert("Backup konnte nicht gelesen werden.")}
- e.target.value="";
-};
-$("migrateButton").onclick=()=>{
- const old=localStorage.getItem("voltworx_v03");if(!old){alert("Keine v0.3-Daten in diesem Browser gefunden.");return}
- try{
- const x=JSON.parse(old),seen=new Set(data.models.map(m=>(m.brand+"|"+m.name).toLowerCase()));
- (x.models||[]).forEach(m=>{const k=(m.brand+"|"+m.name).toLowerCase();if(!seen.has(k)){data.models.push({...m,id:m.id||uid(),year:m.year??null,wh:m.wh??null,volt:m.volt??null,ah:m.ah??null,rated:m.rated??null,peak:m.peak??null,weight:m.weight??null,range:m.range??null,status:m.status||"Nicht verifiziert"});seen.add(k)}});
- ["customers","jobs","faults","tests"].forEach(k=>{if(Array.isArray(x[k]))data[k]=x[k]});
- save();alert("v0.3-Daten wurden übernommen.");
- }catch(e){alert("Migration fehlgeschlagen.")}
-};
-load();
-$("migrationInfo").textContent=localStorage.getItem("voltworx_v03")?"v0.3-Daten wurden gefunden. Die Übernahme erfolgt automatisch, sofern v0.4 noch leer war.":"Keine v0.3-Daten im selben Browser gefunden.";
-renderAll();
+}
+function importData(){
+ const file=$("importFile").files[0];if(!file)return alert("Bitte zuerst eine JSON-Datei auswählen.");
+ const reader=new FileReader();
+ reader.onload=()=>{try{const data=JSON.parse(reader.result);if(!Array.isArray(data.models))throw Error();if(!confirm("Aktuelle Daten durch Backup ersetzen?"))return;db={...emptyDB(),...data};db.models=db.models.map(normalizeModel);saveDB();renderAll();alert("Backup importiert.");}catch(e){alert("Datei konnte nicht gelesen werden.");}};
+ reader.readAsText(file);
+}
+loadDB();renderAll();
 </script>
 </body>
 </html>
-<script>
-/* VOLT WORX v0.5 – Vergleichs-Upgrade */
-
-window.editModel = function(id) {
- const m = data.models.find(x => x.id === id);
- if (!m) return;
-
- const fields = [
-  ["brand","Hersteller"],
-  ["name","Modell / genaue Variante"],
-  ["variant","Variante / Ausführung"],
-  ["year","Modelljahr der Baureihe"],
-  ["buildYear","Baujahr dieses Rollers"],
-  ["region","Land / Zulassungsversion"],
-  ["wh","Akku Wh"],
-  ["volt","Spannung V"],
-  ["ah","Kapazität Ah"],
-  ["rated","Nennleistung W"],
-  ["peak","Peakleistung W"],
-  ["weight","Gewicht kg"],
-  ["range","Herstellerreichweite km"],
-  ["tyres","Reifen"],
-  ["brakes","Bremsen"],
-  ["suspension","Federung"],
-  ["source","Quellen-URL"],
-  ["notes","Notizen"]
- ];
-
- const numeric = [
-  "year","buildYear","wh","volt","ah",
-  "rated","peak","weight","range"
- ];
-
- for (const [key,label] of fields) {
-  const value = prompt(label, m[key] ?? "");
-  if (value === null) return;
-  m[key] = numeric.includes(key)
-   ? (value.trim() === "" ? null : Number(value))
-   : value.trim();
- }
-
- const status = prompt(
-  "Datenstatus",
-  m.status || "Nicht verifiziert"
- );
- if (status !== null) m.status = status;
-
- m.updated = new Date().toISOString();
- save();
-};
-
-window.detailModel = function(id) {
- const m = data.models.find(x => x.id === id);
- if (!m) return;
-
- alert(
-  `${m.brand} · ${m.name}\n\n` +
-  `Variante: ${m.variant || "Unbekannt"}\n` +
-  `Modelljahr: ${m.year ?? "Unbekannt"}\n` +
-  `Baujahr des Rollers: ${m.buildYear ?? "Unbekannt"}\n` +
-  `Zulassung / Region: ${m.region || "Unbekannt"}\n\n` +
-  `Akku: ${m.wh ?? "?"} Wh\n` +
-  `Spannung: ${m.volt ?? "?"} V\n` +
-  `Kapazität: ${m.ah ?? "?"} Ah\n` +
-  `Nennleistung: ${m.rated ?? "?"} W\n` +
-  `Peakleistung: ${m.peak ?? "?"} W\n` +
-  `Gewicht: ${m.weight ?? "?"} kg\n` +
-  `Reichweite: ${m.range ?? "?"} km\n` +
-  `Reifen: ${m.tyres || "?"}\n` +
-  `Bremsen: ${m.brakes || "?"}\n` +
-  `Federung: ${m.suspension || "?"}\n\n` +
-  `Datenstatus: ${m.status || "Nicht verifiziert"}\n` +
-  `Quelle: ${m.source || "Keine Quelle hinterlegt"}\n` +
-  `Notizen: ${m.notes || "-"}`
- );
-};
-
-$("runCompare").onclick = () => {
- const ids = [1,2,3]
-  .map(n => $("compare"+n).value)
-  .filter(Boolean);
-
- const models = ids
-  .map(id => data.models.find(m => m.id === id))
-  .filter(Boolean);
-
- if (!models.length) {
-  $("compareResult").innerHTML =
-   '<div class="empty">Bitte mindestens ein Modell auswählen.</div>';
-  return;
- }
-
- const fields = [
-  ["variant","Variante"],
-  ["year","Modelljahr"],
-  ["buildYear","Baujahr des Rollers"],
-  ["region","Zulassung / Region"],
-  ["volt","Spannung (V)"],
-  ["ah","Kapazität (Ah)"],
-  ["wh","Akku (Wh)"],
-  ["rated","Nennleistung (W)"],
-  ["peak","Peakleistung (W)"],
-  ["range","Herstellerreichweite (km)"],
-  ["weight","Gewicht (kg)"],
-  ["tyres","Reifen"],
-  ["brakes","Bremsen"],
-  ["suspension","Federung"],
-  ["status","Datenstatus"],
-  ["source","Quelle"]
- ];
-
- const value = (m,k) => {
-  const v = m[k];
-  return v === null || v === undefined || v === ""
-   ? "Unbekannt"
-   : String(v);
- };
-
- $("compareResult").innerHTML =
-  '<div class="card tablewrap"><table>' +
-  '<thead><tr><th>Merkmal</th>' +
-  models.map(m =>
-   `<th>${esc(m.brand)}<br>${esc(m.name)}</th>`
-  ).join("") +
-  '</tr></thead><tbody>' +
-  fields.map(([key,label]) =>
-   `<tr><th>${label}</th>` +
-   models.map(m =>
-    `<td>${esc(value(m,key))}</td>`
-   ).join("") +
-   '</tr>'
-  ).join("") +
-  '</tbody></table></div>' +
-  '<p class="tiny muted">Hinweis: Herstellerreichweiten sind Vergleichswerte und können je nach Variante, Zulassung, Temperatur und Fahrbedingungen abweichen. Unbekannte Daten werden nicht geschätzt.</p>';
-};
-
-console.log("VOLT WORX v0.5 Vergleich aktiviert.");
-</script>
