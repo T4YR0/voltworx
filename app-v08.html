@@ -355,7 +355,6 @@ base.addEventListener("load",function(){
   try{
    const w=inner.contentWindow;
    const ready=w&&w.document&&w.document.readyState==="complete"
-    &&typeof w.saveV071History==="function"
     &&typeof w.openVehicle==="function"
     &&w.eval("typeof db !== 'undefined'");
 
