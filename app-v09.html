@@ -249,7 +249,7 @@ return `
     .sort((a,b)=>reportDate(b)-reportDate(a));
 
    const entries=[...d.querySelectorAll(".vwEntry")]
-    .filter(x=>x.querySelector(".vwEntryIcon")?.textContent.trim()==="⚡");
+.filter(x=>x.querySelector(".vwEntryText b")?.textContent.trim()==="Diagnose");
 
    entries.forEach((entry,index)=>{
     const diagnosis=diagnoses[index];
