@@ -64,7 +64,7 @@ base.addEventListener("load",function(){
     ...data.diagnostics.filter(x=>x.vehicleId===id).map(x=>({
      kind:"diagnosis",title:"Diagnose",
      detail:x.note||"",date:x.date||"",
-     extra:x.code||"",time:dateValue(x)
+     extra:[x.code,x.extra].filter(Boolean).join(" · "),time:dateValue(x)
     }))
    ];
 
