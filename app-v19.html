@@ -1,0 +1,153 @@
+
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>VOLT WORX v1.9</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;background:#0b0f13}
+iframe{display:block;width:100%;height:100%;border:0}
+</style>
+</head>
+<body>
+<iframe id="base" src="app-v18-1.html"></iframe>
+<script>
+const base=document.getElementById("base");
+let attempts=0,installed=false;
+
+function retry(){
+ attempts++;
+ if(attempts<200)setTimeout(install,150);
+ else alert("VOLT WORX v1.9 konnte nicht gestartet werden. Bitte Seite neu laden.");
+}
+
+function install(){
+ try{
+  let cur=base.contentWindow;
+  const inner=cur.document.getElementById("base");
+  if(!inner)return retry();
+  cur=inner.contentWindow;
+
+  for(let i=0;i<9;i++){
+   const frame=cur.document.getElementById("base");
+   if(!frame)return retry();
+   cur=frame.contentWindow;
+  }
+
+  const app=cur.document.getElementById("app");
+  if(!app)return retry();
+
+  const w=app.contentWindow;
+  const d=w.document;
+
+  if(typeof w.openVehicle!=="function")return retry();
+  if(typeof w.vw08OpenForm!=="function")return retry();
+  if(installed)return;
+  installed=true;
+
+  let currentVehicleId=null;
+
+  const style=d.createElement("style");
+  style.textContent=`
+   .vw19Action{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:8px;
+    width:100%;
+    min-height:46px;
+    margin-top:13px;
+    padding:12px;
+    border:1px solid #00bfc5;
+    border-radius:9px;
+    background:#087e83;
+    color:#fff;
+    font-size:14px;
+    font-weight:700;
+    cursor:pointer;
+   }
+   .vw19Action:active{transform:scale(.99)}
+   .vw19Action span{font-size:18px}
+   .vw18Heading{flex-wrap:wrap}
+   .vw18Heading .vw19Action{flex-basis:100%}
+  `;
+  d.head.appendChild(style);
+
+  const actions={
+   diagnosis:["＋ Neue Diagnose","diagnosis"],
+   repair:["＋ Reparatur erfassen","repair"],
+   service:["＋ Serviceeintrag erstellen","service"],
+   all:["＋ Neuer Werkstattauftrag","repair"]
+  };
+
+  function updateAction(){
+   const heading=d.querySelector(".vw18Heading");
+   const tabs=d.querySelector(".vw17Tabs");
+   if(!heading||!tabs)return;
+
+   const active=tabs.querySelector(".vw17Tab.active");
+   if(!active)return;
+
+   const section=active.dataset.section;
+   let button=heading.querySelector(".vw19Action");
+
+   if(!actions[section]){
+    if(button)button.remove();
+    return;
+   }
+
+   const [label,type]=actions[section];
+
+   if(!button){
+    button=d.createElement("button");
+    button.type="button";
+    button.className="vw19Action";
+    heading.appendChild(button);
+   }
+
+   button.innerHTML="<span>＋</span>"+label;
+   button.onclick=function(){
+    if(!currentVehicleId)return;
+    w.vw08OpenForm(currentVehicleId,type);
+    const form=d.getElementById("vw08Form");
+    if(form)form.scrollIntoView({behavior:"smooth",block:"start"});
+   };
+  }
+
+  const originalOpen=w.openVehicle;
+  w.openVehicle=function(id){
+   currentVehicleId=id;
+   originalOpen(id);
+   w.setTimeout(updateAction,250);
+   w.setTimeout(updateAction,550);
+  };
+
+  function watchTabs(){
+   const tabs=d.querySelector(".vw17Tabs");
+   if(!tabs||tabs.dataset.vw19)return;
+   tabs.dataset.vw19="1";
+   tabs.addEventListener("click",()=>w.setTimeout(updateAction,50));
+   updateAction();
+  }
+
+  const observer=new MutationObserver(()=>{
+   watchTabs();
+  });
+  observer.observe(d.body,{childList:true,subtree:true});
+
+  d.title="VOLT WORX v1.9";
+  const version=d.querySelector("header div:last-child");
+  if(version)version.textContent="WORKSHOP SYSTEM · v1.9";
+
+  watchTabs();
+
+ }catch(err){
+  retry();
+ }
+}
+base.addEventListener("load",install);
+</script>
+</body>
+</html>
