@@ -131,7 +131,138 @@ return `
    originalSave(id);
   };
 
-  const style=d.createElement("style");
+    // VOLT WORX v0.9 – Diagnosebericht
+  const originalOpenForReport=w.openVehicle;
+
+  function reportDate(x){
+   if(x.createdAt)return Number(x.createdAt);
+   const p=(x.date||"").split(".");
+   if(p.length===3)return new Date(p[2],p[1]-1,p[0]).getTime()||0;
+   return 0;
+  }
+
+  w.vw09Report=function(diagnosticId){
+   const data=w.eval("db");
+   const x=data.diagnostics.find(a=>a.id===diagnosticId);
+   if(!x)return alert("Diagnose nicht gefunden.");
+
+   const v=data.vehicles.find(a=>a.id===x.vehicleId);
+   const c=data.customers.find(a=>a.id===x.customer);
+   if(!v)return alert("Fahrzeug nicht gefunden.");
+
+   const esc=w.esc;
+   const status=(x.extra||"").match(/Gesamtstatus:\s*(.*)/);
+   const overall=status?status[1]:"Nicht angegeben";
+   const failed=overall==="FEHLER FESTGESTELLT";
+
+   const popup=w.open("","_blank");
+   if(!popup)return alert("Bitte Pop-ups für VOLT WORX erlauben.");
+
+   popup.document.write(`
+   <!DOCTYPE html>
+   <html lang="de">
+   <head>
+   <meta charset="UTF-8">
+   <meta name="viewport" content="width=device-width,initial-scale=1">
+   <title>VOLT WORX Diagnosebericht</title>
+   <style>
+    *{box-sizing:border-box}
+    body{font-family:Arial,sans-serif;color:#17212a;margin:0;padding:30px;background:#fff}
+    header{border-bottom:3px solid #00aeb5;padding-bottom:18px;margin-bottom:25px}
+    .logo{font-size:27px;font-weight:900;letter-spacing:2px}
+    .logo span{color:#00aeb5}
+    .muted{color:#65727c;font-size:12px}
+    h1{font-size:23px;margin:25px 0 8px}
+    h2{font-size:16px;margin-top:25px;border-bottom:1px solid #dce2e6;padding-bottom:8px}
+    .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+    .field{background:#f2f5f6;padding:12px;border-radius:7px}
+    .field small{display:block;color:#65727c;margin-bottom:5px}
+    .status{padding:14px;border-radius:8px;font-weight:bold;margin:20px 0}
+    .bad{background:#fff0ed;color:#b52d1e}
+    .good{background:#e8f7ef;color:#187344}
+    .open{background:#fff7df;color:#8a6411}
+    pre{white-space:pre-wrap;overflow-wrap:anywhere;font:13px/1.6 Arial,sans-serif;background:#f2f5f6;padding:15px;border-radius:8px}
+    .notes{line-height:1.6}
+    footer{margin-top:40px;padding-top:12px;border-top:1px solid #ddd;font-size:11px;color:#65727c}
+    button{padding:12px 20px;background:#101b22;color:white;border:0;border-radius:7px;font-weight:bold;margin-bottom:20px}
+    @media print{
+     body{padding:0}
+     button{display:none}
+    }
+    @media(max-width:500px){body{padding:18px}.grid{grid-template-columns:1fr}}
+   </style>
+   </head>
+   <body>
+    <button onclick="window.print()">Bericht drucken / als PDF speichern</button>
+
+    <header>
+     <div class="logo">VOLT WOR<span>X</span></div>
+     <div class="muted">PROFESSIONELLES WERKSTATT- & DIAGNOSESYSTEM</div>
+    </header>
+
+    <div class="muted">DIAGNOSEBERICHT · ${esc(x.date||"")}</div>
+    <h1>Fahrzeugdiagnose</h1>
+    <div class="muted">Berichtsnummer: VW-DIAG-${esc(String(x.id).slice(-8).toUpperCase())}</div>
+
+    <h2>Kundendaten</h2>
+    <div class="grid">
+     <div class="field"><small>Kunde</small><b>${esc(c?.name||"Nicht hinterlegt")}</b></div>
+     <div class="field"><small>Kontakt</small><b>${esc(c?.contact||"Nicht hinterlegt")}</b></div>
+    </div>
+
+    <h2>Fahrzeugdaten</h2>
+    <div class="grid">
+     <div class="field"><small>Fahrzeug</small><b>${esc(w.vehicleLabel(v))}</b></div>
+     <div class="field"><small>Seriennummer</small><b>${esc(v.serial||"Nicht hinterlegt")}</b></div>
+     <div class="field"><small>Baujahr</small><b>${esc(v.year||"Nicht hinterlegt")}</b></div>
+     <div class="field"><small>Kilometerstand</small><b>${esc(v.km||"Nicht hinterlegt")} km</b></div>
+    </div>
+
+    <div class="status ${failed?"bad":overall==="BESTANDEN"?"good":"open"}">
+     GESAMTERGEBNIS: ${esc(overall)}
+    </div>
+
+    <h2>Prüfprotokoll</h2>
+    <pre>${esc(x.extra||"Kein Prüfprotokoll vorhanden.")}</pre>
+
+    <h2>Feststellungen und Arbeiten</h2>
+    <div class="notes">${esc(x.note||"Keine zusätzlichen Angaben.")}</div>
+
+    <footer>
+     VOLT WORX · Werkstattbericht · Erstellt am ${esc(new Date().toLocaleDateString("de-DE"))}
+     <br>Dieser Bericht dokumentiert die in VOLT WORX erfassten Prüfergebnisse.
+    </footer>
+   </body>
+   </html>
+   `);
+
+   popup.document.close();
+   popup.focus();
+  };
+
+  w.openVehicle=function(id){
+   originalOpenForReport(id);
+
+   const data=w.eval("db");
+   const diagnoses=data.diagnostics
+    .filter(x=>x.vehicleId===id)
+    .sort((a,b)=>reportDate(b)-reportDate(a));
+
+   const entries=[...d.querySelectorAll(".vwEntry")]
+    .filter(x=>x.querySelector(".vwEntryIcon")?.textContent.trim()==="⚡");
+
+   entries.forEach((entry,index)=>{
+    const diagnosis=diagnoses[index];
+    if(!diagnosis)return;
+
+    const button=d.createElement("button");
+    button.className="vw09ReportButton";
+    button.textContent="📄 Bericht erstellen";
+    button.onclick=()=>w.vw09Report(diagnosis.id);
+
+    entry.querySelector(".vwEntryText")?.appendChild(button);
+   });
+  };
   style.textContent=`
    .vw09Intro{
     background:#12242a;
