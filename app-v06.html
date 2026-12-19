@@ -51,6 +51,33 @@ th{color:var(--cyan);background:#111a21}
 .detail{background:#0d141a;padding:12px;border-radius:8px}
 .detail b{display:block;color:var(--cyan);font-size:17px;margin-top:5px}
 .empty{padding:20px;text-align:center;color:var(--muted)}
+  .vwHomeHero{position:relative;overflow:hidden;padding:26px 25px 20px;border:1px solid #28434d;border-radius:18px;background:radial-gradient(ellipse at 82% 18%,#0d5960 0,transparent 38%),linear-gradient(125deg,#172b34 0%,#111b23 58%,#10171d 100%);box-shadow:0 16px 38px #0003;margin:2px 0 25px}
+  .vwHeroGlow{position:absolute;width:210px;height:210px;right:4%;top:5%;border-radius:50%;background:#00d5d5;filter:blur(95px);opacity:.12;pointer-events:none;animation:vwGlow 6s ease-in-out infinite alternate}
+  @keyframes vwGlow{to{opacity:.23;transform:scale(1.16)}}
+  .vwHeroTop,.vwHeroBottom,.vwSectionHead,.vwStatTop,.vwCardHead{display:flex;align-items:center;justify-content:space-between;gap:12px}
+  .vwEyebrow,.vwVersion,.vwHeroBottom,.vwSectionHead>div>small,.vwStatTop,.vwCardHead>div>small{font-size:10px;font-weight:800;letter-spacing:1.35px;color:#8da7b2}
+  .vwEyebrow{display:flex;align-items:center;gap:8px;color:#a8f4ef}.vwEyebrow i,.vwLive i,.vwStatusPill i{width:7px;height:7px;border-radius:50%;background:#45d9a1;box-shadow:0 0 10px #45d9a1;display:inline-block}
+  .vwVersion{font-size:9px;color:#6f8995}
+  .vwHeroCopy{position:relative;z-index:1;padding:26px 0 22px;max-width:620px}
+  .vwHeroMark{font-size:13px;font-weight:900;letter-spacing:3px;color:#dcebef}.vwHeroMark span{color:#00d5d5}
+  .vwHeroCopy h1{font-size:clamp(25px,4vw,36px);line-height:1.12;letter-spacing:-.8px;margin:12px 0 9px;color:#f2fbfd}
+  .vwHeroCopy p{font-size:14px;margin:0;color:#a6bbc4}
+  .vwHeroBottom{position:relative;z-index:1;justify-content:flex-start;flex-wrap:wrap;font-size:9px;color:#78929d}
+  .vwSectionHead{margin:0 0 12px}.vwSectionHead>div>small,.vwCardHead>div>small{display:block;color:#6e929e;margin-bottom:5px}.vwSectionHead h2,.vwCardHead h2{margin:0;font-size:17px;color:#eaf4f7}
+  .vwLive,.vwStatusPill{display:flex;align-items:center;gap:7px;padding:6px 9px;border:1px solid #285044;border-radius:20px;color:#8fe0b8;font-size:9px;font-weight:800;letter-spacing:.7px;background:#10251f}
+  .vwStats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:11px;margin-bottom:25px}
+  .vwStatCard{min-width:0;padding:15px 15px 13px;border:1px solid #263943;border-radius:13px;background:linear-gradient(145deg,#17232b,#111920);box-shadow:0 7px 18px #0002}
+  .vwStatTop{color:#849ba5;font-size:9px}.vwStatTop b{font-size:16px;color:#5edadd;font-weight:500}
+  .vwStatCard .stat{font-size:30px;line-height:1.1;margin:13px 0 5px;color:#eafcff}.vwStatCard>small{font-size:10px;color:#7f949e}
+  .vwQuickGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:24px}
+  .vwQuick{display:flex;align-items:center;gap:12px;min-width:0;text-align:left;padding:13px;border:1px solid #293d47;border-radius:12px;background:#121d24;transition:border-color .18s,transform .18s}
+  .vwQuick:hover{border-color:#00bfc5;transform:translateY(-1px)}.vwQuickIcon{display:grid;place-items:center;flex:0 0 39px;height:39px;border-radius:10px;background:#12343a;color:#54e2df;font-size:21px}
+  .vwQuick span:nth-child(2){min-width:0;flex:1}.vwQuick b,.vwQuick small{display:block}.vwQuick b{font-size:12px;color:#e8f4f7}.vwQuick small{font-size:10px;color:#8298a2;margin-top:4px}.vwQuick>strong{font-size:20px;color:#5d8d96;font-weight:400}
+  .vwHomeLower{display:grid;grid-template-columns:1fr 1.15fr;gap:12px}.vwHomeLower .card{margin:0;padding:17px;background:#121b22;border-color:#263943}
+  .vwCardHead{margin-bottom:12px}.vwCardHead button{padding:7px 9px;font-size:10px;color:#9be5e4;border-color:#31515b}
+  .vwStatusCard p{font-size:12px;margin:0;line-height:1.65}.vwRecentCard #recentVehicles p{margin:0;padding:10px 0;border-top:1px solid #25343c;font-size:12px}.vwRecentCard #recentVehicles p:first-child{border-top:0}.vwRecentCard #recentVehicles b{color:#e4f2f5}
+  @media(max-width:700px){.vwStats{grid-template-columns:repeat(2,minmax(0,1fr))}.vwHomeLower{grid-template-columns:1fr}.vwHomeHero{padding:20px 17px 17px}.vwHeroCopy{padding:23px 0 20px}.vwVersion{font-size:8px}.vwQuickGrid{gap:8px}.vwQuick{padding:11px 9px;gap:9px}.vwQuickIcon{flex-basis:34px;height:34px}}
+  @media(max-width:390px){.vwQuickGrid{grid-template-columns:1fr}.vwHeroBottom{font-size:8px;gap:7px}.vwStatCard{padding:12px}.vwStatCard .stat{font-size:27px}}
 @media(max-width:800px){
 .sidebar{position:fixed;top:65px;bottom:0;left:0;width:260px;overflow-y:auto;transform:translateX(-105%);transition:transform .25s;box-shadow:10px 0 30px #0008}
 .sidebar.open{transform:translateX(0)}
@@ -93,25 +120,29 @@ main{padding:15px}
 
 <main>
 <section id="home" class="page active">
-<div class="hero">
-<span class="tag"><span class="dot"></span>SYSTEM BEREIT</span>
-<h1>VOLT WORX</h1>
-<p>Die zentrale Plattform für E-Scooter-Service, Fahrzeugdaten und Werkstattdiagnose.</p>
-<small>Herstellerübergreifend. Übersichtlich. Schritt für Schritt erweitert.</small>
+<div class="vwHomeHero">
+ <div class="vwHeroGlow"></div>
+ <div class="vwHeroTop"><span class="vwEyebrow"><i></i> WORKSHOP CONTROL CENTER</span><span class="vwVersion">VOLT WORX · SYSTEM ONLINE</span></div>
+ <div class="vwHeroCopy"><div class="vwHeroMark">VOLT WOR<span>X</span></div><h1>Deine Werkstatt. Deine Kontrolle.</h1><p>Alle Fahrzeuge, Kunden und Werkstattaufträge an einem Ort.</p></div>
+ <div class="vwHeroBottom"><span>HERSTELLERÜBERGREIFEND</span><span>·</span><span>KLAR STRUKTURIERT</span><span>·</span><span>STETIG ERWEITERT</span></div>
 </div>
-<div class="grid">
-<div class="card">Modelle<div class="stat" id="statModels">0</div></div>
-<div class="card">Kunden<div class="stat" id="statCustomers">0</div></div>
-<div class="card">Fahrzeuge<div class="stat" id="statVehicles">0</div></div>
-<div class="card">Aufträge<div class="stat" id="statJobs">0</div></div>
+<div class="vwSectionHead"><div><small>LIVE-ÜBERSICHT</small><h2>Werkstatt auf einen Blick</h2></div><span class="vwLive"><i></i> AKTUELL</span></div>
+<div class="vwStats">
+ <div class="vwStatCard"><div class="vwStatTop"><span>MODELLE</span><b>▦</b></div><div class="stat" id="statModels">0</div><small>Im Modellkatalog</small></div>
+ <div class="vwStatCard"><div class="vwStatTop"><span>KUNDEN</span><b>♙</b></div><div class="stat" id="statCustomers">0</div><small>In der Verwaltung</small></div>
+ <div class="vwStatCard"><div class="vwStatTop"><span>FAHRZEUGE</span><b>⌁</b></div><div class="stat" id="statVehicles">0</div><small>Digitale Fahrzeugakten</small></div>
+ <div class="vwStatCard"><div class="vwStatTop"><span>AUFTRÄGE</span><b>▤</b></div><div class="stat" id="statJobs">0</div><small>Gespeicherte Aufträge</small></div>
 </div>
-<div class="card">
-<h2>Werkstattstatus</h2>
-<p id="workshopStatus">Deine Werkstattdaten werden geladen.</p>
+<div class="vwSectionHead"><div><small>DIREKTZUGRIFF</small><h2>Was steht an?</h2></div></div>
+<div class="vwQuickGrid">
+ <button class="vwQuick" onclick="page('vehicles')"><span class="vwQuickIcon">＋</span><span><b>Fahrzeug aufnehmen</b><small>Neue Fahrzeugakte anlegen</small></span><strong>›</strong></button>
+ <button class="vwQuick" onclick="page('customers')"><span class="vwQuickIcon">♙</span><span><b>Kunden verwalten</b><small>Kundenstamm öffnen</small></span><strong>›</strong></button>
+ <button class="vwQuick" onclick="page('jobs')"><span class="vwQuickIcon">▤</span><span><b>Auftrag erstellen</b><small>Reparatur dokumentieren</small></span><strong>›</strong></button>
+ <button class="vwQuick" onclick="page('diagnostics')"><span class="vwQuickIcon">⌁</span><span><b>Diagnose öffnen</b><small>Prüfung und Messwerte</small></span><strong>›</strong></button>
 </div>
-<div class="card">
-<h2>Zuletzt bearbeitete Fahrzeuge</h2>
-<div id="recentVehicles"></div>
+<div class="vwHomeLower">
+ <div class="card vwStatusCard"><div class="vwCardHead"><div><small>SYSTEMÜBERSICHT</small><h2>Werkstattstatus</h2></div><span class="vwStatusPill"><i></i> BEREIT</span></div><p id="workshopStatus">Deine Werkstattdaten werden geladen.</p></div>
+ <div class="card vwRecentCard"><div class="vwCardHead"><div><small>LETZTE AKTIVITÄTEN</small><h2>Fahrzeuge</h2></div><button onclick="page('vehicles')">Alle ansehen ↗</button></div><div id="recentVehicles"></div></div>
 </div>
 </section>
 
