@@ -1,0 +1,359 @@
+
+
+<!DOCTYPE html>
+
+<html lang="de">
+
+<head>
+
+<meta charset="UTF-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<meta name="theme-color" content="#101820">
+
+<title>VOLT WORX – Compatibility Database</title>
+
+<style>
+
+:root{--bg:#0b1117;--panel:#131e28;--panel2:#192733;--line:#263846;--cyan:#00d5e8;--text:#edf5f8;--muted:#91a5b2;--green:#45d49a}
+
+*{box-sizing:border-box}
+
+body{margin:0;background:var(--bg);color:var(--text);font:15px system-ui,-apple-system,sans-serif}
+
+header{padding:24px 18px 18px;background:linear-gradient(135deg,#142631,#0b1117);border-bottom:1px solid var(--line)}
+
+.logo{font-size:25px;font-weight:900;letter-spacing:2px}.logo span{color:var(--cyan)}
+
+.sub{color:var(--muted);font-size:12px;letter-spacing:2px;margin-top:3px}
+
+main{max-width:1000px;margin:auto;padding:18px}
+
+h2{font-size:18px;margin:22px 0 12px}
+
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+
+.stat,.card,.formbox{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:14px}
+
+.stat strong{display:block;font-size:25px;color:var(--cyan)}
+
+.stat small{color:var(--muted)}
+
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin:15px 0}
+
+input,select,textarea,button{font:inherit}
+
+input,select,textarea{width:100%;background:#0d1720;color:var(--text);border:1px solid var(--line);border-radius:9px;padding:11px}
+
+.toolbar input{flex:1;min-width:170px}
+
+button{border:0;border-radius:9px;padding:11px 14px;background:var(--cyan);color:#06151a;font-weight:750;cursor:pointer}
+
+button.secondary{background:var(--panel2);border:1px solid var(--line);color:var(--text)}
+
+button.danger{background:#572b32;color:#ffdce0}
+
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:11px}
+
+.card{cursor:pointer;transition:.15s}
+
+.card:active{transform:scale(.99)}
+
+.card h3{margin:0 0 5px;font-size:17px}
+
+.muted{color:var(--muted);font-size:13px}
+
+.status{display:inline-block;margin-top:12px;padding:5px 9px;border-radius:20px;background:#263642;color:#b9cbd4;font-size:11px;font-weight:700}
+
+.status.Verifiziert{background:#123d32;color:#7ce6b8}
+
+.status.Verbunden,.status.Ausgelesen{background:#123b48;color:#7ce6f3}
+
+.status.Erkannt{background:#403719;color:#f5d477}
+
+.formbox{margin-top:16px}
+
+.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+
+.field{margin-bottom:10px}
+
+.field label{display:block;color:var(--muted);font-size:12px;margin:0 0 5px}
+
+textarea{min-height:75px;resize:vertical}
+
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+
+.hidden{display:none!important}
+
+footer{text-align:center;color:var(--muted);font-size:11px;padding:30px 10px}
+
+@media(max-width:520px){.formgrid{grid-template-columns:1fr}.stats{grid-template-columns:repeat(3,1fr)}.stat{padding:10px 7px}.stat strong{font-size:21px}}
+
+</style>
+
+</head>
+
+<body>
+
+<header>
+
+ <div class="logo">VOLT <span>WORX</span></div>
+
+ <div class="sub">E-MOBILITY WORKSHOP SYSTEM</div>
+
+</header>
+
+<main>
+
+ <h2>Kompatibilitätsdatenbank</h2>
+
+ <p class="muted">Fahrzeuge erfassen · Firmware dokumentieren · Diagnosewissen aufbauen</p>
+
+ <div class="stats">
+
+  <div class="stat"><strong id="total">0</strong><small>Fahrzeuge</small></div>
+
+  <div class="stat"><strong id="tested">0</strong><small>Getestet*</small></div>
+
+  <div class="stat"><strong id="verified">0</strong><small>Verifiziert</small></div>
+
+ </div>
+
+ <p class="muted">* Status „Erkannt“ oder höher</p>
+
+ <div class="toolbar">
+
+  <input id="search" placeholder="Fahrzeug suchen …" oninput="render()">
+
+  <select id="filter" onchange="render()" style="max-width:170px">
+
+   <option value="">Alle Status</option>
+
+   <option>Ungetestet</option><option>Erkannt</option><option>Verbunden</option><option>Ausgelesen</option><option>Verifiziert</option>
+
+  </select>
+
+ </div>
+
+ <div class="toolbar">
+
+  <button onclick="newVehicle()">+ Fahrzeug hinzufügen</button>
+
+  <button class="secondary" onclick="exportData()">Export JSON</button>
+
+  <button class="secondary" onclick="document.getElementById('importFile').click()">Import JSON</button>
+
+  <input id="importFile" type="file" accept=".json,application/json" class="hidden" onchange="importData(event)">
+
+ </div>
+
+ <div id="vehicles" class="grid"></div>
+
+ <section id="editor" class="formbox hidden">
+
+  <h2 id="formTitle">Fahrzeug bearbeiten</h2>
+
+  <input type="hidden" id="vehicleId">
+
+  <div class="formgrid">
+
+   <div class="field"><label>Marke</label><input id="brand" placeholder="z. B. Segway"></div>
+
+   <div class="field"><label>Modell / Variante</label><input id="model" placeholder="z. B. Ninebot G3 Max"></div>
+
+   <div class="field"><label>Status</label><select id="status"><option>Ungetestet</option><option>Erkannt</option><option>Verbunden</option><option>Ausgelesen</option><option>Verifiziert</option></select></div>
+
+   <div class="field"><label>Testdatum</label><input id="testDate" type="date"></div>
+
+   <div class="field"><label>BLE / Bluetooth Firmware</label><input id="ble" placeholder="Unbekannt"></div>
+
+   <div class="field"><label>MCU Firmware</label><input id="mcu" placeholder="Unbekannt"></div>
+
+   <div class="field"><label>BMS Firmware</label><input id="bms" placeholder="Unbekannt"></div>
+
+   <div class="field"><label>Bluetooth Gerätename</label><input id="deviceName" placeholder="Anzeigename"></div>
+
+  </div>
+
+  <div class="field"><label>GATT Services (UUIDs)</label><textarea id="services" placeholder="Gefundene Service-UUIDs …"></textarea></div>
+
+  <div class="field"><label>Characteristics + Eigenschaften</label><textarea id="characteristics" placeholder="UUID · Read / Write / Notify …"></textarea></div>
+
+  <div class="field"><label>Ausgelesene Werte</label><textarea id="readValues" placeholder="HEX / ASCII / Messwerte …"></textarea></div>
+
+  <div class="field"><label>Notifications</label><textarea id="notifications" placeholder="Beobachtete Benachrichtigungen …"></textarea></div>
+
+  <div class="field"><label>Diagnose / Fehlercodes</label><textarea id="diagnostics" placeholder="Fehlercodes und Beobachtungen …"></textarea></div>
+
+  <div class="field"><label>Testnotizen</label><textarea id="notes" placeholder="Besonderheiten, Firmwarestand, Testergebnisse …"></textarea></div>
+
+  <div class="actions">
+
+   <button onclick="saveVehicle()">Speichern</button>
+
+   <button class="secondary" onclick="closeEditor()">Abbrechen</button>
+
+   <button class="danger" id="deleteBtn" onclick="deleteVehicle()">Löschen</button>
+
+  </div>
+
+ </section>
+
+</main>
+
+<footer>VOLT WORX · COMPATIBILITY DATABASE v0.1<br>Lokale Speicherung in diesem Browser · Prototyp</footer>
+
+<script>
+
+const starter=[
+
+["Segway","Ninebot G3 Max"],["Segway","Ninebot G30D"],["Segway","Ninebot G2"],["Segway","Ninebot F2"],["Segway","Ninebot G2D"],["Segway","Ninebot F2 Plus"],["Segway","Ninebot F2 Pro"],["Segway","Ninebot F3"],["Xiaomi","Xiaomi 4"],["VMAX","Modell / Variante offen"]
+
+];
+
+const key="voltworx_compatibility_v01";
+
+let vehicles=[];
+
+try{vehicles=JSON.parse(localStorage.getItem(key)||"null")||starter.map((x,i)=>({id:i+1,brand:x[0],model:x[1],status:"Ungetestet"}));}catch(e){vehicles=starter.map((x,i)=>({id:i+1,brand:x[0],model:x[1],status:"Ungetestet"}));}
+
+function persist(){localStorage.setItem(key,JSON.stringify(vehicles));render();}
+
+function safe(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+
+function render(){
+
+ const q=document.getElementById("search").value.toLowerCase();
+
+ const f=document.getElementById("filter").value;
+
+ document.getElementById("total").textContent=vehicles.length;
+
+ document.getElementById("tested").textContent=vehicles.filter(v=>v.status!=="Ungetestet").length;
+
+ document.getElementById("verified").textContent=vehicles.filter(v=>v.status==="Verifiziert").length;
+
+ const list=vehicles.filter(v=>(!f||v.status===f)&&(`${v.brand} ${v.model} ${v.deviceName||""}`).toLowerCase().includes(q));
+
+ document.getElementById("vehicles").innerHTML=list.map(v=>`
+
+ <article class="card" onclick="editVehicle(${v.id})">
+
+  <h3>${safe(v.brand)} ${safe(v.model)}</h3>
+
+  <div class="muted">${safe(v.deviceName||"Noch kein Bluetooth-Gerätename")}</div>
+
+  <span class="status ${safe(v.status)}">${safe(v.status)}</span>
+
+  <div class="muted" style="margin-top:9px">BLE: ${safe(v.ble||"Offen")} · MCU: ${safe(v.mcu||"Offen")}</div>
+
+ </article>`).join("")||'<p class="muted">Keine Fahrzeuge gefunden.</p>';
+
+}
+
+const fields=["brand","model","status","testDate","ble","mcu","bms","deviceName","services","characteristics","readValues","notifications","diagnostics","notes"];
+
+function newVehicle(){
+
+ document.getElementById("formTitle").textContent="Neues Fahrzeug";
+
+ document.getElementById("vehicleId").value="";
+
+ fields.forEach(x=>document.getElementById(x).value="");
+
+ document.getElementById("status").value="Ungetestet";
+
+ document.getElementById("deleteBtn").classList.add("hidden");
+
+ showEditor();
+
+}
+
+function editVehicle(id){
+
+ const v=vehicles.find(x=>x.id===id);if(!v)return;
+
+ document.getElementById("formTitle").textContent=v.brand+" "+v.model;
+
+ document.getElementById("vehicleId").value=id;
+
+ fields.forEach(x=>document.getElementById(x).value=v[x]||"");
+
+ document.getElementById("deleteBtn").classList.remove("hidden");
+
+ showEditor();
+
+}
+
+function showEditor(){document.getElementById("editor").classList.remove("hidden");document.getElementById("editor").scrollIntoView({behavior:"smooth"});}
+
+function closeEditor(){document.getElementById("editor").classList.add("hidden");}
+
+function saveVehicle(){
+
+ const id=Number(document.getElementById("vehicleId").value);
+
+ const v={id:id||Date.now()};
+
+ fields.forEach(x=>v[x]=document.getElementById(x).value.trim());
+
+ if(!v.brand||!v.model){alert("Bitte Marke und Modell eintragen.");return;}
+
+ if(id){vehicles=vehicles.map(x=>x.id===id?v:x);}else{vehicles.push(v);}
+
+ persist();closeEditor();
+
+}
+
+function deleteVehicle(){
+
+ const id=Number(document.getElementById("vehicleId").value);
+
+ if(!id||!confirm("Fahrzeug wirklich löschen?"))return;
+
+ vehicles=vehicles.filter(v=>v.id!==id);persist();closeEditor();
+
+}
+
+function exportData(){
+
+ const blob=new Blob([JSON.stringify(vehicles,null,2)],{type:"application/json"});
+
+ const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="voltworx-compatibility.json";a.click();URL.revokeObjectURL(a.href);
+
+}
+
+function importData(e){
+
+ const file=e.target.files[0];if(!file)return;
+
+ const reader=new FileReader();
+
+ reader.onload=()=>{
+
+  try{
+
+   const data=JSON.parse(reader.result);
+
+   if(!Array.isArray(data)||!data.every(v=>v.brand&&v.model))throw Error();
+
+   if(confirm("Import ersetzt die aktuelle Fahrzeugliste. Fortfahren?")){vehicles=data;persist();}
+
+  }catch(err){alert("Die JSON-Datei ist ungültig.");}
+
+  e.target.value="";
+
+ };
+
+ reader.readAsText(file);
+
+}
+
+render();
+
+</script>
+
+</body>
+
+</html>
