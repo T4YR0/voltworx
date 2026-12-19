@@ -1,0 +1,188 @@
+
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>VOLT WORX v0.7.1</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;background:#0b0f13}
+iframe{display:block;width:100%;height:100%;border:0}
+</style>
+</head>
+<body>
+<iframe id="app" src="app-v06.html"></iframe>
+<script>
+const frame=document.getElementById("app");
+
+frame.addEventListener("load",function(){
+ const w=frame.contentWindow;
+ const d=w.document;
+
+ d.title="VOLT WORX v0.7.1";
+
+ const version=d.querySelector("header div:last-child");
+ if(version)version.textContent="WORKSHOP SYSTEM · v0.7.1";
+
+ function database(){
+  return w.eval("db");
+ }
+
+ w.openVehicle=function(id){
+  const data=database();
+  const v=data.vehicles.find(x=>x.id===id);
+  if(!v)return;
+
+  const jobs=data.jobs.filter(x=>x.vehicleId===id);
+  const history=data.history.filter(x=>x.vehicleId===id);
+  const diags=data.diagnostics.filter(x=>x.vehicleId===id);
+
+  const e=w.esc;
+  const label=w.vehicleLabel(v);
+
+  let html=`
+  <div class="card vehicleCard">
+   <h2>${e(label)}</h2>
+   <p>Besitzer: ${e(w.customerName(v.customer))}</p>
+   <div class="detailGrid">
+    <div class="detail"><small>Seriennummer</small><b>${e(v.serial||"Unbekannt")}</b></div>
+    <div class="detail"><small>Baujahr</small><b>${e(v.year||"Unbekannt")}</b></div>
+    <div class="detail"><small>Kilometerstand</small><b>${e(v.km||"0")} km</b></div>
+   </div>
+   <p>${e(v.info||"Keine weiteren Angaben")}</p>
+  </div>
+
+  <div class="card">
+   <h2>Servicehistorie (${history.length})</h2>
+   ${history.map(h=>`<p><b>${e(h.type)}</b> · ${e(h.date)}<br>${e(h.work)}</p>`).join("")||"<p>Noch keine Serviceeinträge.</p>"}
+   <hr>
+   <h2>Service hinzufügen</h2>
+   <label>Art der Arbeit</label>
+   <select id="v71type">
+    <option>Inspektion</option><option>Reparatur</option>
+    <option>Reifenwechsel</option><option>Bremsenservice</option>
+    <option>Akku / Elektrik</option><option>Diagnose</option>
+    <option>Sonstiges</option>
+   </select>
+   <label>Kilometerstand</label>
+   <input id="v71km" type="number" value="${e(v.km||"")}">
+   <label>Durchgeführte Arbeiten</label>
+   <textarea id="v71work" placeholder="Was wurde gemacht?"></textarea>
+   <label>Ersatzteile</label>
+   <textarea id="v71parts" placeholder="Verbaute Teile und Artikelnummern"></textarea>
+   <label>Notizen</label>
+   <textarea id="v71notes" placeholder="Weitere Hinweise"></textarea>
+   <button class="primary" onclick="saveV071History('${id}')">Service speichern</button>
+  </div>
+
+  <div class="card">
+   <h2>Reparaturaufträge (${jobs.length})</h2>
+   ${jobs.map(j=>`<p><b>${e(j.status)}</b> · ${e(j.date)}<br>${e(j.problem)}</p>`).join("")||"<p>Keine Reparaturaufträge.</p>"}
+   <hr>
+   <h2>Reparaturauftrag erstellen</h2>
+   <label>Fehlerbeschreibung / Auftrag</label>
+   <textarea id="v71problem" placeholder="Was soll repariert werden?"></textarea>
+   <label>Status</label>
+   <select id="v71status">
+    <option>Neu</option><option>In Bearbeitung</option>
+    <option>Wartet auf Ersatzteil</option><option>Abgeschlossen</option>
+   </select>
+   <button class="primary" onclick="saveV071Job('${id}')">Auftrag erstellen</button>
+  </div>
+
+  <div class="card">
+   <h2>Diagnoseprotokoll (${diags.length})</h2>
+   ${diags.map(x=>`<p><b>${e(x.code)}</b> · ${e(x.date)}<br>${e(x.note)}</p>`).join("")||"<p>Keine Diagnoseeinträge.</p>"}
+   <hr>
+   <h2>Diagnose hinzufügen</h2>
+   <label>Fehlercode / Messwert</label>
+   <input id="v71code" placeholder="z. B. Fehlercode oder Spannung">
+   <label>Ergebnis / Notiz</label>
+   <textarea id="v71note" placeholder="Prüfergebnis und Beobachtungen"></textarea>
+   <button class="primary" onclick="saveV071Diagnostic('${id}')">Diagnose speichern</button>
+  </div>
+  `;
+
+  d.getElementById("vehicleList").innerHTML=
+   html+'<button onclick="page(\\'vehicles\\')">Zurück zu Fahrzeugakten</button>';
+ };
+
+ w.saveV071History=function(id){
+  const data=database();
+  const v=data.vehicles.find(x=>x.id===id);
+  if(!v)return;
+
+  const work=d.getElementById("v71work").value.trim();
+  if(!work)return alert("Bitte die durchgeführten Arbeiten eintragen.");
+
+  const km=d.getElementById("v71km").value;
+
+  data.history.unshift({
+   id:w.uid(),
+   vehicleId:id,
+   customer:v.customer,
+   vehicle:w.vehicleLabel(v),
+   type:d.getElementById("v71type").value,
+   km,
+   work,
+   parts:d.getElementById("v71parts").value.trim(),
+   notes:d.getElementById("v71notes").value.trim(),
+   date:new Date().toLocaleDateString("de-DE")
+  });
+
+  if(km)v.km=km;
+
+  w.saveDB();
+  w.renderStats();
+  w.renderRecent();
+  w.openVehicle(id);
+ };
+
+ w.saveV071Job=function(id){
+  const data=database();
+  const v=data.vehicles.find(x=>x.id===id);
+  if(!v)return;
+
+  const problem=d.getElementById("v71problem").value.trim();
+  if(!problem)return alert("Bitte den Auftrag beschreiben.");
+
+  data.jobs.unshift({
+   id:w.uid(),
+   vehicleId:id,
+   customer:v.customer,
+   vehicle:w.vehicleLabel(v),
+   problem,
+   status:d.getElementById("v71status").value,
+   date:new Date().toLocaleDateString("de-DE")
+  });
+
+  w.saveDB();
+  w.renderStats();
+  w.openVehicle(id);
+ };
+
+ w.saveV071Diagnostic=function(id){
+  const data=database();
+  const v=data.vehicles.find(x=>x.id===id);
+  if(!v)return;
+
+  const code=d.getElementById("v71code").value.trim();
+  if(!code)return alert("Bitte Fehlercode oder Messwert eingeben.");
+
+  data.diagnostics.unshift({
+   id:w.uid(),
+   vehicleId:id,
+   vehicle:w.vehicleLabel(v),
+   code,
+   note:d.getElementById("v71note").value.trim(),
+   date:new Date().toLocaleString("de-DE")
+  });
+
+  w.saveDB();
+  w.openVehicle(id);
+ };
+});
+</script>
+</body>
+</html>
