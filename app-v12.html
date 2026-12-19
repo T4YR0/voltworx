@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>VOLT WORX v1.2</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;background:#0b0f13}
+iframe{display:block;width:100%;height:100%;border:0}
+</style>
+</head>
+<body>
+
+<iframe id="base" src="app-v11.html"></iframe>
+
+<script>
+const base=document.getElementById("base");
+let attempts=0;
+let installed=false;
+
+function retry(){
+ attempts++;
+ if(attempts<200)setTimeout(install,150);
+ else alert("VOLT WORX v1.2 konnte nicht gestartet werden. Bitte Seite neu laden.");
+}
+
+function install(){
+ try{
+  const v11=base.contentWindow;
+  const f10=v11.document.getElementById("base");
+  if(!f10)return retry();
+
+  const v10=f10.contentWindow;
+  const f09=v10.document.getElementById("base");
+  if(!f09)return retry();
+
+  const v09=f09.contentWindow;
+  const f08=v09.document.getElementById("base");
+  if(!f08)return retry();
+
+  const v08=f08.contentWindow;
+  const f071=v08.document.getElementById("base");
+  if(!f071)return retry();
+
+  const v071=f071.contentWindow;
+  const app=v071.document.getElementById("app");
+  if(!app)return retry();
+
+  const w=app.contentWindow;
+  const d=w.document;
+
+  if(typeof w.vw08ExtraFields!=="function")return retry();
+  if(installed)return;
+  installed=true;
+
+  const originalFields=w.vw08ExtraFields;
+
+  w.vw08ExtraFields=function(type){
+   const html=originalFields(type);
+
+   if(type!=="diagnosis")return html;
+
+   return `
+    <input type="hidden" id="vw08code" value="">
+    ${html}
+   `;
+  };
+
+  d.title="VOLT WORX v1.2";
+
+  const version=d.querySelector("header div:last-child");
+  if(version)version.textContent="WORKSHOP SYSTEM · v1.2";
+
+ }catch(err){
+  retry();
+ }
+}
+
+base.addEventListener("load",install);
+</script>
+
+</body>
+</html>
