@@ -355,7 +355,8 @@ base.addEventListener("load",function(){
   try{
    const w=inner.contentWindow;
    const ready=w&&w.document&&w.document.readyState==="complete"
-    &&typeof w.openVehicle==="function"
+&&typeof w.openVehicle==="function"
+&&w.openVehicle.toString().includes("vehicleCard")
     &&w.eval("typeof db !== 'undefined'");
 
    if(ready){
