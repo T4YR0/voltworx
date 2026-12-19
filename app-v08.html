@@ -372,8 +372,18 @@ base.addEventListener("load",function(){
 
   if(attempts<100){
    setTimeout(waitForV071,100);
-  }else{
-   alert("VOLT WORX v0.8 konnte nicht gestartet werden. Bitte Seite neu laden.");
+    }else{
+   let info="Startdiagnose:";
+   try{
+    const x=inner&&inner.contentWindow;
+    info+=" Dokument: "+(x?.document?.readyState||"fehlt");
+    info+=" | History: "+typeof x?.saveV071History;
+    info+=" | Fahrzeug: "+typeof x?.openVehicle;
+    info+=" | Datenbank: "+(x?x.eval("typeof db"):"kein Fenster");
+   }catch(err){
+    info+=" | Fehler: "+err.message;
+   }
+   alert(info);
   }
  }
 
