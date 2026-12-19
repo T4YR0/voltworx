@@ -1,0 +1,361 @@
+
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>VOLT WORX v0.8</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;background:#0b0f13}
+iframe{display:block;width:100%;height:100%;border:0}
+</style>
+</head>
+<body>
+<iframe id="base" src="app-v071.html"></iframe>
+
+<script>
+const base=document.getElementById("base");
+
+base.addEventListener("load",function(){
+ const v071=base.contentWindow;
+ const inner=v071.document.getElementById("app");
+
+ if(!inner){
+  alert("VOLT WORX konnte nicht geladen werden.");
+  return;
+ }
+
+ function start(){
+  const w=inner.contentWindow;
+  const d=w.document;
+
+  if(!w.eval("typeof db !== 'undefined'"))return;
+
+  d.title="VOLT WORX v0.8";
+
+  const version=d.querySelector("header div:last-child");
+  if(version)version.textContent="WORKSHOP SYSTEM · v0.8";
+
+  function database(){return w.eval("db");}
+  const e=w.esc;
+
+  function dateValue(x){
+   if(x.createdAt)return Number(x.createdAt);
+   const p=(x.date||"").split(".");
+   if(p.length===3)return new Date(p[2],p[1]-1,p[0]).getTime()||0;
+   return 0;
+  }
+
+  function historyItems(id){
+   const data=database();
+
+   const items=[
+    ...data.history.filter(x=>x.vehicleId===id).map(x=>({
+     kind:"service",title:x.type||"Service",
+     detail:x.work||"",date:x.date||"",extra:x.parts||"",
+     km:x.km||"",time:dateValue(x)
+    })),
+    ...data.jobs.filter(x=>x.vehicleId===id).map(x=>({
+     kind:"repair",title:"Reparaturauftrag",
+     detail:x.problem||"",date:x.date||"",extra:x.status||"Neu",
+     time:dateValue(x)
+    })),
+    ...data.diagnostics.filter(x=>x.vehicleId===id).map(x=>({
+     kind:"diagnosis",title:"Diagnose",
+     detail:x.note||"",date:x.date||"",
+     extra:x.code||"",time:dateValue(x)
+    }))
+   ];
+
+   return items.sort((a,b)=>b.time-a.time);
+  }
+
+  function iconTile(icon,title,count,action){
+   return `
+   <button class="vwTile" onclick="${action}">
+    <span class="vwIcon">${icon}</span>
+    <b>${title}</b>
+    <small>${count} Einträge</small>
+   </button>`;
+  }
+
+  w.openVehicle=function(id){
+   const data=database();
+   const v=data.vehicles.find(x=>x.id===id);
+   if(!v)return;
+
+   const items=historyItems(id);
+   const label=w.vehicleLabel(v);
+
+   const service=data.history.filter(x=>x.vehicleId===id).length;
+   const repairs=data.jobs.filter(x=>x.vehicleId===id).length;
+   const diagnoses=data.diagnostics.filter(x=>x.vehicleId===id).length;
+
+   const html=`
+   <div class="vwTop">
+    <div>
+     <span class="vwTag">FAHRZEUGAKTE</span>
+     <h1>${e(label)}</h1>
+     <p>Besitzer: ${e(w.customerName(v.customer))}</p>
+    </div>
+   </div>
+
+   <div class="card vehicleCard">
+    <h2>Fahrzeugdaten</h2>
+    <div class="detailGrid">
+     <div class="detail">
+      <small>Seriennummer</small>
+      <b>${e(v.serial||"Unbekannt")}</b>
+     </div>
+     <div class="detail">
+      <small>Baujahr</small>
+      <b>${e(v.year||"Unbekannt")}</b>
+     </div>
+     <div class="detail">
+      <small>Kilometerstand</small>
+      <b>${e(v.km||"0")} km</b>
+     </div>
+    </div>
+    <p>${e(v.info||"Keine weiteren Angaben")}</p>
+   </div>
+
+   <div class="vwTiles">
+    ${iconTile("🔧","Service",service,`vw08OpenForm('${id}','service')`)}
+    ${iconTile("🧰","Reparaturen",repairs,`vw08OpenForm('${id}','repair')`)}
+    ${iconTile("⚡","Diagnose",diagnoses,`vw08OpenForm('${id}','diagnosis')`)}
+    ${iconTile("📸","Fotos",0,`vw08Photos()`)}
+   </div>
+
+   <div class="card vwNew">
+    <div>
+     <span class="vwTag">WERKSTATT</span>
+     <h2>Was möchtest du machen?</h2>
+     <p>Neuen Eintrag direkt für dieses Fahrzeug erstellen.</p>
+    </div>
+    <button class="primary vwMainButton"
+     onclick="vw08OpenForm('${id}','repair')">
+     ＋ Neuer Werkstattauftrag
+    </button>
+   </div>
+
+   <div id="vw08Form"></div>
+
+   <div class="card">
+    <div class="vwHistoryHead">
+     <h2>Werkstattverlauf</h2>
+     <span class="vwCount">${items.length}</span>
+    </div>
+
+    ${items.map(x=>`
+     <div class="vwEntry">
+      <div class="vwEntryIcon">
+       ${x.kind==="service"?"🔧":x.kind==="repair"?"🧰":"⚡"}
+      </div>
+      <div class="vwEntryText">
+       <b>${e(x.title)}</b>
+       <small>${e(x.date)}</small>
+       <p>${e(x.detail)}</p>
+       ${x.extra?`<small>${e(x.kind==="service"?"Ersatzteile: ":x.kind==="repair"?"Status: ":"Messwert / Fehlercode: ")}${e(x.extra)}</small>`:""}
+       ${x.km?`<small>Kilometerstand: ${e(x.km)} km</small>`:""}
+      </div>
+     </div>
+    `).join("")||'<div class="empty">Noch keine Werkstatteinträge vorhanden.</div>'}
+   </div>
+
+   <button onclick="page('vehicles')">← Zurück zu Fahrzeugakten</button>
+   `;
+
+   d.getElementById("vehicleList").innerHTML=html;
+  };
+
+  w.vw08OpenForm=function(id,type){
+   const box=d.getElementById("vw08Form");
+   if(!box)return;
+
+   const names={
+    service:"Serviceeintrag",
+    repair:"Reparaturauftrag",
+    diagnosis:"Diagnoseeintrag"
+   };
+
+   box.innerHTML=`
+   <div class="card vwForm">
+    <div class="vwHistoryHead">
+     <h2>${names[type]}</h2>
+     <button onclick="document.getElementById('vw08Form').innerHTML=''">✕</button>
+    </div>
+
+    <label>Art des Eintrags</label>
+    <select id="vw08type" onchange="vw08ChangeType()">
+     <option value="repair" ${type==="repair"?"selected":""}>Reparaturauftrag</option>
+     <option value="service" ${type==="service"?"selected":""}>Service / Wartung</option>
+     <option value="diagnosis" ${type==="diagnosis"?"selected":""}>Diagnose</option>
+    </select>
+
+    <div id="vw08Extra">
+     ${w.vw08ExtraFields(type)}
+    </div>
+
+    <label>Beschreibung / durchgeführte Arbeiten</label>
+    <textarea id="vw08work" placeholder="Was wurde gemacht oder was soll geprüft werden?"></textarea>
+
+    <label>Kilometerstand (optional)</label>
+    <input id="vw08km" type="number" placeholder="Aktueller Kilometerstand">
+
+    <label>Ersatzteile / Notizen (optional)</label>
+    <textarea id="vw08parts" placeholder="Ersatzteile, Artikelnummern oder weitere Hinweise"></textarea>
+
+    <button class="primary vwSave" onclick="vw08Save('${id}')">
+     Eintrag speichern
+    </button>
+   </div>`;
+  };
+
+  w.vw08ExtraFields=function(type){
+   if(type==="service"){
+    return `
+    <label>Serviceart</label>
+    <select id="vw08service">
+     <option>Inspektion</option>
+     <option>Reifenwechsel</option>
+     <option>Bremsenservice</option>
+     <option>Akku / Elektrik</option>
+     <option>Wartung</option>
+     <option>Sonstiges</option>
+    </select>`;
+   }
+
+   if(type==="diagnosis"){
+    return `
+    <label>Fehlercode / Messwert</label>
+    <input id="vw08code" placeholder="z. B. Fehlercode oder Spannung">`;
+   }
+
+   return `
+    <label>Auftragsstatus</label>
+    <select id="vw08status">
+     <option>Neu</option>
+     <option>In Bearbeitung</option>
+     <option>Wartet auf Ersatzteil</option>
+     <option>Abgeschlossen</option>
+    </select>`;
+  };
+
+  w.vw08ChangeType=function(){
+   const type=d.getElementById("vw08type").value;
+   d.getElementById("vw08Extra").innerHTML=w.vw08ExtraFields(type);
+  };
+
+  w.vw08Save=function(id){
+   const data=database();
+   const v=data.vehicles.find(x=>x.id===id);
+   if(!v)return;
+
+   const type=d.getElementById("vw08type").value;
+   const work=d.getElementById("vw08work").value.trim();
+   const km=d.getElementById("vw08km").value.trim();
+   const parts=d.getElementById("vw08parts").value.trim();
+
+   if(!work)return alert("Bitte eine Beschreibung eintragen.");
+
+   const date=new Date().toLocaleDateString("de-DE");
+   const createdAt=Date.now();
+   const common={
+    id:w.uid(),
+    vehicleId:id,
+    customer:v.customer,
+    vehicle:w.vehicleLabel(v),
+    date,
+    createdAt
+   };
+
+   if(type==="service"){
+    data.history.unshift({
+     ...common,
+     type:d.getElementById("vw08service").value,
+     km,work,parts,notes:""
+    });
+   }
+
+   if(type==="repair"){
+    data.jobs.unshift({
+     ...common,
+     problem:work,
+     status:d.getElementById("vw08status").value,
+     notes:parts
+    });
+   }
+
+   if(type==="diagnosis"){
+    const code=d.getElementById("vw08code").value.trim();
+    data.diagnostics.unshift({
+     ...common,
+     code:code||"Manuelle Diagnose",
+     note:work,
+     extra:parts
+    });
+   }
+
+   if(km)v.km=km;
+
+   w.saveDB();
+   w.renderStats();
+   w.renderRecent();
+   w.openVehicle(id);
+  };
+
+  w.vw08Photos=function(){
+   alert("Die Fotoverwaltung kommt in einem späteren VOLT WORX-Update. Die Kachel ist bereits vorbereitet.");
+  };
+
+  const style=d.createElement("style");
+  style.textContent=`
+   .vwTop{margin-bottom:15px}
+   .vwTop h1{margin:9px 0 4px;font-size:25px}
+   .vwTag{font-size:10px;letter-spacing:1.5px;color:#00d5d5;font-weight:bold}
+   .vwTiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:15px 0}
+   .vwTile{min-height:120px;background:#141b22;border:1px solid #293640;border-radius:13px;padding:14px 5px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px}
+   .vwTile:hover{border-color:#00d5d5;background:#17262c}
+   .vwIcon{font-size:27px}
+   .vwTile b{font-size:13px}
+   .vwTile small{font-size:11px;color:#91a2ad}
+   .vwNew{border-color:#28515a;background:linear-gradient(120deg,#14252b,#141b22)}
+   .vwMainButton{width:100%;padding:15px;font-size:15px;font-weight:bold;margin-top:8px}
+   .vwHistoryHead{display:flex;align-items:center;justify-content:space-between;gap:10px}
+   .vwHistoryHead h2{margin-bottom:10px}
+   .vwCount{background:#20323a;color:#00d5d5;border-radius:20px;padding:5px 11px;font-size:12px}
+   .vwEntry{display:flex;gap:12px;padding:14px 0;border-bottom:1px solid #293640}
+   .vwEntry:last-child{border-bottom:0}
+   .vwEntryIcon{width:38px;height:38px;flex-shrink:0;border-radius:10px;background:#0d141a;display:grid;place-items:center;font-size:19px}
+   .vwEntryText{min-width:0;flex:1}
+   .vwEntryText b{display:block}
+   .vwEntryText small{display:block;color:#91a2ad;margin-top:4px}
+   .vwEntryText p{margin:7px 0;white-space:pre-wrap;overflow-wrap:anywhere}
+   .vwForm{border-color:#00aeb5}
+   .vwSave{width:100%;padding:14px;margin-top:10px;font-weight:bold}
+   @media(max-width:520px){
+    .vwTiles{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .vwTile{min-height:105px}
+   }
+  `;
+  d.head.appendChild(style);
+
+  const originalOpen=w.openVehicle;
+  if(!originalOpen)return;
+
+  const oldList=d.getElementById("vehicleList");
+  if(oldList){
+   oldList.dataset.vw08="ready";
+  }
+ }
+
+ if(inner.contentDocument&&inner.contentDocument.readyState==="complete"){
+  start();
+ }else{
+  inner.addEventListener("load",start,{once:true});
+ }
+});
+</script>
+</body>
+</html>
