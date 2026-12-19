@@ -1,0 +1,262 @@
+
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#10151b">
+<title>VOLT WORX – Workshop System</title>
+<style>
+:root {
+  --bg:#0c1117; --panel:#151e27; --panel2:#1b2732;
+  --line:#2b3a46; --text:#edf5f8; --muted:#91a4b0;
+  --cyan:#00d5df; --cyan2:#00aebc; --green:#48d597;
+  --yellow:#f4c76a; --red:#ff7777;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,sans-serif}
+header{background:#101820;border-bottom:1px solid var(--line);padding:16px 20px;position:sticky;top:0;z-index:5}
+.top{max-width:1200px;margin:auto;display:flex;align-items:center;justify-content:space-between;gap:15px;flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:12px}
+.logo svg{width:55px;height:48px}
+.brand{font-size:23px;font-weight:900;letter-spacing:2px}
+.brand span{color:var(--cyan)}
+.sub{font-size:10px;color:var(--muted);letter-spacing:2px;margin-top:3px}
+nav{display:flex;gap:7px;flex-wrap:wrap}
+button,.btn{border:1px solid var(--line);background:var(--panel2);color:var(--text);padding:10px 13px;border-radius:8px;cursor:pointer;font-weight:700}
+button:hover,.btn:hover{border-color:var(--cyan);color:var(--cyan)}
+button.primary{background:var(--cyan);color:#071216;border-color:var(--cyan)}
+button.danger{color:var(--red)}
+main{max-width:1200px;margin:25px auto;padding:0 16px}
+h1{font-size:26px;margin:0 0 7px}
+h2{font-size:19px;margin:0 0 15px}
+p{color:var(--muted);line-height:1.5}
+small,.muted{color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:13px;margin:20px 0}
+.stat,.panel,.vehicle{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:17px}
+.stat strong{display:block;font-size:27px;color:var(--cyan);margin-top:7px}
+.toolbar{display:flex;gap:9px;flex-wrap:wrap;margin:15px 0}
+input,select,textarea{width:100%;background:#0d151c;border:1px solid var(--line);border-radius:8px;padding:11px;color:var(--text);font:inherit}
+input:focus,select:focus,textarea:focus{outline:1px solid var(--cyan);border-color:var(--cyan)}
+.toolbar input{flex:1;min-width:190px}
+.toolbar select{width:auto;min-width:155px}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.vehicle{min-width:0}
+.vehicle h3{margin:0 0 7px;font-size:17px}
+.meta{font-size:12px;color:var(--muted);margin:5px 0}
+.tag{display:inline-block;font-size:11px;padding:5px 8px;border-radius:20px;background:#24343d;color:var(--cyan);margin:3px 3px 3px 0}
+.tag.good{color:var(--green)}
+.tag.warn{color:var(--yellow)}
+.tag.bad{color:var(--red)}
+.actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:13px}
+.actions button{font-size:12px;padding:8px 10px}
+.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.field label{display:block;font-size:12px;color:var(--muted);margin:0 0 6px}
+.field.full{grid-column:1/-1}
+.hidden{display:none!important}
+.notice{border-left:3px solid var(--cyan);padding:10px 13px;background:#14232a;color:var(--muted);font-size:13px;margin:14px 0;border-radius:4px}
+footer{text-align:center;color:var(--muted);padding:35px 10px;font-size:12px}
+@media(max-width:850px){.cards{grid-template-columns:repeat(2,1fr)}.grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:560px){.cards{grid-template-columns:1fr}.formgrid{grid-template-columns:1fr}.field.full{grid-column:auto}header{position:static}.brand{font-size:19px}nav button{padding:9px;font-size:12px}}
+</style>
+</head>
+<body>
+<header>
+<div class="top">
+  <div class="logo">
+    <svg viewBox="0 0 120 90" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M17 65h78l-9-8H39l-9-23h-9" stroke="#00d5df" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+      <circle cx="31" cy="68" r="10" stroke="#eaf3f6" stroke-width="4"/>
+      <circle cx="91" cy="68" r="10" stroke="#eaf3f6" stroke-width="4"/>
+      <path d="M82 57 73 19h-9M70 20h18" stroke="#eaf3f6" stroke-width="4" stroke-linecap="round"/>
+      <path d="M9 18h24M4 28h17M13 38h12" stroke="#00d5df" stroke-width="3" stroke-linecap="round"/>
+    </svg>
+    <div><div class="brand">VOLT <span>WORX</span></div><div class="sub">E-SCOOTER SERVICE & DIAGNOSE</div></div>
+  </div>
+  <nav>
+    <button onclick="showPage('dashboard')">Dashboard</button>
+    <button onclick="showPage('vehicles')">Fahrzeuge</button>
+    <button onclick="showPage('add')">+ Fahrzeug</button>
+    <button onclick="showPage('data')">Daten & Export</button>
+  </nav>
+</div>
+</header>
+
+<main>
+<section id="dashboard">
+  <h1>Workshop Dashboard</h1>
+  <p>Die zentrale Plattform für E-Scooter-Werkstätten.</p>
+  <div class="grid">
+    <div class="stat">Fahrzeugprofile<strong id="countAll">0</strong></div>
+    <div class="stat">Hersteller<strong id="countBrands">0</strong></div>
+    <div class="stat">Diagnose getestet<strong id="countTested">0</strong></div>
+    <div class="stat">Noch ungeprüft<strong id="countOpen">0</strong></div>
+  </div>
+  <div class="panel">
+    <h2>Willkommen bei VOLT WORX</h2>
+    <p>Eine Plattform für Fahrzeugdaten, Werkstattinformationen und technische Dokumentation – herstellerübergreifend.</p>
+    <div class="notice">Wichtig: Ein angelegtes Fahrzeugprofil bedeutet noch keine bestätigte technische Kompatibilität. Diagnose- und Schnittstellenfunktionen werden erst nach echten Tests als geprüft markiert.</div>
+    <button class="primary" onclick="showPage('vehicles')">Fahrzeugdatenbank öffnen</button>
+  </div>
+  <div class="panel" style="margin-top:15px">
+    <h2>Unsere nächsten Entwicklungsschritte</h2>
+    <p>01 – Hersteller- und Modelldatenbank</p>
+    <p>02 – Technische Dokumentation und Fehlercodes</p>
+    <p>03 – Bluetooth-Diagnose (zunächst lesend)</p>
+    <p>04 – Kunden, Aufträge und Servicehistorie</p>
+    <p>05 – Reparaturberichte und PDF-Dokumentation</p>
+  </div>
+</section>
+
+<section id="vehicles" class="hidden">
+  <h1>Fahrzeugdatenbank</h1>
+  <p>Herstellerübergreifende Modellverwaltung.</p>
+  <div class="toolbar">
+    <input id="search" placeholder="Hersteller oder Modell suchen..." oninput="renderVehicles()">
+    <select id="brandFilter" onchange="renderVehicles()"><option value="">Alle Hersteller</option></select>
+    <button class="primary" onclick="showPage('add')">+ Neu</button>
+  </div>
+  <div id="vehicleList" class="cards"></div>
+</section>
+
+<section id="add" class="hidden">
+  <h1 id="formTitle">Fahrzeug hinzufügen</h1>
+  <p>Neue Modelle können jederzeit ergänzt werden.</p>
+  <div class="panel">
+    <form id="vehicleForm" onsubmit="saveVehicle(event)">
+      <input type="hidden" id="editId">
+      <div class="formgrid">
+        <div class="field"><label>Hersteller</label><input id="brand" required placeholder="z. B. Segway"></div>
+        <div class="field"><label>Modell</label><input id="model" required placeholder="z. B. Ninebot G2"></div>
+        <div class="field"><label>Fahrzeugtyp</label><select id="type"><option>E-Scooter</option><option>E-Bike</option><option>Sonstiges</option></select></div>
+        <div class="field"><label>Modelljahr</label><input id="year" placeholder="z. B. 2025"></div>
+        <div class="field"><label>Firmware / Version</label><input id="firmware" placeholder="Noch nicht dokumentiert"></div>
+        <div class="field"><label>Diagnosestatus</label><select id="status"><option value="unknown">Nicht getestet</option><option value="documented">Technisch dokumentiert</option><option value="tested">Diagnose getestet</option></select></div>
+        <div class="field full"><label>Notizen / technische Informationen</label><textarea id="notes" rows="4" placeholder="Besonderheiten, Controller, BMS, Schnittstellen..."></textarea></div>
+      </div>
+      <div class="notice">Bitte nur tatsächlich überprüfte technische Angaben eintragen. Unbekannte Daten bleiben ausdrücklich offen.</div>
+      <div class="actions">
+        <button class="primary" type="submit">Speichern</button>
+        <button type="button" onclick="showPage('vehicles')">Abbrechen</button>
+      </div>
+    </form>
+  </div>
+</section>
+
+<section id="data" class="hidden">
+  <h1>Daten & Export</h1>
+  <p>Deine Fahrzeugdaten liegen aktuell lokal in diesem Browser.</p>
+  <div class="panel">
+    <h2>Datensicherung</h2>
+    <p>Exportiere deine Daten als JSON-Datei oder importiere eine vorhandene Sicherung.</p>
+    <div class="actions">
+      <button class="primary" onclick="exportData()">Daten exportieren</button>
+      <button onclick="document.getElementById('importFile').click()">Daten importieren</button>
+      <input id="importFile" type="file" accept=".json,application/json" class="hidden" onchange="importData(event)">
+    </div>
+    <div class="notice">Achtung: Browserdaten können beim Löschen des Browser-Speichers verloren gehen. Regelmäßige Exporte empfohlen. Noch keine Cloud-Synchronisierung oder Benutzerkonten.</div>
+  </div>
+  <div class="panel" style="margin-top:15px">
+    <h2>Systemstatus</h2>
+    <p>Version: VOLT WORX 0.2</p>
+    <p>Speicherung: lokal im Browser (localStorage)</p>
+    <p>Bluetooth: noch nicht integriert</p>
+    <p>Firmware-Schreibfunktionen: nicht vorhanden</p>
+    <p>Backend / Benutzerkonten: noch nicht vorhanden</p>
+  </div>
+</section>
+</main>
+<footer>VOLT WORX · Workshop System · Version 0.2</footer>
+
+<script>
+const KEY='voltworx_vehicles_v02';
+const starter=[
+['Segway-Ninebot','G3 Max'],['Segway-Ninebot','G30D'],['Segway-Ninebot','G2'],['Segway-Ninebot','G2D'],['Segway-Ninebot','F2'],['Segway-Ninebot','F2 Plus'],['Segway-Ninebot','F2 Pro'],['Segway-Ninebot','F3'],['Xiaomi','Electric Scooter 4'],['VMAX','Modell noch offen'],
+['SOFLOW','SO ONE'],['KuKirin','G2'],['NIU','KQi3'],['Egret','Pro'],['ePowerFun','ePF-2'],['Pure Electric','Air'],['Navee','N65']
+];
+let vehicles=[];
+try{vehicles=JSON.parse(localStorage.getItem(KEY)||'null')||starter.map((x,i)=>({id:i+1,brand:x[0],model:x[1],type:'E-Scooter',year:'',firmware:'',status:'unknown',notes:''}));}catch(e){vehicles=[]}
+function persist(){localStorage.setItem(KEY,JSON.stringify(vehicles));}
+function showPage(id){
+ document.querySelectorAll('main section').forEach(s=>s.classList.add('hidden'));
+ document.getElementById(id).classList.remove('hidden');
+ if(id==='vehicles')renderVehicles();
+ if(id==='dashboard')updateStats();
+ window.scrollTo(0,0);
+}
+function statusLabel(s){
+ if(s==='tested')return '<span class="tag good">Diagnose getestet</span>';
+ if(s==='documented')return '<span class="tag warn">Technisch dokumentiert</span>';
+ return '<span class="tag">Nicht getestet</span>';
+}
+function renderVehicles(){
+ const q=(document.getElementById('search').value||'').toLowerCase();
+ const f=document.getElementById('brandFilter').value;
+ const brands=[...new Set(vehicles.map(v=>v.brand))].sort();
+ const sel=document.getElementById('brandFilter');
+ const old=sel.value;
+ sel.innerHTML='<option value="">Alle Hersteller</option>'+brands.map(b=>'<option>'+escapeHtml(b)+'</option>').join('');
+ sel.value=brands.includes(old)?old:'';
+ const list=vehicles.filter(v=>(!q||(v.brand+' '+v.model).toLowerCase().includes(q))&&(!sel.value||v.brand===sel.value));
+ document.getElementById('vehicleList').innerHTML=list.map(v=>`
+ <article class="vehicle">
+  <h3>${escapeHtml(v.brand)} ${escapeHtml(v.model)}</h3>
+  <div class="meta">${escapeHtml(v.type||'E-Scooter')} ${v.year?'· '+escapeHtml(v.year):''}</div>
+  ${statusLabel(v.status)}
+  <div class="meta">Firmware: ${escapeHtml(v.firmware||'Nicht dokumentiert')}</div>
+  <div class="meta">${escapeHtml(v.notes||'Noch keine technischen Notizen.')}</div>
+  <div class="actions">
+   <button onclick="editVehicle(${v.id})">Bearbeiten</button>
+   <button class="danger" onclick="deleteVehicle(${v.id})">Löschen</button>
+  </div>
+ </article>`).join('')||'<p>Keine passenden Fahrzeuge gefunden.</p>';
+ updateStats();
+}
+function updateStats(){
+ document.getElementById('countAll').textContent=vehicles.length;
+ document.getElementById('countBrands').textContent=new Set(vehicles.map(v=>v.brand)).size;
+ document.getElementById('countTested').textContent=vehicles.filter(v=>v.status==='tested').length;
+ document.getElementById('countOpen').textContent=vehicles.filter(v=>v.status==='unknown').length;
+}
+function saveVehicle(e){
+ e.preventDefault();
+ const id=Number(document.getElementById('editId').value);
+ const item={id:id||Date.now(),brand:brand.value.trim(),model:model.value.trim(),type:type.value,year:year.value.trim(),firmware:firmware.value.trim(),status:status.value,notes:notes.value.trim()};
+ if(id){vehicles=vehicles.map(v=>v.id===id?item:v);}else{vehicles.push(item);}
+ persist();vehicleForm.reset();editId.value='';formTitle.textContent='Fahrzeug hinzufügen';showPage('vehicles');
+}
+function editVehicle(id){
+ const v=vehicles.find(x=>x.id===id);if(!v)return;
+ editId.value=v.id;brand.value=v.brand;model.value=v.model;type.value=v.type||'E-Scooter';year.value=v.year||'';firmware.value=v.firmware||'';status.value=v.status||'unknown';notes.value=v.notes||'';
+ formTitle.textContent='Fahrzeug bearbeiten';showPage('add');
+}
+function deleteVehicle(id){
+ if(!confirm('Dieses Fahrzeugprofil wirklich löschen?'))return;
+ vehicles=vehicles.filter(v=>v.id!==id);persist();renderVehicles();
+}
+function exportData(){
+ const blob=new Blob([JSON.stringify(vehicles,null,2)],{type:'application/json'});
+ const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='voltworx-fahrzeugdaten.json';a.click();URL.revokeObjectURL(a.href);
+}
+function importData(e){
+ const file=e.target.files[0];if(!file)return;
+ const reader=new FileReader();
+ reader.onload=()=>{
+ try{
+  const data=JSON.parse(reader.result);
+  if(!Array.isArray(data)||!data.every(v=>v.brand&&v.model))throw new Error();
+  if(confirm('Import ersetzt die aktuelle Fahrzeugliste. Vorher exportieren?')){
+   vehicles=data.map(v=>({...v,id:v.id||Date.now()+Math.random()}));persist();renderVehicles();alert('Import erfolgreich.');
+  }
+ }catch(err){alert('Datei konnte nicht importiert werden. Bitte eine gültige VOLT WORX JSON-Datei verwenden.');}
+ e.target.value='';
+ };
+ reader.readAsText(file);
+}
+function escapeHtml(value){
+ return String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+updateStats();
+</script>
+</body>
+</html>
