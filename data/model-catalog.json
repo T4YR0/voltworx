@@ -4696,5 +4696,41 @@
     "source": "https://de.hitway.eu/products/h10-e-scooter-mit-abe-strassenzulassung",
     "notes": "Deutsche ABE-Version; Reichweite laut Hersteller ca. 100–110 km.",
     "approval": "DE_ABE"
+  },
+  {
+    "brand": "SoFlow",
+    "name": "SO ONE PRIME",
+    "variant": "Deutschland · ABE P700",
+    "wh": "280.8",
+    "volt": "36",
+    "rated": "350",
+    "peak": "700",
+    "weight": "20",
+    "range": "35",
+    "tyres": "11 × 2,5 Zoll Tubeless",
+    "brakes": "Trommelbremse vorn · elektrische Bremse hinten",
+    "suspension": "Doppelfederung vorn",
+    "status": "Herstellerdaten",
+    "source": "https://www.soflow.com/de/produkt/so-one-prime/",
+    "notes": "KBA-ABE P700; Typ SO ONE PRIME. Hersteller nennt 22 km/h inklusive Toleranz; ABE-Ausführung für den deutschen Markt.",
+    "approval": "DE_ABE"
+  },
+  {
+    "brand": "SoFlow",
+    "name": "SO ONE PRIME MAX",
+    "variant": "Deutschland · ABE P701",
+    "wh": "374.4",
+    "volt": "36",
+    "rated": "400",
+    "peak": "800",
+    "weight": "21",
+    "range": "45",
+    "tyres": "11 × 2,5 Zoll Tubeless",
+    "brakes": "Trommelbremse vorn · elektrische Bremse hinten",
+    "suspension": "Doppelfederung vorn und hinten",
+    "status": "Herstellerdaten",
+    "source": "https://www.soflow.com/de/produkt/so-one-prime-max/",
+    "notes": "KBA-ABE P701; Typ SO ONE PRIME MAX. Hersteller nennt 22 km/h inklusive Toleranz; ABE-Ausführung für den deutschen Markt.",
+    "approval": "DE_ABE"
   }
 ]
