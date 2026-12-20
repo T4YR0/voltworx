@@ -94,6 +94,10 @@ main{padding:15px}
 .vwScooterLogo{display:block;width:145px;height:auto;max-width:100%;flex:0 0 auto;filter:drop-shadow(0 0 7px #00d5df35)}
 .vwHeroBrand{display:flex;align-items:center;margin:2px 0 13px}
 .vwHeroBrand .vwScooterLogo{width:205px}
+/* Keep the small legacy workshop label from colliding with the VOLT WORX wordmark. */
+#vwHeaderMeta{display:none!important}
+/* Sidebar brand is intentionally quieter than the main header brand. */
+.vwSidebarWordmark{font-size:17px!important;letter-spacing:1.4px!important}
 @media(max-width:520px){.vwWordmark{font-size:25px;letter-spacing:1.3px}.vwSidebarWordmark{font-size:19px}.vwScooterLogo{width:120px}.vwHeroBrand .vwScooterLogo{width:175px}}</style>
 </head>
 <body>
@@ -106,7 +110,7 @@ main{padding:15px}
 <div class="layout">
 <aside class="sidebar" id="sidebar">
 
-<div class="vwSidebarWordmark" style="display:flex;align-items:center;justify-content:center;padding:12px 6px 17px;margin:0 2px 12px;border-bottom:1px solid #263943;color:#eaf2f5;font-size:21px;font-weight:900;letter-spacing:1.7px;white-space:nowrap;line-height:1">VOLT WOR<span style="color:var(--cyan)">X</span></div>
+<div class="vwSidebarWordmark" style="display:flex;align-items:center;justify-content:center;padding:9px 5px 12px;margin:0 2px 10px;border-bottom:1px solid #263943;color:#eaf2f5;font-size:17px;font-weight:900;letter-spacing:1.4px;white-space:nowrap;line-height:1">VOLT WOR<span style="color:var(--cyan)">X</span></div>
 <div class="sideTitle">START</div>
 <button class="navbtn active" onclick="page('home',this)"><span class="navicon">⌂</span>Übersicht</button>
 
