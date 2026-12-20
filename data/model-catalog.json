@@ -14,7 +14,8 @@
     "suspension": "Einstellbare Federung v/h",
     "status": "Herstellerdaten",
     "source": "https://support.segway.com/support_product.php?segcatid=18",
-    "notes": "Globalversion; bis 60 km/h, nicht mit einer deutschen D-Version gleichsetzen."
+    "notes": "Globalversion; bis 60 km/h, nicht mit einer deutschen D-Version gleichsetzen.",
+    "approval": "DE_VARIANT"
   },
   {
     "brand": "Segway / Ninebot",
@@ -31,7 +32,8 @@
     "suspension": "Einstellbare Federung v/h",
     "status": "Herstellerdaten",
     "source": "https://support.segway.com/support_product.php?segcatid=19",
-    "notes": "Dualmotor; bis 70 km/h, regionale Zulassung beachten."
+    "notes": "Dualmotor; bis 70 km/h, regionale Zulassung beachten.",
+    "approval": "GLOBAL_CHECK"
   },
   {
     "brand": "Segway / Ninebot",
@@ -48,7 +50,8 @@
     "suspension": "Hydraulisch v/h",
     "status": "Herstellerdaten",
     "source": "https://shop.segway.com/de-de/products/gt3-d-electric-scooter",
-    "notes": "20 km/h; Herstellerreichweite bei 20 km/h."
+    "notes": "20 km/h; Herstellerreichweite bei 20 km/h.",
+    "approval": "DE_VARIANT"
   },
   {
     "brand": "Segway / Ninebot",
@@ -65,7 +68,8 @@
     "suspension": "",
     "status": "Teilweise verifiziert",
     "source": "https://shop.segway.com/de-de/collections/segway-super-scooter",
-    "notes": "2 × 3500 W Maximalleistung; ca. 55 km bei 80 km/h. Weitere Daten offen."
+    "notes": "2 × 3500 W Maximalleistung; ca. 55 km bei 80 km/h. Weitere Daten offen.",
+    "approval": "GLOBAL_CHECK"
   },
   {
     "brand": "Segway / Ninebot",
@@ -82,7 +86,8 @@
     "suspension": "Doppelte hydraulische Federung v/h",
     "status": "Herstellerdaten",
     "source": "https://shop.segway.com/de-de/products/max-g3-d-electric-scooter",
-    "notes": "DE-Version 20km/h. Herstellerreichweite 75km bei 20km/h, bis 80km bei 15km/h."
+    "notes": "DE-Version 20km/h. Herstellerreichweite 75km bei 20km/h, bis 80km bei 15km/h.",
+    "approval": "DE_VARIANT"
   },
   {
     "brand": "Segway / Ninebot",
@@ -99,7 +104,8 @@
     "suspension": "Federweg 50 mm",
     "status": "Herstellerdaten",
     "source": "https://shop.segway.com/de-de/products/max-g3-pro-d-electric-scooter",
-    "notes": "20 km/h; Herstellerreichweite bei 20 km/h."
+    "notes": "20 km/h; Herstellerreichweite bei 20 km/h.",
+    "approval": "DE_VARIANT"
   },
   {
     "brand": "Segway / Ninebot",
@@ -116,7 +122,8 @@
     "suspension": "Hydraulisch v / Elastomer h",
     "status": "Herstellerdaten",
     "source": "https://de-de.segway.com/ekickscooter/products/f3-d.html",
-    "notes": "D-Version: bis 70 km bei 15 km/h; ca. 60 km bei Höchstgeschwindigkeit. 46,8 V / 477 Wh."
+    "notes": "D-Version: bis 70 km bei 15 km/h; ca. 60 km bei Höchstgeschwindigkeit. 46,8 V / 477 Wh.",
+    "approval": "DE_VARIANT"
   },
   {
     "brand": "Segway / Ninebot",
@@ -133,7 +140,8 @@
     "suspension": "Hydraulisch v / Elastomer h",
     "status": "Herstellerdaten",
     "source": "https://de-de.segway.com/ekickscooter/products/f3-pro-d.html",
-    "notes": "DE-Version: bis 70km bei 15km/h; ca. 60km bei 20km/h."
+    "notes": "DE-Version: bis 70km bei 15km/h; ca. 60km bei 20km/h.",
+    "approval": "DE_VARIANT"
   },
   {
     "brand": "Segway / Ninebot",
@@ -150,7 +158,8 @@
     "suspension": "Keine Federung",
     "status": "Herstellerdaten",
     "source": "https://de-de.segway.com/ekickscooter/products/max-g30d.html",
-    "notes": "G30D erste Generation. Technische Kerndaten entsprechen weitgehend dem G30D II; Gewicht laut G30D-Datenblatt 19,5 kg. Nicht mit G30LE verwechseln."
+    "notes": "G30D erste Generation. Technische Kerndaten entsprechen weitgehend dem G30D II; Gewicht laut G30D-Datenblatt 19,5 kg. Nicht mit G30LE verwechseln.",
+    "approval": "DE_VARIANT"
   },
   {
     "brand": "Segway / Ninebot",
@@ -167,7 +176,8 @@
     "suspension": "Keine Federung",
     "status": "Herstellerdaten",
     "source": "https://de-de.segway.com/ekickscooter/products/max-g30d-ii.html",
-    "notes": "Deutsche D-II-Version: 36 V, 15,3 Ah / 551 Wh, 350 W Nennleistung, 19,9 kg, bis 65 km Herstellerreichweite. Nicht mit G30D I gleichsetzen."
+    "notes": "Deutsche D-II-Version: 36 V, 15,3 Ah / 551 Wh, 350 W Nennleistung, 19,9 kg, bis 65 km Herstellerreichweite. Nicht mit G30D I gleichsetzen.",
+    "approval": "DE_VARIANT"
   },
   {
     "brand": "Segway / Ninebot",
@@ -184,7 +194,8 @@
     "suspension": "Hydraulisch v / doppelt hydraulisch h",
     "status": "Herstellerdaten",
     "source": "https://de-de.segway.com/ekickscooter/products/max-g2-d.html",
-    "notes": "DE-Version. Herstellerreichweite bis 55km im ECO-Modus."
+    "notes": "DE-Version. Herstellerreichweite bis 55km im ECO-Modus.",
+    "approval": "DE_VARIANT"
   },
   {
     "brand": "Segway / Ninebot",
@@ -201,7 +212,8 @@
     "suspension": "",
     "status": "Datenprüfung offen",
     "source": "https://service-m.segway.com/de-de/vehicleSupport/modelSelect?goType=4",
-    "notes": "F2 / Plus / Pro und D-/E-Versionen getrennt prüfen."
+    "notes": "F2 / Plus / Pro und D-/E-Versionen getrennt prüfen.",
+    "approval": "DE_VARIANT"
   },
   {
     "brand": "Segway / Ninebot",
@@ -218,7 +230,8 @@
     "suspension": "Keine",
     "status": "Herstellerdaten",
     "source": "https://de-de.segway.com/ekickscooter/products/f2-plus-d.html",
-    "notes": "DE-Version F2 Plus D; bis 55km bei 15km/h, ca. 40km bei 20km/h."
+    "notes": "DE-Version F2 Plus D; bis 55km bei 15km/h, ca. 40km bei 20km/h.",
+    "approval": "DE_VARIANT"
   },
   {
     "brand": "Segway / Ninebot",
@@ -235,7 +248,8 @@
     "suspension": "Vordere Federung",
     "status": "Herstellerdaten – Global",
     "source": "https://support.segway.com/support_product.php?segcatid=83",
-    "notes": "Globale US-Spezifikation, nicht ungeprüft auf deutsche F2-Pro-D-Version übertragen; 20 mph / 32 km/h globale Version."
+    "notes": "Globale US-Spezifikation, nicht ungeprüft auf deutsche F2-Pro-D-Version übertragen; 20 mph / 32 km/h globale Version.",
+    "approval": "DE_VARIANT"
   },
   {
     "brand": "Xiaomi",
@@ -252,7 +266,8 @@
     "suspension": "",
     "status": "Herstellerdaten",
     "source": "https://www.mi.com/global/product/xiaomi-electric-scooter-4/specs/",
-    "notes": "Herstellerdaten Globalversion."
+    "notes": "Herstellerdaten Globalversion.",
+    "approval": "GLOBAL_CHECK"
   },
   {
     "brand": "Xiaomi",
@@ -269,7 +284,8 @@
     "suspension": "Doppelfederung",
     "status": "Herstellerdaten",
     "source": "https://www.mi.com/de/product/xiaomi-electric-scooter-4-ultra/specs/",
-    "notes": "Deutsche Version: 20 km/h."
+    "notes": "Deutsche Version: 20 km/h.",
+    "approval": "DE_VARIANT"
   },
   {
     "brand": "VMAX",
@@ -286,7 +302,8 @@
     "suspension": "",
     "status": "Herstellerdaten",
     "source": "https://www.vmax-escooter.de/collections/die-vx2-pro-serie",
-    "notes": "LT-Akkuvariante."
+    "notes": "LT-Akkuvariante.",
+    "approval": "UNKNOWN"
   },
   {
     "brand": "VMAX",
@@ -303,7 +320,8 @@
     "suspension": "",
     "status": "Herstellerdaten",
     "source": "https://www.vmax-escooter.de/collections/die-vx2-pro-serie",
-    "notes": "ST-Akkuvariante."
+    "notes": "ST-Akkuvariante.",
+    "approval": "UNKNOWN"
   },
   {
     "brand": "VMAX",
@@ -320,7 +338,8 @@
     "suspension": "",
     "status": "Herstellerdaten",
     "source": "https://www.vmax-escooter.de/collections/die-vx2-pro-serie",
-    "notes": "GT-Akkuvariante."
+    "notes": "GT-Akkuvariante.",
+    "approval": "UNKNOWN"
   },
   {
     "brand": "VMAX",
@@ -337,7 +356,8 @@
     "suspension": "Federung v/h",
     "status": "Herstellerdaten",
     "source": "https://www.vmax-escooter.de/products/vx4",
-    "notes": "Ursprüngliche VX4-Serie LT: 48V/13Ah, 624Wh, 500W Nenn- und 1600W Peakleistung. Herstellerreichweite bis 55km."
+    "notes": "Ursprüngliche VX4-Serie LT: 48V/13Ah, 624Wh, 500W Nenn- und 1600W Peakleistung. Herstellerreichweite bis 55km.",
+    "approval": "UNKNOWN"
   },
   {
     "brand": "VMAX",
@@ -354,7 +374,8 @@
     "suspension": "Öldruck v / Elastomer h",
     "status": "Herstellerdaten",
     "source": "https://www.vmax-escooter.de/products/vx4-v2",
-    "notes": "Nicht mit dem ursprünglichen VX4 verwechseln."
+    "notes": "Nicht mit dem ursprünglichen VX4 verwechseln.",
+    "approval": "UNKNOWN"
   },
   {
     "brand": "VMAX",
@@ -371,7 +392,8 @@
     "suspension": "",
     "status": "Herstellerdaten",
     "source": "https://www.vmax-escooter.de/collections/die-vx5-serie",
-    "notes": "ST-Akkuvariante."
+    "notes": "ST-Akkuvariante.",
+    "approval": "UNKNOWN"
   },
   {
     "brand": "VMAX",
@@ -388,7 +410,8 @@
     "suspension": "",
     "status": "Teilweise verifiziert",
     "source": "",
-    "notes": "GT-Akkuvariante mit 36 V / 10,4 Ah. Nicht mit VX5 PRO verwechseln; Herstellerdaten der genauen Generation ergänzen."
+    "notes": "GT-Akkuvariante mit 36 V / 10,4 Ah. Nicht mit VX5 PRO verwechseln; Herstellerdaten der genauen Generation ergänzen.",
+    "approval": "UNKNOWN"
   },
   {
     "brand": "Segway / Ninebot",
@@ -405,7 +428,8 @@
     "suspension": "",
     "status": "Herstellerdaten",
     "source": "https://de-de.segway.com/ekickscooter/products/e2-d.html",
-    "notes": "DE-Version; 25 km theoretische Reichweite bei 15 km/h."
+    "notes": "DE-Version; 25 km theoretische Reichweite bei 15 km/h.",
+    "approval": "DE_VARIANT"
   },
   {
     "brand": "Segway / Ninebot",
@@ -422,7 +446,8 @@
     "suspension": "",
     "status": "Herstellerdaten",
     "source": "https://de-de.segway.com/ekickscooter/products/f2-d.html",
-    "notes": "DE-Version; Herstellerreichweite im ECO-Modus."
+    "notes": "DE-Version; Herstellerreichweite im ECO-Modus.",
+    "approval": "DE_VARIANT"
   },
   {
     "brand": "SoFlow",
@@ -439,7 +464,8 @@
     "suspension": "Doppelfederung v/h",
     "status": "Herstellerdaten",
     "source": "https://www.soflow.com/de/produkt/so4-pro-core-2/",
-    "notes": "Herstellerangaben; DE-Version / Höchstgeschwindigkeit regional prüfen."
+    "notes": "Herstellerangaben; DE-Version / Höchstgeschwindigkeit regional prüfen.",
+    "approval": "DE_VARIANT"
   },
   {
     "brand": "SoFlow",
@@ -456,7 +482,8 @@
     "suspension": "Einstellbar v / Luftfederung h",
     "status": "Herstellerdaten",
     "source": "https://www.soflow.com/de/produkt/so4-pro-gt-2/",
-    "notes": "Wechselakku; 70 Nm; Reichweite abhängig vom Fahrmodus."
+    "notes": "Wechselakku; 70 Nm; Reichweite abhängig vom Fahrmodus.",
+    "approval": "UNKNOWN"
   },
   {
     "brand": "SoFlow",
@@ -473,7 +500,8 @@
     "suspension": "Doppelfederung v/h",
     "status": "Herstellerdaten",
     "source": "https://www.soflow.com/de/produkt/so4-pro-max2/",
-    "notes": "Modelljahr 2026; Wechselakku."
+    "notes": "Modelljahr 2026; Wechselakku.",
+    "approval": "UNKNOWN"
   },
   {
     "brand": "NIU",
@@ -490,7 +518,8 @@
     "suspension": "Keine Federung",
     "status": "Herstellerdaten",
     "source": "https://shopde.niu.com/products/de-versionniu-kqi2-pro-electric-kick-scooter-for-adults",
-    "notes": "EU/DE-Ausführung: 20 km/h; nicht mit globaler 25-km/h-Ausführung verwechseln."
+    "notes": "EU/DE-Ausführung: 20 km/h; nicht mit globaler 25-km/h-Ausführung verwechseln.",
+    "approval": "EU_CHECK"
   },
   {
     "brand": "NIU",
@@ -507,7 +536,8 @@
     "suspension": "Keine Federung",
     "status": "Herstellerdaten",
     "source": "https://shopde.niu.com/products/niu-kqi3-pro-elektroroller-fur-erwachsene",
-    "notes": "Deutsche Version mit 20 km/h; 486 Wh, 48 V, 350 W nominal / 700 W max."
+    "notes": "Deutsche Version mit 20 km/h; 486 Wh, 48 V, 350 W nominal / 700 W max.",
+    "approval": "DE_VARIANT"
   },
   {
     "brand": "NIU",
@@ -524,7 +554,8 @@
     "suspension": "Hydraulisch v/h",
     "status": "Herstellerdaten",
     "source": "https://shopde.niu.com/products/niu-kqi-300x-electric-scooter",
-    "notes": "45 mm Federweg; DE-Version."
+    "notes": "45 mm Federweg; DE-Version.",
+    "approval": "DE_VARIANT"
   },
   {
     "brand": "Xiaomi",
@@ -541,7 +572,8 @@
     "suspension": "",
     "status": "Herstellerdaten",
     "source": "https://www.mi.com/global/product/xiaomi-electric-scooter-4-lite/specs/",
-    "notes": "Globalversion; regionale Höchstgeschwindigkeit beachten."
+    "notes": "Globalversion; regionale Höchstgeschwindigkeit beachten.",
+    "approval": "GLOBAL_CHECK"
   },
   {
     "brand": "Xiaomi",
@@ -558,7 +590,8 @@
     "suspension": "",
     "status": "Herstellerdaten",
     "source": "https://www.mi.com/global/product/xiaomi-electric-scooter-4-pro/specs/",
-    "notes": "Globalversion; Reichweite abhängig von Firmware-/Testbedingungen."
+    "notes": "Globalversion; Reichweite abhängig von Firmware-/Testbedingungen.",
+    "approval": "GLOBAL_CHECK"
   },
   {
     "brand": "Xiaomi",
@@ -575,7 +608,8 @@
     "suspension": "",
     "status": "Herstellerdaten",
     "source": "https://www.mi.com/global/product/xiaomi-electric-scooter-5/specs/",
-    "notes": "Globalversion; EU/DE-Höchstgeschwindigkeit prüfen."
+    "notes": "Globalversion; EU/DE-Höchstgeschwindigkeit prüfen.",
+    "approval": "EU_CHECK"
   },
   {
     "brand": "Xiaomi",
@@ -592,7 +626,8 @@
     "suspension": "Doppelfederung v/h",
     "status": "Herstellerdaten",
     "source": "https://www.mi.com/de/product/xiaomi-electric-scooter-5-pro/specs/",
-    "notes": "Xiaomi Deutschland: 10,2 Ah / 477 Wh, 400 W nominal, 1000 W max., 22,4 kg, 60 km Reichweite."
+    "notes": "Xiaomi Deutschland: 10,2 Ah / 477 Wh, 400 W nominal, 1000 W max., 22,4 kg, 60 km Reichweite.",
+    "approval": "DE_VARIANT"
   },
   {
     "brand": "Xiaomi",
@@ -609,7 +644,8 @@
     "suspension": "Doppelfederung v/h",
     "status": "Herstellerdaten",
     "source": "https://www.mi.com/global/product/xiaomi-electric-scooter-5-max/specs/",
-    "notes": "Globalversion; regionale Höchstgeschwindigkeit beachten."
+    "notes": "Globalversion; regionale Höchstgeschwindigkeit beachten.",
+    "approval": "GLOBAL_CHECK"
   },
   {
     "brand": "KuKirin",
@@ -626,7 +662,8 @@
     "suspension": "Federung v/h",
     "status": "Teilweise verifiziert",
     "source": "https://kukirinscooters.eu/wp-content/uploads/2025/10/KuKirin-G2-User-Manual.pdf",
-    "notes": "Daten aus Herstellerhandbuch; Revision und Firmware vor Teilezuordnung prüfen."
+    "notes": "Daten aus Herstellerhandbuch; Revision und Firmware vor Teilezuordnung prüfen.",
+    "approval": "UNKNOWN"
   },
   {
     "brand": "Xiaomi",
@@ -643,7 +680,8 @@
     "suspension": "",
     "status": "Herstellerdaten",
     "source": "https://www.mi.com/de/mi-electric-scooter-Pro2/specs/",
-    "notes": "Deutsche Herstellerseite; Modellnummer DDHBC07NEB."
+    "notes": "Deutsche Herstellerseite; Modellnummer DDHBC07NEB.",
+    "approval": "DE_VARIANT"
   },
   {
     "brand": "Xiaomi",
@@ -660,7 +698,8 @@
     "suspension": "Keine Federung",
     "status": "Herstellerdaten",
     "source": "https://www.mi.com/de/product/xiaomi-electric-scooter-4-pro-2nd-gen/specs/",
-    "notes": "Deutsche Version: 10 Ah / 468 Wh, 48-V-System, 400 W nominal / 1000 W max., 19 kg, 60 km Herstellerreichweite."
+    "notes": "Deutsche Version: 10 Ah / 468 Wh, 48-V-System, 400 W nominal / 1000 W max., 19 kg, 60 km Herstellerreichweite.",
+    "approval": "DE_VARIANT"
   },
   {
     "brand": "NIU",
@@ -677,7 +716,8 @@
     "suspension": "Doppelzylinder-Federung",
     "status": "Herstellerdaten",
     "source": "https://global.niu.com/de/product/kqi-100",
-    "notes": "EU/DE-Herstellerseite; KQi 100P."
+    "notes": "EU/DE-Herstellerseite; KQi 100P.",
+    "approval": "EU_CHECK"
   },
   {
     "brand": "NIU",
@@ -694,7 +734,8 @@
     "suspension": "Doppelzylinder-Federung",
     "status": "Herstellerdaten",
     "source": "https://global.niu.com/de/product/kqi-100",
-    "notes": "EU/DE-Herstellerseite; klappbarer Lenker, KQi 100F."
+    "notes": "EU/DE-Herstellerseite; klappbarer Lenker, KQi 100F.",
+    "approval": "EU_CHECK"
   },
   {
     "brand": "NIU",
@@ -711,7 +752,8 @@
     "suspension": "",
     "status": "Datenprüfung offen",
     "source": "https://global.niu.com/product-overview",
-    "notes": "Modellfamilie laut NIU Produktübersicht; Untervarianten und technische Daten prüfen."
+    "notes": "Modellfamilie laut NIU Produktübersicht; Untervarianten und technische Daten prüfen.",
+    "approval": "UNKNOWN"
   },
   {
     "brand": "NIU",
@@ -728,7 +770,8 @@
     "suspension": "Keine Federung",
     "status": "Herstellerdaten – EU",
     "source": "https://shopde.niu.com/products/niu-kqi-air-leichtster-elektroroller-mit-strassenzulassung",
-    "notes": "EU-Version mit Straßenzulassung; 11,9 kg Carbonrahmen. 20 km/h EU-Ausführung."
+    "notes": "EU-Version mit Straßenzulassung; 11,9 kg Carbonrahmen. 20 km/h EU-Ausführung.",
+    "approval": "DE_ABE"
   },
   {
     "brand": "KuKirin",
@@ -745,7 +788,8 @@
     "suspension": "Federung v/h",
     "status": "Herstellerdaten",
     "source": "https://www.kukirin-mobility.com/pages/compare-e-scooters",
-    "notes": "EU-Vergleichsseite; Peak-Leistung nicht angegeben."
+    "notes": "EU-Vergleichsseite; Peak-Leistung nicht angegeben.",
+    "approval": "EU_CHECK"
   },
   {
     "brand": "KuKirin",
@@ -762,7 +806,8 @@
     "suspension": "Federung v/h",
     "status": "Herstellerdaten",
     "source": "https://www.kukirin-mobility.com/pages/compare-e-scooters",
-    "notes": "EU-Vergleichsseite; Peak-Leistung nicht angegeben."
+    "notes": "EU-Vergleichsseite; Peak-Leistung nicht angegeben.",
+    "approval": "EU_CHECK"
   },
   {
     "brand": "KuKirin",
@@ -779,7 +824,8 @@
     "suspension": "Federung v/h",
     "status": "Herstellerdaten",
     "source": "https://www.kukirin-mobility.com/pages/compare-e-scooters",
-    "notes": "EU-Vergleichsseite; Dualmotor; Peak-Leistung nicht angegeben."
+    "notes": "EU-Vergleichsseite; Dualmotor; Peak-Leistung nicht angegeben.",
+    "approval": "EU_CHECK"
   },
   {
     "brand": "KuKirin",
@@ -796,7 +842,8 @@
     "suspension": "Federung v/h",
     "status": "Herstellerdaten",
     "source": "https://kukirin-eu.com/de/collections/elektrische-scooter/products/elektro-roller-kukirin-g4",
-    "notes": "EU-Herstellerangaben: 60V/20Ah (1200Wh), 2000W Nennleistung, 37kg, 11-Zoll-Tubeless, Scheibenbremsen v/h plus E-Bremse. Keine belastbare separate Peak-Angabe."
+    "notes": "EU-Herstellerangaben: 60V/20Ah (1200Wh), 2000W Nennleistung, 37kg, 11-Zoll-Tubeless, Scheibenbremsen v/h plus E-Bremse. Keine belastbare separate Peak-Angabe.",
+    "approval": "EU_CHECK"
   },
   {
     "brand": "KuKirin",
@@ -813,7 +860,8 @@
     "suspension": "Hydraulische Federung v/h",
     "status": "Herstellerdaten",
     "source": "https://kukirin-escooter.eu/products/electric-scooter-kukirin-g4-max",
-    "notes": "60V/35,2Ah; Dualmotor 2×1600W."
+    "notes": "60V/35,2Ah; Dualmotor 2×1600W.",
+    "approval": "UNKNOWN"
   },
   {
     "brand": "SoFlow",
@@ -830,7 +878,8 @@
     "suspension": "",
     "status": "Teilweise verifiziert",
     "source": "https://www.soflow.com/app/uploads/2020/12/Bedienungsanleitung-SO4-2nd-Gen_SO4-3rd-Gen_SO4-PRO_SO4-PRO-2nd-Gen_1.1.7_20220831.pdf",
-    "notes": "Herstellerhandbuch nennt mehrere Akkuvarianten; Kapazität und Reichweite revisionsabhängig."
+    "notes": "Herstellerhandbuch nennt mehrere Akkuvarianten; Kapazität und Reichweite revisionsabhängig.",
+    "approval": "UNKNOWN"
   },
   {
     "brand": "SoFlow",
@@ -847,7 +896,8 @@
     "suspension": "Keine",
     "status": "Herstellerdaten",
     "source": "https://www.soflow.com/app/uploads/blogs/9/2020/12/Bedienungsanleitung-SO3_03.09.2020.2020_klein.pdf",
-    "notes": "Erste SO3-Generation; EU-Version 20km/h. Spätere SO3-Generationen besitzen abweichende Ausstattung und dürfen nicht mit diesem Datensatz vermischt werden."
+    "notes": "Erste SO3-Generation; EU-Version 20km/h. Spätere SO3-Generationen besitzen abweichende Ausstattung und dürfen nicht mit diesem Datensatz vermischt werden.",
+    "approval": "EU_CHECK"
   },
   {
     "brand": "NAMI",
@@ -864,7 +914,8 @@
     "suspension": "Federung v/h",
     "status": "Herstellerdaten",
     "source": "https://nami-electric.com/produit/stellar/",
-    "notes": "Herstellerangaben; reale Reichweite bei 25 km/h. Technische Daten nach Herstellerangaben; Reichweite ist ein Hersteller-/Testwert und abhängig von Bedingungen."
+    "notes": "Herstellerangaben; reale Reichweite bei 25 km/h. Technische Daten nach Herstellerangaben; Reichweite ist ein Hersteller-/Testwert und abhängig von Bedingungen.",
+    "approval": "UNKNOWN"
   },
   {
     "brand": "NAMI",
@@ -881,7 +932,8 @@
     "suspension": "Federung v/h",
     "status": "Herstellerdaten",
     "source": "https://nami-electric.com/produit/super-stellar/",
-    "notes": "Herstellerangaben; reale Reichweite bei 25 km/h. Technische Daten nach Herstellerangaben; Reichweite ist ein Hersteller-/Testwert und abhängig von Bedingungen."
+    "notes": "Herstellerangaben; reale Reichweite bei 25 km/h. Technische Daten nach Herstellerangaben; Reichweite ist ein Hersteller-/Testwert und abhängig von Bedingungen.",
+    "approval": "UNKNOWN"
   },
   {
     "brand": "NAMI",
@@ -898,7 +950,8 @@
     "suspension": "Hydraulische Federung, nicht einstellbar",
     "status": "Herstellerdaten",
     "source": "https://nami-electric.com/wp-content/uploads/2023/02/KLIMA-USER-MANUAL-2023-1.pdf",
-    "notes": "Akku- und Fahrwerksdaten aus NAMI Bedienungsanleitung; weitere Leistungsdaten je Revision prüfen."
+    "notes": "Akku- und Fahrwerksdaten aus NAMI Bedienungsanleitung; weitere Leistungsdaten je Revision prüfen.",
+    "approval": "UNKNOWN"
   },
   {
     "brand": "NAMI",
@@ -915,7 +968,8 @@
     "suspension": "Hydraulische KKE-Federung, einstellbar",
     "status": "Herstellerdaten",
     "source": "https://nami-electric.com/produit/klima-one/",
-    "notes": "Herstellerangabe: 60V/25Ah, 1×1000W, max. 2688W. Reichweite 150km bei max. 25km/h laut Hersteller; aktuelle Produktseite."
+    "notes": "Herstellerangabe: 60V/25Ah, 1×1000W, max. 2688W. Reichweite 150km bei max. 25km/h laut Hersteller; aktuelle Produktseite.",
+    "approval": "UNKNOWN"
   },
   {
     "brand": "NAMI",
@@ -932,7 +986,8 @@
     "suspension": "Hydraulische KKE-Federung, 150 mm, einstellbar",
     "status": "Herstellerdaten",
     "source": "https://nami-electric.com/produit/klima-max/",
-    "notes": "Aktuelle Herstellerseite: 60V/30Ah, 2×1000W, max. 5375W; 120km Herstellerreichweite bei max. 25km/h."
+    "notes": "Aktuelle Herstellerseite: 60V/30Ah, 2×1000W, max. 5375W; 120km Herstellerreichweite bei max. 25km/h.",
+    "approval": "UNKNOWN"
   },
   {
     "brand": "NAMI",
@@ -949,7 +1004,8 @@
     "suspension": "Hydraulisch KKE",
     "status": "Herstellerdaten",
     "source": "https://nami-electric.com/produit/burn-e/",
-    "notes": "Herstellerangaben; reale Reichweite bei 25 km/h."
+    "notes": "Herstellerangaben; reale Reichweite bei 25 km/h.",
+    "approval": "UNKNOWN"
   },
   {
     "brand": "NAMI",
@@ -966,7 +1022,8 @@
     "suspension": "Hydraulisch KKE",
     "status": "Herstellerdaten",
     "source": "https://nami-electric.com/produit/burn-e-max/",
-    "notes": "Herstellerangaben; reale Reichweite bei 25 km/h."
+    "notes": "Herstellerangaben; reale Reichweite bei 25 km/h.",
+    "approval": "UNKNOWN"
   },
   {
     "brand": "NAMI",
@@ -983,7 +1040,8 @@
     "suspension": "Hydraulisch KKE, Upside-down-Gabel",
     "status": "Herstellerdaten",
     "source": "https://nami-electric.com/produit/blast/",
-    "notes": "Herstellerangaben; reale Reichweite bei 25 km/h."
+    "notes": "Herstellerangaben; reale Reichweite bei 25 km/h.",
+    "approval": "UNKNOWN"
   },
   {
     "brand": "NAMI",
@@ -1000,7 +1058,8 @@
     "suspension": "Hydraulisch KKE",
     "status": "Herstellerdaten",
     "source": "https://nami-electric.com/produit/blast-max/",
-    "notes": "Herstellerangaben; reale Reichweite bei 25 km/h."
+    "notes": "Herstellerangaben; reale Reichweite bei 25 km/h.",
+    "approval": "UNKNOWN"
   },
   {
     "brand": "Teverun",
@@ -1017,7 +1076,8 @@
     "suspension": "",
     "status": "Modell gelistet · Daten offen",
     "source": "https://teverun-europe.com/e-scooters/",
-    "notes": "Technische Daten dieser Variante noch nicht vollständig verifiziert."
+    "notes": "Technische Daten dieser Variante noch nicht vollständig verifiziert.",
+    "approval": "UNKNOWN"
   },
   {
     "brand": "Teverun",
@@ -1034,7 +1094,8 @@
     "suspension": "Federung",
     "status": "Herstellerdaten",
     "source": "https://teverun-europe.com/product/blade-mini-pro-black-2/",
-    "notes": "48V/27Ah DMEGC-Version; ältere 20,8Ah-Ausführung existiert ebenfalls."
+    "notes": "48V/27Ah DMEGC-Version; ältere 20,8Ah-Ausführung existiert ebenfalls.",
+    "approval": "UNKNOWN"
   },
   {
     "brand": "Teverun",
@@ -1051,7 +1112,8 @@
     "suspension": "Federstoßdämpfer",
     "status": "Herstellerdaten",
     "source": "https://teverun-official.de/produkt/teverun-blade-mini-pro-schwarz/",
-    "notes": "Offizielle Händler-/Herstellerseite: 2×500W, 2400W Peak, 48V/27Ah, 1296Wh, 30kg, bis 80km. Als Privatgelände-Ausführung ohne Straßenzulassung gekennzeichnet; Urban-Label anhand Produktvariante prüfen."
+    "notes": "Offizielle Händler-/Herstellerseite: 2×500W, 2400W Peak, 48V/27Ah, 1296Wh, 30kg, bis 80km. Als Privatgelände-Ausführung ohne Straßenzulassung gekennzeichnet; Urban-Label anhand Produktvariante prüfen.",
+    "approval": "NO_ROAD"
   },
   {
     "brand": "Teverun",
@@ -1068,7 +1130,8 @@
     "suspension": "Federung",
     "status": "Herstellerdaten",
     "source": "https://teverun-europe.com/product/blade-mini-ultra-black/",
-    "notes": "60V/27Ah DMEGC, 2×1000W, 3360W Peak. Offizielle Produktseite; Varianten-/Gewichtsangaben der Produktseite können je Farb-/Charge variieren."
+    "notes": "60V/27Ah DMEGC, 2×1000W, 3360W Peak. Offizielle Produktseite; Varianten-/Gewichtsangaben der Produktseite können je Farb-/Charge variieren.",
+    "approval": "UNKNOWN"
   },
   {
     "brand": "Teverun",
@@ -1085,7 +1148,8 @@
     "suspension": "Federung",
     "status": "Herstellerdaten",
     "source": "https://teverun-europe.com/product/teverun-blade-gt-ii-60-v-26-ah-2x1500-w-5000-w/",
-    "notes": "60V/26Ah DMEGC-Ausführung; Pro- und GT+ Varianten haben andere Akkus."
+    "notes": "60V/26Ah DMEGC-Ausführung; Pro- und GT+ Varianten haben andere Akkus.",
+    "approval": "UNKNOWN"
   },
   {
     "brand": "Teverun",
@@ -1102,7 +1166,8 @@
     "suspension": "Federung",
     "status": "Herstellerdaten",
     "source": "https://teverun-europe.com/blade-gt-ii/",
-    "notes": "60V/30Ah Samsung; Hersteller-Vergleichsseite nennt bis 100km. Motor-/Peak-Angaben aus GT-II-Familienangabe, genaue Variante bei Teilezuordnung prüfen."
+    "notes": "60V/30Ah Samsung; Hersteller-Vergleichsseite nennt bis 100km. Motor-/Peak-Angaben aus GT-II-Familienangabe, genaue Variante bei Teilezuordnung prüfen.",
+    "approval": "UNKNOWN"
   },
   {
     "brand": "Teverun",
@@ -1119,7 +1184,8 @@
     "suspension": "Einstellbare hydraulische KKE-Federung v/h",
     "status": "Herstellerdaten",
     "source": "https://teverun-europe.com/product/fighter-mini/",
-    "notes": "52V/30Ah DMEGC-Ausführung."
+    "notes": "52V/30Ah DMEGC-Ausführung.",
+    "approval": "UNKNOWN"
   },
   {
     "brand": "Teverun",
@@ -1136,7 +1202,8 @@
     "suspension": "Einstellbare hydraulische KKE-Federung v/h",
     "status": "Herstellerdaten",
     "source": "https://teverun-europe.com/product/fighter-mini-pro-2/",
-    "notes": "60V/31,8Ah Samsung-Ausführung; ältere 24,5Ah-Version ebenfalls erhältlich."
+    "notes": "60V/31,8Ah Samsung-Ausführung; ältere 24,5Ah-Version ebenfalls erhältlich.",
+    "approval": "UNKNOWN"
   },
   {
     "brand": "Teverun",
@@ -1153,7 +1220,8 @@
     "suspension": "Federung",
     "status": "Herstellerdaten",
     "source": "https://teverun-europe.com/fighter-eleven/",
-    "notes": "60V/26Ah DMEGC-Version; Gewicht nicht verlässlich angegeben."
+    "notes": "60V/26Ah DMEGC-Version; Gewicht nicht verlässlich angegeben.",
+    "approval": "UNKNOWN"
   },
   {
     "brand": "Teverun",
@@ -1170,7 +1238,8 @@
     "suspension": "Einstellbare hydraulische KKE-Federung v/h",
     "status": "Herstellerdaten",
     "source": "https://teverun-europe.com/fighter-eleven/",
-    "notes": "60V/35Ah LG/Samsung-Version; Gewicht nicht verlässlich angegeben."
+    "notes": "60V/35Ah LG/Samsung-Version; Gewicht nicht verlässlich angegeben.",
+    "approval": "UNKNOWN"
   },
   {
     "brand": "Teverun",
@@ -1187,7 +1256,8 @@
     "suspension": "",
     "status": "Modell gelistet · Daten offen",
     "source": "https://teverun-europe.com/e-scooters/",
-    "notes": "Technische Daten dieser Variante noch nicht vollständig verifiziert."
+    "notes": "Technische Daten dieser Variante noch nicht vollständig verifiziert.",
+    "approval": "UNKNOWN"
   },
   {
     "brand": "Teverun",
@@ -1204,7 +1274,8 @@
     "suspension": "Einstellbare hydraulische Doppelfederung",
     "status": "Herstellerdaten",
     "source": "https://teverun-europe.com/fighter-supreme/",
-    "notes": "72V/60Ah Blade-SK-Akku. Herstellerseite nennt bis 9200W Peak und bis 100km/h; 200km-Reichweite ist nicht eindeutig für Ultra separat ausgewiesen."
+    "notes": "72V/60Ah Blade-SK-Akku. Herstellerseite nennt bis 9200W Peak und bis 100km/h; 200km-Reichweite ist nicht eindeutig für Ultra separat ausgewiesen.",
+    "approval": "UNKNOWN"
   },
   {
     "brand": "Teverun",
@@ -1221,7 +1292,8 @@
     "suspension": "Einstellbare hydraulische KKE-Doppelfederung",
     "status": "Herstellerdaten",
     "source": "https://teverun-europe.com/e-scooters/",
-    "notes": "Technische Daten dieser Variante noch nicht vollständig verifiziert. Technische Daten nach Herstellerangaben; Reichweite ist ein Hersteller-/Testwert und abhängig von Bedingungen."
+    "notes": "Technische Daten dieser Variante noch nicht vollständig verifiziert. Technische Daten nach Herstellerangaben; Reichweite ist ein Hersteller-/Testwert und abhängig von Bedingungen.",
+    "approval": "UNKNOWN"
   },
   {
     "brand": "Teverun",
@@ -1238,7 +1310,8 @@
     "suspension": "",
     "status": "Modell gelistet · Daten offen",
     "source": "https://teverun-europe.com/e-scooters/",
-    "notes": "Technische Daten dieser Variante noch nicht vollständig verifiziert."
+    "notes": "Technische Daten dieser Variante noch nicht vollständig verifiziert.",
+    "approval": "UNKNOWN"
   },
   {
     "brand": "Kaabo",
@@ -1255,7 +1328,8 @@
     "suspension": "Einstellbare Öl-Federdämpfer v/h",
     "status": "Herstellerdaten",
     "source": "https://www.kaaboeu.com/products/mantis-king-pro",
-    "notes": "48V/18,2Ah; 2×500W. Kaabo EU nennt bis 74km Reichweite."
+    "notes": "48V/18,2Ah; 2×500W. Kaabo EU nennt bis 74km Reichweite.",
+    "approval": "EU_CHECK"
   },
   {
     "brand": "Kaabo",
@@ -1272,7 +1346,8 @@
     "suspension": "Einstellbare Federung v/h",
     "status": "Herstellerdaten",
     "source": "https://www.kaaboeu.com/",
-    "notes": "Technische Daten dieser Variante noch nicht vollständig verifiziert. Technische Daten nach Herstellerangaben; Reichweite ist ein Hersteller-/Testwert und abhängig von Bedingungen."
+    "notes": "Technische Daten dieser Variante noch nicht vollständig verifiziert. Technische Daten nach Herstellerangaben; Reichweite ist ein Hersteller-/Testwert und abhängig von Bedingungen.",
+    "approval": "EU_CHECK"
   },
   {
     "brand": "Kaabo",
@@ -1289,7 +1364,8 @@
     "suspension": "Hydraulische Federung v/h, einstellbar",
     "status": "Herstellerdaten",
     "source": "https://www.kaaboeu.com/products/mantis-king-gt",
-    "notes": "60V/24Ah, 2×1100W. Herstellerreichweite bis 90km; realistischer Bereich laut Kaabo ca. 60km."
+    "notes": "60V/24Ah, 2×1100W. Herstellerreichweite bis 90km; realistischer Bereich laut Kaabo ca. 60km.",
+    "approval": "EU_CHECK"
   },
   {
     "brand": "Kaabo",
@@ -1306,7 +1382,8 @@
     "suspension": "Hydraulischer Stoßdämpfer vorn, einstellbarer Öl-Federdämpfer hinten",
     "status": "Herstellerdaten",
     "source": "https://www.kaaboeu.com/products/wolf-warrior-x-max",
-    "notes": "60V/27Ah DMEGC 21700, 2×1100W. Kaabo EU veröffentlicht keine belastbare Reichweitenzahl auf der ausgewerteten Produktseite."
+    "notes": "60V/27Ah DMEGC 21700, 2×1100W. Kaabo EU veröffentlicht keine belastbare Reichweitenzahl auf der ausgewerteten Produktseite.",
+    "approval": "EU_CHECK"
   },
   {
     "brand": "Kaabo",
@@ -1323,7 +1400,8 @@
     "suspension": "",
     "status": "Modell gelistet · Daten offen",
     "source": "https://www.kaaboeu.com/",
-    "notes": "Technische Daten dieser Variante noch nicht vollständig verifiziert."
+    "notes": "Technische Daten dieser Variante noch nicht vollständig verifiziert.",
+    "approval": "EU_CHECK"
   },
   {
     "brand": "Kaabo",
@@ -1340,7 +1418,8 @@
     "suspension": "Motorrad-Doppelschwinge vorn, hydraulisch hinten, einstellbar",
     "status": "Herstellerdaten",
     "source": "https://www.kaaboeu.com/products/wolf-king-gtr-max",
-    "notes": "72V/40Ah Samsung; Dualmotor 2×2000W."
+    "notes": "72V/40Ah Samsung; Dualmotor 2×2000W.",
+    "approval": "EU_CHECK"
   },
   {
     "brand": "Kaabo",
@@ -1357,7 +1436,8 @@
     "suspension": "",
     "status": "Modell gelistet · Daten offen",
     "source": "https://www.kaaboeu.com/",
-    "notes": "Technische Daten dieser Variante noch nicht vollständig verifiziert."
+    "notes": "Technische Daten dieser Variante noch nicht vollständig verifiziert.",
+    "approval": "EU_CHECK"
   },
   {
     "brand": "Dualtron",
@@ -1374,7 +1454,8 @@
     "suspension": "Einstellbare Gummifederung v/h",
     "status": "Herstellerdaten",
     "source": "https://www.dualtronnordic.com/en/shop/electric-scooter-dualtron-920/dualtron-thunder-3-233",
-    "notes": "72V/42,4Ah; Hersteller nennt 2×2500W Nennleistung und 2×5400W Maximalleistung. Herstellerwert 2880Wh übernommen; Kapazitäts-/Wh-Angabe bitte anhand Akkuetikett verifizieren."
+    "notes": "72V/42,4Ah; Hersteller nennt 2×2500W Nennleistung und 2×5400W Maximalleistung. Herstellerwert 2880Wh übernommen; Kapazitäts-/Wh-Angabe bitte anhand Akkuetikett verifizieren.",
+    "approval": "UNKNOWN"
   },
   {
     "brand": "Dualtron",
@@ -1391,7 +1472,8 @@
     "suspension": "Einstellbare Gummifederung v/h",
     "status": "Herstellerdaten",
     "source": "https://www.dualtronnordic.com/en/shop/electric-scooter-dualtron-920/dualtron-thunder-2-gen-2-129",
-    "notes": "72V/40Ah; 2×2000W Nennleistung, bis 10080W Maximalleistung. Gen-2-Version."
+    "notes": "72V/40Ah; 2×2000W Nennleistung, bis 10080W Maximalleistung. Gen-2-Version.",
+    "approval": "UNKNOWN"
   },
   {
     "brand": "Dualtron",
@@ -1408,7 +1490,8 @@
     "suspension": "Einstellbare Gummifederung v/h",
     "status": "Herstellerdaten",
     "source": "https://www.dualtronnordic.com/en/shop/dualtron-victor-limited-138",
-    "notes": "60V/35Ah-Ausführung als Basis. Weitere dokumentierte Akkuvarianten: 28Ah, 33,6Ah und 37,1Ah; Gewicht und Reichweite variieren. Maximalleistung bis 4300W."
+    "notes": "60V/35Ah-Ausführung als Basis. Weitere dokumentierte Akkuvarianten: 28Ah, 33,6Ah und 37,1Ah; Gewicht und Reichweite variieren. Maximalleistung bis 4300W.",
+    "approval": "UNKNOWN"
   },
   {
     "brand": "Dualtron",
@@ -1425,7 +1508,8 @@
     "suspension": "",
     "status": "Teilweise verifiziert",
     "source": "https://minimotors.oss-eu-central-1.aliyuncs.com/upload/Victor%20luxury%20plus%28PRODUCT%20MANUAL_.pdf",
-    "notes": "Herstellerhandbuch: 60V/28Ah CN oder 35Ah LG/Samsung, 2×1300W nominal, 37,4kg, 95/120km. Reifen, Bremsen und Federung aus dem Handbuch noch separat verifizieren."
+    "notes": "Herstellerhandbuch: 60V/28Ah CN oder 35Ah LG/Samsung, 2×1300W nominal, 37,4kg, 95/120km. Reifen, Bremsen und Federung aus dem Handbuch noch separat verifizieren.",
+    "approval": "UNKNOWN"
   },
   {
     "brand": "Dualtron",
@@ -1442,7 +1526,8 @@
     "suspension": "Einstellbare Gummifederung v/h",
     "status": "Herstellerdaten",
     "source": "https://www.dualtronnordic.com/en/shop/electric-scooter-dualtron-920/dualtron-achilleus-limited-104",
-    "notes": "60V/35Ah LG/Samsung; 2×1400W Nennleistung, bis 4648W Maximalleistung. Reichweite je nach Akkuversion."
+    "notes": "60V/35Ah LG/Samsung; 2×1400W Nennleistung, bis 4648W Maximalleistung. Reichweite je nach Akkuversion.",
+    "approval": "UNKNOWN"
   },
   {
     "brand": "Dualtron",
@@ -1459,7 +1544,8 @@
     "suspension": "Einstellbare Gummifederung v/h",
     "status": "Herstellerdaten",
     "source": "https://www.dualtronnordic.com/en/shop/electric-scooter-dualtron-920/dualtron-storm-limited-gen-2-126",
-    "notes": "84V/45Ah LG/Samsung 21700; 2×2500W Nennleistung, bis 11500W Maximalleistung."
+    "notes": "84V/45Ah LG/Samsung 21700; 2×2500W Nennleistung, bis 11500W Maximalleistung.",
+    "approval": "UNKNOWN"
   },
   {
     "brand": "Dualtron",
@@ -1476,7 +1562,8 @@
     "suspension": "Einstellbare Gummifederung v/h",
     "status": "Herstellerdaten",
     "source": "https://www.dualtronnordic.com/en/shop/electric-scooter-919/dualtron-storm-up-gen-2-124",
-    "notes": "72V/35Ah, herausnehmbarer Akku; 2×2200W Nennleistung, bis 6400W Maximalleistung."
+    "notes": "72V/35Ah, herausnehmbarer Akku; 2×2200W Nennleistung, bis 6400W Maximalleistung.",
+    "approval": "UNKNOWN"
   },
   {
     "brand": "Dualtron",
@@ -1493,7 +1580,8 @@
     "suspension": "Hydraulische Federbeine v/h, 19-fach einstellbar",
     "status": "Herstellerdaten",
     "source": "https://www.dualtronnordic.com/en/shop/dualtron-x-limited-141",
-    "notes": "84V/60Ah LG/Samsung; 2×2000W Nennleistung, bis 12000W Maximalleistung."
+    "notes": "84V/60Ah LG/Samsung; 2×2000W Nennleistung, bis 12000W Maximalleistung.",
+    "approval": "UNKNOWN"
   },
   {
     "brand": "Dualtron",
@@ -1510,7 +1598,8 @@
     "suspension": "",
     "status": "Modell gelistet · Daten offen",
     "source": "https://www.minimotors.com/",
-    "notes": "Technische Daten dieser Variante noch nicht vollständig verifiziert."
+    "notes": "Technische Daten dieser Variante noch nicht vollständig verifiziert.",
+    "approval": "UNKNOWN"
   },
   {
     "brand": "Dualtron",
@@ -1527,7 +1616,8 @@
     "suspension": "Gummifederung v/h, hinten einstellbar",
     "status": "Herstellerdaten",
     "source": "https://www.dualtronnordic.com/en/shop/electric-scooter-dualtron-920/dualtron-ultra-2-upgrade-135",
-    "notes": "Ultra 2 Upgrade, 72V/40Ah LG/Samsung; 2×2000W Nennleistung, bis 6400W Maximalleistung. Herstellerseite nennt bis 130km in der technischen Tabelle."
+    "notes": "Ultra 2 Upgrade, 72V/40Ah LG/Samsung; 2×2000W Nennleistung, bis 6400W Maximalleistung. Herstellerseite nennt bis 130km in der technischen Tabelle.",
+    "approval": "UNKNOWN"
   },
   {
     "brand": "Dualtron",
@@ -1544,7 +1634,8 @@
     "suspension": "Einstellbare Gummifederung v/h",
     "status": "Herstellerdaten",
     "source": "https://www.dualtronnordic.com/en/shop/dualtron-spider-max-123",
-    "notes": "60V/30Ah LG/Samsung als Basis; zusätzlich 60V/27Ah-Version. 2×1200W Nennleistung, bis 4000W."
+    "notes": "60V/30Ah LG/Samsung als Basis; zusätzlich 60V/27Ah-Version. 2×1200W Nennleistung, bis 4000W.",
+    "approval": "UNKNOWN"
   },
   {
     "brand": "Dualtron",
@@ -1561,7 +1652,8 @@
     "suspension": "",
     "status": "Modell gelistet · Daten offen",
     "source": "https://www.minimotors.com/",
-    "notes": "Technische Daten dieser Variante noch nicht vollständig verifiziert."
+    "notes": "Technische Daten dieser Variante noch nicht vollständig verifiziert.",
+    "approval": "UNKNOWN"
   },
   {
     "brand": "Dualtron",
@@ -1578,7 +1670,8 @@
     "suspension": "",
     "status": "Modell gelistet · Daten offen",
     "source": "https://www.minimotors.com/",
-    "notes": "Technische Daten dieser Variante noch nicht vollständig verifiziert."
+    "notes": "Technische Daten dieser Variante noch nicht vollständig verifiziert.",
+    "approval": "UNKNOWN"
   },
   {
     "brand": "Dualtron",
@@ -1595,7 +1688,8 @@
     "suspension": "",
     "status": "Modell gelistet · Daten offen",
     "source": "https://www.minimotors.com/",
-    "notes": "Technische Daten dieser Variante noch nicht vollständig verifiziert."
+    "notes": "Technische Daten dieser Variante noch nicht vollständig verifiziert.",
+    "approval": "UNKNOWN"
   },
   {
     "brand": "Dualtron",
@@ -1612,7 +1706,8 @@
     "suspension": "",
     "status": "Modell gelistet · Daten offen",
     "source": "https://www.minimotors.com/",
-    "notes": "Technische Daten dieser Variante noch nicht vollständig verifiziert."
+    "notes": "Technische Daten dieser Variante noch nicht vollständig verifiziert.",
+    "approval": "UNKNOWN"
   },
   {
     "brand": "Dualtron",
@@ -1629,7 +1724,8 @@
     "suspension": "",
     "status": "Modell gelistet · Daten offen",
     "source": "https://www.minimotors.com/",
-    "notes": "Technische Daten dieser Variante noch nicht vollständig verifiziert."
+    "notes": "Technische Daten dieser Variante noch nicht vollständig verifiziert.",
+    "approval": "UNKNOWN"
   },
   {
     "brand": "Trittbrett",
@@ -1646,7 +1742,8 @@
     "suspension": "Einstellbar v/h",
     "status": "Teilweise verifiziert",
     "source": "https://trittbrett.eu/e-scooter-kaufen-mit-strassenzulassung/",
-    "notes": "Herstellerangaben: 2×1000 W Motoren, in DE auf 2×250 W gedrosselt; Akku 20 Ah, Spannung/Wh nicht angegeben."
+    "notes": "Herstellerangaben: 2×1000 W Motoren, in DE auf 2×250 W gedrosselt; Akku 20 Ah, Spannung/Wh nicht angegeben.",
+    "approval": "UNKNOWN"
   },
   {
     "brand": "Trittbrett",
@@ -1663,7 +1760,8 @@
     "suspension": "",
     "status": "Herstellerdaten",
     "source": "https://trittbrett.eu/e-scooter-kaufen-mit-strassenzulassung/",
-    "notes": "Technische Daten dieser Variante noch nicht vollständig verifiziert. Technische Daten nach Herstellerangaben; Reichweite ist ein Hersteller-/Testwert und abhängig von Bedingungen."
+    "notes": "Technische Daten dieser Variante noch nicht vollständig verifiziert. Technische Daten nach Herstellerangaben; Reichweite ist ein Hersteller-/Testwert und abhängig von Bedingungen.",
+    "approval": "UNKNOWN"
   },
   {
     "brand": "Trittbrett",
@@ -1680,7 +1778,8 @@
     "suspension": "Vollfederung v/h",
     "status": "Herstellerdaten",
     "source": "https://trittbrett.eu/e-scooter-kaufen-mit-strassenzulassung/",
-    "notes": "Technische Daten dieser Variante noch nicht vollständig verifiziert. Technische Daten nach Herstellerangaben; Reichweite ist ein Hersteller-/Testwert und abhängig von Bedingungen."
+    "notes": "Technische Daten dieser Variante noch nicht vollständig verifiziert. Technische Daten nach Herstellerangaben; Reichweite ist ein Hersteller-/Testwert und abhängig von Bedingungen.",
+    "approval": "UNKNOWN"
   },
   {
     "brand": "Trittbrett",
@@ -1697,7 +1796,8 @@
     "suspension": "Duale Federgabel v",
     "status": "Herstellerdaten",
     "source": "https://trittbrett.eu/e-scooter-sultan/",
-    "notes": "Herstellerangaben; 15-Ah-Akku, Reichweite bis 60 km."
+    "notes": "Herstellerangaben; 15-Ah-Akku, Reichweite bis 60 km.",
+    "approval": "UNKNOWN"
   },
   {
     "brand": "Trittbrett",
@@ -1714,7 +1814,8 @@
     "suspension": "Keine",
     "status": "Herstellerdaten",
     "source": "https://trittbrett.eu/e-scooter-kaufen-mit-strassenzulassung/",
-    "notes": "Technische Daten dieser Variante noch nicht vollständig verifiziert. Technische Daten nach Herstellerangaben; Reichweite ist ein Hersteller-/Testwert und abhängig von Bedingungen."
+    "notes": "Technische Daten dieser Variante noch nicht vollständig verifiziert. Technische Daten nach Herstellerangaben; Reichweite ist ein Hersteller-/Testwert und abhängig von Bedingungen.",
+    "approval": "UNKNOWN"
   },
   {
     "brand": "Trittbrett",
@@ -1731,7 +1832,8 @@
     "suspension": "Keine",
     "status": "Herstellerdaten",
     "source": "https://trittbrett.eu/e-scooter-kaufen-mit-strassenzulassung/",
-    "notes": "Technische Daten dieser Variante noch nicht vollständig verifiziert. Technische Daten nach Herstellerangaben; Reichweite ist ein Hersteller-/Testwert und abhängig von Bedingungen."
+    "notes": "Technische Daten dieser Variante noch nicht vollständig verifiziert. Technische Daten nach Herstellerangaben; Reichweite ist ein Hersteller-/Testwert und abhängig von Bedingungen.",
+    "approval": "UNKNOWN"
   },
   {
     "brand": "IO HAWK",
@@ -1748,7 +1850,8 @@
     "suspension": "Federung v/h",
     "status": "Herstellerdaten",
     "source": "https://www.iohawk.de/exit-cross/",
-    "notes": "10,4Ah-Ausführung; alternative 15,6Ah/748,8Wh-Version mit bis zu 48km Herstellerreichweite."
+    "notes": "10,4Ah-Ausführung; alternative 15,6Ah/748,8Wh-Version mit bis zu 48km Herstellerreichweite.",
+    "approval": "UNKNOWN"
   },
   {
     "brand": "RCB",
@@ -1765,7 +1868,8 @@
     "suspension": "Doppelfederung v/h",
     "status": "Herstellerdaten",
     "source": "https://www.rcb-scooter.com/de/collections/all",
-    "notes": "Technische Daten dieser Variante noch nicht vollständig verifiziert. Technische Daten nach Herstellerangaben; Reichweite ist ein Hersteller-/Testwert und abhängig von Bedingungen."
+    "notes": "Technische Daten dieser Variante noch nicht vollständig verifiziert. Technische Daten nach Herstellerangaben; Reichweite ist ein Hersteller-/Testwert und abhängig von Bedingungen.",
+    "approval": "DE_ABE"
   },
   {
     "brand": "RCB",
@@ -1782,7 +1886,8 @@
     "suspension": "Doppelfederung v/h",
     "status": "Herstellerdaten",
     "source": "https://www.rcb-scooter.com/de/collections/all",
-    "notes": "Technische Daten dieser Variante noch nicht vollständig verifiziert. Technische Daten nach Herstellerangaben; Reichweite ist ein Hersteller-/Testwert und abhängig von Bedingungen."
+    "notes": "Technische Daten dieser Variante noch nicht vollständig verifiziert. Technische Daten nach Herstellerangaben; Reichweite ist ein Hersteller-/Testwert und abhängig von Bedingungen.",
+    "approval": "DE_ABE"
   },
   {
     "brand": "RCB",
@@ -1799,7 +1904,8 @@
     "suspension": "Doppelfederung v/h",
     "status": "Herstellerdaten",
     "source": "https://www.rcb-scooter.com/de/collections/all",
-    "notes": "Technische Daten dieser Variante noch nicht vollständig verifiziert. Technische Daten nach Herstellerangaben; Reichweite ist ein Hersteller-/Testwert und abhängig von Bedingungen."
+    "notes": "Technische Daten dieser Variante noch nicht vollständig verifiziert. Technische Daten nach Herstellerangaben; Reichweite ist ein Hersteller-/Testwert und abhängig von Bedingungen.",
+    "approval": "DE_ABE"
   },
   {
     "brand": "RCB",
@@ -1816,7 +1922,8 @@
     "suspension": "Doppelfederung v/h",
     "status": "Herstellerdaten",
     "source": "https://www.rcb-scooter.com/de/collections/all",
-    "notes": "Technische Daten dieser Variante noch nicht vollständig verifiziert. Technische Daten nach Herstellerangaben; Reichweite ist ein Hersteller-/Testwert und abhängig von Bedingungen."
+    "notes": "Technische Daten dieser Variante noch nicht vollständig verifiziert. Technische Daten nach Herstellerangaben; Reichweite ist ein Hersteller-/Testwert und abhängig von Bedingungen.",
+    "approval": "DE_ABE"
   },
   {
     "brand": "RCB",
@@ -1833,7 +1940,8 @@
     "suspension": "Doppelfederung v/h",
     "status": "Herstellerdaten",
     "source": "https://www.rcb-scooter.com/de/collections/all",
-    "notes": "Technische Daten dieser Variante noch nicht vollständig verifiziert. Technische Daten nach Herstellerangaben; Reichweite ist ein Hersteller-/Testwert und abhängig von Bedingungen."
+    "notes": "Technische Daten dieser Variante noch nicht vollständig verifiziert. Technische Daten nach Herstellerangaben; Reichweite ist ein Hersteller-/Testwert und abhängig von Bedingungen.",
+    "approval": "DE_ABE"
   },
   {
     "brand": "RCB",
@@ -1850,7 +1958,8 @@
     "suspension": "Doppelfederung v/h",
     "status": "Herstellerdaten",
     "source": "https://www.rcb-scooter.com/de/collections/all",
-    "notes": "Technische Daten dieser Variante noch nicht vollständig verifiziert. Technische Daten nach Herstellerangaben; Reichweite ist ein Hersteller-/Testwert und abhängig von Bedingungen."
+    "notes": "Technische Daten dieser Variante noch nicht vollständig verifiziert. Technische Daten nach Herstellerangaben; Reichweite ist ein Hersteller-/Testwert und abhängig von Bedingungen.",
+    "approval": "DE_ABE"
   },
   {
     "brand": "Punk Electric",
@@ -1867,7 +1976,8 @@
     "suspension": "",
     "status": "Herstellerdaten",
     "source": "https://punkelectric.eu/de/products/punk-rider",
-    "notes": "Herstellerangaben; Reichweite im Eco-Modus."
+    "notes": "Herstellerangaben; Reichweite im Eco-Modus.",
+    "approval": "UNKNOWN"
   },
   {
     "brand": "Punk Electric",
@@ -1884,7 +1994,8 @@
     "suspension": "",
     "status": "Herstellerdaten",
     "source": "https://punkelectric.eu/de/products/punk-rider",
-    "notes": "Herstellerangaben; Reichweite im Eco-Modus."
+    "notes": "Herstellerangaben; Reichweite im Eco-Modus.",
+    "approval": "UNKNOWN"
   },
   {
     "brand": "Punk Electric",
@@ -1901,7 +2012,8 @@
     "suspension": "",
     "status": "Herstellerdaten",
     "source": "https://punkelectric.eu/de/products/punk-rider",
-    "notes": "Herstellerangaben; Reichweite im Eco-Modus."
+    "notes": "Herstellerangaben; Reichweite im Eco-Modus.",
+    "approval": "UNKNOWN"
   },
   {
     "brand": "Punk Electric",
@@ -1918,7 +2030,8 @@
     "suspension": "",
     "status": "Modell gelistet · Daten offen",
     "source": "https://punkelectric.eu/de/collections/scooters",
-    "notes": "Technische Daten dieser Variante noch nicht vollständig verifiziert."
+    "notes": "Technische Daten dieser Variante noch nicht vollständig verifiziert.",
+    "approval": "UNKNOWN"
   },
   {
     "brand": "Punk Electric",
@@ -1935,7 +2048,8 @@
     "suspension": "",
     "status": "Modell gelistet · Daten offen",
     "source": "https://punkelectric.eu/de/collections/scooters",
-    "notes": "Technische Daten dieser Variante noch nicht vollständig verifiziert."
+    "notes": "Technische Daten dieser Variante noch nicht vollständig verifiziert.",
+    "approval": "UNKNOWN"
   },
   {
     "brand": "Punk Electric",
@@ -1952,7 +2066,8 @@
     "suspension": "",
     "status": "Modell gelistet · Daten offen",
     "source": "https://punkelectric.eu/de/collections/scooters",
-    "notes": "Technische Daten dieser Variante noch nicht vollständig verifiziert."
+    "notes": "Technische Daten dieser Variante noch nicht vollständig verifiziert.",
+    "approval": "UNKNOWN"
   },
   {
     "brand": "Punk Electric",
@@ -1969,7 +2084,8 @@
     "suspension": "",
     "status": "Modell gelistet · Daten offen",
     "source": "https://punkelectric.eu/de/collections/scooters",
-    "notes": "Technische Daten dieser Variante noch nicht vollständig verifiziert."
+    "notes": "Technische Daten dieser Variante noch nicht vollständig verifiziert.",
+    "approval": "UNKNOWN"
   },
   {
     "brand": "Punk Electric",
@@ -1986,7 +2102,8 @@
     "suspension": "",
     "status": "Modell gelistet · Daten offen",
     "source": "https://punkelectric.eu/de/collections/scooters",
-    "notes": "Technische Daten dieser Variante noch nicht vollständig verifiziert."
+    "notes": "Technische Daten dieser Variante noch nicht vollständig verifiziert.",
+    "approval": "UNKNOWN"
   },
   {
     "brand": "INMOTION",
@@ -2003,7 +2120,8 @@
     "suspension": "Federung v/h",
     "status": "Teilweise verifiziert",
     "source": "https://eu.inmotionworld.com/collections/electric-scooter/products/inmotion-c10",
-    "notes": "Herstellerseite nennt bis 24,9 Meilen (~40km), 35km/h, Dualmotor und Dreifach-Bremssystem; Akku, Leistung und Gewicht aus dem Handbuch noch zu ergänzen."
+    "notes": "Herstellerseite nennt bis 24,9 Meilen (~40km), 35km/h, Dualmotor und Dreifach-Bremssystem; Akku, Leistung und Gewicht aus dem Handbuch noch zu ergänzen.",
+    "approval": "EU_CHECK"
   },
   {
     "brand": "INMOTION",
@@ -2020,7 +2138,8 @@
     "suspension": "",
     "status": "Modell gelistet · Daten offen",
     "source": "https://eu.inmotionworld.com/collections/electric-scooter",
-    "notes": "Technische Daten dieser Variante noch nicht vollständig verifiziert."
+    "notes": "Technische Daten dieser Variante noch nicht vollständig verifiziert.",
+    "approval": "EU_CHECK"
   },
   {
     "brand": "INMOTION",
@@ -2037,7 +2156,8 @@
     "suspension": "Hydraulisch einstellbar v/h, 96mm Federweg",
     "status": "Teilweise verifiziert",
     "source": "https://eu.inmotionworld.com/products/inmotion-rs-lite-1",
-    "notes": "EU-Herstellerseite: Dualmotor 2×1500W, 6000W Peak, 72V/30Ah, bis 121km; Gewicht, Reifen und Bremsen hier noch offen."
+    "notes": "EU-Herstellerseite: Dualmotor 2×1500W, 6000W Peak, 72V/30Ah, bis 121km; Gewicht, Reifen und Bremsen hier noch offen.",
+    "approval": "EU_CHECK"
   },
   {
     "brand": "INMOTION",
@@ -2054,7 +2174,8 @@
     "suspension": "",
     "status": "Modell gelistet · Daten offen",
     "source": "https://eu.inmotionworld.com/collections/electric-scooter",
-    "notes": "Technische Daten dieser Variante noch nicht vollständig verifiziert."
+    "notes": "Technische Daten dieser Variante noch nicht vollständig verifiziert.",
+    "approval": "EU_CHECK"
   },
   {
     "brand": "ePowerFun",
@@ -2071,7 +2192,8 @@
     "suspension": "Hinterachse mit zwei Federelementen",
     "status": "Herstellerdaten",
     "source": "https://epowerfun.de/eScooter-mit-ABE/ePF-1/",
-    "notes": "Herstellerangaben; Reichweite bis 33 km unter Idealbedingungen."
+    "notes": "Herstellerangaben; Reichweite bis 33 km unter Idealbedingungen.",
+    "approval": "UNKNOWN"
   },
   {
     "brand": "ePowerFun",
@@ -2088,7 +2210,8 @@
     "suspension": "Federgabel v nachrüstbar",
     "status": "Herstellerdaten",
     "source": "https://epowerfun.de/ePF-2-START/102001",
-    "notes": "Herstellerangaben; Reichweite bis 58 km unter Idealbedingungen."
+    "notes": "Herstellerangaben; Reichweite bis 58 km unter Idealbedingungen.",
+    "approval": "UNKNOWN"
   },
   {
     "brand": "ePowerFun",
@@ -2105,7 +2228,8 @@
     "suspension": "Gefederte Radaufhängung v/h",
     "status": "Herstellerdaten",
     "source": "https://epowerfun.de/E-Scooter/ePF-PULSE/",
-    "notes": "Herstellerangaben; 140 kg Zuladung, Reichweite unter definierten Idealbedingungen."
+    "notes": "Herstellerangaben; 140 kg Zuladung, Reichweite unter definierten Idealbedingungen.",
+    "approval": "UNKNOWN"
   },
   {
     "brand": "ePowerFun",
@@ -2122,7 +2246,8 @@
     "suspension": "Federgabel v",
     "status": "Herstellerdaten",
     "source": "https://epowerfun.de/ePF-3/103000",
-    "notes": "ABE P651. Herstellerreichweite bis 100 km unter Idealbedingungen."
+    "notes": "ABE P651. Herstellerreichweite bis 100 km unter Idealbedingungen.",
+    "approval": "DE_ABE"
   },
   {
     "brand": "ePowerFun",
@@ -2139,7 +2264,8 @@
     "suspension": "",
     "status": "Herstellerdaten",
     "source": "https://epowerfun.de/ePF-SKATE/202001",
-    "notes": "ABE P650; Reichweite bis 45 km unter Idealbedingungen."
+    "notes": "ABE P650; Reichweite bis 45 km unter Idealbedingungen.",
+    "approval": "DE_ABE"
   },
   {
     "brand": "STREETBOOSTER",
@@ -2156,7 +2282,8 @@
     "suspension": "",
     "status": "Herstellerdaten",
     "source": "https://streetbooster.de/e-scooter/vega",
-    "notes": "Herstellerreichweite 34 km normal / 42 km optimal; 400 W Dauerleistung, 760 W Spitze, 36 V / 9,6 Ah."
+    "notes": "Herstellerreichweite 34 km normal / 42 km optimal; 400 W Dauerleistung, 760 W Spitze, 36 V / 9,6 Ah.",
+    "approval": "UNKNOWN"
   },
   {
     "brand": "STREETBOOSTER",
@@ -2173,7 +2300,8 @@
     "suspension": "Keine",
     "status": "Herstellerdaten",
     "source": "https://streetbooster.de/e-scooter/sirius-lunaweiss",
-    "notes": "Herstellerreichweite 31km normal / 40km optimal; Wechselakku."
+    "notes": "Herstellerreichweite 31km normal / 40km optimal; Wechselakku.",
+    "approval": "UNKNOWN"
   },
   {
     "brand": "STREETBOOSTER",
@@ -2190,7 +2318,8 @@
     "suspension": "",
     "status": "Herstellerdaten",
     "source": "https://streetbooster.de/media/f9/93/c4/1711011098/Bedienungsanleitung%20STREETBOOSTER%20Two.pdf",
-    "notes": "Handbuchausführung: 36V/12,8Ah, 461Wh, 450W Nenn- und 740W Maximalleistung; 48km Herstellerreichweite."
+    "notes": "Handbuchausführung: 36V/12,8Ah, 461Wh, 450W Nenn- und 740W Maximalleistung; 48km Herstellerreichweite.",
+    "approval": "UNKNOWN"
   },
   {
     "brand": "STREETBOOSTER",
@@ -2207,7 +2336,8 @@
     "suspension": "Keine",
     "status": "Herstellerdaten",
     "source": "https://streetbooster.de/media/1c/0a/0c/1722934209/Instrukcja%20obsugi%20STREETBOOSTER%20One.pdf",
-    "notes": "Technische Daten aus Herstellerhandbuch; 350W Nenn- / ca. 650W Maximalleistung, 36V/9,4Ah."
+    "notes": "Technische Daten aus Herstellerhandbuch; 350W Nenn- / ca. 650W Maximalleistung, 36V/9,4Ah.",
+    "approval": "UNKNOWN"
   },
   {
     "brand": "STREETBOOSTER",
@@ -2224,7 +2354,8 @@
     "suspension": "",
     "status": "Modell erfasst – Daten offen",
     "source": "https://streetbooster.de/e-scooter",
-    "notes": "Modellbezeichnung aus dem Hersteller-Sortiment; genaue Generation/Variante prüfen."
+    "notes": "Modellbezeichnung aus dem Hersteller-Sortiment; genaue Generation/Variante prüfen.",
+    "approval": "UNKNOWN"
   },
   {
     "brand": "STREETBOOSTER",
@@ -2241,7 +2372,8 @@
     "suspension": "",
     "status": "Modell erfasst – Daten offen",
     "source": "https://streetbooster.de/e-scooter",
-    "notes": "Modellbezeichnung aus dem Hersteller-Sortiment; genaue Generation/Variante prüfen."
+    "notes": "Modellbezeichnung aus dem Hersteller-Sortiment; genaue Generation/Variante prüfen.",
+    "approval": "UNKNOWN"
   },
   {
     "brand": "STREETBOOSTER",
@@ -2258,7 +2390,8 @@
     "suspension": "Vollfederung v/h",
     "status": "Herstellerdaten",
     "source": "https://streetbooster.de/e-scooter/castor",
-    "notes": "45km/h-Ausführung ohne Straßenzulassung; Normalreichweite 34km, optimal 44km. Wechselakku."
+    "notes": "45km/h-Ausführung ohne Straßenzulassung; Normalreichweite 34km, optimal 44km. Wechselakku.",
+    "approval": "NO_ROAD"
   },
   {
     "brand": "STREETBOOSTER",
@@ -2275,7 +2408,8 @@
     "suspension": "Vollfederung v/h",
     "status": "Herstellerdaten",
     "source": "https://streetbooster.de/e-scooter/pollux-gruen",
-    "notes": "Herstellerreichweite 38km normal / 50km optimal; Wechselakku."
+    "notes": "Herstellerreichweite 38km normal / 50km optimal; Wechselakku.",
+    "approval": "UNKNOWN"
   },
   {
     "brand": "STREETBOOSTER",
@@ -2292,7 +2426,8 @@
     "suspension": "",
     "status": "Teilweise verifiziert",
     "source": "https://streetbooster.de/e-scooter/erster-allrad-e-scooter-mit-sitz-und-strassenzulassung-26Ah",
-    "notes": "Sitz-Scooter mit Allradantrieb und 45km/h-Zulassung; Hersteller nennt 3000W Spitzenleistung. Akkuspannung, Gewicht, Reifen und Bremsen noch offen; nicht mit Steh-E-Scootern verwechseln."
+    "notes": "Sitz-Scooter mit Allradantrieb und 45km/h-Zulassung; Hersteller nennt 3000W Spitzenleistung. Akkuspannung, Gewicht, Reifen und Bremsen noch offen; nicht mit Steh-E-Scootern verwechseln.",
+    "approval": "UNKNOWN"
   },
   {
     "brand": "STREETBOOSTER",
@@ -2309,7 +2444,8 @@
     "suspension": "",
     "status": "Modell erfasst – Daten offen",
     "source": "https://streetbooster.de/e-scooter",
-    "notes": "Modellbezeichnung aus dem Hersteller-Sortiment; genaue Generation/Variante prüfen."
+    "notes": "Modellbezeichnung aus dem Hersteller-Sortiment; genaue Generation/Variante prüfen.",
+    "approval": "UNKNOWN"
   },
   {
     "brand": "PURE",
@@ -2326,7 +2462,8 @@
     "suspension": "",
     "status": "Modell erfasst – Daten offen",
     "source": "https://streetbooster.de/e-scooter",
-    "notes": "PURE-Modell; Modellgeneration und technische Variante prüfen."
+    "notes": "PURE-Modell; Modellgeneration und technische Variante prüfen.",
+    "approval": "UNKNOWN"
   },
   {
     "brand": "PURE",
@@ -2343,7 +2480,8 @@
     "suspension": "",
     "status": "Modell erfasst – Daten offen",
     "source": "https://streetbooster.de/e-scooter",
-    "notes": "PURE-Modell; Modellgeneration und technische Variante prüfen."
+    "notes": "PURE-Modell; Modellgeneration und technische Variante prüfen.",
+    "approval": "UNKNOWN"
   },
   {
     "brand": "PURE",
@@ -2360,7 +2498,8 @@
     "suspension": "Keine",
     "status": "Herstellerdaten – EU/UK",
     "source": "https://www.pureelectric.com/collections/refurbished-electric-scooters/products/air-copy",
-    "notes": "AIR⁵ Spezifikation aus Pure-Electric Herstellerseite; regionale Höchstgeschwindigkeit beachten."
+    "notes": "AIR⁵ Spezifikation aus Pure-Electric Herstellerseite; regionale Höchstgeschwindigkeit beachten.",
+    "approval": "EU_CHECK"
   },
   {
     "brand": "PURE",
@@ -2377,7 +2516,8 @@
     "suspension": "Doppelfederung v/h",
     "status": "Herstellerdaten – EU/UK",
     "source": "https://www.pureelectric.com/products/air-6-suspension",
-    "notes": "Herstellerangaben EU/UK; 25km/h-Ausführung, nicht ungeprüft als deutsche ABE-Version verwenden."
+    "notes": "Herstellerangaben EU/UK; 25km/h-Ausführung, nicht ungeprüft als deutsche ABE-Version verwenden.",
+    "approval": "DE_ABE"
   },
   {
     "brand": "PURE",
@@ -2394,7 +2534,8 @@
     "suspension": "Doppelfederung v/h",
     "status": "Teilweise verifiziert",
     "source": "https://www.pureelectric.com/pages/discover-air-6-suspension",
-    "notes": "Offizielle Air-6-Übersicht nennt 75km und 1200W max. Akku, Gewicht und Bremsen der Pro+-Variante noch offen."
+    "notes": "Offizielle Air-6-Übersicht nennt 75km und 1200W max. Akku, Gewicht und Bremsen der Pro+-Variante noch offen.",
+    "approval": "EU_CHECK"
   },
   {
     "brand": "PURE",
@@ -2411,7 +2552,8 @@
     "suspension": "Doppelfederung v/h",
     "status": "Herstellerdaten – EU/UK",
     "source": "https://www.pureelectric.com/products/air-6-ultra-suspension",
-    "notes": "Herstellerangaben EU/UK; 25km/h-Ausführung. 46,8V × 13,3Ah = 622,44Wh."
+    "notes": "Herstellerangaben EU/UK; 25km/h-Ausführung. 46,8V × 13,3Ah = 622,44Wh.",
+    "approval": "EU_CHECK"
   },
   {
     "brand": "PURE",
@@ -2428,7 +2570,8 @@
     "suspension": "Keine",
     "status": "Herstellerdaten",
     "source": "https://streetbooster.de/e-scooter/pure-flex-mercurygrey",
-    "notes": "Deutscher Vertrieb; 500W Dauer- / 960W Spitzenleistung, 36V/9,5Ah."
+    "notes": "Deutscher Vertrieb; 500W Dauer- / 960W Spitzenleistung, 36V/9,5Ah.",
+    "approval": "DE_VARIANT"
   },
   {
     "brand": "PURE",
@@ -2445,7 +2588,8 @@
     "suspension": "",
     "status": "Modell erfasst – Daten offen",
     "source": "https://streetbooster.de/e-scooter",
-    "notes": "PURE-Modell; Modellgeneration und technische Variante prüfen."
+    "notes": "PURE-Modell; Modellgeneration und technische Variante prüfen.",
+    "approval": "UNKNOWN"
   },
   {
     "brand": "PURE",
@@ -2462,7 +2606,8 @@
     "suspension": "",
     "status": "Modell erfasst – Daten offen",
     "source": "https://streetbooster.de/e-scooter",
-    "notes": "PURE-Modell; Modellgeneration und technische Variante prüfen."
+    "notes": "PURE-Modell; Modellgeneration und technische Variante prüfen.",
+    "approval": "UNKNOWN"
   },
   {
     "brand": "PURE",
@@ -2479,7 +2624,8 @@
     "suspension": "",
     "status": "Modell erfasst – Daten offen",
     "source": "https://streetbooster.de/e-scooter",
-    "notes": "PURE-Modell; Modellgeneration und technische Variante prüfen."
+    "notes": "PURE-Modell; Modellgeneration und technische Variante prüfen.",
+    "approval": "UNKNOWN"
   },
   {
     "brand": "PURE",
@@ -2496,7 +2642,8 @@
     "suspension": "Keine",
     "status": "Herstellerdaten",
     "source": "https://streetbooster.de/e-scooter/advanceplus",
-    "notes": "Deutscher Vertrieb; 500W Dauer- / 960W Spitzenleistung, 36V/12Ah."
+    "notes": "Deutscher Vertrieb; 500W Dauer- / 960W Spitzenleistung, 36V/12Ah.",
+    "approval": "DE_VARIANT"
   },
   {
     "brand": "Egret",
@@ -2513,7 +2660,8 @@
     "suspension": "Einarmschwinge mit Polymer-Stoßdämpfung, 61mm",
     "status": "Herstellerdaten",
     "source": "https://my-egret.com/de/e-scooter/egret-ey-1/",
-    "notes": "46,8V/14,5Ah; bis 65km Herstellerreichweite."
+    "notes": "46,8V/14,5Ah; bis 65km Herstellerreichweite.",
+    "approval": "UNKNOWN"
   },
   {
     "brand": "Egret",
@@ -2530,7 +2678,8 @@
     "suspension": "Zweiarmschwingen mit Polymer-Stoßdämpfung, 60mm",
     "status": "Herstellerdaten",
     "source": "https://my-egret.com/de/e-modelle/egret-ey-2/",
-    "notes": "47,45V/9,4Ah; bis 45km Herstellerreichweite."
+    "notes": "47,45V/9,4Ah; bis 45km Herstellerreichweite.",
+    "approval": "UNKNOWN"
   },
   {
     "brand": "Egret",
@@ -2547,7 +2696,8 @@
     "suspension": "Federgabel vorn, 25mm",
     "status": "Herstellerdaten",
     "source": "https://my-egret.com/de/e-modelle/egret-ey-6/",
-    "notes": "Herstellerdaten: 36V/15,3Ah; 450W Nenndauerleistung, 902W Peak; bis 55km. Dreifach-Bremssystem."
+    "notes": "Herstellerdaten: 36V/15,3Ah; 450W Nenndauerleistung, 902W Peak; bis 55km. Dreifach-Bremssystem.",
+    "approval": "UNKNOWN"
   },
   {
     "brand": "Egret",
@@ -2564,7 +2714,8 @@
     "suspension": "Keine",
     "status": "Teilweise verifiziert",
     "source": "https://my-egret.com/de/e-modelle/egret-ey-s/",
-    "notes": "Egret führt Ey! 7 und Ey! S mit gemeinsamer technischer Datenbasis: 36V/7,65Ah, 882W Peak, 18,5kg, bis 30km. Nennleistung/Federung nicht separat ausgewiesen."
+    "notes": "Egret führt Ey! 7 und Ey! S mit gemeinsamer technischer Datenbasis: 36V/7,65Ah, 882W Peak, 18,5kg, bis 30km. Nennleistung/Federung nicht separat ausgewiesen.",
+    "approval": "UNKNOWN"
   },
   {
     "brand": "Egret",
@@ -2581,7 +2732,8 @@
     "suspension": "Keine",
     "status": "Teilweise verifiziert",
     "source": "https://my-egret.com/de/e-modelle/egret-ey-s/",
-    "notes": "Egret führt Ey! 7 und Ey! S mit gemeinsamer technischer Datenbasis: 36V/7,65Ah, 882W Peak, 18,5kg, bis 30km. Nennleistung/Federung nicht separat ausgewiesen."
+    "notes": "Egret führt Ey! 7 und Ey! S mit gemeinsamer technischer Datenbasis: 36V/7,65Ah, 882W Peak, 18,5kg, bis 30km. Nennleistung/Federung nicht separat ausgewiesen.",
+    "approval": "UNKNOWN"
   },
   {
     "brand": "Egret",
@@ -2598,7 +2750,8 @@
     "suspension": "Federgabel vorn, 20mm",
     "status": "Teilweise verifiziert",
     "source": "https://cdn.my-egret.com/production/media/58/fb/3d/1743597907/250304_Egret_Gesamtbroschure_CB_DEU_NEU_S.pdf",
-    "notes": "X core: Akku/Wh, Gewicht, Reichweite und Peak aus Herstellerbroschüre; Nennleistung nicht separat ausgewiesen."
+    "notes": "X core: Akku/Wh, Gewicht, Reichweite und Peak aus Herstellerbroschüre; Nennleistung nicht separat ausgewiesen.",
+    "approval": "UNKNOWN"
   },
   {
     "brand": "Egret",
@@ -2615,7 +2768,8 @@
     "suspension": "Federgabel vorn, 20mm",
     "status": "Herstellerdaten",
     "source": "https://cdn.my-egret.com/production/media/58/fb/3d/1743597907/250304_Egret_Gesamtbroschure_CB_DEU_NEU_S.pdf",
-    "notes": "X prime: 48V/13,5Ah, 649Wh; bis 65km."
+    "notes": "X prime: 48V/13,5Ah, 649Wh; bis 65km.",
+    "approval": "UNKNOWN"
   },
   {
     "brand": "Egret",
@@ -2632,7 +2786,8 @@
     "suspension": "Federgabel vorn, 20mm",
     "status": "Herstellerdaten",
     "source": "https://cdn.my-egret.com/production/media/58/fb/3d/1743597907/250304_Egret_Gesamtbroschure_CB_DEU_NEU_S.pdf",
-    "notes": "X ultra: 48V/18Ah, 865Wh; bis 90km."
+    "notes": "X ultra: 48V/18Ah, 865Wh; bis 90km.",
+    "approval": "UNKNOWN"
   },
   {
     "brand": "Egret",
@@ -2649,7 +2804,8 @@
     "suspension": "",
     "status": "Modell erfasst – Daten offen",
     "source": "https://docs.my-egret.com/de/brochure/260305_Egret_Gesamtbroschure_CB_DEU_S.pdf",
-    "notes": "Modell aufgenommen; Ausstattungs- und Länder-Versionen unterscheiden."
+    "notes": "Modell aufgenommen; Ausstattungs- und Länder-Versionen unterscheiden.",
+    "approval": "UNKNOWN"
   },
   {
     "brand": "Egret",
@@ -2666,7 +2822,8 @@
     "suspension": "",
     "status": "Modell erfasst – Daten offen",
     "source": "https://docs.my-egret.com/de/brochure/260305_Egret_Gesamtbroschure_CB_DEU_S.pdf",
-    "notes": "Modell aufgenommen; Ausstattungs- und Länder-Versionen unterscheiden."
+    "notes": "Modell aufgenommen; Ausstattungs- und Länder-Versionen unterscheiden.",
+    "approval": "UNKNOWN"
   },
   {
     "brand": "Egret",
@@ -2683,7 +2840,8 @@
     "suspension": "Einstellbare Öldruck-Upside-Down-Gabel v / Gewindefederung h",
     "status": "Herstellerdaten",
     "source": "https://my-egret.com/de/e-modelle/egret-gts",
-    "notes": "L1e-B, 45km/h; 47,45V/20Ah Wechselakku. 65km Herstellerwert bei 25km/h; Reichweite abhängig von Fahrweise."
+    "notes": "L1e-B, 45km/h; 47,45V/20Ah Wechselakku. 65km Herstellerwert bei 25km/h; Reichweite abhängig von Fahrweise.",
+    "approval": "UNKNOWN"
   },
   {
     "brand": "Egret",
@@ -2700,7 +2858,8 @@
     "suspension": "Federgabel vorn, 20mm",
     "status": "Herstellerdaten",
     "source": "https://my-egret.com/de/e-modelle/egret-pro-fx/",
-    "notes": "48V/17,5Ah; bis 80km Herstellerreichweite. ABE-Version."
+    "notes": "48V/17,5Ah; bis 80km Herstellerreichweite. ABE-Version.",
+    "approval": "DE_ABE"
   },
   {
     "brand": "Egret",
@@ -2717,7 +2876,8 @@
     "suspension": "",
     "status": "Modell erfasst – Daten offen",
     "source": "https://docs.my-egret.com/de/brochure/260305_Egret_Gesamtbroschure_CB_DEU_S.pdf",
-    "notes": "Modell aufgenommen; Ausstattungs- und Länder-Versionen unterscheiden."
+    "notes": "Modell aufgenommen; Ausstattungs- und Länder-Versionen unterscheiden.",
+    "approval": "UNKNOWN"
   },
   {
     "brand": "Egret",
@@ -2734,7 +2894,8 @@
     "suspension": "",
     "status": "Modell erfasst – Daten offen",
     "source": "https://docs.my-egret.com/de/brochure/260305_Egret_Gesamtbroschure_CB_DEU_S.pdf",
-    "notes": "Modell aufgenommen; Ausstattungs- und Länder-Versionen unterscheiden."
+    "notes": "Modell aufgenommen; Ausstattungs- und Länder-Versionen unterscheiden.",
+    "approval": "UNKNOWN"
   },
   {
     "brand": "Egret",
@@ -2751,7 +2912,8 @@
     "suspension": "",
     "status": "Modell erfasst – Daten offen",
     "source": "https://docs.my-egret.com/de/brochure/260305_Egret_Gesamtbroschure_CB_DEU_S.pdf",
-    "notes": "Modell aufgenommen; Ausstattungs- und Länder-Versionen unterscheiden."
+    "notes": "Modell aufgenommen; Ausstattungs- und Länder-Versionen unterscheiden.",
+    "approval": "UNKNOWN"
   },
   {
     "brand": "METZ",
@@ -2768,7 +2930,8 @@
     "suspension": "",
     "status": "Modell erfasst – Daten offen",
     "source": "https://www.metz-mobility.de/",
-    "notes": "Sitz-/Stehroller; technische Daten je nach Generation prüfen."
+    "notes": "Sitz-/Stehroller; technische Daten je nach Generation prüfen.",
+    "approval": "UNKNOWN"
   },
   {
     "brand": "MOOVI",
@@ -2785,7 +2948,8 @@
     "suspension": "",
     "status": "Modell erfasst – Daten offen",
     "source": "https://moovi.de/",
-    "notes": "Modell aufgenommen; Varianten und technische Daten prüfen."
+    "notes": "Modell aufgenommen; Varianten und technische Daten prüfen.",
+    "approval": "UNKNOWN"
   },
   {
     "brand": "MOOVI",
@@ -2802,7 +2966,8 @@
     "suspension": "",
     "status": "Modell erfasst – Daten offen",
     "source": "https://moovi.de/",
-    "notes": "Modell aufgenommen; Varianten und technische Daten prüfen."
+    "notes": "Modell aufgenommen; Varianten und technische Daten prüfen.",
+    "approval": "UNKNOWN"
   },
   {
     "brand": "SXT",
@@ -2819,7 +2984,8 @@
     "suspension": "",
     "status": "Modell erfasst – Daten offen",
     "source": "https://www.sxt-scooters.de/",
-    "notes": "Modellgeneration und ABE-Ausführung prüfen."
+    "notes": "Modellgeneration und ABE-Ausführung prüfen.",
+    "approval": "DE_ABE"
   },
   {
     "brand": "SXT",
@@ -2836,7 +3002,8 @@
     "suspension": "",
     "status": "Modell erfasst – Daten offen",
     "source": "https://www.sxt-scooters.de/",
-    "notes": "Modellgeneration und ABE-Ausführung prüfen."
+    "notes": "Modellgeneration und ABE-Ausführung prüfen.",
+    "approval": "DE_ABE"
   },
   {
     "brand": "SXT",
@@ -2853,7 +3020,8 @@
     "suspension": "",
     "status": "Modell erfasst – Daten offen",
     "source": "https://www.sxt-scooters.de/",
-    "notes": "Modellgeneration und ABE-Ausführung prüfen."
+    "notes": "Modellgeneration und ABE-Ausführung prüfen.",
+    "approval": "DE_ABE"
   },
   {
     "brand": "SXT",
@@ -2870,7 +3038,8 @@
     "suspension": "",
     "status": "Modell erfasst – Daten offen",
     "source": "https://www.sxt-scooters.de/",
-    "notes": "Modellgeneration und ABE-Ausführung prüfen."
+    "notes": "Modellgeneration und ABE-Ausführung prüfen.",
+    "approval": "DE_ABE"
   },
   {
     "brand": "NIU",
@@ -2887,7 +3056,8 @@
     "suspension": "",
     "status": "Modell erfasst – Daten offen",
     "source": "https://www.niu.com/",
-    "notes": "Modell aufgenommen; regionale Varianten und Akkuwerte prüfen."
+    "notes": "Modell aufgenommen; regionale Varianten und Akkuwerte prüfen.",
+    "approval": "UNKNOWN"
   },
   {
     "brand": "NIU",
@@ -2904,7 +3074,8 @@
     "suspension": "Keine",
     "status": "Herstellerdaten",
     "source": "https://shopde.niu.com/products/niu-kqi-100p-electric-scooter",
-    "notes": "Deutsche Version mit Straßenzulassung; 48V/5Ah, 243Wh."
+    "notes": "Deutsche Version mit Straßenzulassung; 48V/5Ah, 243Wh.",
+    "approval": "DE_ABE"
   },
   {
     "brand": "NIU",
@@ -2921,7 +3092,8 @@
     "suspension": "",
     "status": "Modell erfasst – Daten offen",
     "source": "https://www.niu.com/",
-    "notes": "Modell aufgenommen; regionale Varianten und Akkuwerte prüfen."
+    "notes": "Modell aufgenommen; regionale Varianten und Akkuwerte prüfen.",
+    "approval": "UNKNOWN"
   },
   {
     "brand": "NIU",
@@ -2938,7 +3110,8 @@
     "suspension": "Doppelrohr-Federung v",
     "status": "Herstellerdaten",
     "source": "https://global.niu.com/de/product/kqi-200",
-    "notes": "KQi 200P EU: 19,7kg; 48V/7,8Ah (365Wh), 350W/700W, bis 54km; Federung vorn, fester Lenker."
+    "notes": "KQi 200P EU: 19,7kg; 48V/7,8Ah (365Wh), 350W/700W, bis 54km; Federung vorn, fester Lenker.",
+    "approval": "EU_CHECK"
   },
   {
     "brand": "NIU",
@@ -2955,7 +3128,8 @@
     "suspension": "Doppelrohr-Federung v",
     "status": "Herstellerdaten",
     "source": "https://global.niu.com/de/product/kqi-200",
-    "notes": "KQi 200F EU: ca. 20kg; 48V/7,8Ah (365Wh), 350W/700W, bis 54km; Federung vorn, klappbarer Lenker."
+    "notes": "KQi 200F EU: ca. 20kg; 48V/7,8Ah (365Wh), 350W/700W, bis 54km; Federung vorn, klappbarer Lenker.",
+    "approval": "EU_CHECK"
   },
   {
     "brand": "NIU",
@@ -2972,7 +3146,8 @@
     "suspension": "Hydraulisch v/h · 45 mm",
     "status": "Herstellerdaten – EU",
     "source": "https://shopde.niu.com/products/niu-kqi-300p-electric-scooter",
-    "notes": "EU-Version mit Straßenzulassung; 20 km/h, 48 km Herstellerreichweite."
+    "notes": "EU-Version mit Straßenzulassung; 20 km/h, 48 km Herstellerreichweite.",
+    "approval": "DE_ABE"
   },
   {
     "brand": "NIU",
@@ -2989,7 +3164,8 @@
     "suspension": "Hydraulisch v/h · 45 mm",
     "status": "Herstellerdaten",
     "source": "https://shopde.niu.com/collections/elektroroller/products/niu-kqi-300x-electric-scooter",
-    "notes": "Deutsche Version; 20 km/h, 60 km Herstellerreichweite, IP55."
+    "notes": "Deutsche Version; 20 km/h, 60 km Herstellerreichweite, IP55.",
+    "approval": "DE_VARIANT"
   },
   {
     "brand": "NIU",
@@ -3006,7 +3182,8 @@
     "suspension": "",
     "status": "Modell erfasst – Daten offen",
     "source": "https://www.niu.com/",
-    "notes": "Modell aufgenommen; regionale Varianten und Akkuwerte prüfen."
+    "notes": "Modell aufgenommen; regionale Varianten und Akkuwerte prüfen.",
+    "approval": "UNKNOWN"
   },
   {
     "brand": "NIU",
@@ -3023,7 +3200,8 @@
     "suspension": "Keine",
     "status": "Herstellerdaten",
     "source": "https://shopde.niu.com/products/niu-kqi3-pro-elektroroller-fur-erwachsene",
-    "notes": "EU-Version mit Straßenzulassung; 20km/h, 50km Herstellerreichweite."
+    "notes": "EU-Version mit Straßenzulassung; 20km/h, 50km Herstellerreichweite.",
+    "approval": "DE_ABE"
   },
   {
     "brand": "NIU",
@@ -3040,7 +3218,8 @@
     "suspension": "Keine",
     "status": "Herstellerdaten",
     "source": "https://shopde.niu.com/products/kqi3-max-elektrotretroller-mit-strassenzulassung",
-    "notes": "EU-Version mit Straßenzulassung; 48V/13Ah, 20km/h, 65km Herstellerreichweite."
+    "notes": "EU-Version mit Straßenzulassung; 48V/13Ah, 20km/h, 65km Herstellerreichweite.",
+    "approval": "DE_ABE"
   },
   {
     "brand": "NAVEE",
@@ -3057,7 +3236,8 @@
     "suspension": "Dämpferarm-Federung v/h",
     "status": "Herstellerdaten",
     "source": "https://www.naveetechs.com/products/st5-max",
-    "notes": "DE-Version max. 20km/h; bis 90km bei 15km/h, 70km bei 20km/h."
+    "notes": "DE-Version max. 20km/h; bis 90km bei 15km/h, 70km bei 20km/h.",
+    "approval": "DE_VARIANT"
   },
   {
     "brand": "NAVEE",
@@ -3074,7 +3254,8 @@
     "suspension": "Dämpferarm-Federung v/h",
     "status": "Herstellerdaten",
     "source": "https://www.naveetechs.com/de/products/st5-pro",
-    "notes": "EU-Version max. 25km/h; bis 75km bei 15km/h, 60km bei 20km/h und 50km bei 25km/h."
+    "notes": "EU-Version max. 25km/h; bis 75km bei 15km/h, 60km bei 20km/h und 50km bei 25km/h.",
+    "approval": "EU_CHECK"
   },
   {
     "brand": "NAVEE",
@@ -3091,7 +3272,8 @@
     "suspension": "Dämpferarm-Federung v/h",
     "status": "Herstellerdaten",
     "source": "https://www.naveetech.com/de/navee-st3-pro/",
-    "notes": "Deutsche Version: 450W Nennleistung, 1350W max.; 65km bei 20km/h (Herstellerwert). Akku 48V/12,75Ah = 612Wh nominal; Hersteller nennt 596,7Wh."
+    "notes": "Deutsche Version: 450W Nennleistung, 1350W max.; 65km bei 20km/h (Herstellerwert). Akku 48V/12,75Ah = 612Wh nominal; Hersteller nennt 596,7Wh.",
+    "approval": "DE_VARIANT"
   },
   {
     "brand": "NAVEE",
@@ -3108,7 +3290,8 @@
     "suspension": "Doppelgabel-Federung v / Doppelzylinder-Federung h",
     "status": "Herstellerdaten",
     "source": "https://www.naveetech.com/de/navee-gt3-pro/",
-    "notes": "Deutsche Version 20km/h; Herstellerreichweite 50km bei 20km/h. 48V/10,2Ah."
+    "notes": "Deutsche Version 20km/h; Herstellerreichweite 50km bei 20km/h. 48V/10,2Ah.",
+    "approval": "DE_VARIANT"
   },
   {
     "brand": "NAVEE",
@@ -3125,7 +3308,8 @@
     "suspension": "Keine separate Federung ausgewiesen",
     "status": "Herstellerdaten",
     "source": "https://www.naveetech.com/de/navee-n65i/",
-    "notes": "Deutsche Version: 450W Nennleistung / 1000W max.; 60km bei 20km/h. 48V/12,5Ah."
+    "notes": "Deutsche Version: 450W Nennleistung / 1000W max.; 60km bei 20km/h. 48V/12,5Ah.",
+    "approval": "DE_VARIANT"
   },
   {
     "brand": "NAVEE",
@@ -3142,7 +3326,8 @@
     "suspension": "",
     "status": "Modell erfasst – Daten offen",
     "source": "https://www.naveetech.com/",
-    "notes": "Modell aufgenommen; regionale Varianten und technische Daten prüfen."
+    "notes": "Modell aufgenommen; regionale Varianten und technische Daten prüfen.",
+    "approval": "UNKNOWN"
   },
   {
     "brand": "HITWAY",
@@ -3159,7 +3344,8 @@
     "suspension": "",
     "status": "Modell erfasst – Daten offen",
     "source": "https://hitway.eu/",
-    "notes": "Modell aufgenommen; genaue Generation und Zulassung prüfen."
+    "notes": "Modell aufgenommen; genaue Generation und Zulassung prüfen.",
+    "approval": "UNKNOWN"
   },
   {
     "brand": "IO HAWK",
@@ -3176,7 +3362,8 @@
     "suspension": "",
     "status": "Modell erfasst – Daten offen",
     "source": "https://iohawk.com/",
-    "notes": "Modell aufgenommen; Generation und Ausstattung unterscheiden."
+    "notes": "Modell aufgenommen; Generation und Ausstattung unterscheiden.",
+    "approval": "UNKNOWN"
   },
   {
     "brand": "IO HAWK",
@@ -3193,7 +3380,8 @@
     "suspension": "",
     "status": "Modell erfasst – Daten offen",
     "source": "https://iohawk.com/",
-    "notes": "Modell aufgenommen; Generation und Ausstattung unterscheiden."
+    "notes": "Modell aufgenommen; Generation und Ausstattung unterscheiden.",
+    "approval": "UNKNOWN"
   },
   {
     "brand": "IO HAWK",
@@ -3210,7 +3398,8 @@
     "suspension": "",
     "status": "Modell erfasst – Daten offen",
     "source": "https://iohawk.com/",
-    "notes": "Modell aufgenommen; Generation und Ausstattung unterscheiden."
+    "notes": "Modell aufgenommen; Generation und Ausstattung unterscheiden.",
+    "approval": "UNKNOWN"
   },
   {
     "brand": "IO HAWK",
@@ -3227,7 +3416,8 @@
     "suspension": "Federung",
     "status": "Herstellerdaten",
     "source": "https://www.iohawk.de/iohawk-colllide-escooter/",
-    "notes": "48V/15Ah; 500W, 23kg, bis 67km Herstellerreichweite. Offroadbereifung vorne luftgefüllt, hinten Vollgummi."
+    "notes": "48V/15Ah; 500W, 23kg, bis 67km Herstellerreichweite. Offroadbereifung vorne luftgefüllt, hinten Vollgummi.",
+    "approval": "UNKNOWN"
   },
   {
     "brand": "IO HAWK",
@@ -3244,7 +3434,8 @@
     "suspension": "",
     "status": "Modell erfasst – Daten offen",
     "source": "https://iohawk.com/",
-    "notes": "Modell aufgenommen; Generation und Ausstattung unterscheiden."
+    "notes": "Modell aufgenommen; Generation und Ausstattung unterscheiden.",
+    "approval": "UNKNOWN"
   },
   {
     "brand": "IO HAWK",
@@ -3261,7 +3452,8 @@
     "suspension": "",
     "status": "Modell erfasst – Daten offen",
     "source": "https://iohawk.com/",
-    "notes": "Modell aufgenommen; Generation und Ausstattung unterscheiden."
+    "notes": "Modell aufgenommen; Generation und Ausstattung unterscheiden.",
+    "approval": "UNKNOWN"
   },
   {
     "brand": "ELEKTROPOWER",
@@ -3278,7 +3470,8 @@
     "suspension": "",
     "status": "Modell erfasst – Daten offen",
     "source": "https://www.elektropower.cz/",
-    "notes": "ElektroPower-Produktlinie; teils Sitzroller/Elektromobile statt klassische E-Tretroller."
+    "notes": "ElektroPower-Produktlinie; teils Sitzroller/Elektromobile statt klassische E-Tretroller.",
+    "approval": "UNKNOWN"
   },
   {
     "brand": "ELEKTROPOWER",
@@ -3295,7 +3488,8 @@
     "suspension": "",
     "status": "Modell erfasst – Daten offen",
     "source": "https://www.elektropower.cz/",
-    "notes": "ElektroPower-Produktlinie; teils Sitzroller/Elektromobile statt klassische E-Tretroller."
+    "notes": "ElektroPower-Produktlinie; teils Sitzroller/Elektromobile statt klassische E-Tretroller.",
+    "approval": "UNKNOWN"
   },
   {
     "brand": "ELEKTROPOWER",
@@ -3312,7 +3506,8 @@
     "suspension": "",
     "status": "Modell erfasst – Daten offen",
     "source": "https://www.elektropower.cz/",
-    "notes": "ElektroPower-Produktlinie; teils Sitzroller/Elektromobile statt klassische E-Tretroller."
+    "notes": "ElektroPower-Produktlinie; teils Sitzroller/Elektromobile statt klassische E-Tretroller.",
+    "approval": "UNKNOWN"
   },
   {
     "brand": "ELEKTROPOWER",
@@ -3329,7 +3524,8 @@
     "suspension": "",
     "status": "Modell erfasst – Daten offen",
     "source": "https://www.elektropower.cz/",
-    "notes": "ElektroPower-Produktlinie; teils Sitzroller/Elektromobile statt klassische E-Tretroller."
+    "notes": "ElektroPower-Produktlinie; teils Sitzroller/Elektromobile statt klassische E-Tretroller.",
+    "approval": "UNKNOWN"
   },
   {
     "brand": "ELEKTROPOWER",
@@ -3346,7 +3542,8 @@
     "suspension": "",
     "status": "Modell erfasst – Daten offen",
     "source": "https://www.elektropower.cz/",
-    "notes": "ElektroPower-Produktlinie; teils Sitzroller/Elektromobile statt klassische E-Tretroller."
+    "notes": "ElektroPower-Produktlinie; teils Sitzroller/Elektromobile statt klassische E-Tretroller.",
+    "approval": "UNKNOWN"
   },
   {
     "brand": "ELEKTROPOWER",
@@ -3363,7 +3560,8 @@
     "suspension": "",
     "status": "Modell erfasst – Daten offen",
     "source": "https://www.elektropower.cz/",
-    "notes": "ElektroPower-Produktlinie; teils Sitzroller/Elektromobile statt klassische E-Tretroller."
+    "notes": "ElektroPower-Produktlinie; teils Sitzroller/Elektromobile statt klassische E-Tretroller.",
+    "approval": "UNKNOWN"
   },
   {
     "brand": "ELEKTROPOWER",
@@ -3380,7 +3578,8 @@
     "suspension": "",
     "status": "Modell erfasst – Daten offen",
     "source": "https://www.elektropower.cz/",
-    "notes": "ElektroPower-Produktlinie; teils Sitzroller/Elektromobile statt klassische E-Tretroller."
+    "notes": "ElektroPower-Produktlinie; teils Sitzroller/Elektromobile statt klassische E-Tretroller.",
+    "approval": "UNKNOWN"
   },
   {
     "brand": "ELEKTROPOWER",
@@ -3397,7 +3596,8 @@
     "suspension": "",
     "status": "Modell erfasst – Daten offen",
     "source": "https://www.elektropower.cz/",
-    "notes": "ElektroPower-Produktlinie; teils Sitzroller/Elektromobile statt klassische E-Tretroller."
+    "notes": "ElektroPower-Produktlinie; teils Sitzroller/Elektromobile statt klassische E-Tretroller.",
+    "approval": "UNKNOWN"
   },
   {
     "brand": "ELEKTROPOWER",
@@ -3414,7 +3614,8 @@
     "suspension": "",
     "status": "Modell erfasst – Daten offen",
     "source": "https://www.elektropower.cz/",
-    "notes": "ElektroPower-Produktlinie; teils Sitzroller/Elektromobile statt klassische E-Tretroller."
+    "notes": "ElektroPower-Produktlinie; teils Sitzroller/Elektromobile statt klassische E-Tretroller.",
+    "approval": "UNKNOWN"
   },
   {
     "brand": "ELEKTROPOWER",
@@ -3431,7 +3632,8 @@
     "suspension": "",
     "status": "Modell erfasst – Daten offen",
     "source": "https://www.elektropower.cz/",
-    "notes": "ElektroPower-Produktlinie; teils Sitzroller/Elektromobile statt klassische E-Tretroller."
+    "notes": "ElektroPower-Produktlinie; teils Sitzroller/Elektromobile statt klassische E-Tretroller.",
+    "approval": "UNKNOWN"
   },
   {
     "brand": "ePowerFun",
@@ -3448,7 +3650,8 @@
     "variant": "490 · Festakku",
     "wh": "490",
     "weight": "23.0",
-    "range": "60"
+    "range": "60",
+    "approval": "UNKNOWN"
   },
   {
     "brand": "ePowerFun",
@@ -3465,7 +3668,8 @@
     "variant": "490W · Wechselakku",
     "wh": "490",
     "weight": "22.2",
-    "range": "60"
+    "range": "60",
+    "approval": "UNKNOWN"
   },
   {
     "brand": "ePowerFun",
@@ -3482,7 +3686,8 @@
     "variant": "653W · Wechselakku",
     "wh": "653",
     "weight": "22.6",
-    "range": "80"
+    "range": "80",
+    "approval": "UNKNOWN"
   },
   {
     "brand": "ePowerFun",
@@ -3499,7 +3704,8 @@
     "suspension": "Hinterradfederung",
     "status": "Herstellerdaten",
     "source": "https://epowerfun.de/eScooter-mit-ABE/ePF-1-PRO/",
-    "notes": "Herstellerangaben; 440 W 30-Minuten-Dauerleistung, 21 Nm Drehmoment; Varianten/Farbversionen möglich."
+    "notes": "Herstellerangaben; 440 W 30-Minuten-Dauerleistung, 21 Nm Drehmoment; Varianten/Farbversionen möglich.",
+    "approval": "UNKNOWN"
   },
   {
     "brand": "ePowerFun",
@@ -3516,7 +3722,8 @@
     "suspension": "Federgabel v",
     "status": "Herstellerdaten",
     "source": "https://epowerfun.de/ePF-3-1200/103002",
-    "notes": "Herstellerangaben; Reichweite bis 140 km unter Idealbedingungen."
+    "notes": "Herstellerangaben; Reichweite bis 140 km unter Idealbedingungen.",
+    "approval": "UNKNOWN"
   },
   {
     "brand": "ePowerFun",
@@ -3533,7 +3740,8 @@
     "suspension": "Gefederte Radaufhängung v/h",
     "status": "Herstellerdaten",
     "source": "https://epowerfun.de/E-Scooter/ePF-PULSE/",
-    "notes": "Herstellerangaben; 140 kg Zuladung, Reichweite unter definierten Idealbedingungen."
+    "notes": "Herstellerangaben; 140 kg Zuladung, Reichweite unter definierten Idealbedingungen.",
+    "approval": "UNKNOWN"
   },
   {
     "brand": "Segway / Ninebot",
@@ -3550,7 +3758,8 @@
     "suspension": "Doppelfederung v",
     "status": "Herstellerdaten",
     "source": "https://de-de.segway.com/ekickscooter/products/f2-pro-d-ii.html",
-    "notes": "D-II-Version: ca. 50 km bei 20 km/h, bis 65 km bei 15 km/h. Nicht mit F2 Pro global oder älteren D-Versionen verwechseln."
+    "notes": "D-II-Version: ca. 50 km bei 20 km/h, bis 65 km bei 15 km/h. Nicht mit F2 Pro global oder älteren D-Versionen verwechseln.",
+    "approval": "DE_VARIANT"
   },
   {
     "brand": "KuKirin",
@@ -3567,7 +3776,8 @@
     "suspension": "",
     "status": "Herstellerdaten",
     "source": "https://kukirin-eu.com/products/kukirin-g2-vmp-eu-electric-scooter",
-    "notes": "EU/VMP-Ausführung; 48V/15,6Ah. Nicht mit dem offenen G2 (800W) oder G2 Pro VMP verwechseln."
+    "notes": "EU/VMP-Ausführung; 48V/15,6Ah. Nicht mit dem offenen G2 (800W) oder G2 Pro VMP verwechseln.",
+    "approval": "EU_CHECK"
   },
   {
     "brand": "KuKirin",
@@ -3584,7 +3794,8 @@
     "suspension": "Federstoßdämpfer",
     "status": "Herstellerdaten",
     "source": "https://kukirin-germany.com/en/products/kukirin-g2-pro-abe-electric-scooter",
-    "notes": "Deutsche ABE-Version: 48V/15,6Ah, 500W, 20km/h. Nicht mit dem G2 Pro ohne ABE oder G2 Pro VMP gleichsetzen."
+    "notes": "Deutsche ABE-Version: 48V/15,6Ah, 500W, 20km/h. Nicht mit dem G2 Pro ohne ABE oder G2 Pro VMP gleichsetzen.",
+    "approval": "DE_ABE"
   },
   {
     "brand": "Teverun",
@@ -3601,7 +3812,8 @@
     "suspension": "Federung",
     "status": "Herstellerdaten",
     "source": "https://teverun-europe.com/product/blade-mini-pro-black/",
-    "notes": "Ältere/alternative Pro-Ausführung mit 48V/20,8Ah (998,4Wh), 2×500W, 2400W Peak. Nicht mit 27Ah-Version vermischen."
+    "notes": "Ältere/alternative Pro-Ausführung mit 48V/20,8Ah (998,4Wh), 2×500W, 2400W Peak. Nicht mit 27Ah-Version vermischen.",
+    "approval": "UNKNOWN"
   },
   {
     "brand": "Teverun",
@@ -3618,7 +3830,8 @@
     "suspension": "Einstellbare hydraulische KKE-Doppelfederung",
     "status": "Herstellerdaten",
     "source": "https://teverun-europe.com/blade-gt-ii/",
-    "notes": "60V/37,1Ah Samsung. Hersteller-Vergleichsseite nennt bis 120km und einstellbare hydraulische KKE-Federung."
+    "notes": "60V/37,1Ah Samsung. Hersteller-Vergleichsseite nennt bis 120km und einstellbare hydraulische KKE-Federung.",
+    "approval": "UNKNOWN"
   },
   {
     "brand": "Dualtron",
@@ -3635,7 +3848,8 @@
     "suspension": "Einstellbare Gummifederung v/h",
     "status": "Herstellerdaten",
     "source": "https://www.dualtronnordic.com/en/shop/electric-scooter-919/dualtron-victor-gen-2-136",
-    "notes": "Zusätzliche 60V/24Ah-Version mit 1440Wh und bis 80km Reichweite. Gen-2-Ausführung."
+    "notes": "Zusätzliche 60V/24Ah-Version mit 1440Wh und bis 80km Reichweite. Gen-2-Ausführung.",
+    "approval": "UNKNOWN"
   },
   {
     "brand": "Dualtron",
@@ -3652,7 +3866,8 @@
     "suspension": "Einstellbare Gummifederung v/h",
     "status": "Herstellerdaten",
     "source": "https://www.dualtronnordic.com/en/shop/electric-scooter-dualtron-920/dualtron-achilleus-limited-104",
-    "notes": "Neuere Achilleus-Limited-Ausführung; bitte nicht mit älteren Achilleus-Revisionen vermischen."
+    "notes": "Neuere Achilleus-Limited-Ausführung; bitte nicht mit älteren Achilleus-Revisionen vermischen.",
+    "approval": "DE_VARIANT"
   },
   {
     "brand": "VMAX",
@@ -3669,7 +3884,8 @@
     "suspension": "Federung v/h",
     "status": "Herstellerdaten",
     "source": "https://www.vmax-escooter.de/products/vx4",
-    "notes": "Ursprüngliche VX4-Serie ST: 48V/18,2Ah, 873,6Wh. Herstellerreichweite bis 75km."
+    "notes": "Ursprüngliche VX4-Serie ST: 48V/18,2Ah, 873,6Wh. Herstellerreichweite bis 75km.",
+    "approval": "UNKNOWN"
   },
   {
     "brand": "VMAX",
@@ -3686,7 +3902,8 @@
     "suspension": "Federung v/h",
     "status": "Herstellerdaten",
     "source": "https://www.vmax-escooter.de/products/vx4",
-    "notes": "Ursprüngliche VX4-Serie GT: 48V/23,2Ah, 1113,6Wh. Herstellerreichweite bis 100km."
+    "notes": "Ursprüngliche VX4-Serie GT: 48V/23,2Ah, 1113,6Wh. Herstellerreichweite bis 100km.",
+    "approval": "UNKNOWN"
   },
   {
     "brand": "SoFlow",
@@ -3703,7 +3920,8 @@
     "suspension": "Keine",
     "status": "Herstellerdaten",
     "source": "https://www.soflow.com/app/uploads/2020/12/Bedienungsanleitung-SO1_EU_03.08.2020_alle-Sprachen_klein.pdf",
-    "notes": "Deutsche eKFV-Version; Herstellerhandbuch nennt 4Ah/144Wh und 12km Reichweite. Nennleistung 300W laut Herstellerhandbuch; Peak nicht ausgewiesen."
+    "notes": "Deutsche eKFV-Version; Herstellerhandbuch nennt 4Ah/144Wh und 12km Reichweite. Nennleistung 300W laut Herstellerhandbuch; Peak nicht ausgewiesen.",
+    "approval": "DE_VARIANT"
   },
   {
     "brand": "SoFlow",
@@ -3720,7 +3938,8 @@
     "suspension": "Keine",
     "status": "Herstellerdaten",
     "source": "https://www.soflow.com/app/uploads/2020/12/Bedienungsanleitung-SO1_EU_03.08.2020_alle-Sprachen_klein.pdf",
-    "notes": "Deutsche eKFV-Version; Herstellerhandbuch nennt 7Ah/252Wh und bis 21km. Nennleistung 300W laut Herstellerhandbuch; Peak nicht ausgewiesen."
+    "notes": "Deutsche eKFV-Version; Herstellerhandbuch nennt 7Ah/252Wh und bis 21km. Nennleistung 300W laut Herstellerhandbuch; Peak nicht ausgewiesen.",
+    "approval": "DE_VARIANT"
   },
   {
     "brand": "SoFlow",
@@ -3737,7 +3956,8 @@
     "suspension": "Keine",
     "status": "Herstellerdaten",
     "source": "https://www.soflow.com/app/uploads/blogs/12/2020/12/Bedienungsanleitung-SO1_Pro_DE_EN_23.04.2021_klein.pdf",
-    "notes": "Herstellerhandbuch: 36V/5,2Ah, 300W Motorleistung, bis 15km."
+    "notes": "Herstellerhandbuch: 36V/5,2Ah, 300W Motorleistung, bis 15km.",
+    "approval": "UNKNOWN"
   },
   {
     "brand": "SoFlow",
@@ -3754,7 +3974,8 @@
     "suspension": "Keine",
     "status": "Herstellerdaten",
     "source": "https://www.soflow.com/app/uploads/2023/08/SO2-ZERO-Manual_all-languages.pdf",
-    "notes": "Herstellerhandbuch: 36V/5Ah, 300W Nennleistung, bis 20km."
+    "notes": "Herstellerhandbuch: 36V/5Ah, 300W Nennleistung, bis 20km.",
+    "approval": "UNKNOWN"
   },
   {
     "brand": "SoFlow",
@@ -3771,7 +3992,8 @@
     "suspension": "",
     "status": "Herstellerdaten",
     "source": "https://www.soflow.com/app/uploads/2024/04/20240422_Bedienungsanleitung-SO2-AIR-MAX_DE_EN_IT_FR_BG.pdf",
-    "notes": "Herstellerhandbuch: 36V/630Wh, 500W Nenn-/1000W Maximalleistung, bis 80km. Brems-/Federungsdetails für diese Revision noch abgleichen."
+    "notes": "Herstellerhandbuch: 36V/630Wh, 500W Nenn-/1000W Maximalleistung, bis 80km. Brems-/Federungsdetails für diese Revision noch abgleichen.",
+    "approval": "UNKNOWN"
   },
   {
     "brand": "SoFlow",
@@ -3788,7 +4010,8 @@
     "suspension": "Keine",
     "status": "Herstellerdaten",
     "source": "https://www.soflow.com/de/produkt/soflow-so-one-black/",
-    "notes": "SO ONE Basisversion; 48V/5,2Ah, 350W nominal, 720W max."
+    "notes": "SO ONE Basisversion; 48V/5,2Ah, 350W nominal, 720W max.",
+    "approval": "UNKNOWN"
   },
   {
     "brand": "SoFlow",
@@ -3805,7 +4028,8 @@
     "suspension": "Keine",
     "status": "Herstellerdaten",
     "source": "https://www.soflow.com/de/produkt/soflow-so-one-black-2/",
-    "notes": "SO ONE+; 48V/7,8Ah, 500W nominal, 1000W max."
+    "notes": "SO ONE+; 48V/7,8Ah, 500W nominal, 1000W max.",
+    "approval": "UNKNOWN"
   },
   {
     "brand": "SoFlow",
@@ -3822,7 +4046,8 @@
     "suspension": "Keine",
     "status": "Herstellerdaten",
     "source": "https://www.soflow.com/produkt/so-one-lite/",
-    "notes": "36V/7,8Ah; 350W nominal, 600W max."
+    "notes": "36V/7,8Ah; 350W nominal, 600W max.",
+    "approval": "UNKNOWN"
   },
   {
     "brand": "SoFlow",
@@ -3839,7 +4064,8 @@
     "suspension": "Keine",
     "status": "Herstellerdaten",
     "source": "https://www.soflow.com/de/produkt/so-one-lite-pro/",
-    "notes": "36V/10,4Ah; 500W nominal, 1000W max; bis 40km."
+    "notes": "36V/10,4Ah; 500W nominal, 1000W max; bis 40km.",
+    "approval": "UNKNOWN"
   },
   {
     "brand": "SoFlow",
@@ -3856,7 +4082,8 @@
     "suspension": "Keine",
     "status": "Herstellerdaten",
     "source": "https://www.soflow.com/de/produkt/so-one-lite-2/",
-    "notes": "2026er Generation; nicht mit SO ONE Lite der ersten Generation zusammenfassen."
+    "notes": "2026er Generation; nicht mit SO ONE Lite der ersten Generation zusammenfassen.",
+    "approval": "UNKNOWN"
   },
   {
     "brand": "SoFlow",
@@ -3873,7 +4100,8 @@
     "suspension": "Keine",
     "status": "Herstellerdaten",
     "source": "https://www.soflow.com/produkt/so-one-pro-gen2/",
-    "notes": "48V/10Ah; 500W nominal, 1300W max; bis 65km."
+    "notes": "48V/10Ah; 500W nominal, 1300W max; bis 65km.",
+    "approval": "UNKNOWN"
   },
   {
     "brand": "SoFlow",
@@ -3890,7 +4118,8 @@
     "suspension": "Keine",
     "status": "Herstellerdaten",
     "source": "https://www.soflow.com/de/produkt/so-one-pro-3/",
-    "notes": "2026er Generation; 48V/10Ah, 500W nominal, 1200W max."
+    "notes": "2026er Generation; 48V/10Ah, 500W nominal, 1200W max.",
+    "approval": "UNKNOWN"
   },
   {
     "brand": "SoFlow",
@@ -3907,7 +4136,8 @@
     "suspension": "",
     "status": "Modell erfasst – Daten offen",
     "source": "https://www.soflow.com/de/faq-category/bedienungsanleitungen/",
-    "notes": "Vom Hersteller als älteres Modell in der Support-/Handbuchliste geführt; technische Daten der exakten Revision noch zuzuordnen."
+    "notes": "Vom Hersteller als älteres Modell in der Support-/Handbuchliste geführt; technische Daten der exakten Revision noch zuzuordnen.",
+    "approval": "UNKNOWN"
   },
   {
     "brand": "SoFlow",
@@ -3924,7 +4154,8 @@
     "suspension": "",
     "status": "Modell erfasst – Daten offen",
     "source": "https://www.soflow.com/de/faq-category/bedienungsanleitungen/",
-    "notes": "Hersteller führt SO3 Gen 2 in der Bedienungsanleitungsliste."
+    "notes": "Hersteller führt SO3 Gen 2 in der Bedienungsanleitungsliste.",
+    "approval": "UNKNOWN"
   },
   {
     "brand": "SoFlow",
@@ -3941,7 +4172,8 @@
     "suspension": "",
     "status": "Modell erfasst – Daten offen",
     "source": "https://www.soflow.com/de/faq-category/bedienungsanleitungen/",
-    "notes": "Hersteller führt SO3 PRO gemeinsam mit SO3 Gen 2 in der Bedienungsanleitungsliste."
+    "notes": "Hersteller führt SO3 PRO gemeinsam mit SO3 Gen 2 in der Bedienungsanleitungsliste.",
+    "approval": "UNKNOWN"
   },
   {
     "brand": "SoFlow",
@@ -3958,7 +4190,8 @@
     "suspension": "",
     "status": "Modell erfasst – Daten offen",
     "source": "https://www.soflow.com/de/faq-category/bedienungsanleitungen/",
-    "notes": "Ältere SO4-Generation laut offizieller Bedienungsanleitungsliste."
+    "notes": "Ältere SO4-Generation laut offizieller Bedienungsanleitungsliste.",
+    "approval": "UNKNOWN"
   },
   {
     "brand": "Segway / Ninebot",
@@ -3975,7 +4208,8 @@
     "suspension": "Elastomer v/h",
     "status": "Herstellerdaten",
     "source": "https://de-de.segway.com/ekickscooter/products/e3-d.html",
-    "notes": "DE-Version: 37km bei 20km/h, 45km bei 15km/h."
+    "notes": "DE-Version: 37km bei 20km/h, 45km bei 15km/h.",
+    "approval": "DE_VARIANT"
   },
   {
     "brand": "Segway / Ninebot",
@@ -3992,7 +4226,8 @@
     "suspension": "Elastomer v/h",
     "status": "Herstellerdaten",
     "source": "https://de-de.segway.com/ekickscooter/products/e3-pro-d.html",
-    "notes": "DE-Version: 47km bei 20km/h, bis 55km bei 15km/h."
+    "notes": "DE-Version: 47km bei 20km/h, bis 55km bei 15km/h.",
+    "approval": "DE_VARIANT"
   },
   {
     "brand": "Segway / Ninebot",
@@ -4009,7 +4244,8 @@
     "suspension": "Doppelte Teleskopfederung v / Federung h",
     "status": "Herstellerdaten",
     "source": "https://de-de.segway.com/ekickscooter/products/zt3-pro-d.html",
-    "notes": "DE-Version: 56km bei 20km/h, bis 70km bei 15km/h."
+    "notes": "DE-Version: 56km bei 20km/h, bis 70km bei 15km/h.",
+    "approval": "DE_VARIANT"
   },
   {
     "brand": "Segway / Ninebot",
@@ -4026,7 +4262,8 @@
     "suspension": "Zweistufige hydraulische Federung",
     "status": "Teilweise verifiziert",
     "source": "https://shop.segway.com/de-de/products/zt3-max-d-electric-scooter",
-    "notes": "DE-Modell laut offizieller Shopseite: 72km bei 20km/h, bis 80km bei 15km/h, 2200W Peak. Akku-/Gewichtsdaten noch abgleichen."
+    "notes": "DE-Modell laut offizieller Shopseite: 72km bei 20km/h, bis 80km bei 15km/h, 2200W Peak. Akku-/Gewichtsdaten noch abgleichen.",
+    "approval": "DE_VARIANT"
   },
   {
     "brand": "VMAX",
@@ -4043,7 +4280,8 @@
     "suspension": "Öldruck-Federgabel v / Elastomerfederung h",
     "status": "Herstellerdaten",
     "source": "https://www.vmax-escooter.de/products/vx2-extreme",
-    "notes": "LT-Akku 10,4Ah; 500W nominal, 1600W Peak. Herstellerreichweite bis 45km."
+    "notes": "LT-Akku 10,4Ah; 500W nominal, 1600W Peak. Herstellerreichweite bis 45km.",
+    "approval": "UNKNOWN"
   },
   {
     "brand": "VMAX",
@@ -4060,7 +4298,8 @@
     "suspension": "Öldruck-Federgabel v / Elastomerfederung h",
     "status": "Herstellerdaten",
     "source": "https://www.vmax-escooter.de/products/vx2-extreme",
-    "notes": "ST-Akku 13Ah; 500W nominal, 1600W Peak. Herstellerreichweite bis 55km."
+    "notes": "ST-Akku 13Ah; 500W nominal, 1600W Peak. Herstellerreichweite bis 55km.",
+    "approval": "UNKNOWN"
   },
   {
     "brand": "VMAX",
@@ -4077,7 +4316,8 @@
     "suspension": "Öldruck-Federgabel v / Elastomerfederung h",
     "status": "Herstellerdaten",
     "source": "https://www.vmax-escooter.de/products/vx2-extreme",
-    "notes": "GT-Akku 16,5Ah; 500W nominal, 1600W Peak. Herstellerreichweite bis 70km."
+    "notes": "GT-Akku 16,5Ah; 500W nominal, 1600W Peak. Herstellerreichweite bis 70km.",
+    "approval": "UNKNOWN"
   },
   {
     "brand": "VMAX",
@@ -4094,7 +4334,8 @@
     "suspension": "Öldruck-Federgabel v / Elastomerfederung h",
     "status": "Herstellerdaten",
     "source": "https://www.vmax-escooter.de/products/vx2-lite",
-    "notes": "48V/13Ah-Ausführung; Hersteller nennt bis 70km, 500W nominal und 1400W Peak."
+    "notes": "48V/13Ah-Ausführung; Hersteller nennt bis 70km, 500W nominal und 1400W Peak.",
+    "approval": "UNKNOWN"
   },
   {
     "brand": "VMAX",
@@ -4111,7 +4352,8 @@
     "suspension": "Öldruck-Federgabel v / Elastomerfederung h",
     "status": "Herstellerdaten",
     "source": "https://www.vmax-escooter.de/products/vx2-lite",
-    "notes": "48V/18,2Ah-Ausführung; Hersteller nennt bis 90km, 500W nominal und 1400W Peak."
+    "notes": "48V/18,2Ah-Ausführung; Hersteller nennt bis 90km, 500W nominal und 1400W Peak.",
+    "approval": "UNKNOWN"
   },
   {
     "brand": "VMAX",
@@ -4128,7 +4370,8 @@
     "suspension": "Öldruck-Federgabel v / Elastomerfederung h",
     "status": "Herstellerdaten",
     "source": "https://www.vmax-escooter.de/products/vx2-gear",
-    "notes": "Gear-Getriebemotor, 500W nominal / 1400W Peak; Akku 13Ah."
+    "notes": "Gear-Getriebemotor, 500W nominal / 1400W Peak; Akku 13Ah.",
+    "approval": "UNKNOWN"
   },
   {
     "brand": "VMAX",
@@ -4145,7 +4388,8 @@
     "suspension": "Öldruck-Federgabel v / Elastomerfederung h",
     "status": "Herstellerdaten",
     "source": "https://www.vmax-escooter.de/products/vx2-gear",
-    "notes": "Gear-Getriebemotor, 500W nominal / 1400W Peak; Akku 18,2Ah."
+    "notes": "Gear-Getriebemotor, 500W nominal / 1400W Peak; Akku 18,2Ah.",
+    "approval": "UNKNOWN"
   },
   {
     "brand": "VMAX",
@@ -4162,7 +4406,8 @@
     "suspension": "Öldruck-Federgabel v / Elastomerfederung h",
     "status": "Herstellerdaten",
     "source": "https://www.vmax-escooter.de/products/new-vx2-4b",
-    "notes": "Direktantrieb; 500W nominal / 1900W Peak; 13Ah-Akku."
+    "notes": "Direktantrieb; 500W nominal / 1900W Peak; 13Ah-Akku.",
+    "approval": "UNKNOWN"
   },
   {
     "brand": "VMAX",
@@ -4179,7 +4424,8 @@
     "suspension": "Öldruck-Federgabel v / Elastomerfederung h",
     "status": "Herstellerdaten",
     "source": "https://www.vmax-escooter.de/products/new-vx2-4b",
-    "notes": "Direktantrieb; 500W nominal / 1900W Peak; 18,2Ah-Akku."
+    "notes": "Direktantrieb; 500W nominal / 1900W Peak; 18,2Ah-Akku.",
+    "approval": "UNKNOWN"
   },
   {
     "brand": "Xiaomi",
@@ -4196,7 +4442,8 @@
     "suspension": "Keine",
     "status": "Herstellerdaten",
     "source": "https://www.mi.com/de/product/xiaomi-electric-scooter-3-lite/specs/",
-    "notes": "DE-Version MJDDHBC03ZM; 36V/5,2Ah, 187Wh."
+    "notes": "DE-Version MJDDHBC03ZM; 36V/5,2Ah, 187Wh.",
+    "approval": "DE_VARIANT"
   },
   {
     "brand": "Egret",
@@ -4213,7 +4460,8 @@
     "suspension": "Zweiarmschwinge mit Polymer-Stoßdämpfung, 43mm",
     "status": "Teilweise verifiziert",
     "source": "https://my-egret.com/e-models/ey-family/",
-    "notes": "Egret Ey! 3: 350W nominal, 864W Peak, 18,6kg, bis 30km. Akku-/Spannungs- und Bremsdaten noch zu ergänzen."
+    "notes": "Egret Ey! 3: 350W nominal, 864W Peak, 18,6kg, bis 30km. Akku-/Spannungs- und Bremsdaten noch zu ergänzen.",
+    "approval": "UNKNOWN"
   },
   {
     "brand": "Segway / Ninebot",
@@ -4230,7 +4478,8 @@
     "suspension": "Keine",
     "status": "Herstellerdaten",
     "source": "https://de-de.segway.com/ekickscooter/products/e2-pro-d.html",
-    "notes": "DE-Version: 35km bei 20km/h, bis 40km bei 15km/h."
+    "notes": "DE-Version: 35km bei 20km/h, bis 40km bei 15km/h.",
+    "approval": "DE_VARIANT"
   },
   {
     "brand": "Segway / Ninebot",
@@ -4247,7 +4496,8 @@
     "suspension": "Federung vorn",
     "status": "Herstellerdaten",
     "source": "https://de-de.segway.com/ekickscooter/products/e2-d-ii.html",
-    "notes": "DE-Version; 20km bei 20km/h, bis 25km bei 15km/h."
+    "notes": "DE-Version; 20km bei 20km/h, bis 25km bei 15km/h.",
+    "approval": "DE_VARIANT"
   },
   {
     "brand": "Segway / Ninebot",
@@ -4264,7 +4514,8 @@
     "suspension": "Keine",
     "status": "Herstellerdaten",
     "source": "https://de-de.segway.com/ekickscooter/products/d-series.html",
-    "notes": "D-Serie; 36V/7,65Ah, bis 28km."
+    "notes": "D-Serie; 36V/7,65Ah, bis 28km.",
+    "approval": "DE_VARIANT"
   },
   {
     "brand": "Segway / Ninebot",
@@ -4281,7 +4532,8 @@
     "suspension": "Keine",
     "status": "Herstellerdaten",
     "source": "https://de-de.segway.com/ekickscooter/products/d-series.html",
-    "notes": "D-Serie; 36V/10,2Ah, bis 38km."
+    "notes": "D-Serie; 36V/10,2Ah, bis 38km.",
+    "approval": "DE_VARIANT"
   },
   {
     "brand": "Xiaomi",
@@ -4298,7 +4550,8 @@
     "suspension": "Keine",
     "status": "Herstellerdaten",
     "source": "https://www.mi.com/de/mi-electric-scooter-1S/specs/",
-    "notes": "36V/7,65Ah, 275Wh; DE-Version 20km/h."
+    "notes": "36V/7,65Ah, 275Wh; DE-Version 20km/h.",
+    "approval": "DE_VARIANT"
   },
   {
     "wh": "",
@@ -4315,7 +4568,8 @@
     "notes": "Vom Hersteller in der offiziellen Bedienungsanleitungsliste geführt; exakte Generation und technische Variante noch zuordnen.",
     "brand": "SoFlow",
     "name": "SO6",
-    "variant": "Generation / Variante offen"
+    "variant": "Generation / Variante offen",
+    "approval": "UNKNOWN"
   },
   {
     "wh": "",
@@ -4332,7 +4586,8 @@
     "notes": "Vom Hersteller in der offiziellen Bedienungsanleitungsliste geführt; exakte Generation und technische Variante noch zuordnen.",
     "brand": "SoFlow",
     "name": "SO X",
-    "variant": "Generation / Variante offen"
+    "variant": "Generation / Variante offen",
+    "approval": "UNKNOWN"
   },
   {
     "brand": "PURE",
@@ -4349,7 +4604,8 @@
     "suspension": "Doppelfederung v/h",
     "status": "Teilweise verifiziert",
     "source": "https://www.pureelectric.com/products/air-6-ultra-max-suspension",
-    "notes": "Offizielle Produktseite nennt 1900W max. und 90km; Akku, Gewicht und Bremsen noch separat abgleichen."
+    "notes": "Offizielle Produktseite nennt 1900W max. und 90km; Akku, Gewicht und Bremsen noch separat abgleichen.",
+    "approval": "EU_CHECK"
   },
   {
     "brand": "HITWAY",
@@ -4366,7 +4622,8 @@
     "suspension": "Doppelfederung v/h",
     "status": "Herstellerdaten",
     "source": "https://hitway.eu/de/products/h9-h9pro-folding-e-scooter",
-    "notes": "H9 Basisversion; Hersteller nennt Wabenreifen und Doppelfederung. Bremsentyp nicht eindeutig spezifiziert."
+    "notes": "H9 Basisversion; Hersteller nennt Wabenreifen und Doppelfederung. Bremsentyp nicht eindeutig spezifiziert.",
+    "approval": "UNKNOWN"
   },
   {
     "brand": "HITWAY",
@@ -4383,7 +4640,8 @@
     "suspension": "Doppelfederung v/h",
     "status": "Herstellerdaten",
     "source": "https://hitway.eu/de/products/h9-h9pro-folding-e-scooter",
-    "notes": "H9 Pro mit 20,8Ah-Akku; Bremsentyp nicht eindeutig spezifiziert."
+    "notes": "H9 Pro mit 20,8Ah-Akku; Bremsentyp nicht eindeutig spezifiziert.",
+    "approval": "UNKNOWN"
   },
   {
     "brand": "HITWAY",
@@ -4400,7 +4658,8 @@
     "suspension": "Doppelfederung v/h",
     "status": "Herstellerdaten",
     "source": "https://hitway.eu/de/products/h9-h9pro-folding-e-scooter",
-    "notes": "H9 Pro mit 27Ah-Akku; Bremsentyp nicht eindeutig spezifiziert."
+    "notes": "H9 Pro mit 27Ah-Akku; Bremsentyp nicht eindeutig spezifiziert.",
+    "approval": "UNKNOWN"
   },
   {
     "brand": "HITWAY",
@@ -4417,7 +4676,8 @@
     "suspension": "Doppelfederung v/h",
     "status": "Herstellerdaten",
     "source": "https://de.hitway.eu/products/h10-e-scooter-mit-abe-strassenzulassung",
-    "notes": "Deutsche ABE-Version; Reichweite laut Hersteller ca. 80–90 km."
+    "notes": "Deutsche ABE-Version; Reichweite laut Hersteller ca. 80–90 km.",
+    "approval": "DE_ABE"
   },
   {
     "brand": "HITWAY",
@@ -4434,6 +4694,7 @@
     "suspension": "Doppelfederung v/h",
     "status": "Herstellerdaten",
     "source": "https://de.hitway.eu/products/h10-e-scooter-mit-abe-strassenzulassung",
-    "notes": "Deutsche ABE-Version; Reichweite laut Hersteller ca. 100–110 km."
+    "notes": "Deutsche ABE-Version; Reichweite laut Hersteller ca. 100–110 km.",
+    "approval": "DE_ABE"
   }
 ]
