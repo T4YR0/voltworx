@@ -375,7 +375,7 @@ function getTranslationPattern(language){
  if(translationPatterns[language])return translationPatterns[language];
  const words=VW29_DICT[language]||{};
  const keys=Object.keys(words).filter(k=>k.length>1).sort((a,b)=>b.length-a.length);
- const escaped=keys.map(k=>k.replace(/[.*+?^${}()|[\]\\]/g,"\\$&"));
+ const escaped=keys.map(k=>k.replace(/[.*+?^\${}()|[\]\\]/g,"\\ const escaped=keys.map(k=>k.replace(/[.*+?^${}()|[\]\\]/g,"\\$&"));"));
  const pattern=escaped.length?new RegExp("(?<![\\p{L}\\p{N}])(?:"+escaped.join("|")+")(?![\\p{L}\\p{N}])","gu"):null;
  return translationPatterns[language]={pattern,words};
 }
