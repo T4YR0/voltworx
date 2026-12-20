@@ -4136,8 +4136,8 @@
     "suspension": "",
     "status": "Modell erfasst – Daten offen",
     "source": "https://www.soflow.com/de/faq-category/bedienungsanleitungen/",
-    "notes": "Vom Hersteller als älteres Modell in der Support-/Handbuchliste geführt; technische Daten der exakten Revision noch zuzuordnen.",
-    "approval": "UNKNOWN"
+    "notes": "Vom Hersteller als älteres Modell in der Support-/Handbuchliste geführt; technische Daten der exakten Revision noch zuzuordnen. KBA-ABE P353; Typ SO2 Air, ausdrücklich auch SO2 Air 3rd Gen. Die Akku-/Ausstattungsvariante bleibt separat zu prüfen.",
+    "approval": "DE_ABE"
   },
   {
     "brand": "SoFlow",
