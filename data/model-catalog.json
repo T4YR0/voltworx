@@ -1644,9 +1644,9 @@
     "tyres": "11 Zoll CST tubeless Offroad",
     "brakes": "Hydraulische Scheibenbremsen v/h + E-ABS",
     "suspension": "Einstellbar v/h",
-    "status": "Herstellerdaten",
+    "status": "Teilweise verifiziert",
     "source": "https://trittbrett.eu/e-scooter-kaufen-mit-strassenzulassung/",
-    "notes": "Technische Daten dieser Variante noch nicht vollständig verifiziert. Technische Daten nach Herstellerangaben; Reichweite ist ein Hersteller-/Testwert und abhängig von Bedingungen."
+    "notes": "Herstellerangaben: 2×1000 W Motoren, in DE auf 2×250 W gedrosselt; Akku 20 Ah, Spannung/Wh nicht angegeben."
   },
   {
     "brand": "Trittbrett",
@@ -1686,18 +1686,18 @@
     "brand": "Trittbrett",
     "name": "Sultan",
     "variant": "Modellreihe",
-    "wh": "",
-    "volt": "",
-    "rated": "",
+    "wh": "540",
+    "volt": "36",
+    "rated": "500",
     "peak": "",
-    "weight": "",
-    "range": "",
-    "tyres": "",
-    "brakes": "",
-    "suspension": "",
-    "status": "Modell gelistet · Daten offen",
-    "source": "https://trittbrett.eu/e-scooter-kaufen-mit-strassenzulassung/",
-    "notes": "Technische Daten dieser Variante noch nicht vollständig verifiziert."
+    "weight": "19",
+    "range": "60",
+    "tyres": "10 Zoll schlauchlos mit Antiplatt-System",
+    "brakes": "Trommelbremse v + Motorbremse mit E-ABS",
+    "suspension": "Duale Federgabel v",
+    "status": "Herstellerdaten",
+    "source": "https://trittbrett.eu/e-scooter-sultan/",
+    "notes": "Herstellerangaben; 15-Ah-Akku, Reichweite bis 60 km."
   },
   {
     "brand": "Trittbrett",
