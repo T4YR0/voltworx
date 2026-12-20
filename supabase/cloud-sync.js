@@ -10,7 +10,7 @@
   customers:"customers",vehicles:"vehicles",jobs:"repair_jobs",
   diagnostics:"diagnostics",history:"service_entries",reports:"model_reports",invoices:"invoices"
  };
- let workspaceId=null,ready=false,busy=false,queued=false,lastSnapshot=null;
+ let workspaceId=null,ready=false,busy=false,queued=false,lastSnapshot=null,lastSyncError=null;
  window.VW_PERMISSIONS={canManageWorkshopModels:false,role:"member",ready:false};
  const status=document.getElementById("vwCloudStatus");
  if(!status)throw new Error("Cloud-Statusfeld in der Seitenleiste fehlt");
@@ -209,6 +209,7 @@
    await uploadAll();
    lastSnapshot=snapshot();
    localStorage.setItem(KEY,JSON.stringify(db));
+   lastSyncError=null;
    say("Synchronisiert · Löschungen geräteübergreifend übernommen");
   }catch(e){say("Synchronisierung fehlgeschlagen: "+e.message,true);console.error("VOLT WORX cloud sync",e);}
   finally{busy=false;if(queued&&ready){queued=false;syncNow();}}
@@ -330,7 +331,8 @@
    lastSnapshot=snapshot();
    await syncNow();
    renderAll();
-   say("Cloud verbunden · "+(window.VW_PERMISSIONS.canManageWorkshopModels?"Admin":"Mitglied")+" · "+arr("customers").length+" Kunden · "+arr("vehicles").length+" Fahrzeuge");
+   if(lastSyncError)say("Verbunden · Synchronisierung fehlgeschlagen: "+lastSyncError,true);
+   else say("Synchronisiert · "+(window.VW_PERMISSIONS.canManageWorkshopModels?"Admin":"Mitglied")+" · "+arr("customers").length+" Kunden · "+arr("vehicles").length+" Fahrzeuge");
   }catch(e){say("Cloud nicht verfügbar: "+e.message,true);console.error("VOLT WORX cloud init",e);}
  }
  init();
