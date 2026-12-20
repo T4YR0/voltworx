@@ -157,15 +157,13 @@
    const previous=lastSnapshot[group]||new Set();
    const current=new Set(arr(group).map(item=>String(item.id)));
    previous.forEach(id=>{
-    if(!current.has(id))records.push({workspace_id:workspaceId,table_name:tables[group],local_id:id,deleted_by:(awaitUserId||null)});
+    if(!current.has(id))records.push({workspace_id:workspaceId,table_name:tables[group],local_id:id});
    });
   }
   if(!records.length)return;
-  const payload=records.map(({deleted_by,...row})=>row);
-  const {error}=await client.from("workspace_record_deletions").upsert(payload,{onConflict:"workspace_id,table_name,local_id"});
+  const {error}=await client.from("workspace_record_deletions").upsert(records,{onConflict:"workspace_id,table_name,local_id"});
   cloudError(error,"Übertragen der Löschmarkierungen");
  }
- let awaitUserId=null;
  async function downloadAll(){
   const names=Object.keys(tables);
   const [results,deletions]=await Promise.all([
@@ -318,7 +316,6 @@
   try{
    const {data,error}=await client.auth.getSession();cloudError(error,"Sitzung");
    if(!data.session){say("Nicht angemeldet – lokale Speicherung aktiv");return;}
-   awaitUserId=data.session.user.id;
    const {data:member,error:memberError}=await client.from("workspace_members").select("workspace_id,role").eq("user_id",data.session.user.id).limit(1).maybeSingle();
    cloudError(memberError,"Werkstattzugang");
    if(!member?.workspace_id)throw new Error("Kein Werkstattbereich gefunden. Bitte einmal ab- und wieder anmelden.");
