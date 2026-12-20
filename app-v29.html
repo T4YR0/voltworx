@@ -44,7 +44,7 @@ function repairSidebarChrome(){
   if(demo){demo.textContent="BESUCHER-DEMO";demo.style.cssText="display:flex!important;align-items:center!important;width:100%!important;margin:8px 0 2px!important;padding:12px!important;border:0!important;border-radius:8px!important;background:transparent!important;color:#aab8c0!important;font:400 13px Arial,sans-serif!important;box-sizing:border-box!important";}
   Array.from(sidebar.children).forEach(el=>{
    const st=el.getAttribute("style")||"";
-   if(/flex\\s*:\\s*1\\s*;?/i.test(st)&&!el.id&&!el.className)el.remove();
+   if(/flex\s*:\s*1\s*;?/i.test(st)&&!el.id&&!el.className)el.remove();
   });
 
   let langBtn=header.querySelector("#vw29RepairLang,#vw29langButton");
