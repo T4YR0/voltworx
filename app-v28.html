@@ -12,7 +12,19 @@ iframe{display:block;width:100%;height:100%;border:0}
 </style>
 </head>
 <body>
-<iframe id="base" src="app-v18-1.html?home=27"></iframe>
+<iframe id="base" src="about:blank"></iframe>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase/config.js"></script>
+<script>
+(async function(){
+ const cfg=window.VOLT_WORX_SUPABASE;
+ if(!window.supabase||!cfg?.url||!cfg?.publishableKey){document.body.innerHTML="<p style=\"padding:24px;color:#eafcff;font:16px sans-serif\">VOLT WORX: Anmeldung konnte nicht geprüft werden. Bitte neu laden.</p>";return;}
+ const client=window.supabase.createClient(cfg.url,cfg.publishableKey);
+ const {data,error}=await client.auth.getSession();
+ if(error||!data.session){window.location.replace("app-v31.html");return;}
+ document.getElementById("base").src="app-v18-1.html?home=27";
+})();
+</script>
 <script>
 const base=document.getElementById("base");
 let attempts=0,installed=false,lastError="";
