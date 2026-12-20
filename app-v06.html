@@ -562,7 +562,7 @@ function page(id,btn,fromBack=false){
  if(btn)btn.classList.add("active");
  $("vwBackBar").classList.toggle("visible",id!=="home");
  $("sidebar").classList.remove("open");$("overlay").classList.remove("show");
- requestAnimationFrame(()=>{try{renderActivePage(id);}catch(error){console.error("VOLT WORX Seitenwechsel:",error);}});
+ requestAnimationFrame(()=>{document.getElementById("vwModelsTop")?.classList.toggle("visible",id==="models"&&window.scrollY>420);try{renderActivePage(id);}catch(error){console.error("VOLT WORX Seitenwechsel:",error);}});
 }
 function goBackPage(){const previous=vwPageHistory.pop()||"home";page(previous,null,true);}
 function brandOptions(){return [...new Set([...knownBrands,...db.models.map(m=>m.brand).filter(Boolean)])].sort();}
