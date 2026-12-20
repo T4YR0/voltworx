@@ -1813,9 +1813,9 @@
     "brakes": "Mechanische Auftrittbremse + Scheibenbremse h + E-ABS",
     "suspension": "Keine",
     "status": "Herstellerdaten",
-    "source": "https://trittbrett.eu/e-scooter-kaufen-mit-strassenzulassung/",
-    "notes": "Technische Daten dieser Variante noch nicht vollständig verifiziert. Technische Daten nach Herstellerangaben; Reichweite ist ein Hersteller-/Testwert und abhängig von Bedingungen.",
-    "approval": "UNKNOWN"
+    "source": "https://streetbooster.de/e-scooter/mit-strassenzulassung/",
+    "notes": "Technische Daten dieser Variante noch nicht vollständig verifiziert. Technische Daten nach Herstellerangaben; Reichweite ist ein Hersteller-/Testwert und abhängig von Bedingungen. In der veröffentlichten ABE-Übersicht ist ABE P066 mit den Handelsbezeichnungen Kalle und Emma aufgeführt.",
+    "approval": "DE_ABE"
   },
   {
     "brand": "Trittbrett",
@@ -1831,9 +1831,9 @@
     "brakes": "Mechanische Auftrittbremse + Scheibenbremse h + E-ABS",
     "suspension": "Keine",
     "status": "Herstellerdaten",
-    "source": "https://trittbrett.eu/e-scooter-kaufen-mit-strassenzulassung/",
-    "notes": "Technische Daten dieser Variante noch nicht vollständig verifiziert. Technische Daten nach Herstellerangaben; Reichweite ist ein Hersteller-/Testwert und abhängig von Bedingungen.",
-    "approval": "UNKNOWN"
+    "source": "https://streetbooster.de/e-scooter/mit-strassenzulassung/",
+    "notes": "Technische Daten dieser Variante noch nicht vollständig verifiziert. Technische Daten nach Herstellerangaben; Reichweite ist ein Hersteller-/Testwert und abhängig von Bedingungen. In der veröffentlichten ABE-Übersicht ist ABE P066 mit den Handelsbezeichnungen Kalle und Emma aufgeführt.",
+    "approval": "DE_ABE"
   },
   {
     "brand": "IO HAWK",
@@ -2210,8 +2210,8 @@
     "suspension": "Federgabel v nachrüstbar",
     "status": "Herstellerdaten",
     "source": "https://epowerfun.de/ePF-2-START/102001",
-    "notes": "Herstellerangaben; Reichweite bis 58 km unter Idealbedingungen.",
-    "approval": "UNKNOWN"
+    "notes": "Herstellerangaben; Reichweite bis 58 km unter Idealbedingungen. Herstellerseite bestätigt ABE P345 und 20km/h-Ausführung.",
+    "approval": "DE_ABE"
   },
   {
     "brand": "ePowerFun",
