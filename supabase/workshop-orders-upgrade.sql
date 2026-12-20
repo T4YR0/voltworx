@@ -16,3 +16,7 @@ create index if not exists repair_jobs_workspace_job_number_idx
   on public.repair_jobs(workspace_id, job_number);
 create index if not exists invoices_workspace_job_id_idx
   on public.invoices(workspace_id, job_id);
+
+-- Diagnoseberichte direkt einem Werkstattauftrag zuordnen.
+alter table public.diagnostics add column if not exists job_id uuid null references public.repair_jobs(id) on delete set null;
+create index if not exists diagnostics_workspace_job_id_idx on public.diagnostics(workspace_id, job_id);
