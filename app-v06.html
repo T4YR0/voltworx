@@ -196,6 +196,7 @@ main{padding:15px}
 <button class="navbtn" onclick="page('vehicles',this)"><span class="navicon">🛴</span>Fahrzeugakten</button>
 <button class="navbtn" onclick="page('jobs',this)"><span class="navicon">▤</span>Reparaturaufträge</button>
 <button class="navbtn" onclick="page('history',this)"><span class="navicon">◷</span>Servicehistorie</button>
+<button class="navbtn" onclick="page('invoices',this)"><span class="navicon">€</span>Rechnungen</button>
 
 <div class="sideTitle">DIAGNOSE</div>
 <button class="navbtn" onclick="page('diagnostics',this)"><span class="navicon">⌁</span>Diagnoseprotokoll</button>
@@ -347,6 +348,25 @@ main{padding:15px}
 <div id="diagList"></div>
 </section>
 
+<section id="invoices" class="page">
+<h1>Rechnungserstellung</h1>
+<p>Rechnungen aus Kunden- und Fahrzeugakten erstellen, verwalten und druckfertig ausgeben.</p>
+<div class="card">
+<h2>Neue Rechnung</h2>
+<div class="grid">
+<div><label>Rechnungsempfänger *</label><select id="invoiceCustomer"></select></div><div><label>Fahrzeug (optional)</label><select id="invoiceVehicle"></select></div><div><label>Reparaturauftrag (optional)</label><select id="invoiceJob"></select></div><div><label>Rechnungsnummer</label><input id="invoiceNumber" placeholder="wird automatisch vergeben"></div><div><label>Rechnungsdatum</label><input id="invoiceDate" type="date"></div><div><label>Fällig am</label><input id="invoiceDue" type="date"></div>
+</div>
+<label>Rechnungsanschrift</label><textarea id="invoiceAddress" placeholder="Straße, PLZ und Ort"></textarea><hr><h3>Rechnungsposition hinzufügen</h3>
+<label>Leistung / Artikel</label><input id="invoiceItemName" placeholder="z. B. Reifenwechsel hinten"><label>Beschreibung (optional)</label><input id="invoiceItemDetail" placeholder="z. B. inkl. Montage und Schlauch">
+<div class="grid"><div><label>Menge</label><input id="invoiceItemQty" type="number" min="0.01" step="0.01" value="1"></div><div><label>Einzelpreis netto (€)</label><input id="invoiceItemPrice" type="number" min="0" step="0.01" placeholder="z. B. 35,00"></div></div>
+<button type="button" onclick="addInvoiceLine()">＋ Position übernehmen</button><div id="invoiceDraftList"></div>
+<div class="grid"><div><label>Umsatzsteuer</label><select id="invoiceTaxRate"><option value="19">19 %</option><option value="7">7 %</option><option value="0">0 %</option></select></div><div><label>Interne / zusätzliche Hinweise</label><input id="invoiceNotes" placeholder="z. B. Zahlungsziel, Hinweis"></div></div>
+<div id="invoiceDraftTotals" class="card" style="margin-top:12px">Noch keine Positionen hinzugefügt.</div><hr><h3>Absender / Werkstattdaten</h3>
+<div class="grid"><div><label>Firmenname</label><input id="invoiceSenderName" placeholder="Werkstatt / Firmenname"></div><div><label>Straße und Hausnummer</label><input id="invoiceSenderStreet" placeholder="Musterstraße 1"></div><div><label>PLZ und Ort</label><input id="invoiceSenderCity" placeholder="12345 Musterstadt"></div><div><label>Steuernummer</label><input id="invoiceSenderTax" placeholder="Steuernummer"></div><div><label>USt-IdNr. (optional)</label><input id="invoiceSenderVat" placeholder="DE…"></div><div><label>IBAN</label><input id="invoiceSenderIban" placeholder="DE…"></div></div>
+<button class="primary" onclick="addInvoice()">Rechnung erstellen</button></div>
+<div class="toolbar"><input id="invoiceSearch" placeholder="Rechnungsnummer oder Kunde suchen…" oninput="renderInvoices()"><select id="invoiceStatusFilter" onchange="renderInvoices()"><option value="">Alle Rechnungen</option><option value="Offen">Offen</option><option value="Bezahlt">Bezahlt</option></select></div><div id="invoiceList"></div>
+</section>
+
 <section id="backup" class="page">
 <h1>Datensicherung</h1>
 <div class="card">
@@ -367,7 +387,7 @@ const KEY=DEMO_MODE?"voltworx_demo_v1":"voltworx_v06",$=id=>document.getElementB
 const knownBrands=["Segway / Ninebot","Xiaomi","VMAX","NIU","NAVEE","SOFLOW","KuKirin","Egret","ePowerFun","Pure Electric","IO HAWK","TRITTBRETT","RCB","Dualtron / Minimotors","Teverun","Kaabo","NAMI","Apollo","InMotion","OKAI","Streetbooster","SXT","E-TWOW","Joyor","Yadea","Ausom","iScooter","isinwheel","ODYS","Wizzard","Prophete","Taur","Unagi"];
 let db;
 
-function emptyDB(){return {models:[],customers:[],vehicles:[],jobs:[],reports:[],diagnostics:[],history:[]};}
+function emptyDB(){return {models:[],customers:[],vehicles:[],jobs:[],reports:[],diagnostics:[],history:[],invoices:[],invoiceSettings:{}};}
 function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7);}
 function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 function val(v){return v!==undefined&&v!==null&&v!==""?v:"Unbekannt";}
@@ -444,6 +464,7 @@ function loadDB(){
   }
  }catch(e){db=emptyDB();}
  db={...emptyDB(),...db};
+ db.invoices=Array.isArray(db.invoices)?db.invoices:[];db.invoiceSettings=db.invoiceSettings||{};
  db.models=(db.models||[]).map(normalizeModel);
  seedCatalog();
 }
@@ -460,7 +481,7 @@ function page(id,btn){
 function brandOptions(){return [...new Set([...knownBrands,...db.models.map(m=>m.brand).filter(Boolean)])].sort();}
 function renderAll(){
  renderStats();renderModels();renderCompareSelectors();renderBrands();renderReports();
- renderCustomers();renderVehicleSelectors();renderVehicles();renderJobs();renderHistory();renderDiagnostics();renderRecent();
+ renderCustomers();renderVehicleSelectors();renderVehicles();renderJobs();renderHistory();renderDiagnostics();renderInvoices();renderInvoiceSelectors();renderRecent();
 }
 function renderStats(){
  $("statModels").textContent=db.models.length;
@@ -650,6 +671,51 @@ function addDiagnostic(){
 function renderDiagnostics(){
  $("diagList").innerHTML=db.diagnostics.map(d=>`<div class="card"><b>${esc(d.vehicle||"Fahrzeug")} · ${esc(d.code)}</b><p>${esc(d.note)}</p><small>${esc(d.date)}</small><br><button class="danger" onclick="removeItem('diagnostics','${d.id}')">Löschen</button></div>`).join("")||"<p>Noch keine Diagnoseeinträge.</p>";
 }
+
+let invoiceDraftItems=[];
+function moneyEUR(value){return Number(value||0).toLocaleString("de-DE",{style:"currency",currency:"EUR"});}
+function invoiceDateToday(){return new Date().toISOString().slice(0,10);}
+function renderInvoiceSelectors(){
+ const customer=$("invoiceCustomer"),vehicle=$("invoiceVehicle"),job=$("invoiceJob");if(!customer||!vehicle||!job)return;
+ const keepC=customer.value,keepV=vehicle.value,keepJ=job.value;
+ customer.innerHTML='<option value="">Kunde auswählen</option>'+db.customers.map(c=>'<option value="'+esc(c.id)+'">'+esc(c.name)+'</option>').join("");
+ vehicle.innerHTML='<option value="">Kein Fahrzeug zugeordnet</option>'+db.vehicles.map(v=>'<option value="'+esc(v.id)+'">'+esc(vehicleLabel(v))+' · '+esc(customerName(v.customer))+'</option>').join("");
+ job.innerHTML='<option value="">Kein Auftrag zugeordnet</option>'+db.jobs.map(j=>'<option value="'+esc(j.id)+'">'+esc(j.date||"")+' · '+esc(j.problem||"Auftrag")+'</option>').join("");
+ if([...customer.options].some(o=>o.value===keepC))customer.value=keepC;if([...vehicle.options].some(o=>o.value===keepV))vehicle.value=keepV;if([...job.options].some(o=>o.value===keepJ))job.value=keepJ;
+}
+function invoiceDraftSum(){const subtotal=invoiceDraftItems.reduce((sum,x)=>sum+x.qty*x.price,0),rate=Number($("invoiceTaxRate")?.value||19),tax=subtotal*rate/100;return {subtotal,tax,total:subtotal+tax,rate};}
+function renderInvoiceDraft(){
+ const list=$("invoiceDraftList"),totals=$("invoiceDraftTotals");if(!list||!totals)return;
+ list.innerHTML=invoiceDraftItems.map((x,i)=>'<div class="card" style="display:flex;justify-content:space-between;gap:10px;align-items:center"><div><b>'+esc(x.name)+'</b><br><small>'+esc(x.detail||"")+' · '+x.qty+' × '+moneyEUR(x.price)+'</small></div><div><b>'+moneyEUR(x.qty*x.price)+'</b> <button class="danger" onclick="removeInvoiceLine('+i+')">×</button></div></div>').join("")||"<p>Noch keine Positionen hinzugefügt.</p>";
+ const t=invoiceDraftSum();totals.innerHTML='<div style="display:flex;justify-content:space-between"><span>Nettosumme</span><b>'+moneyEUR(t.subtotal)+'</b></div><div style="display:flex;justify-content:space-between"><span>Umsatzsteuer ('+t.rate+' %)</span><b>'+moneyEUR(t.tax)+'</b></div><hr><div style="display:flex;justify-content:space-between;font-size:1.15em"><b>Gesamtbetrag</b><b>'+moneyEUR(t.total)+'</b></div>';
+}
+function addInvoiceLine(){
+ const name=$("invoiceItemName").value.trim(),qty=Number($("invoiceItemQty").value||1),price=Number(String($("invoiceItemPrice").value).replace(",","."));
+ if(!name||!Number.isFinite(qty)||qty<=0||!Number.isFinite(price)||price<0){alert("Bitte Leistung, gültige Menge und Einzelpreis eintragen.");return;}
+ invoiceDraftItems.push({name,detail:$("invoiceItemDetail").value.trim(),qty,price});$("invoiceItemName").value="";$("invoiceItemDetail").value="";$("invoiceItemQty").value="1";$("invoiceItemPrice").value="";renderInvoiceDraft();
+}
+function removeInvoiceLine(index){invoiceDraftItems.splice(index,1);renderInvoiceDraft();}
+function addInvoice(){
+ const customer=db.customers.find(c=>String(c.id)===$("invoiceCustomer").value);if(!customer){alert("Bitte zuerst einen Rechnungsempfänger auswählen.");return;}if(!invoiceDraftItems.length){alert("Bitte mindestens eine Rechnungsposition hinzufügen.");return;}
+ const totals=invoiceDraftSum(),vehicle=db.vehicles.find(v=>String(v.id)===$("invoiceVehicle").value),job=db.jobs.find(j=>String(j.id)===$("invoiceJob").value),date=$("invoiceDate").value||invoiceDateToday(),due=$("invoiceDue").value||"",year=date.slice(0,4);
+ const next=Math.max(0,...db.invoices.map(x=>Number(String(x.number||"").split("-").pop())||0))+1,number=$("invoiceNumber").value.trim()||("VW-"+year+"-"+String(next).padStart(4,"0"));
+ if(db.invoices.some(x=>x.number===number)){alert("Diese Rechnungsnummer existiert bereits.");return;}
+ const sender={name:$("invoiceSenderName").value.trim(),street:$("invoiceSenderStreet").value.trim(),city:$("invoiceSenderCity").value.trim(),tax:$("invoiceSenderTax").value.trim(),vat:$("invoiceSenderVat").value.trim(),iban:$("invoiceSenderIban").value.trim()};db.invoiceSettings=sender;
+ db.invoices.unshift({id:uid(),number,customerId:customer.id,customerSnapshot:{...customer,address:$("invoiceAddress").value.trim()},vehicleId:vehicle?.id||"",vehicleSnapshot:vehicle?{label:vehicleLabel(vehicle),serial:vehicle.serial||"",year:vehicle.year||""}:null,jobId:job?.id||"",jobDescription:job?.problem||"",date,due,status:"Offen",items:invoiceDraftItems.map(x=>({...x})),taxRate:totals.rate,subtotal:totals.subtotal,tax:totals.tax,total:totals.total,notes:$("invoiceNotes").value.trim(),sender,created:new Date().toISOString()});
+ invoiceDraftItems=[];$("invoiceNumber").value="";$("invoiceAddress").value="";$("invoiceNotes").value="";renderAll();renderInvoiceDraft();alert("Rechnung "+number+" wurde erstellt.");
+}
+function renderInvoices(){
+ const list=$("invoiceList");if(!list)return;const q=($("invoiceSearch")?.value||"").toLowerCase(),filter=$("invoiceStatusFilter")?.value||"";
+ const rows=db.invoices.filter(x=>(!filter||x.status===filter)&&(!q||[x.number,x.customerSnapshot?.name,customerName(x.customerId)].join(" ").toLowerCase().includes(q)));
+ list.innerHTML=rows.map(x=>'<div class="card"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><div><b>'+esc(x.number)+'</b><p>'+esc(x.customerSnapshot?.name||customerName(x.customerId))+' · '+esc(x.date||"")+'</p><small>'+esc(x.vehicleSnapshot?.label||"Ohne Fahrzeug")+' · '+(x.items||[]).length+' Position(en)</small></div><div style="text-align:right"><b>'+moneyEUR(x.total)+'</b><br><span class="status">'+esc(x.status||"Offen")+'</span></div></div><div class="actions"><button onclick="printInvoice(\''+esc(x.id)+'\')">Rechnung drucken / PDF</button><button onclick="toggleInvoicePaid(\''+esc(x.id)+'\')">'+(x.status==="Bezahlt"?"Als offen markieren":"Als bezahlt markieren")+'</button><button class="danger" onclick="removeItem(\'invoices\',\''+esc(x.id)+'\')">Löschen</button></div></div>').join("")||"<p>Noch keine Rechnungen erstellt.</p>";
+}
+function toggleInvoicePaid(id){const x=db.invoices.find(x=>String(x.id)===String(id));if(!x)return;x.status=x.status==="Bezahlt"?"Offen":"Bezahlt";x.paidAt=x.status==="Bezahlt"?invoiceDateToday():"";saveDB();renderInvoices();}
+function printInvoice(id){
+ const x=db.invoices.find(x=>String(x.id)===String(id));if(!x)return;const w=window.open("","_blank");if(!w){alert("Drucken wurde vom Browser blockiert. Bitte Pop-ups für VOLT WORX erlauben.");return;}
+ const s=x.sender||{},c=x.customerSnapshot||{},items=x.items||[],rows=items.map(it=>'<tr><td>'+esc(it.name)+(it.detail?'<br><small>'+esc(it.detail)+'</small>':"")+'</td><td>'+it.qty+'</td><td>'+moneyEUR(it.price)+'</td><td>'+moneyEUR(it.qty*it.price)+'</td></tr>').join("");
+ w.document.write('<!doctype html><html lang="de"><meta charset="utf-8"><title>Rechnung '+esc(x.number)+'</title><style>body{font:14px Arial,sans-serif;color:#17232a;margin:36px auto;max-width:850px;padding:0 24px}h1{font-size:28px;margin:42px 0 8px}.top{display:flex;justify-content:space-between;gap:20px}.muted{color:#64747d;font-size:12px}table{width:100%;border-collapse:collapse;margin-top:30px}th,td{text-align:left;padding:12px 8px;border-bottom:1px solid #dce3e6}th{background:#f1f5f6}.totals{margin:24px 0 0 auto;width:280px}.totals div{display:flex;justify-content:space-between;padding:6px 0}.grand{font-size:18px;font-weight:bold;border-top:2px solid #263943;margin-top:6px;padding-top:12px!important}.foot{margin-top:60px;border-top:1px solid #dce3e6;padding-top:12px;font-size:11px;color:#53636b}@media print{body{margin:15mm auto;padding:0}}</style><div class="top"><div><b>'+esc(s.name||"VOLT WORX")+'</b><br>'+esc(s.street||"")+'<br>'+esc(s.city||"")+'</div><div style="text-align:right"><b>RECHNUNG</b><br>'+esc(x.number)+'<br>Datum: '+esc(x.date||"")+'<br>Fällig: '+esc(x.due||"")+'</div></div><h1>Rechnung</h1><p><b>'+esc(c.name||"")+'</b><br>'+esc(c.address||"").replace(/\n/g,"<br>")+'<br>'+esc(c.email||"")+'</p><p class="muted">'+(x.vehicleSnapshot?"Fahrzeug: "+esc(x.vehicleSnapshot.label)+" · ":"")+(x.jobDescription?"Auftrag: "+esc(x.jobDescription):"")+'</p><table><thead><tr><th>Leistung / Artikel</th><th>Menge</th><th>Einzelpreis netto</th><th>Gesamt netto</th></tr></thead><tbody>'+rows+'</tbody></table><div class="totals"><div><span>Nettosumme</span><b>'+moneyEUR(x.subtotal)+'</b></div><div><span>USt. '+Number(x.taxRate||0)+' %</span><b>'+moneyEUR(x.tax)+'</b></div><div class="grand"><span>Gesamtbetrag</span><b>'+moneyEUR(x.total)+'</b></div></div><p style="margin-top:28px">'+esc(x.notes||"")+'</p><div class="foot">'+(s.tax?"Steuernummer: "+esc(s.tax)+" · ":"")+(s.vat?"USt-IdNr.: "+esc(s.vat)+" · ":"")+(s.iban?"IBAN: "+esc(s.iban):"")+'<br>Vielen Dank für Ihren Auftrag.</div><script>window.onload=()=>setTimeout(()=>window.print(),300)<\/script></html>');w.document.close();
+}
+
 function renderRecent(){
  let recent=db.vehicles.slice(0,5);
  $("recentVehicles").innerHTML=recent.map(v=>`<p><b>${esc(vehicleLabel(v))}</b> · ${esc(customerName(v.customer))}</p>`).join("")||"<p>Noch keine Fahrzeuge aufgenommen.</p>";
@@ -732,6 +798,9 @@ if(DEMO_MODE){
  fetch("data/model-catalog.json?v=53").then(response=>{if(!response.ok)throw Error("Katalog nicht erreichbar");return response.json();}).then(models=>mergePublicCatalog(models,false)).catch(()=>{}).finally(()=>{seedDemoRecords();applyDemoLock();renderAll();});
 }else{
  loadDB();renderAll();
+if($("invoiceTaxRate"))$("invoiceTaxRate").addEventListener("change",renderInvoiceDraft);
+if($("invoiceSenderName")){for(const [id,key] of [["invoiceSenderName","name"],["invoiceSenderStreet","street"],["invoiceSenderCity","city"],["invoiceSenderTax","tax"],["invoiceSenderVat","vat"],["invoiceSenderIban","iban"]])$(id).value=db.invoiceSettings?.[key]||"";}
+if($("invoiceDate"))$("invoiceDate").value=invoiceDateToday();if($("invoiceDue")){const d=new Date();d.setDate(d.getDate()+14);$("invoiceDue").value=d.toISOString().slice(0,10);}renderInvoiceDraft();
  fetch("data/model-catalog.json?v=53").then(response=>{if(!response.ok)throw Error("Katalog nicht erreichbar");return response.json();}).then(models=>mergePublicCatalog(models,true)).then(()=>renderAll()).catch(error=>console.warn("Öffentlicher Modellkatalog konnte nicht geladen werden:",error));
 }
 </script>
