@@ -2517,7 +2517,7 @@
     "status": "Herstellerdaten – EU/UK",
     "source": "https://www.pureelectric.com/products/air-6-suspension",
     "notes": "Herstellerangaben EU/UK; 25km/h-Ausführung, nicht ungeprüft als deutsche ABE-Version verwenden.",
-    "approval": "DE_VARIANT"
+    "approval": "EU_CHECK"
   },
   {
     "brand": "PURE",
@@ -2571,7 +2571,7 @@
     "status": "Herstellerdaten",
     "source": "https://streetbooster.de/e-scooter/pure-flex-mercurygrey",
     "notes": "Deutscher Vertrieb; 500W Dauer- / 960W Spitzenleistung, 36V/9,5Ah.",
-    "approval": "DE_VARIANT"
+    "approval": "UNKNOWN"
   },
   {
     "brand": "PURE",
@@ -2643,7 +2643,7 @@
     "status": "Herstellerdaten",
     "source": "https://streetbooster.de/e-scooter/advanceplus",
     "notes": "Deutscher Vertrieb; 500W Dauer- / 960W Spitzenleistung, 36V/12Ah.",
-    "approval": "DE_VARIANT"
+    "approval": "UNKNOWN"
   },
   {
     "brand": "Egret",
@@ -3795,7 +3795,7 @@
     "status": "Herstellerdaten",
     "source": "https://kukirin-germany.com/en/products/kukirin-g2-pro-abe-electric-scooter",
     "notes": "Deutsche ABE-Version: 48V/15,6Ah, 500W, 20km/h. Nicht mit dem G2 Pro ohne ABE oder G2 Pro VMP gleichsetzen.",
-    "approval": "DE_VARIANT"
+    "approval": "EU_CHECK"
   },
   {
     "brand": "Teverun",
@@ -3921,7 +3921,7 @@
     "status": "Herstellerdaten",
     "source": "https://www.soflow.com/app/uploads/2020/12/Bedienungsanleitung-SO1_EU_03.08.2020_alle-Sprachen_klein.pdf",
     "notes": "Deutsche eKFV-Version; Herstellerhandbuch nennt 4Ah/144Wh und 12km Reichweite. Nennleistung 300W laut Herstellerhandbuch; Peak nicht ausgewiesen.",
-    "approval": "DE_VARIANT"
+    "approval": "UNKNOWN"
   },
   {
     "brand": "SoFlow",
@@ -3939,7 +3939,7 @@
     "status": "Herstellerdaten",
     "source": "https://www.soflow.com/app/uploads/2020/12/Bedienungsanleitung-SO1_EU_03.08.2020_alle-Sprachen_klein.pdf",
     "notes": "Deutsche eKFV-Version; Herstellerhandbuch nennt 7Ah/252Wh und bis 21km. Nennleistung 300W laut Herstellerhandbuch; Peak nicht ausgewiesen.",
-    "approval": "DE_VARIANT"
+    "approval": "UNKNOWN"
   },
   {
     "brand": "SoFlow",
