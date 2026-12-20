@@ -166,7 +166,7 @@
    lastSnapshot=snapshot();
    await syncNow();
    renderAll();
-   say("Cloud verbunden · "+arr("customers").length+" Kunden · "+arr("vehicles").length+" Fahrzeuge");
+   say("Cloud verbunden · "+(window.VW_PERMISSIONS.canManageWorkshopModels?"Admin":"Mitglied")+" · "+arr("customers").length+" Kunden · "+arr("vehicles").length+" Fahrzeuge");
    client.auth.onAuthStateChange((event,session)=>{
     if(event==="SIGNED_OUT"){ready=false;workspaceId=null;window.VW_PERMISSIONS={canManageWorkshopModels:false,role:"member",ready:false};renderModels();say("Abgemeldet – lokale Speicherung aktiv");}
    });
