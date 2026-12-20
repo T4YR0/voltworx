@@ -100,7 +100,7 @@ main{padding:15px}
 <header>
 <button class="menuBtn" onclick="toggleMenu()">☰</button>
 <div class="vwBrand vwWordmark">VOLT WOR<span>X</span></div>
-<div style="margin-left:auto;font-size:11px;color:var(--muted)">WORKSHOP SYSTEM · v0.6</div>
+<div id="vwHeaderMeta" style="margin-left:auto;display:flex;align-items:center;gap:8px;font-size:11px;color:var(--muted)"><span id="vwCloudStatus" role="status" style="display:inline-flex;align-items:center;gap:6px;padding:6px 9px;border:1px solid #31515b;border-radius:8px;background:#101b21;color:#bceff1;font-size:10px;white-space:nowrap">Cloud · wird geladen</span><span>WORKSHOP SYSTEM · v0.6</span></div>
 </header>
 
 <div class="layout">
@@ -571,7 +571,7 @@ loadDB();renderAll();
 </script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="supabase/config.js"></script>
-<script src="supabase/cloud-sync.js"></script>
+<script src="supabase/cloud-sync.js" onerror="document.getElementById('vwCloudStatus')?.replaceChildren(document.createTextNode('Cloud · Skript nicht geladen'))"></script>
 <script>
 document.getElementById("vwSidebarLogout")?.addEventListener("click",async function(){
  const b=this;b.disabled=true;b.style.opacity=".65";
