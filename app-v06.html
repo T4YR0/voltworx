@@ -911,6 +911,7 @@ function addInvoice(){
  if(db.invoices.some(x=>x.number===number)){alert("Diese Rechnungsnummer existiert bereits.");return;}
  const sender={name:db.invoiceSettings?.name||"",street:db.invoiceSettings?.street||"",city:db.invoiceSettings?.city||"",tax:db.invoiceSettings?.tax||"",vat:db.invoiceSettings?.vat||"",iban:db.invoiceSettings?.iban||""};
  db.invoices.unshift({id:uid(),number,customerId:customer.id,customerSnapshot:{...customer,address:$("invoiceAddress").value.trim()},vehicleId:vehicle?.id||"",vehicleSnapshot:vehicle?{label:vehicleLabel(vehicle),serial:vehicle.serial||"",year:vehicle.year||""}:null,jobId:job?.id||"",jobId:job?.id||"",jobDescription:job?.problem||"",date,due,serviceDate,paymentTerms:$("invoicePaymentTermsOverride").value.trim()||db.invoiceSettings?.paymentTerms||"",status:"Offen",items:invoiceDraftItems.map(x=>({...x})),taxRate:totals.rate,subtotal:totals.subtotal,tax:totals.tax,total:totals.total,notes:$("invoiceNotes").value.trim(),sender,created:new Date().toISOString()});
+ saveDB();
  invoiceDraftItems=[];$("invoiceNumber").value="";$("invoiceAddress").value="";$("invoiceNotes").value="";renderAll();renderInvoiceDraft();alert("Rechnung "+number+" wurde erstellt.");
 }
 function invoiceEffectiveStatus(x){
