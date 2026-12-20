@@ -758,7 +758,7 @@
   {
     "brand": "NIU",
     "name": "KQi Air",
-    "variant": "Global / EU-Variante prüfen",
+    "variant": "DE · 20 km/h",
     "wh": "451.2",
     "volt": "48",
     "rated": "350",
@@ -770,7 +770,7 @@
     "suspension": "Keine Federung",
     "status": "Herstellerdaten – EU",
     "source": "https://shopde.niu.com/products/niu-kqi-air-leichtster-elektroroller-mit-strassenzulassung",
-    "notes": "EU-Version mit Straßenzulassung; 11,9 kg Carbonrahmen. 20 km/h EU-Ausführung. Deutsche NIU-Shopseite weist diese konkrete Ausführung ausdrücklich mit Straßenzulassung aus.",
+    "notes": "Deutsche NIU-Shopseite weist diese konkrete 20-km/h-Ausführung ausdrücklich mit Straßenzulassung aus. Nicht mit der internationalen 25-km/h-Version gleichsetzen.",
     "approval": "DE_ABE"
   },
   {
@@ -3110,7 +3110,7 @@
     "suspension": "Doppelrohr-Federung v",
     "status": "Herstellerdaten",
     "source": "https://global.niu.com/de/product/kqi-200",
-    "notes": "KQi 200P EU: 19,7kg; 48V/7,8Ah (365Wh), 350W/700W, bis 54km; Federung vorn, fester Lenker.",
+    "notes": "EU-/DE-Produktseite nennt 20km/h, 48V/7,8Ah (365Wh), 350W nominal / 700W max., bis 54km. Globale NIU-Seite führt für die internationale Ausführung 30km/h; deshalb konkrete regionale Version anhand Typenschild/Datenbestätigung unterscheiden. Deutsche ABE hier noch nicht separat nachgewiesen.",
     "approval": "EU_CHECK"
   },
   {
@@ -3128,7 +3128,7 @@
     "suspension": "Doppelrohr-Federung v",
     "status": "Herstellerdaten",
     "source": "https://global.niu.com/de/product/kqi-200",
-    "notes": "KQi 200F EU: ca. 20kg; 48V/7,8Ah (365Wh), 350W/700W, bis 54km; Federung vorn, klappbarer Lenker.",
+    "notes": "EU-/DE-Produktseite nennt 20km/h, 48V/7,8Ah (365Wh), 350W nominal / 700W max., bis 54km. Globale NIU-Seite führt für die internationale Ausführung 30km/h; deshalb konkrete regionale Version anhand Typenschild/Datenbestätigung unterscheiden. Deutsche ABE hier noch nicht separat nachgewiesen.",
     "approval": "EU_CHECK"
   },
   {
@@ -3920,8 +3920,8 @@
     "suspension": "Keine",
     "status": "Herstellerdaten",
     "source": "https://www.soflow.com/app/uploads/2020/12/Bedienungsanleitung-SO1_EU_03.08.2020_alle-Sprachen_klein.pdf",
-    "notes": "Deutsche eKFV-Version; Herstellerhandbuch nennt 4Ah/144Wh und 12km Reichweite. Nennleistung 300W laut Herstellerhandbuch; Peak nicht ausgewiesen.",
-    "approval": "UNKNOWN"
+    "notes": "Deutsche eKFV-Version; Herstellerhandbuch nennt 4Ah/144Wh und 12km Reichweite. Nennleistung 300W laut Herstellerhandbuch; Peak nicht ausgewiesen. Herstellerhandbuch/Datenbestätigung für deutsche Straßenzulassung; konkrete Akkuvariante 4Ah.",
+    "approval": "DE_ABE"
   },
   {
     "brand": "SoFlow",
@@ -3938,8 +3938,8 @@
     "suspension": "Keine",
     "status": "Herstellerdaten",
     "source": "https://www.soflow.com/app/uploads/2020/12/Bedienungsanleitung-SO1_EU_03.08.2020_alle-Sprachen_klein.pdf",
-    "notes": "Deutsche eKFV-Version; Herstellerhandbuch nennt 7Ah/252Wh und bis 21km. Nennleistung 300W laut Herstellerhandbuch; Peak nicht ausgewiesen.",
-    "approval": "UNKNOWN"
+    "notes": "Deutsche eKFV-Version; Herstellerhandbuch nennt 7Ah/252Wh und bis 21km. Nennleistung 300W laut Herstellerhandbuch; Peak nicht ausgewiesen. Herstellerhandbuch/Datenbestätigung für deutsche Straßenzulassung; konkrete Akkuvariante 7Ah.",
+    "approval": "DE_ABE"
   },
   {
     "brand": "SoFlow",
@@ -3955,9 +3955,9 @@
     "brakes": "Elektrische Motorbremse v / Scheibenbremse h",
     "suspension": "Keine",
     "status": "Herstellerdaten",
-    "source": "https://www.soflow.com/app/uploads/blogs/12/2020/12/Bedienungsanleitung-SO1_Pro_DE_EN_23.04.2021_klein.pdf",
-    "notes": "Herstellerhandbuch: 36V/5,2Ah, 300W Motorleistung, bis 15km.",
-    "approval": "UNKNOWN"
+    "source": "https://www.soflow.com/app/uploads/2020/12/Bedienungsanleitung-SO1_Pro_DE_EN_23.04.2021_klein.pdf",
+    "notes": "Herstellerhandbuch: 36V/5,2Ah, 300W Motorleistung, bis 15km. Handbuch nennt ausdrücklich deutsche Straßenzulassung und Datenbestätigungsblatt.",
+    "approval": "DE_ABE"
   },
   {
     "brand": "SoFlow",
@@ -3974,8 +3974,8 @@
     "suspension": "Keine",
     "status": "Herstellerdaten",
     "source": "https://www.soflow.com/app/uploads/2023/08/SO2-ZERO-Manual_all-languages.pdf",
-    "notes": "Herstellerhandbuch: 36V/5Ah, 300W Nennleistung, bis 20km.",
-    "approval": "UNKNOWN"
+    "notes": "Herstellerhandbuch: 36V/5Ah, 300W Nennleistung, bis 20km. Handbuch führt Datenbestätigung für deutsche Straßenzulassung im Lieferumfang auf.",
+    "approval": "DE_ABE"
   },
   {
     "brand": "SoFlow",
@@ -4010,8 +4010,8 @@
     "suspension": "Keine",
     "status": "Herstellerdaten",
     "source": "https://www.soflow.com/de/produkt/soflow-so-one-black/",
-    "notes": "SO ONE Basisversion; 48V/5,2Ah, 350W nominal, 720W max.",
-    "approval": "UNKNOWN"
+    "notes": "SO ONE Basisversion; 48V/5,2Ah, 350W nominal, 720W max. Herstellerseite nennt für SO ONE ausdrücklich „Street legal: Yes“.",
+    "approval": "DE_ABE"
   },
   {
     "brand": "SoFlow",
@@ -4028,8 +4028,8 @@
     "suspension": "Keine",
     "status": "Herstellerdaten",
     "source": "https://www.soflow.com/de/produkt/soflow-so-one-black-2/",
-    "notes": "SO ONE+; 48V/7,8Ah, 500W nominal, 1000W max.",
-    "approval": "UNKNOWN"
+    "notes": "SO ONE+; 48V/7,8Ah, 500W nominal, 1000W max. Herstellerseite der SO-ONE-Reihe nennt für SO ONE+ ausdrücklich „Street legal: Yes“.",
+    "approval": "DE_ABE"
   },
   {
     "brand": "SoFlow",
