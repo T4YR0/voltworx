@@ -100,7 +100,7 @@
   await upsertRows("invoices",arr("invoices").map(i=>({
    workspace_id:workspaceId,local_id:String(i.id),invoice_number:i.number||"",
    customer_id:customerIds.get(String(i.customerId))||null,vehicle_id:vehicleIds.get(String(i.vehicleId))||null,
-   invoice_date:i.date||null,due_date:i.due||null,status:i.status||"Offen",items:i.items||[],
+   invoice_date:i.date||null,due_date:i.due||null,service_date:i.serviceDate||null,payment_terms:i.paymentTerms||null,status:i.status||"Offen",items:i.items||[],
    tax_rate:Number(i.taxRate||0),subtotal:Number(i.subtotal||0),tax_amount:Number(i.tax||0),total:Number(i.total||0),
    notes:i.notes||null,customer_snapshot:i.customerSnapshot||{},vehicle_snapshot:i.vehicleSnapshot||null,
    sender:i.sender||{},job_description:i.jobDescription||null,paid_at:i.paidAt||null
@@ -124,7 +124,7 @@
     let details={};try{details=JSON.parse(row.information||"{}");}catch(e){details={info:row.information||""};}
     return {id,brand:row.brand,name:row.model,info:details.info||"",status:details.status||"Zu prüfen",date:details.date||dateDE(row.created_at)};
    }
-   if(group==="invoices")return {id,number:row.invoice_number||"",customerId:lookup.customerByUuid.get(row.customer_id)||"",vehicleId:lookup.vehicleByUuid.get(row.vehicle_id)||"",date:row.invoice_date||"",due:row.due_date||"",status:row.status||"Offen",items:Array.isArray(row.items)?row.items:[],taxRate:Number(row.tax_rate||0),subtotal:Number(row.subtotal||0),tax:Number(row.tax_amount||0),total:Number(row.total||0),notes:row.notes||"",customerSnapshot:row.customer_snapshot||{},vehicleSnapshot:row.vehicle_snapshot||null,sender:row.sender||{},jobDescription:row.job_description||"",paidAt:row.paid_at||""};
+   if(group==="invoices")return {id,number:row.invoice_number||"",customerId:lookup.customerByUuid.get(row.customer_id)||"",vehicleId:lookup.vehicleByUuid.get(row.vehicle_id)||"",date:row.invoice_date||"",due:row.due_date||"",serviceDate:row.service_date||row.invoice_date||"",paymentTerms:row.payment_terms||"",status:row.status||"Offen",items:Array.isArray(row.items)?row.items:[],taxRate:Number(row.tax_rate||0),subtotal:Number(row.subtotal||0),tax:Number(row.tax_amount||0),total:Number(row.total||0),notes:row.notes||"",customerSnapshot:row.customer_snapshot||{},vehicleSnapshot:row.vehicle_snapshot||null,sender:row.sender||{},jobDescription:row.job_description||"",paidAt:row.paid_at||""};
    return {id};
   });
  }
