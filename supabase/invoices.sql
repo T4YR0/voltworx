@@ -9,6 +9,8 @@ create table if not exists public.invoices (
   vehicle_id uuid null references public.vehicles(id) on delete set null,
   invoice_date date,
   due_date date,
+  service_date date,
+  payment_terms text,
   status text not null default 'Offen',
   items jsonb not null default '[]'::jsonb,
   tax_rate numeric(5,2) not null default 19,
@@ -47,3 +49,7 @@ with check (
   )
 );
 grant select, insert, update, delete on public.invoices to authenticated;
+
+-- Ergänzung für bestehende Installationen:
+alter table public.invoices add column if not exists service_date date;
+alter table public.invoices add column if not exists payment_terms text;
