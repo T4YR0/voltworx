@@ -662,8 +662,8 @@
     "suspension": "Federung v/h",
     "status": "Teilweise verifiziert",
     "source": "https://kukirinscooters.eu/wp-content/uploads/2025/10/KuKirin-G2-User-Manual.pdf",
-    "notes": "Daten aus Herstellerhandbuch; Revision und Firmware vor Teilezuordnung prüfen.",
-    "approval": "UNKNOWN"
+    "notes": "Daten aus Herstellerhandbuch; Revision und Firmware vor Teilezuordnung prüfen. KuKirin-Herstellerseite erklärt ausdrücklich: normaler G2 ist weder deutsche ABE- noch spanische VMP-Ausführung.",
+    "approval": "NO_ROAD"
   },
   {
     "brand": "Xiaomi",
@@ -860,8 +860,8 @@
     "suspension": "Hydraulische Federung v/h",
     "status": "Herstellerdaten",
     "source": "https://kukirin-escooter.eu/products/electric-scooter-kukirin-g4-max",
-    "notes": "60V/35,2Ah; Dualmotor 2×1600W.",
-    "approval": "UNKNOWN"
+    "notes": "60V/35,2Ah; Dualmotor 2×1600W. KuKirin-Zertifizierungsübersicht führt für G4 Max CE-Unterlagen, aber keine deutsche ABE; internationale Hochgeschwindigkeitsausführung. Deutsche Zulassung nicht belegt.",
+    "approval": "GLOBAL_CHECK"
   },
   {
     "brand": "SoFlow",
@@ -1778,8 +1778,8 @@
     "suspension": "Vollfederung v/h",
     "status": "Herstellerdaten",
     "source": "https://trittbrett.eu/e-scooter-kaufen-mit-strassenzulassung/",
-    "notes": "Technische Daten dieser Variante noch nicht vollständig verifiziert. Technische Daten nach Herstellerangaben; Reichweite ist ein Hersteller-/Testwert und abhängig von Bedingungen.",
-    "approval": "UNKNOWN"
+    "notes": "Technische Daten dieser Variante noch nicht vollständig verifiziert. Technische Daten nach Herstellerangaben; Reichweite ist ein Hersteller-/Testwert und abhängig von Bedingungen. KBA-ABE P378; Typ Fritz. Schnellere Varianten nicht mit der 20-km/h-ABE-Ausführung verwechseln.",
+    "approval": "DE_ABE"
   },
   {
     "brand": "Trittbrett",
@@ -2318,8 +2318,8 @@
     "suspension": "",
     "status": "Herstellerdaten",
     "source": "https://streetbooster.de/media/f9/93/c4/1711011098/Bedienungsanleitung%20STREETBOOSTER%20Two.pdf",
-    "notes": "Handbuchausführung: 36V/12,8Ah, 461Wh, 450W Nenn- und 740W Maximalleistung; 48km Herstellerreichweite.",
-    "approval": "UNKNOWN"
+    "notes": "Handbuchausführung: 36V/12,8Ah, 461Wh, 450W Nenn- und 740W Maximalleistung; 48km Herstellerreichweite. KBA-ABE P225; Typ STREETBOOSTER Two. Hersteller-Bedienungsanleitung bestätigt die ABE.",
+    "approval": "DE_ABE"
   },
   {
     "brand": "STREETBOOSTER",
@@ -2624,8 +2624,8 @@
     "suspension": "",
     "status": "Modell erfasst – Daten offen",
     "source": "https://streetbooster.de/e-scooter",
-    "notes": "PURE-Modell; Modellgeneration und technische Variante prüfen.",
-    "approval": "UNKNOWN"
+    "notes": "PURE-Modell; Modellgeneration und technische Variante prüfen. KBA-ABE P518; Typ PURE ADVANCE, Ausführung A.",
+    "approval": "DE_ABE"
   },
   {
     "brand": "PURE",
@@ -2948,8 +2948,8 @@
     "suspension": "",
     "status": "Modell erfasst – Daten offen",
     "source": "https://moovi.de/",
-    "notes": "Modell aufgenommen; Varianten und technische Daten prüfen.",
-    "approval": "UNKNOWN"
+    "notes": "Modell aufgenommen; Varianten und technische Daten prüfen. KBA-ABE P036; Typ ES200A, vom Hersteller für Moovi Pro bestätigt.",
+    "approval": "DE_ABE"
   },
   {
     "brand": "MOOVI",
@@ -2966,8 +2966,8 @@
     "suspension": "",
     "status": "Modell erfasst – Daten offen",
     "source": "https://moovi.de/",
-    "notes": "Modell aufgenommen; Varianten und technische Daten prüfen.",
-    "approval": "UNKNOWN"
+    "notes": "Modell aufgenommen; Varianten und technische Daten prüfen. KBA-ABE P036; Typ ES200A, vom Hersteller für Moovi Pro Comfort bestätigt.",
+    "approval": "DE_ABE"
   },
   {
     "brand": "SXT",
@@ -3344,8 +3344,8 @@
     "suspension": "",
     "status": "Modell erfasst – Daten offen",
     "source": "https://hitway.eu/",
-    "notes": "Modell aufgenommen; genaue Generation und Zulassung prüfen.",
-    "approval": "UNKNOWN"
+    "notes": "Modell aufgenommen; genaue Generation und Zulassung prüfen. KBA-ABE P292; Typ Electric Scooter H5, Handelsbezeichnung HITWAY/EverCross.",
+    "approval": "DE_ABE"
   },
   {
     "brand": "IO HAWK",
