@@ -610,8 +610,18 @@ function addCustomer(){
  $("customerName").value=$("customerContact").value=$("customerEmail").value=$("customerNotes").value="";
  saveDB();renderAll();
 }
+function editCustomer(id){
+ const c=db.customers.find(x=>x.id===id);if(!c)return;
+ const name=prompt("Kundenname:",c.name||"");if(name===null)return;
+ if(!name.trim())return alert("Der Kundenname darf nicht leer sein.");
+ const contact=prompt("Telefon / Kontakt:",c.contact||"");if(contact===null)return;
+ const email=prompt("E-Mail-Adresse:",c.email||"");if(email===null)return;
+ const notes=prompt("Interne Kundenhinweise:",c.notes||"");if(notes===null)return;
+ c.name=name.trim();c.contact=contact.trim();c.email=email.trim();c.notes=notes.trim();
+ saveDB();renderAll();alert("Kundendaten gespeichert.");
+}
 function renderCustomers(){
- $("customerList").innerHTML=db.customers.map(c=>`<div class="card"><b>${esc(c.name)}</b><p>${esc(c.contact)} · ${esc(c.email)}</p><small>${esc(c.notes)}</small><div class="actions"><button onclick="showCustomerVehicles('${c.id}')">Fahrzeuge anzeigen</button><button class="danger" onclick="removeItem('customers','${c.id}')">Löschen</button></div></div>`).join("")||"<p>Noch keine Kunden angelegt.</p>";
+ $("customerList").innerHTML=db.customers.map(c=>`<div class="card"><b>${esc(c.name)}</b><p>${esc(c.contact)} · ${esc(c.email)}</p><small>${esc(c.notes)}</small><div class="actions"><button onclick="showCustomerVehicles('${c.id}')">Fahrzeuge anzeigen</button><button onclick="editCustomer('${c.id}')">Bearbeiten</button><button class="danger" onclick="removeItem('customers','${c.id}')">Löschen</button></div></div>`).join("")||"<p>Noch keine Kunden angelegt.</p>";
 }
 function renderVehicleSelectors(){
  let customerOpts='<option value="">Kunde auswählen</option>'+db.customers.map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join("");
