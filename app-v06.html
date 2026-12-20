@@ -238,7 +238,7 @@ main{padding:15px}
 </div>
 <div class="vwSectionHead"><div><small>LIVE-ÜBERSICHT</small><h2>Werkstatt auf einen Blick</h2></div></div>
 <div class="vwStats">
- <button type="button" class="vwStatCard" onclick="page('models')"><div class="vwStatTop"><span>MODELLE</span><b>▦</b></div><div class="stat" id="statModels">0</div><small>Im Modellkatalog</small></button>
+ <button type="button" class="vwStatCard" onclick="openModelCatalog()"><div class="vwStatTop"><span>MODELLE</span><b>▦</b></div><div class="stat" id="statModels">0</div><small>Im Modellkatalog</small></button>
  <button type="button" class="vwStatCard" onclick="page('customers')"><div class="vwStatTop"><span>KUNDEN</span><b>♙</b></div><div class="stat" id="statCustomers">0</div><small>In der Verwaltung</small></button>
  <button type="button" class="vwStatCard" onclick="page('vehicles')"><div class="vwStatTop"><span>FAHRZEUGE</span><b>⌁</b></div><div class="stat" id="statVehicles">0</div><small>Digitale Fahrzeugakten</small></button>
  <button type="button" class="vwStatCard" onclick="openAllJobs()"><div class="vwStatTop"><span>AUFTRÄGE</span><b>▤</b></div><div class="stat" id="statJobs">0</div><small>Gespeicherte Aufträge</small></button>
@@ -533,6 +533,7 @@ function switchWorkspaceStorage(workspaceId){
 }
 function toggleMenu(){$("sidebar").classList.toggle("open");$("overlay").classList.toggle("show");}
 function openAllJobs(){page("jobs");requestAnimationFrame(()=>{const list=$("jobList");if(list)list.scrollIntoView({behavior:"smooth",block:"start"});});}
+ function openModelCatalog(){page("models");requestAnimationFrame(()=>{const search=$("search");if(search)search.scrollIntoView({behavior:"smooth",block:"center"});});}
 function page(id,btn){
  document.querySelectorAll(".page").forEach(x=>x.classList.remove("active"));
  $(id).classList.add("active");
