@@ -1039,19 +1039,19 @@
   {
     "brand": "Teverun",
     "name": "Blade Mini Pro Urban",
-    "variant": "Urban",
-    "wh": "",
-    "volt": "",
-    "rated": "",
-    "peak": "",
-    "weight": "",
-    "range": "",
-    "tyres": "",
-    "brakes": "",
-    "suspension": "",
-    "status": "Modell gelistet · Daten offen",
-    "source": "https://teverun-europe.com/e-scooters/",
-    "notes": "Technische Daten dieser Variante noch nicht vollständig verifiziert."
+    "variant": "Urban · 48V / 27Ah",
+    "wh": "1296",
+    "volt": "48",
+    "rated": "1000",
+    "peak": "2400",
+    "weight": "30",
+    "range": "80",
+    "tyres": "10 Zoll Schlauchreifen",
+    "brakes": "Mechanische Scheibenbremsen",
+    "suspension": "Federstoßdämpfer",
+    "status": "Herstellerdaten",
+    "source": "https://teverun-official.de/produkt/teverun-blade-mini-pro-schwarz/",
+    "notes": "Offizielle Händler-/Herstellerseite: 2×500W, 2400W Peak, 48V/27Ah, 1296Wh, 30kg, bis 80km. Als Privatgelände-Ausführung ohne Straßenzulassung gekennzeichnet; Urban-Label anhand Produktvariante prüfen."
   },
   {
     "brand": "Teverun",
@@ -4384,22 +4384,5 @@
     "status": "Teilweise verifiziert",
     "source": "https://www.pureelectric.com/products/air-6-ultra-max-suspension",
     "notes": "Offizielle Produktseite nennt 1900W max. und 90km; Akku, Gewicht und Bremsen noch separat abgleichen."
-  },
-  {
-    "brand": "Teverun",
-    "name": "Blade Mini Pro Urban",
-    "variant": "Urban · 48V / 27Ah",
-    "wh": "1296",
-    "volt": "48",
-    "rated": "1000",
-    "peak": "2400",
-    "weight": "30",
-    "range": "80",
-    "tyres": "10 Zoll Schlauchreifen",
-    "brakes": "Mechanische Scheibenbremsen",
-    "suspension": "Federstoßdämpfer",
-    "status": "Herstellerdaten",
-    "source": "https://teverun-official.de/produkt/teverun-blade-mini-pro-schwarz/",
-    "notes": "Offizielle Händler-/Herstellerseite: 2×500W, 2400W Peak, 48V/27Ah, 1296Wh, 30kg, bis 80km. Als Privatgelände-Ausführung ohne Straßenzulassung gekennzeichnet; Urban-Label anhand Produktvariante prüfen."
   }
 ]
