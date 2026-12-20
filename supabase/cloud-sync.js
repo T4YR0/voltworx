@@ -211,7 +211,7 @@
    localStorage.setItem(KEY,JSON.stringify(db));
    lastSyncError=null;
    say("Synchronisiert · Löschungen geräteübergreifend übernommen");
-  }catch(e){say("Synchronisierung fehlgeschlagen: "+e.message,true);console.error("VOLT WORX cloud sync",e);}
+  }catch(e){lastSyncError=e.message;say("Synchronisierung fehlgeschlagen: "+e.message,true);console.error("VOLT WORX cloud sync",e);}
   finally{busy=false;if(queued&&ready){queued=false;syncNow();}}
  }
  function queueSync(){
