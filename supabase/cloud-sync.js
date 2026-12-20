@@ -131,10 +131,26 @@
   Object.keys(tables).forEach(k=>db[k]=merge(arr(k),cloud[k]));
   localStorage.setItem(KEY,JSON.stringify(db));
  }
+ async function deleteCloudRowsMissingLocally(){
+  // Löschungen aus dem lokalen Datensatz müssen auch in der Cloud ankommen.
+  // Abhängige Tabellen zuerst löschen, damit Fremdschlüssel nicht blockieren.
+  const order=["diagnostics","jobs","history","vehicles","customers","reports"];
+  for(const group of order){
+   const table=tables[group],keep=new Set(arr(group).map(x=>String(x.id)));
+   const rows=await getRows(table);
+   const stale=rows.filter(row=>!keep.has(String(row.local_id)));
+   for(let i=0;i<stale.length;i+=100){
+    const ids=stale.slice(i,i+100).map(row=>row.id);
+    if(!ids.length)continue;
+    const {error}=await client.from(table).delete().eq("workspace_id",workspaceId).in("id",ids);
+    cloudError(error,"Löschen "+table);
+   }
+  }
+ }
  async function syncNow(){
   if(!ready||busy)return;
   busy=true;
-  try{await uploadAll();lastSnapshot=snapshot();say("Synchronisiert");}
+  try{await uploadAll();await deleteCloudRowsMissingLocally();lastSnapshot=snapshot();say("Synchronisiert · Löschungen übernommen");}
   catch(e){say("Synchronisierung fehlgeschlagen: "+e.message,true);console.error("VOLT WORX cloud sync",e);}
   finally{busy=false;if(queued){queued=false;syncNow();}}
  }
@@ -148,6 +164,85 @@
   originalSave();
   queueSync();
  };
+ async function clearGroup(group){
+  if(!ready)throw new Error("Cloud ist noch nicht verbunden. Bitte kurz warten und erneut versuchen.");
+  if(busy)throw new Error("Synchronisierung läuft gerade. Bitte kurz warten.");
+  const old=arr(group).length;
+  db[group]=[];
+  originalSave();
+  await syncNow();
+  if(status.textContent.includes("fehlgeschlagen"))throw new Error(status.textContent.replace("Cloud · ",""));
+  renderAll();
+  return old;
+ }
+ async function clearCustomersAndRelated(){
+  if(!ready)throw new Error("Cloud ist noch nicht verbunden. Bitte kurz warten und erneut versuchen.");
+  if(busy)throw new Error("Synchronisierung läuft gerade. Bitte kurz warten.");
+  const customerIds=new Set(arr("customers").map(x=>String(x.id)));
+  const vehicleIds=new Set(arr("vehicles").filter(v=>customerIds.has(String(v.customer))).map(v=>String(v.id)));
+  const counts={customers:arr("customers").length,vehicles:vehicleIds.size,jobs:0,diagnostics:0,history:0};
+  counts.jobs=arr("jobs").filter(x=>vehicleIds.has(String(x.vehicleId))).length;
+  counts.diagnostics=arr("diagnostics").filter(x=>vehicleIds.has(String(x.vehicleId))).length;
+  counts.history=arr("history").filter(x=>vehicleIds.has(String(x.vehicleId))).length;
+  db.customers=arr("customers").filter(x=>!customerIds.has(String(x.id)));
+  db.vehicles=arr("vehicles").filter(x=>!vehicleIds.has(String(x.id)));
+  db.jobs=arr("jobs").filter(x=>!vehicleIds.has(String(x.vehicleId)));
+  db.diagnostics=arr("diagnostics").filter(x=>!vehicleIds.has(String(x.vehicleId)));
+  db.history=arr("history").filter(x=>!vehicleIds.has(String(x.vehicleId)));
+  originalSave();
+  await syncNow();
+  if(status.textContent.includes("fehlgeschlagen"))throw new Error(status.textContent.replace("Cloud · ",""));
+  renderAll();
+  return counts;
+ }
+ window.VW_CLEAR_DIAGNOSTICS=async function(){
+  if(!confirm("Wirklich alle Diagnoseberichte unwiderruflich löschen?"))return;
+  try{const n=await clearGroup("diagnostics");alert(n+" Diagnoseberichte wurden gelöscht und mit der Cloud synchronisiert.");}
+  catch(e){alert("Löschen nicht vollständig bestätigt: "+e.message);}
+ };
+ window.VW_CLEAR_CUSTOMERS=async function(){
+  if(!confirm("Wirklich alle Kunden und deren zugehörige Fahrzeugakten, Reparaturaufträge, Diagnosen und Serviceeinträge löschen? Der Modellkatalog bleibt erhalten."))return;
+  try{const c=await clearCustomersAndRelated();alert("Gelöscht und synchronisiert: "+c.customers+" Kunden, "+c.vehicles+" Fahrzeuge, "+c.jobs+" Aufträge, "+c.diagnostics+" Diagnosen und "+c.history+" Serviceeinträge.");}
+  catch(e){alert("Löschen nicht vollständig bestätigt: "+e.message);}
+ };
+ function installClearButtons(){
+  const customers=document.getElementById("customers"),diagnostics=document.getElementById("diagnostics");
+  if(customers&&!customers.querySelector("#vwClearCustomers")){
+   const b=document.createElement("button");b.id="vwClearCustomers";b.className="danger";b.textContent="Alle Kunden & zugehörige Daten löschen";b.style.margin="0 0 14px";b.onclick=window.VW_CLEAR_CUSTOMERS;customers.insertBefore(b,customers.querySelector("#customerList"));
+  }
+  if(diagnostics&&!diagnostics.querySelector("#vwClearDiagnostics")){
+   const b=document.createElement("button");b.id="vwClearDiagnostics";b.className="danger";b.textContent="Alle Diagnoseberichte löschen";b.style.margin="0 0 14px";b.onclick=window.VW_CLEAR_DIAGNOSTICS;diagnostics.insertBefore(b,diagnostics.querySelector("#diagList"));
+  }
+ }
+ window.VW_CLEAR_CUSTOMERS_AND_RELATED=window.VW_CLEAR_CUSTOMERS;
+ installClearButtons();
+ const originalRemove=window.removeItem;
+ if(typeof originalRemove==="function"){
+  window.removeItem=function(group,id){
+   const before=arr(group).length;
+   if(group==="customers"){
+    if(!confirm("Kunden wirklich löschen? Zugehörige Fahrzeugakten, Aufträge, Diagnosen und Serviceeinträge werden ebenfalls gelöscht."))return;
+    const vehicleIds=new Set(arr("vehicles").filter(v=>String(v.customer)===String(id)).map(v=>String(v.id)));
+    db.customers=arr("customers").filter(x=>String(x.id)!==String(id));
+    db.vehicles=arr("vehicles").filter(x=>!vehicleIds.has(String(x.id)));
+    db.jobs=arr("jobs").filter(x=>!vehicleIds.has(String(x.vehicleId)));
+    db.diagnostics=arr("diagnostics").filter(x=>!vehicleIds.has(String(x.vehicleId)));
+    db.history=arr("history").filter(x=>!vehicleIds.has(String(x.vehicleId)));
+    originalSave();renderAll();return;
+   }
+   if(group==="vehicles"){
+    if(!confirm("Fahrzeugakte wirklich löschen? Zugehörige Aufträge, Diagnosen und Serviceeinträge werden ebenfalls gelöscht."))return;
+    const vehicleIds=new Set([String(id)]);
+    db.vehicles=arr("vehicles").filter(x=>String(x.id)!==String(id));
+    db.jobs=arr("jobs").filter(x=>!vehicleIds.has(String(x.vehicleId)));
+    db.diagnostics=arr("diagnostics").filter(x=>!vehicleIds.has(String(x.vehicleId)));
+    db.history=arr("history").filter(x=>!vehicleIds.has(String(x.vehicleId)));
+    originalSave();renderAll();return;
+   }
+   return originalRemove.call(this,group,id);
+  };
+ }
+
  async function init(){
   try{
    const {data,error}=await client.auth.getSession();cloudError(error,"Sitzung");
