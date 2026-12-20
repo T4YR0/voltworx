@@ -1,0 +1,12 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>VOLT WORX – Funktionstest</title>
+<style>body{margin:0;padding:24px;background:#0b1015;color:#edf7f8;font:16px -apple-system,sans-serif}.card{max-width:440px;margin:10vh auto;padding:24px;background:#14212a;border:1px solid #263943;border-radius:16px}button{width:100%;padding:16px;margin:10px 0;background:#35d5df;border:0;border-radius:10px;font-weight:700;color:#061316}#status{padding:12px;border:1px solid #35d5df;border-radius:8px;margin-top:16px;white-space:pre-wrap}</style></head>
+<body><main class="card"><h2>VOLT WORX – Funktionstest</h2><p>Diese Testseite verändert keine Konten und greift nicht auf Supabase zu.</p><button id="a" type="button">Testknopf 1</button><button id="b" type="button">Testknopf 2</button><div id="status">JavaScript wird geprüft …</div></main>
+<script>
+(function(){
+const status=document.getElementById("status");
+status.textContent="JavaScript läuft. Seite wurde erfolgreich gestartet.";
+document.getElementById("a").addEventListener("click",()=>status.textContent="TEST 1 OK – Tippen wird erkannt.");
+document.getElementById("b").addEventListener("click",()=>status.textContent="TEST 2 OK – Beide Schaltflächen funktionieren.");
+})();
+</script></body></html>
