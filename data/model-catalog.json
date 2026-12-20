@@ -752,8 +752,8 @@
     "suspension": "",
     "status": "Datenprüfung offen",
     "source": "https://global.niu.com/product-overview",
-    "notes": "Modellfamilie laut NIU Produktübersicht; Untervarianten und technische Daten prüfen.",
-    "approval": "UNKNOWN"
+    "notes": "Modellfamilie laut NIU Produktübersicht; Untervarianten und technische Daten prüfen. KBA-ABE P565 führt den Typ KQi 200; konkrete P/F-Ausführung anhand Typenschild und Datenbestätigung identifizieren.",
+    "approval": "DE_VARIANT"
   },
   {
     "brand": "NIU",
@@ -1796,8 +1796,8 @@
     "suspension": "Duale Federgabel v",
     "status": "Herstellerdaten",
     "source": "https://trittbrett.eu/e-scooter-sultan/",
-    "notes": "Herstellerangaben; 15-Ah-Akku, Reichweite bis 60 km.",
-    "approval": "UNKNOWN"
+    "notes": "Herstellerangaben; 15-Ah-Akku, Reichweite bis 60 km. KBA-ABE P491; Typ SULTAN.",
+    "approval": "DE_ABE"
   },
   {
     "brand": "Trittbrett",
@@ -2642,8 +2642,8 @@
     "suspension": "Keine",
     "status": "Herstellerdaten",
     "source": "https://streetbooster.de/e-scooter/advanceplus",
-    "notes": "Deutscher Vertrieb; 500W Dauer- / 960W Spitzenleistung, 36V/12Ah.",
-    "approval": "UNKNOWN"
+    "notes": "Deutscher Vertrieb; 500W Dauer- / 960W Spitzenleistung, 36V/12Ah. KBA-ABE P518; Typ PURE ADVANCE, Ausführung B: PURE ADVANCE+.",
+    "approval": "DE_ABE"
   },
   {
     "brand": "Egret",
@@ -4622,8 +4622,8 @@
     "suspension": "Doppelfederung v/h",
     "status": "Herstellerdaten",
     "source": "https://hitway.eu/de/products/h9-h9pro-folding-e-scooter",
-    "notes": "H9 Basisversion; Hersteller nennt Wabenreifen und Doppelfederung. Bremsentyp nicht eindeutig spezifiziert.",
-    "approval": "UNKNOWN"
+    "notes": "H9 Basisversion; Hersteller nennt Wabenreifen und Doppelfederung. Bremsentyp nicht eindeutig spezifiziert. HITWAY führt den H9 als ABE-Version; KBA-Zuordnung für die konkrete Variante am Typenschild prüfen.",
+    "approval": "DE_VARIANT"
   },
   {
     "brand": "HITWAY",
@@ -4640,8 +4640,8 @@
     "suspension": "Doppelfederung v/h",
     "status": "Herstellerdaten",
     "source": "https://hitway.eu/de/products/h9-h9pro-folding-e-scooter",
-    "notes": "H9 Pro mit 20,8Ah-Akku; Bremsentyp nicht eindeutig spezifiziert.",
-    "approval": "UNKNOWN"
+    "notes": "H9 Pro mit 20,8Ah-Akku; Bremsentyp nicht eindeutig spezifiziert. KBA-ABE P544; Typ H9 PRO. HITWAY bietet die ABE-Version mit 20,8-Ah-Akku an.",
+    "approval": "DE_ABE"
   },
   {
     "brand": "HITWAY",
@@ -4658,8 +4658,8 @@
     "suspension": "Doppelfederung v/h",
     "status": "Herstellerdaten",
     "source": "https://hitway.eu/de/products/h9-h9pro-folding-e-scooter",
-    "notes": "H9 Pro mit 27Ah-Akku; Bremsentyp nicht eindeutig spezifiziert.",
-    "approval": "UNKNOWN"
+    "notes": "H9 Pro mit 27Ah-Akku; Bremsentyp nicht eindeutig spezifiziert. KBA-ABE P544; Typ H9 PRO. HITWAY bietet die ABE-Version mit 27-Ah-Akku an.",
+    "approval": "DE_ABE"
   },
   {
     "brand": "HITWAY",
