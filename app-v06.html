@@ -419,7 +419,7 @@ main{padding:15px}
 
 <script>
 const DEMO_MODE=new URLSearchParams(window.top.location.search).has("demo");
-const KEY=DEMO_MODE?"voltworx_demo_v1":"voltworx_v06",$=id=>document.getElementById(id);
+let KEY=DEMO_MODE?"voltworx_demo_v1":"voltworx_v06";const $=id=>document.getElementById(id);
 const knownBrands=["Segway / Ninebot","Xiaomi","VMAX","NIU","NAVEE","SOFLOW","KuKirin","Egret","ePowerFun","Pure Electric","IO HAWK","TRITTBRETT","RCB","Dualtron / Minimotors","Teverun","Kaabo","NAMI","Apollo","InMotion","OKAI","Streetbooster","SXT","E-TWOW","Joyor","Yadea","Ausom","iScooter","isinwheel","ODYS","Wizzard","Prophete","Taur","Unagi"];
 let db;
 
@@ -1059,7 +1059,7 @@ if($("invoiceDate"))$("invoiceDate").value=invoiceDateToday();if($("invoiceDue")
 </script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="supabase/config.js"></script>
-<script src="supabase/cloud-sync.js?v=work-orders2" onerror="document.getElementById('vwCloudStatus')?.replaceChildren(document.createTextNode('Cloud · Skript nicht geladen'))"></script>
+<script src="supabase/cloud-sync.js?v=workspace-isolation1" onerror="document.getElementById('vwCloudStatus')?.replaceChildren(document.createTextNode('Cloud · Skript nicht geladen'))"></script>
 <script>
 </script>
 <script>
