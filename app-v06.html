@@ -419,7 +419,7 @@ main{padding:15px}
 
 <script>
 const DEMO_MODE=new URLSearchParams(window.top.location.search).has("demo");
-const KEY=DEMO_MODE?"voltworx_demo_v1":"voltworx_v06",$=id=>document.getElementById(id);
+let KEY=DEMO_MODE?"voltworx_demo_v1":"voltworx_v06";const $=id=>document.getElementById(id);
 const knownBrands=["Segway / Ninebot","Xiaomi","VMAX","NIU","NAVEE","SOFLOW","KuKirin","Egret","ePowerFun","Pure Electric","IO HAWK","TRITTBRETT","RCB","Dualtron / Minimotors","Teverun","Kaabo","NAMI","Apollo","InMotion","OKAI","Streetbooster","SXT","E-TWOW","Joyor","Yadea","Ausom","iScooter","isinwheel","ODYS","Wizzard","Prophete","Taur","Unagi"];
 let db;
 
@@ -505,6 +505,30 @@ function loadDB(){
  seedCatalog();
 }
 function saveDB(){localStorage.setItem(KEY,JSON.stringify(db));}
+function switchWorkspaceStorage(workspaceId){
+ const targetKey="voltworx_workspace_"+String(workspaceId||"").replace(/[^a-zA-Z0-9_-]/g,"");
+ if(targetKey==="voltworx_workspace_")throw new Error("Ungültige Werkstatt-ID für lokalen Speicher.");
+ const marker="voltworx_workspace_storage_migrated_v1";
+ const migrated=localStorage.getItem(marker)==="1";
+ const saved=localStorage.getItem(targetKey);
+ if(saved){
+  const parsed=JSON.parse(saved);
+  db={...emptyDB(),...parsed};
+  db.models=Array.isArray(db.models)?db.models.map(normalizeModel):[];
+  db.invoiceSettings=db.invoiceSettings||{};
+ }else if(!migrated){
+  // Einmalige Übernahme des bisherigen lokalen Bestands in den bisher genutzten Werkstattbereich.
+  localStorage.setItem(targetKey,JSON.stringify(db));
+  localStorage.setItem(marker,"1");
+  if(KEY==="voltworx_v06")localStorage.removeItem(KEY);
+ }else{
+  const catalog=Array.isArray(db.models)?db.models:[];
+  db={...emptyDB(),models:catalog,invoiceSettings:{}};
+ }
+ KEY=targetKey;
+ saveDB();
+ renderAll();
+}
 function toggleMenu(){$("sidebar").classList.toggle("open");$("overlay").classList.toggle("show");}
 function openAllJobs(){page("jobs");requestAnimationFrame(()=>{const list=$("jobList");if(list)list.scrollIntoView({behavior:"smooth",block:"start"});});}
 function page(id,btn){
