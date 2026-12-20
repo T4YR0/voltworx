@@ -667,10 +667,32 @@ function openVehicle(id){
 }
 function editVehicle(id){
  let v=db.vehicles.find(x=>x.id===id);if(!v)return;
- let km=prompt("Aktueller Kilometerstand",v.km||"");if(km===null)return;
- let serial=prompt("Seriennummer",v.serial||"");if(serial===null)return;
- let info=prompt("Farbe / Besonderheiten",v.info||"");if(info===null)return;
- v.km=km;v.serial=serial;v.info=info;saveDB();renderAll();
+ const customers=db.customers||[];
+ const customerList=customers.map((c,i)=>(i+1)+". "+c.name).join("\\n");
+ const currentCustomer=Math.max(0,customers.findIndex(c=>String(c.id)===String(v.customer)));
+ const customerChoice=prompt("Besitzer / Kunde ändern (Nummer eingeben):\\n"+customerList+"\\n\\nAktuell: "+(currentCustomer>=0?currentCustomer+1:"unbekannt"),String(currentCustomer+1));
+ if(customerChoice===null)return;
+ const customerIndex=Number(customerChoice)-1;
+ if(!Number.isInteger(customerIndex)||!customers[customerIndex])return alert("Bitte eine gültige Kundennummer eingeben.");
+ const models=db.models||[];
+ const modelList=models.map((m,i)=>(i+1)+". "+m.brand+" "+m.name+(m.variant?" · "+m.variant:"")).join("\\n");
+ const currentModel=Math.max(0,models.findIndex(m=>String(m.id)===String(v.modelId)));
+ const modelChoice=prompt("Hersteller / Modell ändern (Nummer eingeben):\\n"+modelList+"\\n\\nAktuell: "+(currentModel>=0?currentModel+1:"unbekannt"),String(currentModel+1));
+ if(modelChoice===null)return;
+ const modelIndex=Number(modelChoice)-1;
+ if(!Number.isInteger(modelIndex)||!models[modelIndex])return alert("Bitte eine gültige Modellnummer eingeben.");
+ const name=prompt("Individuelle Bezeichnung:",v.name||"");if(name===null)return;
+ const serial=prompt("Seriennummer:",v.serial||"");if(serial===null)return;
+ const year=prompt("Baujahr:",v.year||"");if(year===null)return;
+ const km=prompt("Aktueller Kilometerstand:",v.km||"");if(km===null)return;
+ const info=prompt("Farbe / Besonderheiten:",v.info||"");if(info===null)return;
+ if(year.trim()&&!/^\\d{4}$/.test(year.trim()))return alert("Bitte ein gültiges Baujahr mit vier Ziffern eingeben.");
+ if(km.trim()&&(!/^\\d+(?:[.,]\\d+)?$/.test(km.trim())))return alert("Bitte einen gültigen Kilometerstand eingeben.");
+ v.customer=customers[customerIndex].id;
+ v.modelId=models[modelIndex].id;
+ v.modelText=models[modelIndex].brand+" "+models[modelIndex].name;
+ v.name=name.trim();v.serial=serial.trim();v.year=year.trim();v.km=km.trim().replace(",",".");v.info=info.trim();
+ saveDB();renderAll();alert("Fahrzeugdaten gespeichert. Servicehistorie, Diagnosen und Aufträge bleiben dem Fahrzeug zugeordnet.");
 }
 function deleteVehicle(id){
  if(!confirm("Fahrzeugakte wirklich löschen? Zugehörige Aufträge und Einträge bleiben erhalten."))return;
