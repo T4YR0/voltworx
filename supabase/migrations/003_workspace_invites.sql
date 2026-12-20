@@ -35,8 +35,7 @@ begin
   select wm.workspace_id into v_workspace_id
   from public.workspace_members wm
   where wm.user_id = auth.uid()
-  order by wm.created_at
-  limit 1;
+    limit 1;
 
   if v_workspace_id is null then
     raise exception 'Du bist keiner Werkstatt zugeordnet.';
