@@ -301,9 +301,9 @@
     "brakes": "Trommel v / Rekuperation h",
     "suspension": "",
     "status": "Herstellerdaten",
-    "source": "https://www.vmax-escooter.de/collections/die-vx2-pro-serie",
-    "notes": "LT-Akkuvariante.",
-    "approval": "UNKNOWN"
+    "source": "https://www.vmax-escooter.de/products/vx2-pro-1",
+    "notes": "LT-Akkuvariante. VMAX bietet diese Reichweiten-/Akkuvariante mit 20km/h und deutscher Straßenzulassung sowie alternativ mit 25km/h ohne deutsche Straßenzulassung an. Der Datensatz bildet die Akkuvariante ab; die Geschwindigkeitsausführung muss am Fahrzeug identifiziert werden.",
+    "approval": "DE_VARIANT"
   },
   {
     "brand": "VMAX",
@@ -319,9 +319,9 @@
     "brakes": "Trommel v / Rekuperation h",
     "suspension": "",
     "status": "Herstellerdaten",
-    "source": "https://www.vmax-escooter.de/collections/die-vx2-pro-serie",
-    "notes": "ST-Akkuvariante.",
-    "approval": "UNKNOWN"
+    "source": "https://www.vmax-escooter.de/products/vx2-pro-1",
+    "notes": "ST-Akkuvariante. VMAX bietet diese Reichweiten-/Akkuvariante mit 20km/h und deutscher Straßenzulassung sowie alternativ mit 25km/h ohne deutsche Straßenzulassung an. Der Datensatz bildet die Akkuvariante ab; die Geschwindigkeitsausführung muss am Fahrzeug identifiziert werden.",
+    "approval": "DE_VARIANT"
   },
   {
     "brand": "VMAX",
@@ -337,9 +337,9 @@
     "brakes": "Trommel v / Rekuperation h",
     "suspension": "",
     "status": "Herstellerdaten",
-    "source": "https://www.vmax-escooter.de/collections/die-vx2-pro-serie",
-    "notes": "GT-Akkuvariante.",
-    "approval": "UNKNOWN"
+    "source": "https://www.vmax-escooter.de/products/vx2-pro-1",
+    "notes": "GT-Akkuvariante. VMAX bietet diese Reichweiten-/Akkuvariante mit 20km/h und deutscher Straßenzulassung sowie alternativ mit 25km/h ohne deutsche Straßenzulassung an. Der Datensatz bildet die Akkuvariante ab; die Geschwindigkeitsausführung muss am Fahrzeug identifiziert werden.",
+    "approval": "DE_VARIANT"
   },
   {
     "brand": "VMAX",
@@ -2282,8 +2282,8 @@
     "suspension": "",
     "status": "Herstellerdaten",
     "source": "https://streetbooster.de/e-scooter/vega",
-    "notes": "Herstellerreichweite 34 km normal / 42 km optimal; 400 W Dauerleistung, 760 W Spitze, 36 V / 9,6 Ah.",
-    "approval": "UNKNOWN"
+    "notes": "Herstellerreichweite 34 km normal / 42 km optimal; 400 W Dauerleistung, 760 W Spitze, 36 V / 9,6 Ah. Hersteller nennt Straßenzulassung ausdrücklich; ABE P044 führt One und Vega als Handelsbezeichnungen.",
+    "approval": "DE_ABE"
   },
   {
     "brand": "STREETBOOSTER",
@@ -2299,9 +2299,9 @@
     "brakes": "Trommelbremse v / Rekuperation h",
     "suspension": "Keine",
     "status": "Herstellerdaten",
-    "source": "https://streetbooster.de/e-scooter/sirius-lunaweiss",
-    "notes": "Herstellerreichweite 31km normal / 40km optimal; Wechselakku.",
-    "approval": "UNKNOWN"
+    "source": "https://streetbooster.de/e-scooter/mit-strassenzulassung/",
+    "notes": "Herstellerreichweite 31km normal / 40km optimal; Wechselakku. Hersteller listet Sirius im Bereich E-Scooter mit Straßenzulassung.",
+    "approval": "DE_ABE"
   },
   {
     "brand": "STREETBOOSTER",
@@ -2335,9 +2335,9 @@
     "brakes": "Rekuperationsbremse",
     "suspension": "Keine",
     "status": "Herstellerdaten",
-    "source": "https://streetbooster.de/media/1c/0a/0c/1722934209/Instrukcja%20obsugi%20STREETBOOSTER%20One.pdf",
-    "notes": "Technische Daten aus Herstellerhandbuch; 350W Nenn- / ca. 650W Maximalleistung, 36V/9,4Ah.",
-    "approval": "UNKNOWN"
+    "source": "https://streetbooster.de/e-scooter",
+    "notes": "Technische Daten aus Herstellerhandbuch; 350W Nenn- / ca. 650W Maximalleistung, 36V/9,4Ah. ABE P044: Hersteller führt STREETBOOSTER One ausdrücklich als genehmigte Handelsbezeichnung.",
+    "approval": "DE_ABE"
   },
   {
     "brand": "STREETBOOSTER",
@@ -2389,8 +2389,8 @@
     "brakes": "Trommelbremse v / Scheibenbremse h",
     "suspension": "Vollfederung v/h",
     "status": "Herstellerdaten",
-    "source": "https://streetbooster.de/e-scooter/castor",
-    "notes": "45km/h-Ausführung ohne Straßenzulassung; Normalreichweite 34km, optimal 44km. Wechselakku.",
+    "source": "https://streetbooster.de/e-scooter/castor-silber",
+    "notes": "45km/h-Ausführung; Hersteller nennt ausdrücklich keine Straßenzulassung und keine Kennzeichenpflicht. Nur Privatgelände.",
     "approval": "NO_ROAD"
   },
   {
@@ -2407,9 +2407,9 @@
     "brakes": "Trommelbremse v / Scheibenbremse h",
     "suspension": "Vollfederung v/h",
     "status": "Herstellerdaten",
-    "source": "https://streetbooster.de/e-scooter/pollux-gruen",
-    "notes": "Herstellerreichweite 38km normal / 50km optimal; Wechselakku.",
-    "approval": "UNKNOWN"
+    "source": "https://streetbooster.de/e-scooter/mit-strassenzulassung/",
+    "notes": "Herstellerreichweite 38km normal / 50km optimal; Wechselakku. Hersteller listet Pollux im Bereich E-Scooter mit Straßenzulassung.",
+    "approval": "DE_ABE"
   },
   {
     "brand": "STREETBOOSTER",
@@ -2426,8 +2426,8 @@
     "suspension": "",
     "status": "Teilweise verifiziert",
     "source": "https://streetbooster.de/e-scooter/erster-allrad-e-scooter-mit-sitz-und-strassenzulassung-26Ah",
-    "notes": "Sitz-Scooter mit Allradantrieb und 45km/h-Zulassung; Hersteller nennt 3000W Spitzenleistung. Akkuspannung, Gewicht, Reifen und Bremsen noch offen; nicht mit Steh-E-Scootern verwechseln.",
-    "approval": "UNKNOWN"
+    "notes": "Sitz-Scooter mit 45km/h und deutscher Straßenzulassung laut Hersteller; Kennzeichenpflicht und Führerscheinklasse AM/A1/A2/A (teils B) angegeben. Nicht als eKFV-ABE-E-Scooter klassifizieren.",
+    "approval": "DE_OTHER"
   },
   {
     "brand": "STREETBOOSTER",
