@@ -374,8 +374,8 @@
     "suspension": "Öldruck v / Elastomer h",
     "status": "Herstellerdaten",
     "source": "https://www.vmax-escooter.de/products/vx4-v2",
-    "notes": "Nicht mit dem ursprünglichen VX4 verwechseln.",
-    "approval": "UNKNOWN"
+    "notes": "Nicht mit dem ursprünglichen VX4 verwechseln. Hersteller bietet für diese Modellreihe eine 20-km/h-DE-Ausführung mit Straßenzulassung und daneben 25-km/h-Variante ohne diese Zulassung an. Dieser Datensatz beschreibt die Akkuvariante, nicht die konkrete Geschwindigkeits-/Zulassungsversion; Fahrzeugtypenschild/ABE prüfen.",
+    "approval": "DE_VARIANT"
   },
   {
     "brand": "VMAX",
@@ -518,8 +518,8 @@
     "suspension": "Keine Federung",
     "status": "Herstellerdaten",
     "source": "https://shopde.niu.com/products/de-versionniu-kqi2-pro-electric-kick-scooter-for-adults",
-    "notes": "EU/DE-Ausführung: 20 km/h; nicht mit globaler 25-km/h-Ausführung verwechseln.",
-    "approval": "EU_CHECK"
+    "notes": "EU/DE-Ausführung: 20 km/h; nicht mit globaler 25-km/h-Ausführung verwechseln. Deutsche NIU-Shopseite weist diese konkrete Ausführung ausdrücklich mit Straßenzulassung aus.",
+    "approval": "DE_ABE"
   },
   {
     "brand": "NIU",
@@ -715,9 +715,9 @@
     "brakes": "Trommel v / Rekuperation h",
     "suspension": "Doppelzylinder-Federung",
     "status": "Herstellerdaten",
-    "source": "https://global.niu.com/de/product/kqi-100",
-    "notes": "EU/DE-Herstellerseite; KQi 100P.",
-    "approval": "EU_CHECK"
+    "source": "https://shopde.niu.com/products/niu-kqi-100p-electric-scooter",
+    "notes": "EU/DE-Herstellerseite; KQi 100P. Deutsche NIU-Shopseite weist diese konkrete Ausführung ausdrücklich mit Straßenzulassung aus.",
+    "approval": "DE_ABE"
   },
   {
     "brand": "NIU",
@@ -733,9 +733,9 @@
     "brakes": "Trommel v / Rekuperation h",
     "suspension": "Doppelzylinder-Federung",
     "status": "Herstellerdaten",
-    "source": "https://global.niu.com/de/product/kqi-100",
-    "notes": "EU/DE-Herstellerseite; klappbarer Lenker, KQi 100F.",
-    "approval": "EU_CHECK"
+    "source": "https://shopde.niu.com/products/niu-kqi-100f-elektroroller-mit-strassenzulassung",
+    "notes": "EU/DE-Herstellerseite; klappbarer Lenker, KQi 100F. Deutsche NIU-Shopseite weist diese konkrete Ausführung ausdrücklich mit Straßenzulassung aus.",
+    "approval": "DE_ABE"
   },
   {
     "brand": "NIU",
@@ -770,8 +770,8 @@
     "suspension": "Keine Federung",
     "status": "Herstellerdaten – EU",
     "source": "https://shopde.niu.com/products/niu-kqi-air-leichtster-elektroroller-mit-strassenzulassung",
-    "notes": "EU-Version mit Straßenzulassung; 11,9 kg Carbonrahmen. 20 km/h EU-Ausführung.",
-    "approval": "EU_CHECK"
+    "notes": "EU-Version mit Straßenzulassung; 11,9 kg Carbonrahmen. 20 km/h EU-Ausführung. Deutsche NIU-Shopseite weist diese konkrete Ausführung ausdrücklich mit Straßenzulassung aus.",
+    "approval": "DE_ABE"
   },
   {
     "brand": "KuKirin",
@@ -2919,19 +2919,19 @@
     "brand": "METZ",
     "name": "moover",
     "variant": "Modellreihe",
-    "wh": "",
-    "volt": "",
-    "rated": "",
+    "wh": "216",
+    "volt": "36",
+    "rated": "500",
     "peak": "",
-    "weight": "",
-    "range": "",
+    "weight": "16",
+    "range": "20–25",
     "tyres": "",
     "brakes": "",
     "suspension": "",
     "status": "Modell erfasst – Daten offen",
-    "source": "https://www.metz-mobility.de/",
-    "notes": "Sitz-/Stehroller; technische Daten je nach Generation prüfen.",
-    "approval": "UNKNOWN"
+    "source": "https://old.metz-mobility.de/bedienungsanleitungen/2023_MOOVER.pdf",
+    "notes": "Metz-Handbuch nennt 36V / 216Wh, 500W, ca. 16kg und 20–25km Reichweite. Zusatzblatt dokumentiert ABE P011 für Produktionsjahr 2020; PLUS/PRO haben abweichendes Gewicht und zulässiges Gesamtgewicht.",
+    "approval": "DE_ABE"
   },
   {
     "brand": "MOOVI",
@@ -3045,19 +3045,19 @@
     "brand": "NIU",
     "name": "KQi Air",
     "variant": "Modellreihe",
-    "wh": "",
-    "volt": "",
-    "rated": "",
-    "peak": "",
-    "weight": "",
-    "range": "",
-    "tyres": "",
-    "brakes": "",
-    "suspension": "",
+    "wh": "451.2",
+    "volt": "48",
+    "rated": "350",
+    "peak": "700",
+    "weight": "11.9",
+    "range": "50",
+    "tyres": "Tubeless-Luftreifen 9,5 Zoll",
+    "brakes": "Scheibenbremse v / Rekuperation h",
+    "suspension": "Keine Federung",
     "status": "Modell erfasst – Daten offen",
-    "source": "https://www.niu.com/",
-    "notes": "Modell aufgenommen; regionale Varianten und Akkuwerte prüfen.",
-    "approval": "UNKNOWN"
+    "source": "https://shopde.niu.com/products/niu-kqi-air-leichtster-elektroroller-mit-strassenzulassung",
+    "notes": "Deutsche NIU-Shopseite: 20km/h-Ausführung mit Straßenzulassung; 48V / 451,2Wh, 350W nominal / 700W max., 11,9kg, bis 50km.",
+    "approval": "DE_ABE"
   },
   {
     "brand": "NIU",
@@ -3081,19 +3081,19 @@
     "brand": "NIU",
     "name": "KQi 100F",
     "variant": "Modellreihe",
-    "wh": "",
-    "volt": "",
-    "rated": "",
-    "peak": "",
-    "weight": "",
-    "range": "",
-    "tyres": "",
-    "brakes": "",
-    "suspension": "",
+    "wh": "243",
+    "volt": "48",
+    "rated": "300",
+    "peak": "600",
+    "weight": "17.6",
+    "range": "29",
+    "tyres": "Pneumatische Luftreifen 9,5 Zoll",
+    "brakes": "Trommelbremse v / Rekuperation h",
+    "suspension": "Federung vorn, 36mm",
     "status": "Modell erfasst – Daten offen",
-    "source": "https://www.niu.com/",
-    "notes": "Modell aufgenommen; regionale Varianten und Akkuwerte prüfen.",
-    "approval": "UNKNOWN"
+    "source": "https://shopde.niu.com/products/niu-kqi-100f-elektroroller-mit-strassenzulassung",
+    "notes": "Deutsche NIU-Shopseite: 20km/h-Ausführung mit Straßenzulassung; 48V / 243Wh, 300W nominal / 600W max., 17,6kg, bis 29km.",
+    "approval": "DE_ABE"
   },
   {
     "brand": "NIU",
@@ -3146,8 +3146,8 @@
     "suspension": "Hydraulisch v/h · 45 mm",
     "status": "Herstellerdaten – EU",
     "source": "https://shopde.niu.com/products/niu-kqi-300p-electric-scooter",
-    "notes": "EU-Version mit Straßenzulassung; 20 km/h, 48 km Herstellerreichweite.",
-    "approval": "EU_CHECK"
+    "notes": "EU-Version mit Straßenzulassung; 20 km/h, 48 km Herstellerreichweite. Deutsche NIU-Shopseite weist diese konkrete Ausführung ausdrücklich mit Straßenzulassung aus.",
+    "approval": "DE_ABE"
   },
   {
     "brand": "NIU",
@@ -3163,9 +3163,9 @@
     "brakes": "Doppelscheibe v/h + Rekuperation",
     "suspension": "Hydraulisch v/h · 45 mm",
     "status": "Herstellerdaten",
-    "source": "https://shopde.niu.com/collections/elektroroller/products/niu-kqi-300x-electric-scooter",
-    "notes": "Deutsche Version; 20 km/h, 60 km Herstellerreichweite, IP55.",
-    "approval": "DE_VARIANT"
+    "source": "https://shopde.niu.com/products/niu-kqi-300x-electric-scooter",
+    "notes": "Deutsche Version; 20 km/h, 60 km Herstellerreichweite, IP55. Deutsche NIU-Shopseite weist diese konkrete Ausführung ausdrücklich mit Straßenzulassung aus.",
+    "approval": "DE_ABE"
   },
   {
     "brand": "NIU",
@@ -3200,8 +3200,8 @@
     "suspension": "Keine",
     "status": "Herstellerdaten",
     "source": "https://shopde.niu.com/products/niu-kqi3-pro-elektroroller-fur-erwachsene",
-    "notes": "EU-Version mit Straßenzulassung; 20km/h, 50km Herstellerreichweite.",
-    "approval": "EU_CHECK"
+    "notes": "EU-Version mit Straßenzulassung; 20km/h, 50km Herstellerreichweite. Deutsche NIU-Shopseite weist diese konkrete Ausführung ausdrücklich mit Straßenzulassung aus.",
+    "approval": "DE_ABE"
   },
   {
     "brand": "NIU",
@@ -3218,8 +3218,8 @@
     "suspension": "Keine",
     "status": "Herstellerdaten",
     "source": "https://shopde.niu.com/products/kqi3-max-elektrotretroller-mit-strassenzulassung",
-    "notes": "EU-Version mit Straßenzulassung; 48V/13Ah, 20km/h, 65km Herstellerreichweite.",
-    "approval": "EU_CHECK"
+    "notes": "EU-Version mit Straßenzulassung; 48V/13Ah, 20km/h, 65km Herstellerreichweite. Deutsche NIU-Shopseite weist diese konkrete Ausführung ausdrücklich mit Straßenzulassung aus.",
+    "approval": "DE_ABE"
   },
   {
     "brand": "NAVEE",
@@ -4280,8 +4280,8 @@
     "suspension": "Öldruck-Federgabel v / Elastomerfederung h",
     "status": "Herstellerdaten",
     "source": "https://www.vmax-escooter.de/products/vx2-extreme",
-    "notes": "LT-Akku 10,4Ah; 500W nominal, 1600W Peak. Herstellerreichweite bis 45km.",
-    "approval": "UNKNOWN"
+    "notes": "LT-Akku 10,4Ah; 500W nominal, 1600W Peak. Herstellerreichweite bis 45km. Hersteller bietet für diese Modellreihe eine 20-km/h-DE-Ausführung mit Straßenzulassung und daneben 25-km/h-Variante ohne diese Zulassung an. Dieser Datensatz beschreibt die Akkuvariante, nicht die konkrete Geschwindigkeits-/Zulassungsversion; Fahrzeugtypenschild/ABE prüfen.",
+    "approval": "DE_VARIANT"
   },
   {
     "brand": "VMAX",
@@ -4298,8 +4298,8 @@
     "suspension": "Öldruck-Federgabel v / Elastomerfederung h",
     "status": "Herstellerdaten",
     "source": "https://www.vmax-escooter.de/products/vx2-extreme",
-    "notes": "ST-Akku 13Ah; 500W nominal, 1600W Peak. Herstellerreichweite bis 55km.",
-    "approval": "UNKNOWN"
+    "notes": "ST-Akku 13Ah; 500W nominal, 1600W Peak. Herstellerreichweite bis 55km. Hersteller bietet für diese Modellreihe eine 20-km/h-DE-Ausführung mit Straßenzulassung und daneben 25-km/h-Variante ohne diese Zulassung an. Dieser Datensatz beschreibt die Akkuvariante, nicht die konkrete Geschwindigkeits-/Zulassungsversion; Fahrzeugtypenschild/ABE prüfen.",
+    "approval": "DE_VARIANT"
   },
   {
     "brand": "VMAX",
@@ -4316,8 +4316,8 @@
     "suspension": "Öldruck-Federgabel v / Elastomerfederung h",
     "status": "Herstellerdaten",
     "source": "https://www.vmax-escooter.de/products/vx2-extreme",
-    "notes": "GT-Akku 16,5Ah; 500W nominal, 1600W Peak. Herstellerreichweite bis 70km.",
-    "approval": "UNKNOWN"
+    "notes": "GT-Akku 16,5Ah; 500W nominal, 1600W Peak. Herstellerreichweite bis 70km. Hersteller bietet für diese Modellreihe eine 20-km/h-DE-Ausführung mit Straßenzulassung und daneben 25-km/h-Variante ohne diese Zulassung an. Dieser Datensatz beschreibt die Akkuvariante, nicht die konkrete Geschwindigkeits-/Zulassungsversion; Fahrzeugtypenschild/ABE prüfen.",
+    "approval": "DE_VARIANT"
   },
   {
     "brand": "VMAX",
@@ -4334,8 +4334,8 @@
     "suspension": "Öldruck-Federgabel v / Elastomerfederung h",
     "status": "Herstellerdaten",
     "source": "https://www.vmax-escooter.de/products/vx2-lite",
-    "notes": "48V/13Ah-Ausführung; Hersteller nennt bis 70km, 500W nominal und 1400W Peak.",
-    "approval": "UNKNOWN"
+    "notes": "48V/13Ah-Ausführung; Hersteller nennt bis 70km, 500W nominal und 1400W Peak. Hersteller bietet für diese Modellreihe eine 20-km/h-DE-Ausführung mit Straßenzulassung und daneben 25-km/h-Variante ohne diese Zulassung an. Dieser Datensatz beschreibt die Akkuvariante, nicht die konkrete Geschwindigkeits-/Zulassungsversion; Fahrzeugtypenschild/ABE prüfen.",
+    "approval": "DE_VARIANT"
   },
   {
     "brand": "VMAX",
@@ -4352,8 +4352,8 @@
     "suspension": "Öldruck-Federgabel v / Elastomerfederung h",
     "status": "Herstellerdaten",
     "source": "https://www.vmax-escooter.de/products/vx2-lite",
-    "notes": "48V/18,2Ah-Ausführung; Hersteller nennt bis 90km, 500W nominal und 1400W Peak.",
-    "approval": "UNKNOWN"
+    "notes": "48V/18,2Ah-Ausführung; Hersteller nennt bis 90km, 500W nominal und 1400W Peak. Hersteller bietet für diese Modellreihe eine 20-km/h-DE-Ausführung mit Straßenzulassung und daneben 25-km/h-Variante ohne diese Zulassung an. Dieser Datensatz beschreibt die Akkuvariante, nicht die konkrete Geschwindigkeits-/Zulassungsversion; Fahrzeugtypenschild/ABE prüfen.",
+    "approval": "DE_VARIANT"
   },
   {
     "brand": "VMAX",
@@ -4370,8 +4370,8 @@
     "suspension": "Öldruck-Federgabel v / Elastomerfederung h",
     "status": "Herstellerdaten",
     "source": "https://www.vmax-escooter.de/products/vx2-gear",
-    "notes": "Gear-Getriebemotor, 500W nominal / 1400W Peak; Akku 13Ah.",
-    "approval": "UNKNOWN"
+    "notes": "Gear-Getriebemotor, 500W nominal / 1400W Peak; Akku 13Ah. Hersteller bietet für diese Modellreihe eine 20-km/h-DE-Ausführung mit Straßenzulassung und daneben 25-km/h-Variante ohne diese Zulassung an. Dieser Datensatz beschreibt die Akkuvariante, nicht die konkrete Geschwindigkeits-/Zulassungsversion; Fahrzeugtypenschild/ABE prüfen.",
+    "approval": "DE_VARIANT"
   },
   {
     "brand": "VMAX",
@@ -4388,8 +4388,8 @@
     "suspension": "Öldruck-Federgabel v / Elastomerfederung h",
     "status": "Herstellerdaten",
     "source": "https://www.vmax-escooter.de/products/vx2-gear",
-    "notes": "Gear-Getriebemotor, 500W nominal / 1400W Peak; Akku 18,2Ah.",
-    "approval": "UNKNOWN"
+    "notes": "Gear-Getriebemotor, 500W nominal / 1400W Peak; Akku 18,2Ah. Hersteller bietet für diese Modellreihe eine 20-km/h-DE-Ausführung mit Straßenzulassung und daneben 25-km/h-Variante ohne diese Zulassung an. Dieser Datensatz beschreibt die Akkuvariante, nicht die konkrete Geschwindigkeits-/Zulassungsversion; Fahrzeugtypenschild/ABE prüfen.",
+    "approval": "DE_VARIANT"
   },
   {
     "brand": "VMAX",
@@ -4406,8 +4406,8 @@
     "suspension": "Öldruck-Federgabel v / Elastomerfederung h",
     "status": "Herstellerdaten",
     "source": "https://www.vmax-escooter.de/products/new-vx2-4b",
-    "notes": "Direktantrieb; 500W nominal / 1900W Peak; 13Ah-Akku.",
-    "approval": "UNKNOWN"
+    "notes": "Direktantrieb; 500W nominal / 1900W Peak; 13Ah-Akku. Hersteller bietet für diese Modellreihe eine 20-km/h-DE-Ausführung mit Straßenzulassung und daneben 25-km/h-Variante ohne diese Zulassung an. Dieser Datensatz beschreibt die Akkuvariante, nicht die konkrete Geschwindigkeits-/Zulassungsversion; Fahrzeugtypenschild/ABE prüfen.",
+    "approval": "DE_VARIANT"
   },
   {
     "brand": "VMAX",
@@ -4424,8 +4424,8 @@
     "suspension": "Öldruck-Federgabel v / Elastomerfederung h",
     "status": "Herstellerdaten",
     "source": "https://www.vmax-escooter.de/products/new-vx2-4b",
-    "notes": "Direktantrieb; 500W nominal / 1900W Peak; 18,2Ah-Akku.",
-    "approval": "UNKNOWN"
+    "notes": "Direktantrieb; 500W nominal / 1900W Peak; 18,2Ah-Akku. Hersteller bietet für diese Modellreihe eine 20-km/h-DE-Ausführung mit Straßenzulassung und daneben 25-km/h-Variante ohne diese Zulassung an. Dieser Datensatz beschreibt die Akkuvariante, nicht die konkrete Geschwindigkeits-/Zulassungsversion; Fahrzeugtypenschild/ABE prüfen.",
+    "approval": "DE_VARIANT"
   },
   {
     "brand": "Xiaomi",
