@@ -24,6 +24,7 @@ header{height:65px;display:flex;align-items:center;gap:15px;padding:0 18px;backg
 .navicon{width:20px;text-align:center;font-size:17px}
 main{flex:1;min-width:0;max-width:1300px;margin:0 auto;padding:22px}
 .page{display:none}.page.active{display:block}
+ .vwBackBar{display:none;margin:0 0 12px}.vwBackBar.visible{display:block}.vwBackBtn{padding:7px 11px;font-size:12px;border-radius:8px;color:#b9cbd1;background:#111d23;border-color:#29434c}.vwBackBtn span{color:var(--cyan);font-size:15px;margin-right:5px}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:16px;margin-bottom:14px}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:13px;margin:15px 0}
 .stat{font-size:29px;font-weight:bold;color:var(--cyan);margin-top:8px}
@@ -212,6 +213,7 @@ main{padding:15px}
 <div class="overlay" id="overlay" onclick="toggleMenu()"></div>
 
 <main>
+<div class="vwBackBar" id="vwBackBar"><button type="button" class="vwBackBtn" onclick="goBackPage()"><span>←</span> Zurück</button></div>
 <section id="home" class="page active">
 <div class="vwHomeHero">
  <div class="vwHeroGlow"></div>
@@ -534,14 +536,19 @@ function switchWorkspaceStorage(workspaceId){
 function toggleMenu(){$("sidebar").classList.toggle("open");$("overlay").classList.toggle("show");}
 function openAllJobs(){page("jobs");requestAnimationFrame(()=>{const list=$("jobList");if(list)list.scrollIntoView({behavior:"smooth",block:"start"});});}
  function openModelCatalog(){page("models");requestAnimationFrame(()=>{const search=$("search");if(search)search.scrollIntoView({behavior:"smooth",block:"center"});});}
-function page(id,btn){
+let vwPageHistory=[];
+function page(id,btn,fromBack=false){
+ const current=document.querySelector(".page.active")?.id;
+ if(!fromBack&&current&&current!==id){vwPageHistory.push(current);if(vwPageHistory.length>30)vwPageHistory.shift();}
  document.querySelectorAll(".page").forEach(x=>x.classList.remove("active"));
  $(id).classList.add("active");
  document.querySelectorAll(".navbtn").forEach(x=>x.classList.remove("active"));
  if(btn)btn.classList.add("active");
+ $("vwBackBar").classList.toggle("visible",id!=="home");
  $("sidebar").classList.remove("open");$("overlay").classList.remove("show");
  renderAll();
 }
+function goBackPage(){const previous=vwPageHistory.pop()||"home";page(previous,null,true);}
 function brandOptions(){return [...new Set([...knownBrands,...db.models.map(m=>m.brand).filter(Boolean)])].sort();}
 function renderAll(){
  renderStats();renderModels();renderCompareSelectors();renderBrands();renderReports();
