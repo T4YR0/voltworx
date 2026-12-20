@@ -322,17 +322,17 @@ function seedCatalog(){
  ["VMAX","VX5","ST · 36 V / 7,8 Ah","280.8","36","400","800","16.2","25","9 Zoll Tubeless","Trommel v / Rekuperation h","","Herstellerdaten","https://www.vmax-escooter.de/collections/die-vx5-serie","ST-Akkuvariante."],
  ["VMAX","VX5","GT · 36 V / 10,4 Ah","374.4","36","400","800","16.7","36","9 Zoll Tubeless","Trommel v / Rekuperation h","","Herstellerdaten","https://www.vmax-escooter.de/collections/die-vx5-serie","GT-Akkuvariante."]
  ];
- let added=0;
+ let added=0,updated=0;
  for(const r of rows){
   const [brand,name,variant,wh,volt,rated,peak,weight,range,tyres,brakes,suspension,status,source,notes]=r;
   const key=[brand,name,variant].join("|").toLowerCase();
-  if(!db.models.some(m=>[m.brand,m.name,m.variant].join("|").toLowerCase()===key)){
-   db.models.push(normalizeModel({id:"vwcat-"+key.replace(/[^a-z0-9]+/g,"-"),brand,name,variant,wh,volt,rated,peak,weight,range,tyres,brakes,suspension,status,source,notes}));
-   added++;
-  }
+  const existing=db.models.find(m=>[m.brand,m.name,m.variant].join("|").toLowerCase()===key);
+  const incoming=normalizeModel({id:"vwcat-"+key.replace(/[^a-z0-9]+/g,"-"),brand,name,variant,wh,volt,rated,peak,weight,range,tyres,brakes,suspension,status,source,notes});
+  if(!existing){db.models.push(incoming);added++;}
+  else {for(const [field,value] of Object.entries(incoming)){if((existing[field]===undefined||existing[field]===null||existing[field]==="")&&value!==""&&value!==null&&value!==undefined){existing[field]=value;updated++;}}}
  }
- if(added)saveDB();
- return added;
+ if(added||updated)saveDB();
+ return added+updated;
 }
 
 function loadDB(){
