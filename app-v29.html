@@ -55,12 +55,14 @@ function repairSidebarChrome(){
   refresh();if(client&&!auth.dataset.listener){auth.dataset.listener="1";client.auth.onAuthStateChange(()=>refresh());}
   auth.onclick=async()=>{auth.disabled=true;try{if(logged&&client){const result=await client.auth.signOut();if(result.error)throw result.error;}w.top.location.href="app-v31.html";}catch(e){alert("An-/Abmelden fehlgeschlagen: "+e.message);auth.disabled=false;}};
 
-  sidebar.style.setProperty("display","block","important");
-  sidebar.style.setProperty("height","auto","important");
-  sidebar.style.setProperty("min-height","calc(100vh - 65px)","important");
+  /* Originale Sidebar-Geometrie beibehalten; das Wrapper-CSS regelt Desktop und Mobile. */
+  sidebar.style.setProperty("display","flex","important");
+  sidebar.style.setProperty("flex-direction","column","important");
+  sidebar.style.removeProperty("height");
+  sidebar.style.removeProperty("min-height");
+  sidebar.style.removeProperty("position");
   sidebar.style.setProperty("overflow-y","auto","important");
   sidebar.style.setProperty("overflow-x","hidden","important");
-  sidebar.style.setProperty("position","relative","important");
   const brand=sidebar.querySelector("#vw29SidebarBrand");if(brand){brand.style.setProperty("font-size","13px","important");brand.style.setProperty("letter-spacing","1px","important");}
  }catch(e){console.warn("VOLT WORX sidebar repair:",e);}
 }
