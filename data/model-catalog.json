@@ -2191,9 +2191,9 @@
     "brakes": "Elektrisch v / Scheibenbremse h",
     "suspension": "Hinterachse mit zwei Federelementen",
     "status": "Herstellerdaten",
-    "source": "https://epowerfun.de/eScooter-mit-ABE/ePF-1/",
-    "notes": "Herstellerangaben; Reichweite bis 33 km unter Idealbedingungen.",
-    "approval": "UNKNOWN"
+    "source": "https://epowerfun.de/e-scooter-guide/",
+    "notes": "Herstellerangaben; Reichweite bis 33 km unter Idealbedingungen. ePowerFun nennt ABE P0129 für den ePF-1.",
+    "approval": "DE_ABE"
   },
   {
     "brand": "ePowerFun",
@@ -2227,9 +2227,9 @@
     "brakes": "Scheibenbremsen v/h + elektronische Motorbremse",
     "suspension": "Gefederte Radaufhängung v/h",
     "status": "Herstellerdaten",
-    "source": "https://epowerfun.de/E-Scooter/ePF-PULSE/",
-    "notes": "Herstellerangaben; 140 kg Zuladung, Reichweite unter definierten Idealbedingungen.",
-    "approval": "UNKNOWN"
+    "source": "https://epowerfun.de/eScooter/ePF-PULSE/",
+    "notes": "Herstellerangaben; 140 kg Zuladung, Reichweite unter definierten Idealbedingungen. ePowerFun nennt für die PULSE-Reihe ABE P474; PULSE+ ist laut Hersteller ein ABE-konformes Power-Upgrade.",
+    "approval": "DE_ABE"
   },
   {
     "brand": "ePowerFun",
@@ -3645,13 +3645,13 @@
     "brakes": "Trommel v / elektronische Rekuperation h",
     "suspension": "Federgabel v / einstellbare Stahlfeder h",
     "status": "Herstellerdaten",
-    "source": "https://epowerfun.de/E-Scooter/ePF-2-PRO/",
-    "notes": "Herstellerangaben; reale Reichweite unter definierten Idealbedingungen ermittelt. 120 kg Zuladung, IP65.",
+    "source": "https://epowerfun.de/e-scooter-guide/",
+    "notes": "Herstellerangaben; reale Reichweite unter definierten Idealbedingungen ermittelt. 120 kg Zuladung, IP65. ePowerFun führt den ePF-2 PRO mit ABE P571; die 490Wh-Festakku-Ausführung ist Teil der Modellreihe.",
     "variant": "490 · Festakku",
     "wh": "490",
     "weight": "23.0",
     "range": "60",
-    "approval": "UNKNOWN"
+    "approval": "DE_ABE"
   },
   {
     "brand": "ePowerFun",
@@ -3663,13 +3663,13 @@
     "brakes": "Trommel v / elektronische Rekuperation h",
     "suspension": "Federgabel v / einstellbare Stahlfeder h",
     "status": "Herstellerdaten",
-    "source": "https://epowerfun.de/E-Scooter/ePF-2-PRO/",
-    "notes": "Herstellerangaben; reale Reichweite unter definierten Idealbedingungen ermittelt. 120 kg Zuladung, IP65.",
+    "source": "https://epowerfun.de/e-scooter-guide/",
+    "notes": "Herstellerangaben; reale Reichweite unter definierten Idealbedingungen ermittelt. 120 kg Zuladung, IP65. ePowerFun führt den ePF-2 PRO mit ABE P571; die 490Wh-Wechselakku-Ausführung ist Teil der Modellreihe.",
     "variant": "490W · Wechselakku",
     "wh": "490",
     "weight": "22.2",
     "range": "60",
-    "approval": "UNKNOWN"
+    "approval": "DE_ABE"
   },
   {
     "brand": "ePowerFun",
@@ -3681,13 +3681,13 @@
     "brakes": "Trommel v / elektronische Rekuperation h",
     "suspension": "Federgabel v / einstellbare Stahlfeder h",
     "status": "Herstellerdaten",
-    "source": "https://epowerfun.de/E-Scooter/ePF-2-PRO/",
-    "notes": "Herstellerangaben; reale Reichweite unter definierten Idealbedingungen ermittelt. 120 kg Zuladung, IP65.",
+    "source": "https://epowerfun.de/e-scooter-guide/",
+    "notes": "Herstellerangaben; reale Reichweite unter definierten Idealbedingungen ermittelt. 120 kg Zuladung, IP65. ePowerFun führt den ePF-2 PRO mit ABE P571; die 653Wh-Wechselakku-Ausführung ist Teil der Modellreihe.",
     "variant": "653W · Wechselakku",
     "wh": "653",
     "weight": "22.6",
     "range": "80",
-    "approval": "UNKNOWN"
+    "approval": "DE_ABE"
   },
   {
     "brand": "ePowerFun",
@@ -3703,9 +3703,9 @@
     "brakes": "Elektrische Rekuperationsbremse",
     "suspension": "Hinterradfederung",
     "status": "Herstellerdaten",
-    "source": "https://epowerfun.de/eScooter-mit-ABE/ePF-1-PRO/",
-    "notes": "Herstellerangaben; 440 W 30-Minuten-Dauerleistung, 21 Nm Drehmoment; Varianten/Farbversionen möglich.",
-    "approval": "UNKNOWN"
+    "source": "https://epowerfun.de/Informationen/Produktarchiv/",
+    "notes": "Herstellerangaben; 440 W 30-Minuten-Dauerleistung, 21 Nm Drehmoment; Varianten/Farbversionen möglich. ePF-1 PRO existiert als ABE-Version (P233) und zusätzlich als 25km/h-Ausführung ohne ABE. Dieser Datensatz ist nicht eindeutig nach Firmware-/Ausführung getrennt; Typenschild und Datenbestätigung prüfen.",
+    "approval": "DE_VARIANT"
   },
   {
     "brand": "ePowerFun",
@@ -3721,9 +3721,9 @@
     "brakes": "Trommel v / elektrische Motorbremse mit Rekuperation h",
     "suspension": "Federgabel v",
     "status": "Herstellerdaten",
-    "source": "https://epowerfun.de/ePF-3-1200/103002",
-    "notes": "Herstellerangaben; Reichweite bis 140 km unter Idealbedingungen.",
-    "approval": "UNKNOWN"
+    "source": "https://epowerfun.de/media/60/f0/49/1778252594/ePowerFun_ePF-3_Manual_260226.pdf",
+    "notes": "Herstellerangaben; Reichweite bis 140 km unter Idealbedingungen. Herstellerhandbuch bestätigt ausdrücklich eine ABE nach eKFV und Datenbestätigung im Lieferumfang.",
+    "approval": "DE_ABE"
   },
   {
     "brand": "ePowerFun",
@@ -3739,9 +3739,9 @@
     "brakes": "Scheibenbremsen v/h + elektronische Motorbremse",
     "suspension": "Gefederte Radaufhängung v/h",
     "status": "Herstellerdaten",
-    "source": "https://epowerfun.de/E-Scooter/ePF-PULSE/",
-    "notes": "Herstellerangaben; 140 kg Zuladung, Reichweite unter definierten Idealbedingungen.",
-    "approval": "UNKNOWN"
+    "source": "https://epowerfun.de/eScooter/ePF-PULSE/",
+    "notes": "Herstellerangaben; 140 kg Zuladung, Reichweite unter definierten Idealbedingungen. ePowerFun nennt für die PULSE-Reihe ABE P474; PULSE+ ist laut Hersteller ein ABE-konformes Power-Upgrade.",
+    "approval": "DE_ABE"
   },
   {
     "brand": "Segway / Ninebot",
