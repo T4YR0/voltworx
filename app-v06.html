@@ -554,6 +554,7 @@ function renderActivePage(id){
 }
 function page(id,btn,fromBack=false){
  const target=$(id);if(!target)return;
+ try{if(VW_RESTORABLE_PAGES.has(id))localStorage.setItem(VW_LAST_PAGE_KEY,id);}catch(error){}
  const current=document.querySelector(".page.active")?.id;
  if(!fromBack&&current&&current!==id){vwPageHistory.push(current);if(vwPageHistory.length>30)vwPageHistory.shift();}
  document.querySelectorAll(".page").forEach(x=>x.classList.remove("active"));
@@ -565,6 +566,16 @@ function page(id,btn,fromBack=false){
  requestAnimationFrame(()=>{try{renderActivePage(id);}catch(error){console.error("VOLT WORX Seitenwechsel:",error);}});
 }
 function goBackPage(){const previous=vwPageHistory.pop()||"home";page(previous,null,true);}
+const VW_LAST_PAGE_KEY="vw-last-page-v1";
+const VW_RESTORABLE_PAGES=new Set(["home","models","compare","brands","reports","customers","vehicles","jobs","history","invoices","invoiceSettings","diagnostics","backup"]);
+function vwRestoreLastPage(){
+ try{
+  const saved=localStorage.getItem(VW_LAST_PAGE_KEY);
+  if(!saved||!VW_RESTORABLE_PAGES.has(saved)||saved==="home")return;
+  const nav=[...document.querySelectorAll(".navbtn")].find(x=>(x.getAttribute("onclick")||"").includes("page('"+saved+"'"));
+  page(saved,nav||null,true);
+ }catch(error){console.warn("VOLT WORX: letzte Seite konnte nicht wiederhergestellt werden.",error);}
+}
 function brandOptions(){return [...new Set([...knownBrands,...db.models.map(m=>m.brand).filter(Boolean)])].sort();}
 function renderAll(){
  renderStats();renderModels();renderCompareSelectors();renderBrands();renderReports();
@@ -1104,7 +1115,7 @@ if(DEMO_MODE){
  }
  fetch("data/model-catalog.json?v=55",{cache:"no-store"}).then(response=>{if(!response.ok)throw Error("Katalog nicht erreichbar");return response.json();}).then(models=>mergePublicCatalog(models,false)).catch(()=>{}).finally(()=>{seedDemoRecords();applyDemoLock();renderAll();});
 }else{
- loadDB();renderAll();
+ loadDB();renderAll();vwRestoreLastPage();
 if($("invoiceTaxRate"))$("invoiceTaxRate").addEventListener("change",renderInvoiceDraft);
  if($("invoicePaymentTermsOverride"))$("invoicePaymentTermsOverride").value=db.invoiceSettings?.paymentTerms||"";
  if($("invoiceTaxRate")&&db.invoiceSettings?.taxRate!==undefined)$("invoiceTaxRate").value=String(db.invoiceSettings.taxRate);
