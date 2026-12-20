@@ -19,47 +19,39 @@ function repairSidebarChrome(){
   if(!w||!header||!sidebar){if(repairAttempts++<100)setTimeout(repairSidebarChrome,400);return;}
   repairAttempts=0;
 
-  /* Zwischencontainer entfernen, aber das ursprüngliche Seitenlayout nicht umbauen. */
+  /* Die Reparatur darf die von install() aufgebaute Navigation nicht mehr auseinanderziehen. */
+  const footer=d.getElementById("vw29SidebarFooter");
   const scroll=d.getElementById("vw29SidebarScroll");
-  const footer=d.getElementById("vw29SidebarFooter")||d.getElementById("vw29RepairFooter");
-  if(scroll&&scroll.parentElement===sidebar){while(scroll.firstChild)sidebar.insertBefore(scroll.firstChild,scroll);scroll.remove();}
-  if(footer&&footer.parentElement){while(footer.firstChild)sidebar.appendChild(footer.firstChild);footer.remove();}
-  d.getElementById("vw29RepairStyle")?.remove();
-
-  /* Demo, Cloud und Anmeldung sind normale Menüpunkte direkt im sichtbaren Navigationsbereich. */
-  const demo=sidebar.querySelector(".vwDemoFlag");
-  const auth=sidebar.querySelector("#vw29AuthButton,#vw29RepairAuth");
+  const auth=d.getElementById("vw29AuthButton,#vw29RepairAuth");
   const cloud=d.getElementById("vwCloudStatus");
-  const anchor=demo||sidebar.querySelector("#vw29SidebarBrand")||sidebar.firstElementChild;
+  const demo=sidebar.querySelector(".vwDemoFlag");
+  if(footer){
+   footer.style.cssText="position:relative;bottom:auto;z-index:2147483000;display:flex!important;visibility:visible!important;opacity:1!important;flex-direction:column;gap:8px;margin-top:auto;padding:10px 0 4px;background:#10171d;border-top:1px solid #263943;flex:0 0 auto;width:100%;min-height:58px;box-sizing:border-box";
+   if(cloud&&cloud.parentElement!==footer)footer.prepend(cloud);
+   if(demo&&demo.parentElement!==footer)footer.appendChild(demo);
+   if(auth&&auth.parentElement!==footer)footer.appendChild(auth);
+   if(footer.parentElement!==sidebar)sidebar.appendChild(footer);
+  }
+  if(scroll){
+   scroll.style.cssText="display:flex;flex-direction:column;flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding-bottom:8px";
+   if(scroll.parentElement!==sidebar)sidebar.insertBefore(scroll,footer||null);
+   if(footer&&scroll.nextElementSibling!==footer)sidebar.insertBefore(footer,scroll.nextSibling);
+  }
   if(auth){
-   auth.style.cssText="display:flex!important;align-items:center!important;width:100%!important;box-sizing:border-box!important;margin:6px 0 2px!important;padding:12px!important;border:1px solid #713b43!important;border-radius:8px!important;background:transparent!important;color:#ff9da8!important;font:700 13px Arial,sans-serif!important;text-align:left!important;white-space:nowrap!important;cursor:pointer!important";
-   if(anchor&&anchor.parentElement===sidebar)anchor.insertAdjacentElement("afterend",auth);
-   else sidebar.prepend(auth);
+   auth.style.cssText="display:flex!important;align-items:center!important;width:100%!important;box-sizing:border-box!important;margin:0!important;padding:10px 12px!important;border:1px solid #713b43!important;border-radius:8px!important;background:transparent!important;color:#ff9da8!important;font:700 13px Arial,sans-serif!important;text-align:left!important;white-space:nowrap!important;cursor:pointer!important;min-height:40px!important";
   }
   if(cloud){
-   cloud.style.cssText="display:flex!important;align-items:center!important;width:100%!important;box-sizing:border-box!important;margin:4px 0 8px!important;padding:10px 12px!important;border:0!important;border-radius:8px!important;background:transparent!important;color:#aab8c0!important;font:400 12px Arial,sans-serif!important";
-   const after=auth&&auth.parentElement===sidebar?auth:(anchor&&anchor.parentElement===sidebar?anchor:null);
-   if(after)after.insertAdjacentElement("afterend",cloud);else sidebar.prepend(cloud);
+   cloud.style.cssText="display:flex!important;align-items:center!important;width:100%!important;box-sizing:border-box!important;margin:0!important;padding:8px 12px!important;border:0!important;border-radius:8px!important;background:transparent!important;color:#aab8c0!important;font:400 12px Arial,sans-serif!important";
   }
-  if(demo){demo.textContent="BESUCHER-DEMO";demo.style.cssText="display:flex!important;align-items:center!important;width:100%!important;margin:8px 0 2px!important;padding:12px!important;border:0!important;border-radius:8px!important;background:transparent!important;color:#aab8c0!important;font:400 13px Arial,sans-serif!important;box-sizing:border-box!important";}
-  Array.from(sidebar.children).forEach(el=>{
-   const st=el.getAttribute("style")||"";
-   if(/flex\s*:\s*1\s*;?/i.test(st)&&!el.id&&!el.className)el.remove();
-  });
-
-  let langBtn=header.querySelector("#vw29RepairLang,#vw29langButton");
-  if(!langBtn){
-   langBtn=d.createElement("button");langBtn.id="vw29RepairLang";langBtn.type="button";langBtn.textContent=lang.toUpperCase()+" ▾";header.appendChild(langBtn);
-   const menu=d.createElement("div");menu.id="vw29RepairLangMenu";menu.style.cssText="display:none;position:fixed;z-index:2147483647;right:10px;top:58px;padding:4px;background:#101a21;border:1px solid #31515b;border-radius:9px";
-   [["de","DE"],["en","EN"],["fr","FR"],["es","ES"],["pl","PL"],["nl","NL"],["ru","RU"]].forEach(([code,label])=>{const btn=d.createElement("button");btn.type="button";btn.textContent=label;btn.style.cssText="display:block;width:100%;padding:7px 12px;border:0;background:transparent;color:#eafcff;font-weight:800";btn.addEventListener("pointerdown",e=>{e.preventDefault();e.stopPropagation();lang=code;langBtn.textContent=label+" ▾";menu.style.display="none";apply();});menu.appendChild(btn);});
-   d.body.appendChild(menu);langBtn.addEventListener("pointerdown",e=>{e.preventDefault();e.stopPropagation();menu.style.display=menu.style.display==="block"?"none":"block";});
+  if(demo){
+   demo.style.cssText="display:flex!important;align-items:center!important;width:100%!important;box-sizing:border-box!important;margin:0!important;padding:8px 12px!important;border:0!important;border-radius:8px!important;background:transparent!important;color:#aab8c0!important;font:400 12px Arial,sans-serif!important";
   }
-  langBtn.style.cssText="display:block!important;visibility:visible!important;opacity:1!important;position:relative!important;z-index:2147483647!important;pointer-events:auto!important;touch-action:manipulation!important;margin-left:auto!important;padding:5px 8px!important;border:1px solid #31515b!important;border-radius:8px!important;background:#101a21!important;color:#eafcff!important;font-size:12px!important;font-weight:800!important;white-space:nowrap!important";
-
-  /* Preserve the original 245px sidebar and let the workshop content use the remaining width. */
+  sidebar.style.setProperty("display","flex","important");
+  sidebar.style.setProperty("flex-direction","column","important");
+  sidebar.style.setProperty("min-height","0","important");
   const layoutStyle=d.getElementById("vw29LayoutFix")||d.createElement("style");
   layoutStyle.id="vw29LayoutFix";
-  layoutStyle.textContent="#sidebar{width:245px!important;flex:0 0 245px!important;align-self:stretch!important;min-width:245px!important}main{flex:1 1 auto!important;min-width:0!important;max-width:1300px!important}@media(max-width:800px){#sidebar{width:260px!important;min-width:260px!important;flex:0 0 260px!important;align-self:auto!important}main{width:auto!important;max-width:none!important}}";
+  layoutStyle.textContent="#sidebar{width:245px!important;flex:0 0 245px!important;align-self:stretch!important;min-width:245px!important;display:flex!important;flex-direction:column!important;min-height:0!important}#vw29SidebarScroll{flex:1 1 auto!important;min-height:0!important;overflow-y:auto!important}#vw29SidebarFooter{flex:0 0 auto!important;margin-top:auto!important}main{flex:1 1 auto!important;min-width:0!important;max-width:1300px!important}@media(max-width:800px){#sidebar{width:260px!important;min-width:260px!important;flex:0 0 260px!important;align-self:auto!important}main{width:auto!important;max-width:none!important}}";
   if(!layoutStyle.parentElement)d.head.appendChild(layoutStyle);
  }catch(e){console.warn("VOLT WORX sidebar repair:",e);}
 }
