@@ -364,6 +364,7 @@ main{padding:15px}
 <div class="grid"><div><label>Umsatzsteuer</label><select id="invoiceTaxRate"><option value="19">19 %</option><option value="7">7 %</option><option value="0">0 %</option></select></div><div><label>Zahlungsbedingungen</label><input id="invoicePaymentTermsOverride" placeholder="Standard wird aus den Rechnungseinstellungen übernommen"></div><div><label>Zusätzliche Hinweise</label><input id="invoiceNotes" placeholder="Hinweise zur Rechnung"></div></div>
 <div id="invoiceDraftTotals" class="card" style="margin-top:12px">Noch keine Positionen hinzugefügt.</div>
 <div class="actions"><button class="primary" onclick="addInvoice()">Rechnung erstellen</button></div></div>
+<div id="invoiceOverview" class="grid" style="grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin:18px 0"></div>
 <div class="toolbar"><input id="invoiceSearch" placeholder="Rechnungsnummer oder Kunde suchen…" oninput="renderInvoices()"><select id="invoiceStatusFilter" onchange="renderInvoices()"><option value="">Alle Rechnungen</option><option value="Offen">Offen</option><option value="Überfällig">Überfällig</option><option value="Bezahlt">Bezahlt</option></select></div><div id="invoiceList"></div>
 </section>
 
@@ -729,7 +730,22 @@ function invoiceEffectiveStatus(x){
  if(x.due&&x.due<invoiceDateToday())return "Überfällig";
  return "Offen";
 }
+function renderInvoiceOverview(){
+ const target=$("invoiceOverview");if(!target)return;
+ const invoices=db.invoices||[];
+ const buckets={Offen:[],Überfällig:[],Bezahlt:[]};
+ invoices.forEach(x=>buckets[invoiceEffectiveStatus(x)].push(x));
+ const sum=items=>items.reduce((n,x)=>n+Number(x.total||0),0);
+ const cards=[
+  {label:"Offene Forderungen",count:buckets.Offen.length,total:sum(buckets.Offen),hint:"Noch nicht bezahlt"},
+  {label:"Überfällig",count:buckets.Überfällig.length,total:sum(buckets.Überfällig),hint:"Zahlungsziel überschritten"},
+  {label:"Bezahlt / eingegangen",count:buckets.Bezahlt.length,total:sum(buckets.Bezahlt),hint:"Bereits verbucht"},
+  {label:"Gesamt fakturiert",count:invoices.length,total:sum(invoices),hint:"Alle erstellten Rechnungen"}
+ ];
+ target.innerHTML=cards.map((c,i)=>'<div class="card" style="margin:0;min-width:0"><small style="color:var(--muted)">'+c.label+'</small><div class="stat" style="font-size:clamp(21px,3vw,29px);overflow-wrap:anywhere">'+moneyEUR(c.total)+'</div><div style="font-size:13px;color:var(--muted)">'+c.count+' Rechnung(en)</div><small style="display:block;margin-top:7px;color:var(--muted)">'+c.hint+'</small></div>').join("");
+}
 function renderInvoices(){
+ renderInvoiceOverview();
  const list=$("invoiceList");if(!list)return;const q=($("invoiceSearch")?.value||"").toLowerCase(),filter=$("invoiceStatusFilter")?.value||"";
  const rows=db.invoices.filter(x=>(!filter||invoiceEffectiveStatus(x)===filter)&&(!q||[x.number,x.customerSnapshot?.name,customerName(x.customerId)].join(" ").toLowerCase().includes(q)));
  list.innerHTML=rows.map(x=>{
