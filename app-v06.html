@@ -516,6 +516,8 @@ function switchWorkspaceStorage(workspaceId){
   db={...emptyDB(),...parsed};
   db.models=Array.isArray(db.models)?db.models.map(normalizeModel):[];
   db.invoiceSettings=db.invoiceSettings||{};
+  localStorage.setItem(marker,"1");
+  if(KEY==="voltworx_v06")localStorage.removeItem(KEY);
  }else if(!migrated){
   // Einmalige Übernahme des bisherigen lokalen Bestands in den bisher genutzten Werkstattbereich.
   localStorage.setItem(targetKey,JSON.stringify(db));
@@ -1083,7 +1085,7 @@ if($("invoiceDate"))$("invoiceDate").value=invoiceDateToday();if($("invoiceDue")
 </script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="supabase/config.js"></script>
-<script src="supabase/cloud-sync.js?v=work-orders2" onerror="document.getElementById('vwCloudStatus')?.replaceChildren(document.createTextNode('Cloud · Skript nicht geladen'))"></script>
+<script src="supabase/cloud-sync.js?v=workspace-isolation1" onerror="document.getElementById('vwCloudStatus')?.replaceChildren(document.createTextNode('Cloud · Skript nicht geladen'))"></script>
 <script>
 </script>
 <script>
