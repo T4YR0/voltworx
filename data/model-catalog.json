@@ -356,8 +356,8 @@
     "suspension": "Federung v/h",
     "status": "Herstellerdaten",
     "source": "https://www.vmax-escooter.de/products/vx4",
-    "notes": "Ursprüngliche VX4-Serie LT: 48V/13Ah, 624Wh, 500W Nenn- und 1600W Peakleistung. Herstellerreichweite bis 55km.",
-    "approval": "UNKNOWN"
+    "notes": "Ursprüngliche VX4-Serie LT: 48V/13Ah, 624Wh, 500W Nenn- und 1600W Peakleistung. Herstellerreichweite bis 55km. KBA-ABE P357; Typ VX4, Handelsvarianten LTB/STB/GTB.",
+    "approval": "DE_ABE"
   },
   {
     "brand": "VMAX",
@@ -392,8 +392,8 @@
     "suspension": "",
     "status": "Herstellerdaten",
     "source": "https://www.vmax-escooter.de/collections/die-vx5-serie",
-    "notes": "ST-Akkuvariante.",
-    "approval": "UNKNOWN"
+    "notes": "ST-Akkuvariante. KBA-ABE P358; Typ VMAX VX5, Handelsvarianten ST/LT/GT.",
+    "approval": "DE_ABE"
   },
   {
     "brand": "VMAX",
@@ -410,8 +410,8 @@
     "suspension": "",
     "status": "Teilweise verifiziert",
     "source": "",
-    "notes": "GT-Akkuvariante mit 36 V / 10,4 Ah. Nicht mit VX5 PRO verwechseln; Herstellerdaten der genauen Generation ergänzen.",
-    "approval": "UNKNOWN"
+    "notes": "GT-Akkuvariante mit 36 V / 10,4 Ah. Nicht mit VX5 PRO verwechseln; Herstellerdaten der genauen Generation ergänzen. KBA-ABE P358; Typ VMAX VX5, Handelsvarianten ST/LT/GT.",
+    "approval": "DE_ABE"
   },
   {
     "brand": "Segway / Ninebot",
@@ -482,8 +482,8 @@
     "suspension": "Einstellbar v / Luftfederung h",
     "status": "Herstellerdaten",
     "source": "https://www.soflow.com/de/produkt/so4-pro-gt-2/",
-    "notes": "Wechselakku; 70 Nm; Reichweite abhängig vom Fahrmodus.",
-    "approval": "UNKNOWN"
+    "notes": "Wechselakku; 70 Nm; Reichweite abhängig vom Fahrmodus. KBA-ABE P523; Typ SO4 PRO GT / MAX, Ausführung SGT.",
+    "approval": "DE_ABE"
   },
   {
     "brand": "SoFlow",
@@ -500,8 +500,8 @@
     "suspension": "Doppelfederung v/h",
     "status": "Herstellerdaten",
     "source": "https://www.soflow.com/de/produkt/so4-pro-max2/",
-    "notes": "Modelljahr 2026; Wechselakku.",
-    "approval": "UNKNOWN"
+    "notes": "Modelljahr 2026; Wechselakku. KBA-ABE P523; Typ SO4 PRO GT / MAX, Ausführung SMX.",
+    "approval": "DE_ABE"
   },
   {
     "brand": "NIU",
@@ -1076,8 +1076,8 @@
     "suspension": "",
     "status": "Modell gelistet · Daten offen",
     "source": "https://teverun-europe.com/e-scooters/",
-    "notes": "Technische Daten dieser Variante noch nicht vollständig verifiziert.",
-    "approval": "UNKNOWN"
+    "notes": "Technische Daten dieser Variante noch nicht vollständig verifiziert. Deutsche eKFV-Ausführung Blade Mini eKFV ist homologiert; Modellfamilie hat auch internationale Varianten ohne deutsche Zulassung.",
+    "approval": "DE_VARIANT"
   },
   {
     "brand": "Teverun",
@@ -1094,8 +1094,8 @@
     "suspension": "Federung",
     "status": "Herstellerdaten",
     "source": "https://teverun-europe.com/product/blade-mini-pro-black-2/",
-    "notes": "48V/27Ah DMEGC-Version; ältere 20,8Ah-Ausführung existiert ebenfalls.",
-    "approval": "UNKNOWN"
+    "notes": "48V/27Ah DMEGC-Version; ältere 20,8Ah-Ausführung existiert ebenfalls. Deutsche Blade Mini Pro eKFV-Ausführung (52V 22,5Ah) ist homologiert; nicht mit internationaler Standardversion verwechseln.",
+    "approval": "DE_VARIANT"
   },
   {
     "brand": "Teverun",
@@ -1130,8 +1130,8 @@
     "suspension": "Federung",
     "status": "Herstellerdaten",
     "source": "https://teverun-europe.com/product/blade-mini-ultra-black/",
-    "notes": "60V/27Ah DMEGC, 2×1000W, 3360W Peak. Offizielle Produktseite; Varianten-/Gewichtsangaben der Produktseite können je Farb-/Charge variieren.",
-    "approval": "UNKNOWN"
+    "notes": "60V/27Ah DMEGC, 2×1000W, 3360W Peak. Offizielle Produktseite; Varianten-/Gewichtsangaben der Produktseite können je Farb-/Charge variieren. Deutsche Blade Mini Ultra eKFV-Ausführung (52V 30Ah) ist homologiert; nicht mit internationaler Standardversion verwechseln.",
+    "approval": "DE_VARIANT"
   },
   {
     "brand": "Teverun",
@@ -1148,8 +1148,8 @@
     "suspension": "Federung",
     "status": "Herstellerdaten",
     "source": "https://teverun-europe.com/product/teverun-blade-gt-ii-60-v-26-ah-2x1500-w-5000-w/",
-    "notes": "60V/26Ah DMEGC-Ausführung; Pro- und GT+ Varianten haben andere Akkus.",
-    "approval": "UNKNOWN"
+    "notes": "60V/26Ah DMEGC-Ausführung; Pro- und GT+ Varianten haben andere Akkus. Für die in Deutschland angebotenen Blade-GT-II-Ausführungen wird keine deutsche Straßenzulassung ausgewiesen; Fahrzeugpapiere/Importvariante prüfen.",
+    "approval": "GLOBAL_CHECK"
   },
   {
     "brand": "Teverun",
@@ -1166,8 +1166,8 @@
     "suspension": "Federung",
     "status": "Herstellerdaten",
     "source": "https://teverun-europe.com/blade-gt-ii/",
-    "notes": "60V/30Ah Samsung; Hersteller-Vergleichsseite nennt bis 100km. Motor-/Peak-Angaben aus GT-II-Familienangabe, genaue Variante bei Teilezuordnung prüfen.",
-    "approval": "UNKNOWN"
+    "notes": "60V/30Ah Samsung; Hersteller-Vergleichsseite nennt bis 100km. Motor-/Peak-Angaben aus GT-II-Familienangabe, genaue Variante bei Teilezuordnung prüfen. Für die in Deutschland angebotenen Blade-GT-II-Ausführungen wird keine deutsche Straßenzulassung ausgewiesen; Fahrzeugpapiere/Importvariante prüfen.",
+    "approval": "GLOBAL_CHECK"
   },
   {
     "brand": "Teverun",
@@ -1202,8 +1202,8 @@
     "suspension": "Einstellbare hydraulische KKE-Federung v/h",
     "status": "Herstellerdaten",
     "source": "https://teverun-europe.com/product/fighter-mini-pro-2/",
-    "notes": "60V/31,8Ah Samsung-Ausführung; ältere 24,5Ah-Version ebenfalls erhältlich.",
-    "approval": "UNKNOWN"
+    "notes": "60V/31,8Ah Samsung-Ausführung; ältere 24,5Ah-Version ebenfalls erhältlich. Deutsche Fighter Mini Pro eKFV-Ausführung (52V 30,8Ah) ist homologiert; andere Versionen nicht automatisch zugelassen.",
+    "approval": "DE_VARIANT"
   },
   {
     "brand": "Teverun",
@@ -1742,8 +1742,8 @@
     "suspension": "Einstellbar v/h",
     "status": "Teilweise verifiziert",
     "source": "https://trittbrett.eu/e-scooter-kaufen-mit-strassenzulassung/",
-    "notes": "Herstellerangaben: 2×1000 W Motoren, in DE auf 2×250 W gedrosselt; Akku 20 Ah, Spannung/Wh nicht angegeben.",
-    "approval": "UNKNOWN"
+    "notes": "Herstellerangaben: 2×1000 W Motoren, in DE auf 2×250 W gedrosselt; Akku 20 Ah, Spannung/Wh nicht angegeben. KBA-ABE P413; Typ HILDE.",
+    "approval": "DE_ABE"
   },
   {
     "brand": "Trittbrett",
@@ -1760,8 +1760,8 @@
     "suspension": "",
     "status": "Herstellerdaten",
     "source": "https://trittbrett.eu/e-scooter-kaufen-mit-strassenzulassung/",
-    "notes": "Technische Daten dieser Variante noch nicht vollständig verifiziert. Technische Daten nach Herstellerangaben; Reichweite ist ein Hersteller-/Testwert und abhängig von Bedingungen.",
-    "approval": "UNKNOWN"
+    "notes": "Technische Daten dieser Variante noch nicht vollständig verifiziert. Technische Daten nach Herstellerangaben; Reichweite ist ein Hersteller-/Testwert und abhängig von Bedingungen. KBA-ABE P289; Typ Paul.",
+    "approval": "DE_ABE"
   },
   {
     "brand": "Trittbrett",
@@ -1850,8 +1850,8 @@
     "suspension": "Federung v/h",
     "status": "Herstellerdaten",
     "source": "https://www.iohawk.de/exit-cross/",
-    "notes": "10,4Ah-Ausführung; alternative 15,6Ah/748,8Wh-Version mit bis zu 48km Herstellerreichweite.",
-    "approval": "UNKNOWN"
+    "notes": "10,4Ah-Ausführung; alternative 15,6Ah/748,8Wh-Version mit bis zu 48km Herstellerreichweite. KBA-ABE N999; Typ Exit-Cross.",
+    "approval": "DE_ABE"
   },
   {
     "brand": "RCB",
@@ -2660,8 +2660,8 @@
     "suspension": "Einarmschwinge mit Polymer-Stoßdämpfung, 61mm",
     "status": "Herstellerdaten",
     "source": "https://my-egret.com/de/e-scooter/egret-ey-1/",
-    "notes": "46,8V/14,5Ah; bis 65km Herstellerreichweite.",
-    "approval": "UNKNOWN"
+    "notes": "46,8V/14,5Ah; bis 65km Herstellerreichweite. KBA-ABE P485; Typ WUEEY1.",
+    "approval": "DE_ABE"
   },
   {
     "brand": "Egret",
@@ -2678,8 +2678,8 @@
     "suspension": "Zweiarmschwingen mit Polymer-Stoßdämpfung, 60mm",
     "status": "Herstellerdaten",
     "source": "https://my-egret.com/de/e-modelle/egret-ey-2/",
-    "notes": "47,45V/9,4Ah; bis 45km Herstellerreichweite.",
-    "approval": "UNKNOWN"
+    "notes": "47,45V/9,4Ah; bis 45km Herstellerreichweite. KBA-ABE P486; Typ WUEEY2.",
+    "approval": "DE_ABE"
   },
   {
     "brand": "Egret",
@@ -2696,8 +2696,8 @@
     "suspension": "Federgabel vorn, 25mm",
     "status": "Herstellerdaten",
     "source": "https://my-egret.com/de/e-modelle/egret-ey-6/",
-    "notes": "Herstellerdaten: 36V/15,3Ah; 450W Nenndauerleistung, 902W Peak; bis 55km. Dreifach-Bremssystem.",
-    "approval": "UNKNOWN"
+    "notes": "Herstellerdaten: 36V/15,3Ah; 450W Nenndauerleistung, 902W Peak; bis 55km. Dreifach-Bremssystem. KBA-ABE P488; Typ WUEEY6.",
+    "approval": "DE_ABE"
   },
   {
     "brand": "Egret",
@@ -2714,8 +2714,8 @@
     "suspension": "Keine",
     "status": "Teilweise verifiziert",
     "source": "https://my-egret.com/de/e-modelle/egret-ey-s/",
-    "notes": "Egret führt Ey! 7 und Ey! S mit gemeinsamer technischer Datenbasis: 36V/7,65Ah, 882W Peak, 18,5kg, bis 30km. Nennleistung/Federung nicht separat ausgewiesen.",
-    "approval": "UNKNOWN"
+    "notes": "Egret führt Ey! 7 und Ey! S mit gemeinsamer technischer Datenbasis: 36V/7,65Ah, 882W Peak, 18,5kg, bis 30km. Nennleistung/Federung nicht separat ausgewiesen. KBA-ABE P577; Typ WUEEY7.",
+    "approval": "DE_ABE"
   },
   {
     "brand": "Egret",
@@ -2732,8 +2732,8 @@
     "suspension": "Keine",
     "status": "Teilweise verifiziert",
     "source": "https://my-egret.com/de/e-modelle/egret-ey-s/",
-    "notes": "Egret führt Ey! 7 und Ey! S mit gemeinsamer technischer Datenbasis: 36V/7,65Ah, 882W Peak, 18,5kg, bis 30km. Nennleistung/Federung nicht separat ausgewiesen.",
-    "approval": "UNKNOWN"
+    "notes": "Egret führt Ey! 7 und Ey! S mit gemeinsamer technischer Datenbasis: 36V/7,65Ah, 882W Peak, 18,5kg, bis 30km. Nennleistung/Federung nicht separat ausgewiesen. KBA-ABE P577; Typ WUEEY7; Handelsbezeichnung Egret Ey! S.",
+    "approval": "DE_ABE"
   },
   {
     "brand": "Egret",
@@ -2750,8 +2750,8 @@
     "suspension": "Federgabel vorn, 20mm",
     "status": "Teilweise verifiziert",
     "source": "https://cdn.my-egret.com/production/media/58/fb/3d/1743597907/250304_Egret_Gesamtbroschure_CB_DEU_NEU_S.pdf",
-    "notes": "X core: Akku/Wh, Gewicht, Reichweite und Peak aus Herstellerbroschüre; Nennleistung nicht separat ausgewiesen.",
-    "approval": "UNKNOWN"
+    "notes": "X core: Akku/Wh, Gewicht, Reichweite und Peak aus Herstellerbroschüre; Nennleistung nicht separat ausgewiesen. KBA-ABE P559; Typ WUEXC360, Handelsbezeichnung Egret X core.",
+    "approval": "DE_ABE"
   },
   {
     "brand": "Egret",
@@ -2768,8 +2768,8 @@
     "suspension": "Federgabel vorn, 20mm",
     "status": "Herstellerdaten",
     "source": "https://cdn.my-egret.com/production/media/58/fb/3d/1743597907/250304_Egret_Gesamtbroschure_CB_DEU_NEU_S.pdf",
-    "notes": "X prime: 48V/13,5Ah, 649Wh; bis 65km.",
-    "approval": "UNKNOWN"
+    "notes": "X prime: 48V/13,5Ah, 649Wh; bis 65km. KBA-ABE P558; Typ WUEXU480, Handelsbezeichnung Egret X prime.",
+    "approval": "DE_ABE"
   },
   {
     "brand": "Egret",
@@ -2786,8 +2786,8 @@
     "suspension": "Federgabel vorn, 20mm",
     "status": "Herstellerdaten",
     "source": "https://cdn.my-egret.com/production/media/58/fb/3d/1743597907/250304_Egret_Gesamtbroschure_CB_DEU_NEU_S.pdf",
-    "notes": "X ultra: 48V/18Ah, 865Wh; bis 90km.",
-    "approval": "UNKNOWN"
+    "notes": "X ultra: 48V/18Ah, 865Wh; bis 90km. KBA-ABE P558; Typ WUEXU480, Handelsbezeichnung Egret X ultra.",
+    "approval": "DE_ABE"
   },
   {
     "brand": "Egret",
@@ -2984,8 +2984,8 @@
     "suspension": "",
     "status": "Modell erfasst – Daten offen",
     "source": "https://www.sxt-scooters.de/",
-    "notes": "Modellgeneration und ABE-Ausführung prüfen.",
-    "approval": "UNKNOWN"
+    "notes": "Modellgeneration und ABE-Ausführung prüfen. KBA-ABE P007; Typ Booster-V-eKFV.",
+    "approval": "DE_ABE"
   },
   {
     "brand": "SXT",
@@ -3002,8 +3002,8 @@
     "suspension": "",
     "status": "Modell erfasst – Daten offen",
     "source": "https://www.sxt-scooters.de/",
-    "notes": "Modellgeneration und ABE-Ausführung prüfen.",
-    "approval": "UNKNOWN"
+    "notes": "Modellgeneration und ABE-Ausführung prüfen. KBA-ABE P008; Typ LIGHT2-eKFV.",
+    "approval": "DE_ABE"
   },
   {
     "brand": "SXT",
@@ -3362,8 +3362,8 @@
     "suspension": "",
     "status": "Modell erfasst – Daten offen",
     "source": "https://iohawk.com/",
-    "notes": "Modell aufgenommen; Generation und Ausstattung unterscheiden.",
-    "approval": "UNKNOWN"
+    "notes": "Modell aufgenommen; Generation und Ausstattung unterscheiden. KBA-ABE N998; Typ Sparrow.",
+    "approval": "DE_ABE"
   },
   {
     "brand": "IO HAWK",
@@ -3380,8 +3380,8 @@
     "suspension": "",
     "status": "Modell erfasst – Daten offen",
     "source": "https://iohawk.com/",
-    "notes": "Modell aufgenommen; Generation und Ausstattung unterscheiden.",
-    "approval": "UNKNOWN"
+    "notes": "Modell aufgenommen; Generation und Ausstattung unterscheiden. KBA-ABE N999; umfasst Exit-Cross und Exit-Cross 2.0 Premium/Exclusive.",
+    "approval": "DE_ABE"
   },
   {
     "brand": "IO HAWK",
@@ -3398,8 +3398,8 @@
     "suspension": "",
     "status": "Modell erfasst – Daten offen",
     "source": "https://iohawk.com/",
-    "notes": "Modell aufgenommen; Generation und Ausstattung unterscheiden.",
-    "approval": "UNKNOWN"
+    "notes": "Modell aufgenommen; Generation und Ausstattung unterscheiden. KBA-ABE N999; umfasst Exit-Cross 2.0 Premium/Exclusive.",
+    "approval": "DE_ABE"
   },
   {
     "brand": "IO HAWK",
@@ -3416,8 +3416,8 @@
     "suspension": "Federung",
     "status": "Herstellerdaten",
     "source": "https://www.iohawk.de/iohawk-colllide-escooter/",
-    "notes": "48V/15Ah; 500W, 23kg, bis 67km Herstellerreichweite. Offroadbereifung vorne luftgefüllt, hinten Vollgummi.",
-    "approval": "UNKNOWN"
+    "notes": "48V/15Ah; 500W, 23kg, bis 67km Herstellerreichweite. Offroadbereifung vorne luftgefüllt, hinten Vollgummi. KBA-ABE P350; Typ Collide.",
+    "approval": "DE_ABE"
   },
   {
     "brand": "IO HAWK",
@@ -3434,8 +3434,8 @@
     "suspension": "",
     "status": "Modell erfasst – Daten offen",
     "source": "https://iohawk.com/",
-    "notes": "Modell aufgenommen; Generation und Ausstattung unterscheiden.",
-    "approval": "UNKNOWN"
+    "notes": "Modell aufgenommen; Generation und Ausstattung unterscheiden. KBA-ABE P348; Typ Legacy.",
+    "approval": "DE_ABE"
   },
   {
     "brand": "IO HAWK",
@@ -3452,8 +3452,8 @@
     "suspension": "",
     "status": "Modell erfasst – Daten offen",
     "source": "https://iohawk.com/",
-    "notes": "Modell aufgenommen; Generation und Ausstattung unterscheiden.",
-    "approval": "UNKNOWN"
+    "notes": "Modell aufgenommen; Generation und Ausstattung unterscheiden. KBA-ABE P513; Typ Phoenix.",
+    "approval": "DE_ABE"
   },
   {
     "brand": "ELEKTROPOWER",
@@ -3884,8 +3884,8 @@
     "suspension": "Federung v/h",
     "status": "Herstellerdaten",
     "source": "https://www.vmax-escooter.de/products/vx4",
-    "notes": "Ursprüngliche VX4-Serie ST: 48V/18,2Ah, 873,6Wh. Herstellerreichweite bis 75km.",
-    "approval": "UNKNOWN"
+    "notes": "Ursprüngliche VX4-Serie ST: 48V/18,2Ah, 873,6Wh. Herstellerreichweite bis 75km. KBA-ABE P357; Typ VX4, Handelsvarianten LTB/STB/GTB.",
+    "approval": "DE_ABE"
   },
   {
     "brand": "VMAX",
@@ -3902,8 +3902,8 @@
     "suspension": "Federung v/h",
     "status": "Herstellerdaten",
     "source": "https://www.vmax-escooter.de/products/vx4",
-    "notes": "Ursprüngliche VX4-Serie GT: 48V/23,2Ah, 1113,6Wh. Herstellerreichweite bis 100km.",
-    "approval": "UNKNOWN"
+    "notes": "Ursprüngliche VX4-Serie GT: 48V/23,2Ah, 1113,6Wh. Herstellerreichweite bis 100km. KBA-ABE P357; Typ VX4, Handelsvarianten LTB/STB/GTB.",
+    "approval": "DE_ABE"
   },
   {
     "brand": "SoFlow",
@@ -3992,8 +3992,8 @@
     "suspension": "",
     "status": "Herstellerdaten",
     "source": "https://www.soflow.com/app/uploads/2024/04/20240422_Bedienungsanleitung-SO2-AIR-MAX_DE_EN_IT_FR_BG.pdf",
-    "notes": "Herstellerhandbuch: 36V/630Wh, 500W Nenn-/1000W Maximalleistung, bis 80km. Brems-/Federungsdetails für diese Revision noch abgleichen.",
-    "approval": "UNKNOWN"
+    "notes": "Herstellerhandbuch: 36V/630Wh, 500W Nenn-/1000W Maximalleistung, bis 80km. Brems-/Federungsdetails für diese Revision noch abgleichen. KBA-ABE P439; Typ SO2 AIR MAX.",
+    "approval": "DE_ABE"
   },
   {
     "brand": "SoFlow",
@@ -4046,8 +4046,8 @@
     "suspension": "Keine",
     "status": "Herstellerdaten",
     "source": "https://www.soflow.com/produkt/so-one-lite/",
-    "notes": "36V/7,8Ah; 350W nominal, 600W max.",
-    "approval": "UNKNOWN"
+    "notes": "36V/7,8Ah; 350W nominal, 600W max. KBA-ABE P522; Typ SO ONE LITE (SOL).",
+    "approval": "DE_ABE"
   },
   {
     "brand": "SoFlow",
@@ -4064,8 +4064,8 @@
     "suspension": "Keine",
     "status": "Herstellerdaten",
     "source": "https://www.soflow.com/de/produkt/so-one-lite-pro/",
-    "notes": "36V/10,4Ah; 500W nominal, 1000W max; bis 40km.",
-    "approval": "UNKNOWN"
+    "notes": "36V/10,4Ah; 500W nominal, 1000W max; bis 40km. KBA-ABE P522; Typ SO ONE LITE PRO (SLP).",
+    "approval": "DE_ABE"
   },
   {
     "brand": "SoFlow",
@@ -4460,8 +4460,8 @@
     "suspension": "Zweiarmschwinge mit Polymer-Stoßdämpfung, 43mm",
     "status": "Teilweise verifiziert",
     "source": "https://my-egret.com/e-models/ey-family/",
-    "notes": "Egret Ey! 3: 350W nominal, 864W Peak, 18,6kg, bis 30km. Akku-/Spannungs- und Bremsdaten noch zu ergänzen.",
-    "approval": "UNKNOWN"
+    "notes": "Egret Ey! 3: 350W nominal, 864W Peak, 18,6kg, bis 30km. Akku-/Spannungs- und Bremsdaten noch zu ergänzen. KBA-ABE P487; Typ WUEEY3.",
+    "approval": "DE_ABE"
   },
   {
     "brand": "Segway / Ninebot",
@@ -4565,11 +4565,11 @@
     "suspension": "",
     "status": "Modell erfasst – Daten offen",
     "source": "https://www.soflow.com/de/support/bedienungsanleitungen/",
-    "notes": "Vom Hersteller in der offiziellen Bedienungsanleitungsliste geführt; exakte Generation und technische Variante noch zuordnen.",
+    "notes": "Vom Hersteller in der offiziellen Bedienungsanleitungsliste geführt; exakte Generation und technische Variante noch zuordnen. KBA-ABE P027; Typ SO6. Generation/Variante des konkreten Fahrzeugs prüfen.",
     "brand": "SoFlow",
     "name": "SO6",
     "variant": "Generation / Variante offen",
-    "approval": "UNKNOWN"
+    "approval": "DE_ABE"
   },
   {
     "wh": "",
@@ -4583,11 +4583,11 @@
     "suspension": "",
     "status": "Modell erfasst – Daten offen",
     "source": "https://www.soflow.com/de/support/bedienungsanleitungen/",
-    "notes": "Vom Hersteller in der offiziellen Bedienungsanleitungsliste geführt; exakte Generation und technische Variante noch zuordnen.",
+    "notes": "Vom Hersteller in der offiziellen Bedienungsanleitungsliste geführt; exakte Generation und technische Variante noch zuordnen. KBA-ABE P416; Typ SOX. Konkrete Ausführung prüfen.",
     "brand": "SoFlow",
     "name": "SO X",
     "variant": "Generation / Variante offen",
-    "approval": "UNKNOWN"
+    "approval": "DE_ABE"
   },
   {
     "brand": "PURE",
