@@ -100,7 +100,7 @@ main{padding:15px}
 <header>
 <button class="menuBtn" onclick="toggleMenu()">☰</button>
 <div class="vwBrand vwWordmark">VOLT WOR<span>X</span></div>
-<div id="vwHeaderMeta" style="margin-left:auto;display:flex;align-items:center;gap:8px;font-size:11px;color:var(--muted)"><span id="vwCloudStatus" role="status" style="display:inline-flex;align-items:center;gap:6px;padding:6px 9px;border:1px solid #31515b;border-radius:8px;background:#101b21;color:#bceff1;font-size:10px;white-space:nowrap">Cloud · wird geladen</span><span>WORKSHOP SYSTEM · v0.6</span></div>
+<div id="vwHeaderMeta" class="vw29Version" style="margin-left:auto;font-size:11px;color:var(--muted)">WORKSHOP SYSTEM · v0.6</div>
 </header>
 
 <div class="layout">
@@ -128,6 +128,7 @@ main{padding:15px}
 <div class="sideTitle">SYSTEM</div>
 <button class="navbtn" onclick="page('backup',this)"><span class="navicon">⇩</span>Datensicherung</button>
 <div style="flex:1;min-height:24px"></div>
+<div id="vwCloudStatus" role="status" style="display:flex;align-items:center;gap:7px;margin:8px 3px 4px;padding:10px 11px;border:1px solid #31515b;border-radius:9px;background:#101b21;color:#bceff1;font:11px Arial,sans-serif;white-space:normal">Cloud · wird geladen</div>
 <button id="vwSidebarLogout" type="button" class="navbtn" style="position:sticky;bottom:0;z-index:10;flex-shrink:0;margin-top:12px;padding:14px 12px;border:1px solid #713b43;border-radius:9px;background:#10171d;color:#ff9da8;justify-content:flex-start;box-shadow:0 -8px 18px #10171d"><span class="navicon">↪</span>Abmelden</button>
 </aside>
 <div class="overlay" id="overlay" onclick="toggleMenu()"></div>
