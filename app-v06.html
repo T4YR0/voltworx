@@ -653,6 +653,17 @@ function renderVehicles(){
   let hist=db.history.filter(h=>h.vehicleId===v.id).length;
   return `<div class="card vehicleCard"><b>${esc(vehicleLabel(v))}</b><p>Besitzer: ${esc(customerName(v.customer))}</p><div class="detailGrid"><div class="detail"><small>Seriennummer</small><b>${esc(val(v.serial))}</b></div><div class="detail"><small>Baujahr</small><b>${esc(val(v.year))}</b></div><div class="detail"><small>Kilometer</small><b>${esc(val(v.km))} km</b></div><div class="detail"><small>Serviceeinträge</small><b>${hist}</b></div></div><p>${esc(v.info||"Keine weiteren Angaben")}</p><div class="actions"><button class="primary" onclick="openVehicle('${v.id}')">Fahrzeugakte öffnen</button><button onclick="editVehicle('${v.id}')">Daten ändern</button><button class="danger" onclick="deleteVehicle('${v.id}')">Löschen</button></div></div>`;
  }).join("")||'<div class="empty">Noch keine Fahrzeugakten vorhanden.</div>';
+ $("vehicleList").querySelectorAll(":scope > .vehicleCard").forEach(card=>{
+  card.style.padding="11px 13px";card.style.margin="0 0 8px";
+  const title=card.querySelector("b");if(title){title.style.fontSize="13px";title.style.lineHeight="1.3";}
+  const owner=card.querySelector("p");if(owner){owner.style.fontSize="11px";owner.style.margin="4px 0";}
+  card.querySelectorAll(".detailGrid").forEach(grid=>{grid.style.gap="6px";grid.style.gridTemplateColumns="repeat(auto-fit,minmax(105px,1fr))";});
+  card.querySelectorAll(".detail").forEach(detail=>{detail.style.padding="7px 9px";});
+  card.querySelectorAll(".detail b").forEach(value=>{value.style.fontSize="13px";value.style.marginTop="3px";});
+  card.querySelectorAll(".detail small").forEach(label=>{label.style.fontSize="9px";});
+  const info=card.querySelector("p:nth-of-type(2)");if(info){info.style.fontSize="10px";info.style.margin="5px 0";}
+  card.querySelectorAll(".actions button").forEach(button=>{button.style.padding="7px 9px";button.style.fontSize="11px";});
+ });
 }
 function openVehicle(id){
  let v=db.vehicles.find(x=>x.id===id);if(!v)return;
