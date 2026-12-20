@@ -166,7 +166,7 @@ main{padding:15px}
  .compareMatrix td strong{font-size:11px}
 }
 \n/* Bring workshop actions to the top of the home screen. */\n.vwQuickGrid{margin:12px 0 24px;gap:11px}.vwQuick{min-height:76px;border-color:#31515b;background:linear-gradient(145deg,#172832,#111b22);box-shadow:0 5px 16px #0002}.vwQuick b{font-size:14px}.vwQuick small{font-size:11px}.vwQuickIcon{background:#12333a;color:#55d9d3;border:1px solid #28616a}\n
-#vwModelsTop{position:fixed;right:18px;bottom:20px;z-index:1000;width:46px;height:46px;border:1px solid #35dce5;border-radius:50%;background:#10232be8;color:#39dce5;font-size:25px;font-weight:800;line-height:1;display:grid;place-items:center;box-shadow:0 5px 22px #0008;cursor:pointer;opacity:0;visibility:hidden;transform:translateY(10px);transition:opacity .2s ease,transform .2s ease,visibility .2s}#vwModelsTop.visible{opacity:1;visibility:visible;transform:translateY(0)}#vwModelsTop:active{transform:scale(.94)}@media(prefers-reduced-motion:reduce){#vwModelsTop{transition:none}}\n</style>
+</style>
 </head>
 <body>
 <header>
@@ -552,22 +552,19 @@ function renderActivePage(id){
   case "backup": break;
  }
 }
-const VW_LAST_PAGE_KEY="voltWorx:lastWorkshopPage:v1";
 function page(id,btn,fromBack=false){
  const target=$(id);if(!target)return;
- try{localStorage.setItem(VW_LAST_PAGE_KEY,id);}catch(error){}
  const current=document.querySelector(".page.active")?.id;
  if(!fromBack&&current&&current!==id){vwPageHistory.push(current);if(vwPageHistory.length>30)vwPageHistory.shift();}
  document.querySelectorAll(".page").forEach(x=>x.classList.remove("active"));
- target.classList.add("active");document.getElementById("vwModelsTop")?.classList.remove("visible");
+ target.classList.add("active");
  document.querySelectorAll(".navbtn").forEach(x=>x.classList.remove("active"));
  if(btn)btn.classList.add("active");
  $("vwBackBar").classList.toggle("visible",id!=="home");
  $("sidebar").classList.remove("open");$("overlay").classList.remove("show");
- requestAnimationFrame(()=>{document.getElementById("vwModelsTop")?.classList.toggle("visible",id==="models"&&window.scrollY>420);try{renderActivePage(id);}catch(error){console.error("VOLT WORX Seitenwechsel:",error);}});
+ requestAnimationFrame(()=>{try{renderActivePage(id);}catch(error){console.error("VOLT WORX Seitenwechsel:",error);}});
 }
 function goBackPage(){const previous=vwPageHistory.pop()||"home";page(previous,null,true);}
-function restoreLastWorkshopPage(){try{const id=localStorage.getItem(VW_LAST_PAGE_KEY);if(!id||id==="home")return;const target=$(id);if(!target||!target.classList.contains("page"))return;const nav=[...document.querySelectorAll(".navbtn")].find(button=>(button.getAttribute("onclick")||"").includes("page(\'"+id+"\'"));page(id,nav||null,true);}catch(error){console.warn("Letzter Werkstattbereich konnte nicht wiederhergestellt werden:",error);}}
 function brandOptions(){return [...new Set([...knownBrands,...db.models.map(m=>m.brand).filter(Boolean)])].sort();}
 function renderAll(){
  renderStats();renderModels();renderCompareSelectors();renderBrands();renderReports();
@@ -1017,7 +1014,7 @@ function printInvoice(id){
  '<table><thead><tr><th style="width:38px">Pos.</th><th>Leistung / Artikel</th><th class="num">Menge</th><th class="num">Einzelpreis netto</th><th class="num">Gesamt netto</th></tr></thead><tbody>'+rows+'</tbody></table>'+
  '<section class="bottom"><div class="payment">'+(payment?'<strong>Zahlungsinformationen</strong>'+payment:'<strong>Vielen Dank für Ihren Auftrag.</strong>')+'</div><div class="totals"><div class="sumrow"><span>Nettosumme</span><strong>'+moneyEUR(x.subtotal)+'</strong></div><div class="sumrow"><span>'+taxLabel+'</span><strong>'+moneyEUR(x.tax)+'</strong></div><div class="sumrow grand"><span>Gesamtbetrag</span><strong>'+moneyEUR(x.total)+'</strong></div></div></section>'+
  (x.notes?'<div class="notes"><strong>Hinweise</strong><br>'+esc(x.notes)+'</div>':"")+
- '<footer class="footer"><div>'+(s.tax?"Steuernummer: "+esc(s.tax)+" &nbsp; ":"")+(s.vat?"USt-IdNr.: "+esc(s.vat):"")+'</div><div class="thanks">Vielen Dank für Ihr Vertrauen.</div></footer></main><script>window.onload=()=>setTimeout(()=>window.print(),450)<\/script><button id="vwModelsTop" type="button" aria-label="Im Modellkatalog nach oben" title="Nach oben">↑</button>\n<script>(function(){const b=document.getElementById("vwModelsTop");if(!b)return;let busy=false;function update(){const models=document.getElementById("models");b.classList.toggle("visible",!!models?.classList.contains("active")&&window.scrollY>420);}window.addEventListener("scroll",()=>{if(busy)return;busy=true;requestAnimationFrame(()=>{update();busy=false;});},{passive:true});b.addEventListener("click",()=>window.scrollTo({top:0,behavior:"smooth"}));const originalPage=window.page;})();</script>\n</body></html>');
+ '<footer class="footer"><div>'+(s.tax?"Steuernummer: "+esc(s.tax)+" &nbsp; ":"")+(s.vat?"USt-IdNr.: "+esc(s.vat):"")+'</div><div class="thanks">Vielen Dank für Ihr Vertrauen.</div></footer></main><script>window.onload=()=>setTimeout(()=>window.print(),450)<\/script></body></html>');
  w.document.close();
 }
 
@@ -1105,9 +1102,9 @@ if(DEMO_MODE){
   },true);
   const cloud=$("vwCloudStatus");if(cloud)cloud.textContent="Cloud · Demo-Modus";
  }
- fetch("data/model-catalog.json?v=55",{cache:"no-store"}).then(response=>{if(!response.ok)throw Error("Katalog nicht erreichbar");return response.json();}).then(models=>mergePublicCatalog(models,false)).catch(()=>{}).finally(()=>{seedDemoRecords();applyDemoLock();renderAll();restoreLastWorkshopPage();});
+ fetch("data/model-catalog.json?v=55",{cache:"no-store"}).then(response=>{if(!response.ok)throw Error("Katalog nicht erreichbar");return response.json();}).then(models=>mergePublicCatalog(models,false)).catch(()=>{}).finally(()=>{seedDemoRecords();applyDemoLock();renderAll();});
 }else{
- loadDB();renderAll();restoreLastWorkshopPage();
+ loadDB();renderAll();
 if($("invoiceTaxRate"))$("invoiceTaxRate").addEventListener("change",renderInvoiceDraft);
  if($("invoicePaymentTermsOverride"))$("invoicePaymentTermsOverride").value=db.invoiceSettings?.paymentTerms||"";
  if($("invoiceTaxRate")&&db.invoiceSettings?.taxRate!==undefined)$("invoiceTaxRate").value=String(db.invoiceSettings.taxRate);
