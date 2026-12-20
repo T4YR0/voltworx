@@ -135,41 +135,85 @@
    return {id};
   });
  }
+ async function getDeletionRows(){
+  const {data,error}=await client.from("workspace_record_deletions").select("table_name,local_id").eq("workspace_id",workspaceId);
+  cloudError(error,"Laden Löschmarkierungen");return data||[];
+ }
+ function applyDeletionRows(rows){
+  const deleted=new Map();
+  (rows||[]).forEach(row=>{
+   if(!tables[row.table_name])return;
+   if(!deleted.has(row.table_name))deleted.set(row.table_name,new Set());
+   deleted.get(row.table_name).add(String(row.local_id));
+  });
+  for(const [group,ids] of deleted){
+   db[group]=arr(group).filter(item=>!ids.has(String(item.id)));
+  }
+ }
+ async function publishLocalDeletions(){
+  if(!lastSnapshot)return;
+  const records=[];
+  for(const group of Object.keys(tables)){
+   const previous=lastSnapshot[group]||new Set();
+   const current=new Set(arr(group).map(item=>String(item.id)));
+   previous.forEach(id=>{
+    if(!current.has(id))records.push({workspace_id:workspaceId,table_name:tables[group],local_id:id,deleted_by:(awaitUserId||null)});
+   });
+  }
+  if(!records.length)return;
+  const payload=records.map(({deleted_by,...row})=>row);
+  const {error}=await client.from("workspace_record_deletions").upsert(payload,{onConflict:"workspace_id,table_name,local_id"});
+  cloudError(error,"Übertragen der Löschmarkierungen");
+ }
+ let awaitUserId=null;
  async function downloadAll(){
   const names=Object.keys(tables);
-  const results=await Promise.all(names.map(k=>getRows(tables[k])));
-  const raw={};names.forEach((k,i)=>raw[k]=results[i]);
+  const [results,deletions]=await Promise.all([
+   Promise.all(names.map(k=>getRows(tables[k]))),getDeletionRows()
+  ]);
+  const deleted=new Map();
+  deletions.forEach(row=>{
+   if(!deleted.has(row.table_name))deleted.set(row.table_name,new Set());
+   deleted.get(row.table_name).add(String(row.local_id));
+  });
+  const raw={};names.forEach((k,i)=>raw[k]=results[i].filter(row=>!deleted.get(tables[k])?.has(String(row.local_id))));
   const customerByUuid=new Map(raw.customers.map(x=>[x.id,String(x.local_id||"cloud-"+x.id)]));
   const vehicleByUuid=new Map(raw.vehicles.map(x=>[x.id,String(x.local_id||"cloud-"+x.id)]));
   const jobByUuid=new Map(raw.jobs.map(x=>[x.id,String(x.local_id||"cloud-"+x.id)]));
   const lookup={customerByUuid,vehicleByUuid,jobByUuid};
   const cloud={};
   names.forEach(k=>cloud[k]=fromCloud(raw[k],k,lookup));
-  Object.keys(tables).forEach(k=>db[k]=merge(arr(k),cloud[k]));
+  Object.keys(tables).forEach(k=>{
+   const ids=deleted.get(tables[k])||new Set();
+   db[k]=merge(arr(k).filter(item=>!ids.has(String(item.id))),cloud[k]);
+  });
   localStorage.setItem(KEY,JSON.stringify(db));
  }
- async function deleteCloudRowsMissingLocally(){
-  // Löschungen aus dem lokalen Datensatz müssen auch in der Cloud ankommen.
-  // Abhängige Tabellen zuerst löschen, damit Fremdschlüssel nicht blockieren.
-  const order=["invoices","diagnostics","jobs","history","vehicles","customers","reports"];
-  for(const group of order){
-   const table=tables[group],keep=new Set(arr(group).map(x=>String(x.id)));
-   const rows=await getRows(table);
-   const stale=rows.filter(row=>!keep.has(String(row.local_id)));
-   for(let i=0;i<stale.length;i+=100){
-    const ids=stale.slice(i,i+100).map(row=>row.id);
-    if(!ids.length)continue;
-    const {error}=await client.from(table).delete().eq("workspace_id",workspaceId).in("id",ids);
-    cloudError(error,"Löschen "+table);
+ async function deleteCloudRowsFromMarkers(){
+  const deletions=await getDeletionRows();
+  applyDeletionRows(deletions);
+  const groups=["invoices","diagnostics","jobs","history","vehicles","customers","reports"];
+  for(const group of groups){
+   const ids=deletions.filter(row=>row.table_name===tables[group]).map(row=>String(row.local_id));
+   for(let i=0;i<ids.length;i+=100){
+    const part=ids.slice(i,i+100);if(!part.length)continue;
+    const {error}=await client.from(tables[group]).delete().eq("workspace_id",workspaceId).in("local_id",part);
+    cloudError(error,"Löschen "+tables[group]);
    }
   }
  }
  async function syncNow(){
   if(!ready||busy)return;
   busy=true;
-  try{await uploadAll();await deleteCloudRowsMissingLocally();lastSnapshot=snapshot();say("Synchronisiert · Löschungen übernommen");}
-  catch(e){say("Synchronisierung fehlgeschlagen: "+e.message,true);console.error("VOLT WORX cloud sync",e);}
-  finally{busy=false;if(queued){queued=false;syncNow();}}
+  try{
+   await publishLocalDeletions();
+   await deleteCloudRowsFromMarkers();
+   await uploadAll();
+   lastSnapshot=snapshot();
+   localStorage.setItem(KEY,JSON.stringify(db));
+   say("Synchronisiert · Löschungen geräteübergreifend übernommen");
+  }catch(e){say("Synchronisierung fehlgeschlagen: "+e.message,true);console.error("VOLT WORX cloud sync",e);}
+  finally{busy=false;if(queued&&ready){queued=false;syncNow();}}
  }
  function queueSync(){
   if(!ready)return;
@@ -260,10 +304,21 @@
   };
  }
 
+ window.VW_CLOUD_LOGOUT=async function(){
+  ready=false;queued=false;
+  while(busy)await new Promise(resolve=>setTimeout(resolve,100));
+  workspaceId=null;
+  window.VW_PERMISSIONS={canManageWorkshopModels:false,role:"member",ready:false};
+  const catalog=Array.isArray(db.models)?db.models:[];
+  db={...emptyDB(),models:catalog,invoiceSettings:{}};
+  renderAll();
+  say("Abgemeldet · lokale Werkstattdaten ausgeblendet");
+ };
  async function init(){
   try{
    const {data,error}=await client.auth.getSession();cloudError(error,"Sitzung");
    if(!data.session){say("Nicht angemeldet – lokale Speicherung aktiv");return;}
+   awaitUserId=data.session.user.id;
    const {data:member,error:memberError}=await client.from("workspace_members").select("workspace_id,role").eq("user_id",data.session.user.id).limit(1).maybeSingle();
    cloudError(memberError,"Werkstattzugang");
    if(!member?.workspace_id)throw new Error("Kein Werkstattbereich gefunden. Bitte einmal ab- und wieder anmelden.");
