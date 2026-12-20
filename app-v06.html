@@ -197,6 +197,7 @@ main{padding:15px}
 <button class="navbtn" onclick="page('jobs',this)"><span class="navicon">▤</span>Reparaturaufträge</button>
 <button class="navbtn" onclick="page('history',this)"><span class="navicon">◷</span>Servicehistorie</button>
 <button class="navbtn" onclick="page('invoices',this)"><span class="navicon">€</span>Rechnungen</button>
+<button class="navbtn" onclick="page('invoiceSettings',this)"><span class="navicon">⚙</span>Rechnungseinstellungen</button>
 
 <div class="sideTitle">DIAGNOSE</div>
 <button class="navbtn" onclick="page('diagnostics',this)"><span class="navicon">⌁</span>Diagnoseprotokoll</button>
@@ -361,11 +362,25 @@ main{padding:15px}
 <div class="grid"><div><label>Menge</label><input id="invoiceItemQty" type="number" min="0.01" step="0.01" value="1"></div><div><label>Einzelpreis netto (€)</label><input id="invoiceItemPrice" type="number" min="0" step="0.01" placeholder="z. B. 35,00"></div></div>
 <button type="button" onclick="addInvoiceLine()">＋ Position übernehmen</button><div id="invoiceDraftList"></div>
 <div class="grid"><div><label>Umsatzsteuer</label><select id="invoiceTaxRate"><option value="19">19 %</option><option value="7">7 %</option><option value="0">0 %</option></select></div><div><label>Zahlungsbedingungen</label><input id="invoicePaymentTerms" placeholder="z. B. zahlbar innerhalb von 14 Tagen"></div><div><label>Zusätzliche Hinweise</label><input id="invoiceNotes" placeholder="Hinweise zur Rechnung"></div></div>
-<div id="invoiceDraftTotals" class="card" style="margin-top:12px">Noch keine Positionen hinzugefügt.</div><hr><h3>Rechnungseinstellungen</h3><p class="muted">Diese Werkstattdaten und Standard-Zahlungsbedingungen werden lokal gespeichert und bei neuen Rechnungen automatisch übernommen.</p>
-<div class="grid"><div><label>Firmenname</label><input id="invoiceSenderName" placeholder="Werkstatt / Firmenname"></div><div><label>Straße und Hausnummer</label><input id="invoiceSenderStreet" placeholder="Musterstraße 1"></div><div><label>PLZ und Ort</label><input id="invoiceSenderCity" placeholder="12345 Musterstadt"></div><div><label>Steuernummer</label><input id="invoiceSenderTax" placeholder="Steuernummer"></div><div><label>USt-IdNr. (optional)</label><input id="invoiceSenderVat" placeholder="DE…"></div><div><label>IBAN</label><input id="invoiceSenderIban" placeholder="DE…"></div></div>
-<div class="actions"><button type="button" onclick="saveInvoiceSettings()">Einstellungen speichern</button><button class="primary" onclick="addInvoice()">Rechnung erstellen</button></div><div id="invoiceSettingsSaved" class="muted" aria-live="polite"></div></div>
+<div id="invoiceDraftTotals" class="card" style="margin-top:12px">Noch keine Positionen hinzugefügt.</div>
+<div class="actions"><button class="primary" onclick="addInvoice()">Rechnung erstellen</button></div></div>
 <div class="toolbar"><input id="invoiceSearch" placeholder="Rechnungsnummer oder Kunde suchen…" oninput="renderInvoices()"><select id="invoiceStatusFilter" onchange="renderInvoices()"><option value="">Alle Rechnungen</option><option value="Offen">Offen</option><option value="Bezahlt">Bezahlt</option></select></div><div id="invoiceList"></div>
 </section>
+
+<section id="invoiceSettings" class="page">
+<h1>Rechnungseinstellungen</h1>
+<p>Hinterlege deine Werkstattdaten einmalig. VOLT WORX übernimmt sie automatisch für neue Rechnungen.</p>
+<div class="card"><h2>Absender & Bankverbindung</h2><div class="grid">
+<div><label>Firmenname</label><input id="invoiceSenderName" placeholder="Werkstatt / Firmenname"></div>
+<div><label>Straße und Hausnummer</label><input id="invoiceSenderStreet" placeholder="Musterstraße 1"></div>
+<div><label>PLZ und Ort</label><input id="invoiceSenderCity" placeholder="12345 Musterstadt"></div>
+<div><label>Steuernummer</label><input id="invoiceSenderTax" placeholder="Steuernummer"></div>
+<div><label>USt-IdNr. (optional)</label><input id="invoiceSenderVat" placeholder="DE…"></div>
+<div><label>IBAN</label><input id="invoiceSenderIban" placeholder="DE…"></div>
+<div><label>Standard-Zahlungsbedingungen</label><input id="invoicePaymentTerms" placeholder="z. B. zahlbar innerhalb von 14 Tagen"></div>
+<div><label>Standard-Umsatzsteuer</label><select id="invoiceDefaultTaxRate"><option value="19">19 %</option><option value="7">7 %</option><option value="0">0 %</option></select></div>
+</div><div class="actions"><button class="primary" type="button" onclick="saveInvoiceSettings()">Einstellungen speichern</button></div>
+<div id="invoiceSettingsSaved" class="muted" aria-live="polite"></div></div></section>
 
 <section id="backup" class="page">
 <h1>Datensicherung</h1>
@@ -685,7 +700,7 @@ function renderInvoiceSelectors(){
  const st=db.invoiceSettings||{};[["invoiceSenderName","name"],["invoiceSenderStreet","street"],["invoiceSenderCity","city"],["invoiceSenderTax","tax"],["invoiceSenderVat","vat"],["invoiceSenderIban","iban"]].forEach(([id,key])=>{const el=$(id);if(el&&!el.value)el.value=st[key]||"";});const terms=$("invoicePaymentTerms");if(terms&&!terms.value)terms.value=st.paymentTerms||"";const tax=$("invoiceTaxRate");if(tax&&st.taxRate!==undefined)tax.value=String(st.taxRate);
 }
 function saveInvoiceSettings(){
- const settings={name:$("invoiceSenderName").value.trim(),street:$("invoiceSenderStreet").value.trim(),city:$("invoiceSenderCity").value.trim(),tax:$("invoiceSenderTax").value.trim(),vat:$("invoiceSenderVat").value.trim(),iban:$("invoiceSenderIban").value.trim(),paymentTerms:$("invoicePaymentTerms").value.trim(),taxRate:Number($("invoiceTaxRate").value||19)};
+ const settings={name:$("invoiceSenderName").value.trim(),street:$("invoiceSenderStreet").value.trim(),city:$("invoiceSenderCity").value.trim(),tax:$("invoiceSenderTax").value.trim(),vat:$("invoiceSenderVat").value.trim(),iban:$("invoiceSenderIban").value.trim(),paymentTerms:$("invoicePaymentTerms").value.trim(),taxRate:Number($("invoiceDefaultTaxRate").value||19)};
  db.invoiceSettings=settings;saveDB();const status=$("invoiceSettingsSaved");if(status)status.textContent="Rechnungseinstellungen wurden gespeichert.";
 }
 function invoiceDraftSum(){const subtotal=invoiceDraftItems.reduce((sum,x)=>sum+x.qty*x.price,0),rate=Number($("invoiceTaxRate")?.value||19),tax=subtotal*rate/100;return {subtotal,tax,total:subtotal+tax,rate};}
@@ -705,7 +720,7 @@ function addInvoice(){
  const totals=invoiceDraftSum(),vehicle=db.vehicles.find(v=>String(v.id)===$("invoiceVehicle").value),job=db.jobs.find(j=>String(j.id)===$("invoiceJob").value),date=$("invoiceDate").value||invoiceDateToday(),due=$("invoiceDue").value||"",serviceDate=$("invoiceServiceDate").value||date,year=date.slice(0,4);
  const yearNumbers=db.invoices.filter(x=>String(x.number||"").startsWith("VW-"+year+"-")).map(x=>Number(String(x.number).split("-").pop())||0);const next=Math.max(0,...yearNumbers)+1,number=$("invoiceNumber").value.trim()||("VW-"+year+"-"+String(next).padStart(4,"0"));
  if(db.invoices.some(x=>x.number===number)){alert("Diese Rechnungsnummer existiert bereits.");return;}
- const sender={name:$("invoiceSenderName").value.trim(),street:$("invoiceSenderStreet").value.trim(),city:$("invoiceSenderCity").value.trim(),tax:$("invoiceSenderTax").value.trim(),vat:$("invoiceSenderVat").value.trim(),iban:$("invoiceSenderIban").value.trim()};db.invoiceSettings={...sender,paymentTerms:$("invoicePaymentTerms").value.trim(),taxRate:totals.rate};
+ const sender={name:db.invoiceSettings?.name||"",street:db.invoiceSettings?.street||"",city:db.invoiceSettings?.city||"",tax:db.invoiceSettings?.tax||"",vat:db.invoiceSettings?.vat||"",iban:db.invoiceSettings?.iban||""};
  db.invoices.unshift({id:uid(),number,customerId:customer.id,customerSnapshot:{...customer,address:$("invoiceAddress").value.trim()},vehicleId:vehicle?.id||"",vehicleSnapshot:vehicle?{label:vehicleLabel(vehicle),serial:vehicle.serial||"",year:vehicle.year||""}:null,jobId:job?.id||"",jobDescription:job?.problem||"",date,due,serviceDate,paymentTerms:$("invoicePaymentTerms").value.trim(),status:"Offen",items:invoiceDraftItems.map(x=>({...x})),taxRate:totals.rate,subtotal:totals.subtotal,tax:totals.tax,total:totals.total,notes:$("invoiceNotes").value.trim(),sender,created:new Date().toISOString()});
  invoiceDraftItems=[];$("invoiceNumber").value="";$("invoiceAddress").value="";$("invoiceNotes").value="";renderAll();renderInvoiceDraft();alert("Rechnung "+number+" wurde erstellt.");
 }
@@ -822,6 +837,9 @@ if(DEMO_MODE){
 }else{
  loadDB();renderAll();
 if($("invoiceTaxRate"))$("invoiceTaxRate").addEventListener("change",renderInvoiceDraft);
+ if($("invoicePaymentTerms"))$("invoicePaymentTerms").value=db.invoiceSettings?.paymentTerms||"";
+ if($("invoiceTaxRate")&&db.invoiceSettings?.taxRate!==undefined)$("invoiceTaxRate").value=String(db.invoiceSettings.taxRate);
+ if($("invoiceDefaultTaxRate")&&db.invoiceSettings?.taxRate!==undefined)$("invoiceDefaultTaxRate").value=String(db.invoiceSettings.taxRate);
 if($("invoiceSenderName")){for(const [id,key] of [["invoiceSenderName","name"],["invoiceSenderStreet","street"],["invoiceSenderCity","city"],["invoiceSenderTax","tax"],["invoiceSenderVat","vat"],["invoiceSenderIban","iban"]])$(id).value=db.invoiceSettings?.[key]||"";}
 if($("invoiceDate"))$("invoiceDate").value=invoiceDateToday();if($("invoiceDue")){const d=new Date();d.setDate(d.getDate()+14);$("invoiceDue").value=d.toISOString().slice(0,10);}renderInvoiceDraft();
  fetch("data/model-catalog.json?v=53").then(response=>{if(!response.ok)throw Error("Katalog nicht erreichbar");return response.json();}).then(models=>mergePublicCatalog(models,true)).then(()=>renderAll()).catch(error=>console.warn("Öffentlicher Modellkatalog konnte nicht geladen werden:",error));
