@@ -594,7 +594,7 @@ if(DEMO_MODE){
   const style=document.createElement("style");
   style.textContent=".vwDemoFlag{margin-left:auto;padding:7px 10px;border:1px solid #28606a;border-radius:20px;background:#10272d;color:#9ceef0;font-size:10px;font-weight:800;letter-spacing:.8px;white-space:nowrap}@media(max-width:520px){.vwDemoFlag{font-size:9px;padding:6px 7px}}";
   document.head.appendChild(style);
-  const flag=document.createElement("span");flag.className="vwDemoFlag";flag.textContent="BESUCHER-DEMO · NUR ANSEHEN";
+  const flag=document.createElement("span");flag.className="vwDemoFlag";flag.textContent="BESUCHER-DEMO";
   document.querySelector("header")?.appendChild(flag);
   const allowedInput=new Set(["search","brandFilter","cmp1","cmp2","cmp3","vehicleSearch"]);
   document.querySelectorAll("input,textarea,select").forEach(el=>{if(!allowedInput.has(el.id))el.disabled=true;});
