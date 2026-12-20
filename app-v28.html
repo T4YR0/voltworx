@@ -22,6 +22,19 @@ iframe{display:block;width:100%;height:100%;border:0}
  const client=window.supabase.createClient(cfg.url,cfg.publishableKey);
  const {data,error}=await client.auth.getSession();
  if(error||!data.session){window.location.replace("app-v31.html");return;}
+ const logout=document.createElement("button");
+ logout.type="button";
+ logout.textContent="Abmelden";
+ logout.setAttribute("aria-label","Von VOLT WORX abmelden");
+ logout.style.cssText="position:fixed;top:max(10px,env(safe-area-inset-top));right:12px;z-index:2147483647;padding:8px 13px;border:1px solid #00bfc5;border-radius:8px;background:rgba(11,15,19,.94);color:#eafcff;font:600 12px system-ui;box-shadow:0 2px 12px #0008;cursor:pointer";
+ logout.addEventListener("click",async()=>{
+  logout.disabled=true;
+  logout.textContent="Abmelden…";
+  const {error:signOutError}=await client.auth.signOut();
+  if(signOutError){logout.disabled=false;logout.textContent="Abmelden";alert("Abmelden fehlgeschlagen: "+signOutError.message);return;}
+  window.location.replace("app-v31.html");
+ });
+ document.body.appendChild(logout);
  document.getElementById("base").src="app-v18-1.html?home=27";
 })();
 </script>
