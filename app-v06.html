@@ -129,7 +129,6 @@ main{padding:15px}
 <button class="navbtn" onclick="page('backup',this)"><span class="navicon">⇩</span>Datensicherung</button>
 <div style="flex:1;min-height:24px"></div>
 <div id="vwCloudStatus" role="status" style="display:flex;align-items:center;gap:7px;margin:8px 3px 4px;padding:10px 11px;border:1px solid #31515b;border-radius:9px;background:#101b21;color:#bceff1;font:11px Arial,sans-serif;white-space:normal">Cloud · wird geladen</div>
-<button id="vwSidebarLogout" type="button" class="navbtn" style="position:sticky;bottom:0;z-index:10;flex-shrink:0;margin-top:12px;padding:14px 12px;border:1px solid #713b43;border-radius:9px;background:#10171d;color:#ff9da8;justify-content:flex-start;box-shadow:0 -8px 18px #10171d"><span class="navicon">↪</span>Abmelden</button>
 </aside>
 <div class="overlay" id="overlay" onclick="toggleMenu()"></div>
 
@@ -574,17 +573,6 @@ loadDB();renderAll();
 <script src="supabase/config.js"></script>
 <script src="supabase/cloud-sync.js" onerror="document.getElementById('vwCloudStatus')?.replaceChildren(document.createTextNode('Cloud · Skript nicht geladen'))"></script>
 <script>
-document.getElementById("vwSidebarLogout")?.addEventListener("click",async function(){
- const b=this;b.disabled=true;b.style.opacity=".65";
- try{
-  const cfg=window.VOLT_WORX_SUPABASE;
-  if(!window.supabase||!cfg)throw new Error("Anmeldedienst nicht geladen");
-  const client=window.supabase.createClient(cfg.url,cfg.publishableKey);
-  const {error}=await client.auth.signOut();
-  if(error)throw error;
-  window.top.location.replace("app-v31.html");
- }catch(e){b.disabled=false;b.style.opacity="1";alert("Abmelden fehlgeschlagen: "+e.message);}
-});
 </script>
 </body>
 </html>
