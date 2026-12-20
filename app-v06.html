@@ -294,6 +294,46 @@ function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&l
 function val(v){return v!==undefined&&v!==null&&v!==""?v:"Unbekannt";}
 function normalizeModel(m){return {...m,variant:m.variant||"",buildYear:m.buildYear||"",region:m.region||"",year:m.year||"",wh:m.wh||"",volt:m.volt||"",ah:m.ah||"",rated:m.rated||"",peak:m.peak||"",weight:m.weight||"",range:m.range||"",tyres:m.tyres||"",brakes:m.brakes||"",suspension:m.suspension||"",status:m.status||"Nicht verifiziert",source:m.source||"",notes:m.notes||""};}
 
+
+function seedCatalog(){
+ const rows=[
+ ["Segway / Ninebot","GT1","GT1P · Global","1008","","1400","3000","47.6","70","11 Zoll","Scheibenbremsen v/h","Einstellbare Federung v/h","Herstellerdaten","https://support.segway.com/support_product.php?segcatid=18","Globalversion; bis 60 km/h, nicht mit einer deutschen D-Version gleichsetzen."],
+ ["Segway / Ninebot","GT2","GT2 · Global","1512","","3000","6000","53","90","11 Zoll","Scheibenbremsen v/h","Einstellbare Federung v/h","Herstellerdaten","https://support.segway.com/support_product.php?segcatid=19","Dualmotor; bis 70 km/h, regionale Zulassung beachten."],
+ ["Segway / Ninebot","GT3","GT3 D · Deutschland","899","46.8","500","2400","39.5","84","11 Zoll","Scheibenbremsen v/h","Hydraulisch v/h","Herstellerdaten","https://shop.segway.com/de-de/products/gt3-d-electric-scooter","20 km/h; Herstellerreichweite bei 20 km/h."],
+ ["Segway / Ninebot","GT3","GT3 Pro · Global","", "", "", "7000","","55","","","","Teilweise verifiziert","https://shop.segway.com/de-de/collections/segway-super-scooter","2 × 3500 W Maximalleistung; ca. 55 km bei 80 km/h. Weitere Daten offen."],
+ ["Segway / Ninebot","MAX G3","MAX G3 D · Deutschland","597","","500","2000","","75","11 Zoll","Scheibenbremsen v/h","Hydraulisch v/h","Teilweise verifiziert","https://shop.segway.com/de-de/products/max-g3-d-electric-scooter","20 km/h; weitere Daten offen."],
+ ["Segway / Ninebot","MAX G3","MAX G3 Pro D · Deutschland","899","","500","2300","","100","","Scheibenbremsen","Federweg 50 mm","Herstellerdaten","https://shop.segway.com/de-de/products/max-g3-pro-d-electric-scooter","20 km/h; Herstellerreichweite bei 20 km/h."],
+ ["Segway / Ninebot","F3","F3 D · Deutschland","","","","1000","18.6","60","","","Duale Federung","Teilweise verifiziert","https://shop.segway.com/de-de/collections/segway-long-range-commuter-scooters","Nennleistung und Akku noch offen."],
+ ["Segway / Ninebot","F3 Pro","F3 Pro D · Deutschland","","","","1200","","60","","","","Teilweise verifiziert","https://shop.segway.com/de-de/collections/segway-long-range-commuter-scooters","Nennleistung und Akku noch offen."],
+ ["Segway / Ninebot","MAX G30D","G30D · Deutschland","","","","","","","","","","Datenprüfung offen","https://service-m.segway.com/de-de/vehicleSupport/modelSelect?goType=4","Exakte Revision und Spezifikationen noch prüfen."],
+ ["Segway / Ninebot","MAX G30D II","G30D II · Deutschland","","","","","","","","","","Datenprüfung offen","https://service-m.segway.com/de-de/vehicleSupport/modelSelect?goType=4","Revision und Controllerdaten noch prüfen."],
+ ["Segway / Ninebot","MAX G2","G2 D · Deutschland","","","","","","","","","","Datenprüfung offen","https://service-m.segway.com/de-de/vehicleSupport/modelSelect?goType=4","Variante und Spezifikationen noch prüfen."],
+ ["Segway / Ninebot","F2","F2 · Variante offen","","","","","","","","","","Datenprüfung offen","https://service-m.segway.com/de-de/vehicleSupport/modelSelect?goType=4","F2 / Plus / Pro und D-/E-Versionen getrennt prüfen."],
+ ["Segway / Ninebot","F2 Plus","F2 Plus · Variante offen","","","","","","","","","","Datenprüfung offen","https://service-m.segway.com/de-de/vehicleSupport/modelSelect?goType=4","Akku- und Controllerrevision prüfen."],
+ ["Segway / Ninebot","F2 Pro","F2 Pro · Variante offen","","","","","","","","","","Datenprüfung offen","https://service-m.segway.com/de-de/vehicleSupport/modelSelect?goType=4","D-/E-Versionen getrennt prüfen."],
+ ["Xiaomi","Electric Scooter 4","Global","275.4","36","300","600","17.2","35","10 Zoll schlauchlos","E-ABS v / Scheibe h","","Herstellerdaten","https://www.mi.com/global/product/xiaomi-electric-scooter-4/specs/","Herstellerdaten Globalversion."],
+ ["Xiaomi","Electric Scooter 4 Ultra","Global","561.5","48","500","940","24.5","70","10 Zoll DuraGel","E-ABS / Trommelbremse","Doppelfederung","Herstellerdaten","https://www.mi.com/de/product/xiaomi-electric-scooter-4-ultra/specs/","Deutsche Version: 20 km/h."],
+ ["VMAX","VX2 PRO","LT-B · 48 V / 10,4 Ah","499.2","48","500","1200","19.7","35","10 Zoll Tubeless","Trommel v / Rekuperation h","","Herstellerdaten","https://www.vmax-escooter.de/collections/die-vx2-pro-serie","LT-Akkuvariante."],
+ ["VMAX","VX2 PRO","ST-B · 48 V / 13 Ah","624","48","500","1200","20.4","45","10 Zoll Tubeless","Trommel v / Rekuperation h","","Herstellerdaten","https://www.vmax-escooter.de/collections/die-vx2-pro-serie","ST-Akkuvariante."],
+ ["VMAX","VX2 PRO","GT-B · 48 V / 16,5 Ah","792","48","500","1200","20.5","60","10 Zoll Tubeless","Trommel v / Rekuperation h","","Herstellerdaten","https://www.vmax-escooter.de/collections/die-vx2-pro-serie","GT-Akkuvariante."],
+ ["VMAX","VX4","Ursprüngliche Serie · LT/ST/GT","", "48","500","1600","","55–100","10 Zoll Tubeless","Trommel v / Rekuperation h","Federung v/h","Teilweise verifiziert","https://www.vmax-escooter.de/products/vx4","Akku, Gewicht und Reichweite unterscheiden sich je nach LT/ST/GT."],
+ ["VMAX","NEW VX4","V2 · 52 V / 20,3 Ah","1055.6","52","500","2800","31.7","100","10 Zoll Tubeless Offroad","Trommel v / Rekuperation + Scheibe h","Öldruck v / Elastomer h","Herstellerdaten","https://www.vmax-escooter.de/products/vx4-v2","Nicht mit dem ursprünglichen VX4 verwechseln."],
+ ["VMAX","VX5","ST · 36 V / 7,8 Ah","280.8","36","400","800","16.2","25","9 Zoll Tubeless","Trommel v / Rekuperation h","","Herstellerdaten","https://www.vmax-escooter.de/collections/die-vx5-serie","ST-Akkuvariante."],
+ ["VMAX","VX5","GT · 36 V / 10,4 Ah","374.4","36","400","800","16.7","36","9 Zoll Tubeless","Trommel v / Rekuperation h","","Herstellerdaten","https://www.vmax-escooter.de/collections/die-vx5-serie","GT-Akkuvariante."]
+ ];
+ let added=0;
+ for(const r of rows){
+  const [brand,name,variant,wh,volt,rated,peak,weight,range,tyres,brakes,suspension,status,source,notes]=r;
+  const key=[brand,name,variant].join("|").toLowerCase();
+  if(!db.models.some(m=>[m.brand,m.name,m.variant].join("|").toLowerCase()===key)){
+   db.models.push(normalizeModel({id:"vwcat-"+key.replace(/[^a-z0-9]+/g,"-"),brand,name,variant,wh,volt,rated,peak,weight,range,tyres,brakes,suspension,status,source,notes}));
+   added++;
+  }
+ }
+ if(added)saveDB();
+ return added;
+}
+
 function loadDB(){
  try{
   let saved=localStorage.getItem(KEY);
@@ -313,6 +353,7 @@ function loadDB(){
  }catch(e){db=emptyDB();}
  db={...emptyDB(),...db};
  db.models=(db.models||[]).map(normalizeModel);
+ seedCatalog();
 }
 function saveDB(){localStorage.setItem(KEY,JSON.stringify(db));}
 function toggleMenu(){$("sidebar").classList.toggle("open");$("overlay").classList.toggle("show");}
