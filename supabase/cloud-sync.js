@@ -2,6 +2,7 @@
    Local storage remains the offline cache and backup. Cloud rows are scoped to the signed-in workspace. */
 (function(){
  "use strict";
+ try{if(new URLSearchParams(window.top.location.search).has("demo"))return;}catch(e){return;}
  const cfg=window.VOLT_WORX_SUPABASE;
  if(!window.supabase||!cfg?.url||!cfg?.publishableKey)return;
  const client=window.supabase.createClient(cfg.url,cfg.publishableKey);
