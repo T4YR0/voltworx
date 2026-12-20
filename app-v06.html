@@ -294,7 +294,8 @@ main{padding:15px}
 </div>
 
 <script>
-const KEY="voltworx_v06",$=id=>document.getElementById(id);
+const DEMO_MODE=new URLSearchParams(window.top.location.search).has("demo");
+const KEY=DEMO_MODE?"voltworx_demo_v1":"voltworx_v06",$=id=>document.getElementById(id);
 const knownBrands=["Segway / Ninebot","Xiaomi","VMAX","NIU","NAVEE","SOFLOW","KuKirin","Egret","ePowerFun","Pure Electric","IO HAWK","TRITTBRETT","RCB","Dualtron / Minimotors","Teverun","Kaabo","NAMI","Apollo","InMotion","OKAI","Streetbooster","SXT","E-TWOW","Joyor","Yadea","Ausom","iScooter","isinwheel","ODYS","Wizzard","Prophete","Taur","Unagi"];
 let db;
 
@@ -572,7 +573,44 @@ function importData(){
  };
  reader.readAsText(file);
 }
-loadDB();renderAll();
+if(DEMO_MODE){
+ loadDB();
+ const sampleCustomer={id:"vw-demo-customer",name:"Max Mustermann",contact:"Demo-Kunde",email:"max@example.test",notes:"Beispieldatensatz – keine echten Kundendaten."};
+ function seedDemoRecords(){
+  const pick=pattern=>db.models.find(m=>pattern.test((m.brand||"")+" "+(m.name||"")+" "+(m.variant||"")));
+  const seg=pick(/G30D|MAX G30/i)||db.models[0];
+  const xiaomi=pick(/Xiaomi.*Pro 2|Pro 2/i)||db.models.find(m=>/Xiaomi/i.test(m.brand||""));
+  db.customers=[sampleCustomer];
+  db.vehicles=[
+   {id:"vw-demo-vehicle-1",customer:sampleCustomer.id,modelId:seg?.id||"",modelText:seg?seg.brand+" "+seg.name:"Segway Ninebot",name:"Ninebot G30D – Demo",serial:"DEMO-G30D-001",year:"2023",km:"1842",info:"Beispiel-Fahrzeug für den Besucherzugang.",created:"12.12.2026"},
+   {id:"vw-demo-vehicle-2",customer:sampleCustomer.id,modelId:xiaomi?.id||"",modelText:xiaomi?xiaomi.brand+" "+xiaomi.name:"Xiaomi Pro 2",name:"Xiaomi – Demo",serial:"DEMO-XM-002",year:"2022",km:"965",info:"Zweiter Beispieldatensatz.",created:"08.12.2026"}
+  ];
+  db.jobs=[{id:"vw-demo-job-1",vehicleId:"vw-demo-vehicle-1",customer:sampleCustomer.id,vehicle:"Ninebot G30D – Demo",problem:"Hinterreifen wechseln und Bremsanlage prüfen.",status:"In Bearbeitung",date:"18.12.2026"}];
+  db.history=[{id:"vw-demo-history-1",vehicleId:"vw-demo-vehicle-1",customer:sampleCustomer.id,vehicle:"Ninebot G30D – Demo",type:"Inspektion",km:"1842",work:"Allgemeine Sichtprüfung, Schraubverbindungen kontrolliert.",parts:"",notes:"Beispiel-Serviceeintrag.",date:"12.12.2026"}];
+  db.diagnostics=[{id:"vw-demo-diag-1",vehicleId:"vw-demo-vehicle-1",vehicle:"Ninebot G30D – Demo",code:"Batterie / BMS – Beispielprüfung",note:"Spannung plausibel · keine Auffälligkeiten im Demo-Protokoll.",date:"12.12.2026"}];
+  db.reports=[{id:"vw-demo-report-1",brand:"Beispielhersteller",name:"Neues Modell",info:"Beispiel einer eingereichten Modellmeldung.",date:"10.12.2026",status:"Zu prüfen"}];
+ }
+ function applyDemoLock(){
+  const style=document.createElement("style");
+  style.textContent=".vwDemoFlag{margin-left:auto;padding:7px 10px;border:1px solid #28606a;border-radius:20px;background:#10272d;color:#9ceef0;font-size:10px;font-weight:800;letter-spacing:.8px;white-space:nowrap}@media(max-width:520px){.vwDemoFlag{font-size:9px;padding:6px 7px}}";
+  document.head.appendChild(style);
+  const flag=document.createElement("span");flag.className="vwDemoFlag";flag.textContent="BESUCHER-DEMO · NUR ANSEHEN";
+  document.querySelector("header")?.appendChild(flag);
+  const allowedInput=new Set(["search","brandFilter","cmp1","cmp2","cmp3","vehicleSearch"]);
+  document.querySelectorAll("input,textarea,select").forEach(el=>{if(!allowedInput.has(el.id))el.disabled=true;});
+  document.addEventListener("click",event=>{
+   const button=event.target.closest("button");if(!button)return;
+   const action=button.getAttribute("onclick")||"";
+   if(button.matches(".navbtn,.menuBtn,.vwQuick")||action.includes("page(")||action.includes("toggleMenu(")||action.includes("openVehicle(")||action.includes("showCustomerVehicles("))return;
+   event.preventDefault();event.stopImmediatePropagation();
+  },true);
+  const cloud=$("vwCloudStatus");if(cloud)cloud.textContent="Besucher-Demo · Beispieldaten";
+ }
+ fetch("data/model-catalog.json?v=visitor-demo").then(response=>{if(!response.ok)throw Error("Katalog nicht erreichbar");return response.json();}).then(models=>{
+  const known=new Set(db.models.map(m=>[m.brand,m.name,m.variant||""].join("|").toLowerCase()));
+  models.forEach(model=>{const key=[model.brand,model.name,model.variant||""].join("|").toLowerCase();if(!known.has(key)){db.models.push(normalizeModel({...model,id:"vw-demo-catalog-"+key.replace(/[^a-z0-9]+/g,"-")}));known.add(key);}});
+ }).catch(()=>{}).finally(()=>{seedDemoRecords();applyDemoLock();renderAll();});
+}else{loadDB();renderAll();}
 </script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="supabase/config.js"></script>
