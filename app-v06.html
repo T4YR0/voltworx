@@ -226,7 +226,7 @@ main{padding:15px}
  <div id="homeJobSummary" style="display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px"></div>
  <div id="homeJobExpanded" hidden style="margin-top:12px;padding:13px;border:1px solid var(--line);border-radius:11px;background:var(--panel)">
   <div id="homeJobList"></div>
-  <button class="primary" style="margin-top:10px" onclick="page('jobs')">Alle Aufträge öffnen ↗</button>
+  <button class="primary" style="margin-top:10px" onclick="openAllJobs()">Alle Aufträge öffnen ↗</button>
  </div>
 </div>
 <div class="vwSectionHead"><div><small>DIREKTZUGRIFF</small><h2>Was steht an?</h2></div></div>
@@ -506,6 +506,7 @@ function loadDB(){
 }
 function saveDB(){localStorage.setItem(KEY,JSON.stringify(db));}
 function toggleMenu(){$("sidebar").classList.toggle("open");$("overlay").classList.toggle("show");}
+function openAllJobs(){page("jobs");requestAnimationFrame(()=>{const list=$("jobList");if(list)list.scrollIntoView({behavior:"smooth",block:"start"});});}
 function page(id,btn){
  document.querySelectorAll(".page").forEach(x=>x.classList.remove("active"));
  $(id).classList.add("active");
