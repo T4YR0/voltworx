@@ -136,18 +136,31 @@ main{padding:15px}
  #models tbody td[colspan]{display:block;text-align:center}
  #models tbody td[colspan]:before{content:none}
 }
-/* Responsive model comparison: keep every specification visible without horizontal scrolling. */
-.compareGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:13px;align-items:start;margin-top:14px}
-.compareCard{min-width:0;background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:15px}
-.compareTitle{font-size:15px;font-weight:800;line-height:1.35;color:#effbfc;margin:0 0 3px;overflow-wrap:anywhere}
-.compareBrand{font-size:10px;letter-spacing:1.2px;text-transform:uppercase;color:var(--cyan);font-weight:800;margin-bottom:5px}
-.compareVariant{font-size:11px;color:var(--muted);margin-bottom:13px;overflow-wrap:anywhere}
-.compareSpec{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:10px;align-items:start;padding:9px 0;border-top:1px solid var(--line)}
-.compareSpec span{font-size:11px;color:var(--muted)}
-.compareSpec b{font-size:12px;color:var(--text);text-align:right;overflow-wrap:anywhere;word-break:break-word}
-.compareSpec a{color:var(--cyan);font-size:11px;text-align:right;overflow-wrap:anywhere}
-.compareEmpty{grid-column:1/-1;padding:22px;text-align:center;border:1px dashed var(--line);border-radius:12px;color:var(--muted)}
-@media(max-width:620px){.compareGrid{grid-template-columns:1fr}.compareCard{padding:14px}.compareSpec{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+/* Two-model comparison matrix: optimized for narrow phone screens. */
+.compareSelectors{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.compareSelectors .card{min-width:0;margin:0;padding:12px}
+.compareMatrix{width:100%;min-width:0;border-collapse:collapse;table-layout:fixed;margin-top:14px;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.compareMatrix th,.compareMatrix td{padding:10px 8px;border-bottom:1px solid var(--line);font-size:12px;overflow-wrap:anywhere;word-break:break-word}
+.compareMatrix th{background:#14232b;color:var(--text);vertical-align:bottom}
+.compareMatrix th:first-child,.compareMatrix td:first-child{width:26%;color:var(--muted);font-size:10px;letter-spacing:.2px}
+.compareMatrix th:not(:first-child),.compareMatrix td:not(:first-child){width:37%;text-align:center}
+.compareMatrix .compareModelBrand{display:block;color:var(--cyan);font-size:9px;letter-spacing:.8px;text-transform:uppercase;margin-bottom:4px}
+.compareMatrix .compareModelName{display:block;font-size:12px;line-height:1.3}
+.compareMatrix .compareModelVariant{display:block;color:var(--muted);font-size:10px;font-weight:400;margin-top:4px}
+.compareMatrix td strong{font-size:12px;color:var(--text);font-weight:700}
+.compareMatrix td a{color:var(--cyan);font-size:10px}
+.compareEmpty{padding:20px;text-align:center;border:1px dashed var(--line);border-radius:12px;color:var(--muted)}
+@media(max-width:520px){
+ .compareSelectors{gap:7px}
+ .compareSelectors .card{padding:9px}
+ .compareSelectors label{font-size:11px}
+ .compareSelectors select{font-size:12px;padding:10px 7px}
+ .compareMatrix th,.compareMatrix td{padding:9px 5px}
+ .compareMatrix th:first-child,.compareMatrix td:first-child{width:24%;font-size:9px}
+ .compareMatrix th:not(:first-child),.compareMatrix td:not(:first-child){width:38%}
+ .compareMatrix .compareModelName{font-size:11px}
+ .compareMatrix td strong{font-size:11px}
+}
 </style>
 </head>
 <body>
@@ -229,11 +242,10 @@ main{padding:15px}
 
 <section id="compare" class="page">
 <h1>Modellvergleich</h1>
-<p>Bis zu drei Modelle gegenüberstellen.</p>
-<div class="grid">
+<p>Zwei Modelle direkt gegenüberstellen – übersichtlich auf dem iPhone und ohne seitliches Scrollen.</p>
+<div class="compareSelectors">
 <div class="card"><label>Scooter 1</label><select id="cmp1" onchange="renderCompare()"></select></div>
 <div class="card"><label>Scooter 2</label><select id="cmp2" onchange="renderCompare()"></select></div>
-<div class="card"><label>Scooter 3</label><select id="cmp3" onchange="renderCompare()"></select></div>
 </div>
 <div id="compareResults" class="compareGrid"><div class="compareEmpty">Bitte mindestens ein Modell auswählen.</div></div>
 </section>
@@ -484,13 +496,16 @@ function editModel(id){
 function deleteModel(id){if(!window.VW_PERMISSIONS?.canManageWorkshopModels){alert("Nur Werkstatt-Admins dürfen Werkstattmodelle löschen.");return;}if(!confirm("Werkstattmodell wirklich löschen?"))return;db.models=db.models.filter(m=>m.id!==id);saveDB();renderAll();}
 function renderCompareSelectors(){
  let opts='<option value="">Bitte auswählen</option>'+db.models.slice().sort((a,b)=>(a.brand+a.name).localeCompare(b.brand+b.name)).map(m=>`<option value="${m.id}">${esc(m.brand)} ${esc(m.name)} ${esc(m.variant)}</option>`).join("");
- ["cmp1","cmp2","cmp3"].forEach(id=>{let old=$(id).value;$(id).innerHTML=opts;if(db.models.some(m=>m.id===old))$(id).value=old;});
+ ["cmp1","cmp2"].forEach(id=>{let old=$(id).value;$(id).innerHTML=opts;if(db.models.some(m=>m.id===old))$(id).value=old;});
  renderCompare();
 }
 function renderCompare(){
- let selected=["cmp1","cmp2","cmp3"].map(id=>db.models.find(m=>m.id===$(id).value)).filter(Boolean);
+ let selected=["cmp1","cmp2"].map(id=>db.models.find(m=>m.id===$(id).value)).filter(Boolean);
  let rows=[["Variante","variant"],["Modelljahr","year"],["Baujahr","buildYear"],["Region","region"],["Akku","wh","Wh"],["Spannung","volt","V"],["Kapazität","ah","Ah"],["Motor Nennleistung","rated","W"],["Motor Peak","peak","W"],["Reichweite","range","km"],["Gewicht","weight","kg"],["Reifen","tyres"],["Bremsen","brakes"],["Federung","suspension"],["Datenstatus","status"],["Quelle","source"]];
- $("compareResults").innerHTML=selected.length?selected.map(m=>'<article class="compareCard"><div class="compareBrand">'+esc(m.brand)+'</div><h2 class="compareTitle">'+esc(m.name)+'</h2><div class="compareVariant">'+esc(m.variant||"")+'</div>'+rows.map(([label,key,unit])=>{let value=val(m[key]);if(!value)return "";if(key==="source")return '<div class="compareSpec"><span>'+label+'</span><a href="'+esc(value)+'" target="_blank" rel="noopener">Herstellerquelle ↗</a></div>';return '<div class="compareSpec"><span>'+label+'</span><b>'+esc(value)+(unit?" "+unit:"")+'</b></div>';}).join("")+'</article>').join(""):'<div class="compareEmpty">Bitte mindestens ein Modell auswählen.</div>';
+ if(!selected.length){$("compareResults").innerHTML='<div class="compareEmpty">Bitte mindestens ein Modell auswählen.</div>';return;}
+ let header='<tr><th>Vergleich</th>'+[0,1].map(i=>{let m=selected[i];return m?'<th><span class="compareModelBrand">'+esc(m.brand)+'</span><span class="compareModelName">'+esc(m.name)+'</span><span class="compareModelVariant">'+esc(m.variant||"")+'</span></th>':'<th>–</th>';}).join("")+'</tr>';
+ let body=rows.map(([label,key,unit])=>{let vals=selected.map(m=>{let value=val(m[key]);if(!value)return '<td>–</td>';if(key==="source")return '<td><a href="'+esc(value)+'" target="_blank" rel="noopener">Quelle ↗</a></td>';return '<td><strong>'+esc(value)+(unit?" "+unit:"")+'</strong></td>';});while(vals.length<2)vals.push('<td>–</td>');return '<tr><td>'+label+'</td>'+vals.join("")+'</tr>';}).join("");
+ $("compareResults").innerHTML='<table class="compareMatrix"><thead>'+header+'</thead><tbody>'+body+'</tbody></table>';
 }
 function renderBrands(){
  let counts={};db.models.forEach(m=>counts[m.brand]=(counts[m.brand]||0)+1);
