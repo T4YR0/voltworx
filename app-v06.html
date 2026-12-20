@@ -535,16 +535,34 @@ function openAllJobs(status=""){page("jobs");const filter=$("jobStatusFilter");i
 function openJobsByStatus(status){openAllJobs(status);}
  function openModelCatalog(){page("models");requestAnimationFrame(()=>{const search=$("search");if(search)search.scrollIntoView({behavior:"smooth",block:"center"});});}
 let vwPageHistory=[];
+function renderActivePage(id){
+ switch(id){
+  case "home": renderStats();renderRecent();break;
+  case "models": renderModels();break;
+  case "compare": renderCompareSelectors();break;
+  case "brands": renderBrands();break;
+  case "reports": renderReports();break;
+  case "customers": renderCustomers();break;
+  case "vehicles": renderVehicleSelectors();renderVehicles();break;
+  case "jobs": renderJobs();break;
+  case "history": renderHistory();break;
+  case "diagnostics": renderDiagnostics();break;
+  case "invoices": renderInvoices();renderInvoiceSelectors();break;
+  case "invoiceSettings": break;
+  case "backup": break;
+ }
+}
 function page(id,btn,fromBack=false){
+ const target=$(id);if(!target)return;
  const current=document.querySelector(".page.active")?.id;
  if(!fromBack&&current&&current!==id){vwPageHistory.push(current);if(vwPageHistory.length>30)vwPageHistory.shift();}
  document.querySelectorAll(".page").forEach(x=>x.classList.remove("active"));
- $(id).classList.add("active");
+ target.classList.add("active");
  document.querySelectorAll(".navbtn").forEach(x=>x.classList.remove("active"));
  if(btn)btn.classList.add("active");
  $("vwBackBar").classList.toggle("visible",id!=="home");
  $("sidebar").classList.remove("open");$("overlay").classList.remove("show");
- renderAll();
+ requestAnimationFrame(()=>{try{renderActivePage(id);}catch(error){console.error("VOLT WORX Seitenwechsel:",error);}});
 }
 function goBackPage(){const previous=vwPageHistory.pop()||"home";page(previous,null,true);}
 function brandOptions(){return [...new Set([...knownBrands,...db.models.map(m=>m.brand).filter(Boolean)])].sort();}
