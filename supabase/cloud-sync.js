@@ -10,13 +10,13 @@
   diagnostics:"diagnostics",history:"service_entries",reports:"model_reports"
  };
  let workspaceId=null,ready=false,busy=false,queued=false,lastSnapshot=null;
- const status=document.getElementById("vwCloudStatus")||document.createElement("span");
- status.id="vwCloudStatus";
+ const status=document.getElementById("vwCloudStatus");
+ if(!status)throw new Error("Cloud-Statusfeld in der Seitenleiste fehlt");
  status.textContent="Cloud · wird verbunden …";
- status.style.cssText="display:inline-flex;align-items:center;gap:6px;padding:6px 9px;border:1px solid #31515b;border-radius:8px;background:#101b21;color:#bceff1;font:10px system-ui;white-space:nowrap";
- if(!status.isConnected){const header=document.querySelector("header");(header||document.body).appendChild(status);}
+ status.style.borderColor="#31515b";
+ status.style.color="#bceff1";
  function say(message,error){
-  status.textContent="VOLT WORX · "+message;
+  status.textContent="Cloud · "+message;
   status.style.borderColor=error?"#8b4545":"#28545b";
   status.style.color=error?"#ffc4c4":"#bceff1";
  }
