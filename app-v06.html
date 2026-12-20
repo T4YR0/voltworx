@@ -361,7 +361,7 @@ main{padding:15px}
 <label>Leistung / Artikel</label><input id="invoiceItemName" placeholder="z. B. Reifenwechsel hinten"><label>Beschreibung (optional)</label><input id="invoiceItemDetail" placeholder="z. B. inkl. Montage und Schlauch">
 <div class="grid"><div><label>Menge</label><input id="invoiceItemQty" type="number" min="0.01" step="0.01" value="1"></div><div><label>Einzelpreis netto (€)</label><input id="invoiceItemPrice" type="number" min="0" step="0.01" placeholder="z. B. 35,00"></div></div>
 <button type="button" onclick="addInvoiceLine()">＋ Position übernehmen</button><div id="invoiceDraftList"></div>
-<div class="grid"><div><label>Umsatzsteuer</label><select id="invoiceTaxRate"><option value="19">19 %</option><option value="7">7 %</option><option value="0">0 %</option></select></div><div><label>Zahlungsbedingungen</label><input id="invoicePaymentTerms" placeholder="z. B. zahlbar innerhalb von 14 Tagen"></div><div><label>Zusätzliche Hinweise</label><input id="invoiceNotes" placeholder="Hinweise zur Rechnung"></div></div>
+<div class="grid"><div><label>Umsatzsteuer</label><select id="invoiceTaxRate"><option value="19">19 %</option><option value="7">7 %</option><option value="0">0 %</option></select></div><div><label>Zahlungsbedingungen</label><input id="invoicePaymentTermsOverride" placeholder="Standard wird aus den Rechnungseinstellungen übernommen"></div><div><label>Zusätzliche Hinweise</label><input id="invoiceNotes" placeholder="Hinweise zur Rechnung"></div></div>
 <div id="invoiceDraftTotals" class="card" style="margin-top:12px">Noch keine Positionen hinzugefügt.</div>
 <div class="actions"><button class="primary" onclick="addInvoice()">Rechnung erstellen</button></div></div>
 <div class="toolbar"><input id="invoiceSearch" placeholder="Rechnungsnummer oder Kunde suchen…" oninput="renderInvoices()"><select id="invoiceStatusFilter" onchange="renderInvoices()"><option value="">Alle Rechnungen</option><option value="Offen">Offen</option><option value="Bezahlt">Bezahlt</option></select></div><div id="invoiceList"></div>
@@ -721,7 +721,7 @@ function addInvoice(){
  const yearNumbers=db.invoices.filter(x=>String(x.number||"").startsWith("VW-"+year+"-")).map(x=>Number(String(x.number).split("-").pop())||0);const next=Math.max(0,...yearNumbers)+1,number=$("invoiceNumber").value.trim()||("VW-"+year+"-"+String(next).padStart(4,"0"));
  if(db.invoices.some(x=>x.number===number)){alert("Diese Rechnungsnummer existiert bereits.");return;}
  const sender={name:db.invoiceSettings?.name||"",street:db.invoiceSettings?.street||"",city:db.invoiceSettings?.city||"",tax:db.invoiceSettings?.tax||"",vat:db.invoiceSettings?.vat||"",iban:db.invoiceSettings?.iban||""};
- db.invoices.unshift({id:uid(),number,customerId:customer.id,customerSnapshot:{...customer,address:$("invoiceAddress").value.trim()},vehicleId:vehicle?.id||"",vehicleSnapshot:vehicle?{label:vehicleLabel(vehicle),serial:vehicle.serial||"",year:vehicle.year||""}:null,jobId:job?.id||"",jobDescription:job?.problem||"",date,due,serviceDate,paymentTerms:$("invoicePaymentTerms").value.trim(),status:"Offen",items:invoiceDraftItems.map(x=>({...x})),taxRate:totals.rate,subtotal:totals.subtotal,tax:totals.tax,total:totals.total,notes:$("invoiceNotes").value.trim(),sender,created:new Date().toISOString()});
+ db.invoices.unshift({id:uid(),number,customerId:customer.id,customerSnapshot:{...customer,address:$("invoiceAddress").value.trim()},vehicleId:vehicle?.id||"",vehicleSnapshot:vehicle?{label:vehicleLabel(vehicle),serial:vehicle.serial||"",year:vehicle.year||""}:null,jobId:job?.id||"",jobDescription:job?.problem||"",date,due,serviceDate,paymentTerms:$("invoicePaymentTermsOverride").value.trim()||db.invoiceSettings?.paymentTerms||"",status:"Offen",items:invoiceDraftItems.map(x=>({...x})),taxRate:totals.rate,subtotal:totals.subtotal,tax:totals.tax,total:totals.total,notes:$("invoiceNotes").value.trim(),sender,created:new Date().toISOString()});
  invoiceDraftItems=[];$("invoiceNumber").value="";$("invoiceAddress").value="";$("invoiceNotes").value="";renderAll();renderInvoiceDraft();alert("Rechnung "+number+" wurde erstellt.");
 }
 function renderInvoices(){
@@ -837,7 +837,7 @@ if(DEMO_MODE){
 }else{
  loadDB();renderAll();
 if($("invoiceTaxRate"))$("invoiceTaxRate").addEventListener("change",renderInvoiceDraft);
- if($("invoicePaymentTerms"))$("invoicePaymentTerms").value=db.invoiceSettings?.paymentTerms||"";
+ if($("invoicePaymentTermsOverride"))$("invoicePaymentTermsOverride").value=db.invoiceSettings?.paymentTerms||"";
  if($("invoiceTaxRate")&&db.invoiceSettings?.taxRate!==undefined)$("invoiceTaxRate").value=String(db.invoiceSettings.taxRate);
  if($("invoiceDefaultTaxRate")&&db.invoiceSettings?.taxRate!==undefined)$("invoiceDefaultTaxRate").value=String(db.invoiceSettings.taxRate);
 if($("invoiceSenderName")){for(const [id,key] of [["invoiceSenderName","name"],["invoiceSenderStreet","street"],["invoiceSenderCity","city"],["invoiceSenderTax","tax"],["invoiceSenderVat","vat"],["invoiceSenderIban","iban"]])$(id).value=db.invoiceSettings?.[key]||"";}
