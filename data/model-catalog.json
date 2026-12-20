@@ -1454,8 +1454,8 @@
     "suspension": "Einstellbare Gummifederung v/h",
     "status": "Herstellerdaten",
     "source": "https://www.dualtronnordic.com/en/shop/electric-scooter-dualtron-920/dualtron-thunder-3-233",
-    "notes": "72V/42,4Ah; Hersteller nennt 2×2500W Nennleistung und 2×5400W Maximalleistung. Herstellerwert 2880Wh übernommen; Kapazitäts-/Wh-Angabe bitte anhand Akkuetikett verifizieren.",
-    "approval": "UNKNOWN"
+    "notes": "72V/42,4Ah; Hersteller nennt 2×2500W Nennleistung und 2×5400W Maximalleistung. Herstellerwert 2880Wh übernommen; Kapazitäts-/Wh-Angabe bitte anhand Akkuetikett verifizieren. Deutscher Dualtron-Fachhändler weist die Dualtron-Modellpalette ausdrücklich ohne deutsche Straßenzulassung aus; keine eKFV-ABE für diese Modellreihe nachgewiesen. Nur abgesperrtes Privatgelände. Eine Drosselung auf 20/25 km/h ersetzt keine ABE. Vor Einzelfallbewertung Typenschild und Fahrzeugpapiere prüfen.",
+    "approval": "NO_ROAD"
   },
   {
     "brand": "Dualtron",
@@ -1472,8 +1472,8 @@
     "suspension": "Einstellbare Gummifederung v/h",
     "status": "Herstellerdaten",
     "source": "https://www.dualtronnordic.com/en/shop/electric-scooter-dualtron-920/dualtron-thunder-2-gen-2-129",
-    "notes": "72V/40Ah; 2×2000W Nennleistung, bis 10080W Maximalleistung. Gen-2-Version.",
-    "approval": "UNKNOWN"
+    "notes": "72V/40Ah; 2×2000W Nennleistung, bis 10080W Maximalleistung. Gen-2-Version. Deutscher Dualtron-Fachhändler weist die Dualtron-Modellpalette ausdrücklich ohne deutsche Straßenzulassung aus; keine eKFV-ABE für diese Modellreihe nachgewiesen. Nur abgesperrtes Privatgelände. Eine Drosselung auf 20/25 km/h ersetzt keine ABE. Vor Einzelfallbewertung Typenschild und Fahrzeugpapiere prüfen.",
+    "approval": "NO_ROAD"
   },
   {
     "brand": "Dualtron",
@@ -1490,8 +1490,8 @@
     "suspension": "Einstellbare Gummifederung v/h",
     "status": "Herstellerdaten",
     "source": "https://www.dualtronnordic.com/en/shop/dualtron-victor-limited-138",
-    "notes": "60V/35Ah-Ausführung als Basis. Weitere dokumentierte Akkuvarianten: 28Ah, 33,6Ah und 37,1Ah; Gewicht und Reichweite variieren. Maximalleistung bis 4300W.",
-    "approval": "UNKNOWN"
+    "notes": "60V/35Ah-Ausführung als Basis. Weitere dokumentierte Akkuvarianten: 28Ah, 33,6Ah und 37,1Ah; Gewicht und Reichweite variieren. Maximalleistung bis 4300W. Deutscher Dualtron-Fachhändler weist die Dualtron-Modellpalette ausdrücklich ohne deutsche Straßenzulassung aus; keine eKFV-ABE für diese Modellreihe nachgewiesen. Nur abgesperrtes Privatgelände. Eine Drosselung auf 20/25 km/h ersetzt keine ABE. Vor Einzelfallbewertung Typenschild und Fahrzeugpapiere prüfen.",
+    "approval": "NO_ROAD"
   },
   {
     "brand": "Dualtron",
@@ -1508,8 +1508,8 @@
     "suspension": "",
     "status": "Teilweise verifiziert",
     "source": "https://minimotors.oss-eu-central-1.aliyuncs.com/upload/Victor%20luxury%20plus%28PRODUCT%20MANUAL_.pdf",
-    "notes": "Herstellerhandbuch: 60V/28Ah CN oder 35Ah LG/Samsung, 2×1300W nominal, 37,4kg, 95/120km. Reifen, Bremsen und Federung aus dem Handbuch noch separat verifizieren.",
-    "approval": "UNKNOWN"
+    "notes": "Herstellerhandbuch: 60V/28Ah CN oder 35Ah LG/Samsung, 2×1300W nominal, 37,4kg, 95/120km. Reifen, Bremsen und Federung aus dem Handbuch noch separat verifizieren. Deutscher Dualtron-Fachhändler weist die Dualtron-Modellpalette ausdrücklich ohne deutsche Straßenzulassung aus; keine eKFV-ABE für diese Modellreihe nachgewiesen. Nur abgesperrtes Privatgelände. Eine Drosselung auf 20/25 km/h ersetzt keine ABE. Vor Einzelfallbewertung Typenschild und Fahrzeugpapiere prüfen.",
+    "approval": "NO_ROAD"
   },
   {
     "brand": "Dualtron",
@@ -1526,8 +1526,8 @@
     "suspension": "Einstellbare Gummifederung v/h",
     "status": "Herstellerdaten",
     "source": "https://www.dualtronnordic.com/en/shop/electric-scooter-dualtron-920/dualtron-achilleus-limited-104",
-    "notes": "60V/35Ah LG/Samsung; 2×1400W Nennleistung, bis 4648W Maximalleistung. Reichweite je nach Akkuversion.",
-    "approval": "UNKNOWN"
+    "notes": "60V/35Ah LG/Samsung; 2×1400W Nennleistung, bis 4648W Maximalleistung. Reichweite je nach Akkuversion. Deutscher Dualtron-Fachhändler weist die Dualtron-Modellpalette ausdrücklich ohne deutsche Straßenzulassung aus; keine eKFV-ABE für diese Modellreihe nachgewiesen. Nur abgesperrtes Privatgelände. Eine Drosselung auf 20/25 km/h ersetzt keine ABE. Vor Einzelfallbewertung Typenschild und Fahrzeugpapiere prüfen.",
+    "approval": "NO_ROAD"
   },
   {
     "brand": "Dualtron",
@@ -1544,8 +1544,8 @@
     "suspension": "Einstellbare Gummifederung v/h",
     "status": "Herstellerdaten",
     "source": "https://www.dualtronnordic.com/en/shop/electric-scooter-dualtron-920/dualtron-storm-limited-gen-2-126",
-    "notes": "84V/45Ah LG/Samsung 21700; 2×2500W Nennleistung, bis 11500W Maximalleistung.",
-    "approval": "UNKNOWN"
+    "notes": "84V/45Ah LG/Samsung 21700; 2×2500W Nennleistung, bis 11500W Maximalleistung. Deutscher Dualtron-Fachhändler weist die Dualtron-Modellpalette ausdrücklich ohne deutsche Straßenzulassung aus; keine eKFV-ABE für diese Modellreihe nachgewiesen. Nur abgesperrtes Privatgelände. Eine Drosselung auf 20/25 km/h ersetzt keine ABE. Vor Einzelfallbewertung Typenschild und Fahrzeugpapiere prüfen.",
+    "approval": "NO_ROAD"
   },
   {
     "brand": "Dualtron",
@@ -1562,8 +1562,8 @@
     "suspension": "Einstellbare Gummifederung v/h",
     "status": "Herstellerdaten",
     "source": "https://www.dualtronnordic.com/en/shop/electric-scooter-919/dualtron-storm-up-gen-2-124",
-    "notes": "72V/35Ah, herausnehmbarer Akku; 2×2200W Nennleistung, bis 6400W Maximalleistung.",
-    "approval": "UNKNOWN"
+    "notes": "72V/35Ah, herausnehmbarer Akku; 2×2200W Nennleistung, bis 6400W Maximalleistung. Deutscher Dualtron-Fachhändler weist die Dualtron-Modellpalette ausdrücklich ohne deutsche Straßenzulassung aus; keine eKFV-ABE für diese Modellreihe nachgewiesen. Nur abgesperrtes Privatgelände. Eine Drosselung auf 20/25 km/h ersetzt keine ABE. Vor Einzelfallbewertung Typenschild und Fahrzeugpapiere prüfen.",
+    "approval": "NO_ROAD"
   },
   {
     "brand": "Dualtron",
@@ -1580,8 +1580,8 @@
     "suspension": "Hydraulische Federbeine v/h, 19-fach einstellbar",
     "status": "Herstellerdaten",
     "source": "https://www.dualtronnordic.com/en/shop/dualtron-x-limited-141",
-    "notes": "84V/60Ah LG/Samsung; 2×2000W Nennleistung, bis 12000W Maximalleistung.",
-    "approval": "UNKNOWN"
+    "notes": "84V/60Ah LG/Samsung; 2×2000W Nennleistung, bis 12000W Maximalleistung. Deutscher Dualtron-Fachhändler weist die Dualtron-Modellpalette ausdrücklich ohne deutsche Straßenzulassung aus; keine eKFV-ABE für diese Modellreihe nachgewiesen. Nur abgesperrtes Privatgelände. Eine Drosselung auf 20/25 km/h ersetzt keine ABE. Vor Einzelfallbewertung Typenschild und Fahrzeugpapiere prüfen.",
+    "approval": "NO_ROAD"
   },
   {
     "brand": "Dualtron",
@@ -1598,8 +1598,8 @@
     "suspension": "",
     "status": "Modell gelistet · Daten offen",
     "source": "https://www.minimotors.com/",
-    "notes": "Technische Daten dieser Variante noch nicht vollständig verifiziert.",
-    "approval": "UNKNOWN"
+    "notes": "Technische Daten dieser Variante noch nicht vollständig verifiziert. Deutscher Dualtron-Fachhändler weist die Dualtron-Modellpalette ausdrücklich ohne deutsche Straßenzulassung aus; keine eKFV-ABE für diese Modellreihe nachgewiesen. Nur abgesperrtes Privatgelände. Eine Drosselung auf 20/25 km/h ersetzt keine ABE. Vor Einzelfallbewertung Typenschild und Fahrzeugpapiere prüfen.",
+    "approval": "NO_ROAD"
   },
   {
     "brand": "Dualtron",
@@ -1616,8 +1616,8 @@
     "suspension": "Gummifederung v/h, hinten einstellbar",
     "status": "Herstellerdaten",
     "source": "https://www.dualtronnordic.com/en/shop/electric-scooter-dualtron-920/dualtron-ultra-2-upgrade-135",
-    "notes": "Ultra 2 Upgrade, 72V/40Ah LG/Samsung; 2×2000W Nennleistung, bis 6400W Maximalleistung. Herstellerseite nennt bis 130km in der technischen Tabelle.",
-    "approval": "UNKNOWN"
+    "notes": "Ultra 2 Upgrade, 72V/40Ah LG/Samsung; 2×2000W Nennleistung, bis 6400W Maximalleistung. Herstellerseite nennt bis 130km in der technischen Tabelle. Deutscher Dualtron-Fachhändler weist die Dualtron-Modellpalette ausdrücklich ohne deutsche Straßenzulassung aus; keine eKFV-ABE für diese Modellreihe nachgewiesen. Nur abgesperrtes Privatgelände. Eine Drosselung auf 20/25 km/h ersetzt keine ABE. Vor Einzelfallbewertung Typenschild und Fahrzeugpapiere prüfen.",
+    "approval": "NO_ROAD"
   },
   {
     "brand": "Dualtron",
@@ -1634,8 +1634,8 @@
     "suspension": "Einstellbare Gummifederung v/h",
     "status": "Herstellerdaten",
     "source": "https://www.dualtronnordic.com/en/shop/dualtron-spider-max-123",
-    "notes": "60V/30Ah LG/Samsung als Basis; zusätzlich 60V/27Ah-Version. 2×1200W Nennleistung, bis 4000W.",
-    "approval": "UNKNOWN"
+    "notes": "60V/30Ah LG/Samsung als Basis; zusätzlich 60V/27Ah-Version. 2×1200W Nennleistung, bis 4000W. Deutscher Dualtron-Fachhändler weist die Dualtron-Modellpalette ausdrücklich ohne deutsche Straßenzulassung aus; keine eKFV-ABE für diese Modellreihe nachgewiesen. Nur abgesperrtes Privatgelände. Eine Drosselung auf 20/25 km/h ersetzt keine ABE. Vor Einzelfallbewertung Typenschild und Fahrzeugpapiere prüfen.",
+    "approval": "NO_ROAD"
   },
   {
     "brand": "Dualtron",
@@ -1652,8 +1652,8 @@
     "suspension": "",
     "status": "Modell gelistet · Daten offen",
     "source": "https://www.minimotors.com/",
-    "notes": "Technische Daten dieser Variante noch nicht vollständig verifiziert.",
-    "approval": "UNKNOWN"
+    "notes": "Technische Daten dieser Variante noch nicht vollständig verifiziert. Deutscher Dualtron-Fachhändler weist die Dualtron-Modellpalette ausdrücklich ohne deutsche Straßenzulassung aus; keine eKFV-ABE für diese Modellreihe nachgewiesen. Nur abgesperrtes Privatgelände. Eine Drosselung auf 20/25 km/h ersetzt keine ABE. Vor Einzelfallbewertung Typenschild und Fahrzeugpapiere prüfen.",
+    "approval": "NO_ROAD"
   },
   {
     "brand": "Dualtron",
@@ -1670,8 +1670,8 @@
     "suspension": "",
     "status": "Modell gelistet · Daten offen",
     "source": "https://www.minimotors.com/",
-    "notes": "Technische Daten dieser Variante noch nicht vollständig verifiziert.",
-    "approval": "UNKNOWN"
+    "notes": "Technische Daten dieser Variante noch nicht vollständig verifiziert. Deutscher Dualtron-Fachhändler weist die Dualtron-Modellpalette ausdrücklich ohne deutsche Straßenzulassung aus; keine eKFV-ABE für diese Modellreihe nachgewiesen. Nur abgesperrtes Privatgelände. Eine Drosselung auf 20/25 km/h ersetzt keine ABE. Vor Einzelfallbewertung Typenschild und Fahrzeugpapiere prüfen.",
+    "approval": "NO_ROAD"
   },
   {
     "brand": "Dualtron",
@@ -1688,8 +1688,8 @@
     "suspension": "",
     "status": "Modell gelistet · Daten offen",
     "source": "https://www.minimotors.com/",
-    "notes": "Technische Daten dieser Variante noch nicht vollständig verifiziert.",
-    "approval": "UNKNOWN"
+    "notes": "Technische Daten dieser Variante noch nicht vollständig verifiziert. Deutscher Dualtron-Fachhändler weist die Dualtron-Modellpalette ausdrücklich ohne deutsche Straßenzulassung aus; keine eKFV-ABE für diese Modellreihe nachgewiesen. Nur abgesperrtes Privatgelände. Eine Drosselung auf 20/25 km/h ersetzt keine ABE. Vor Einzelfallbewertung Typenschild und Fahrzeugpapiere prüfen.",
+    "approval": "NO_ROAD"
   },
   {
     "brand": "Dualtron",
@@ -1706,8 +1706,8 @@
     "suspension": "",
     "status": "Modell gelistet · Daten offen",
     "source": "https://www.minimotors.com/",
-    "notes": "Technische Daten dieser Variante noch nicht vollständig verifiziert.",
-    "approval": "UNKNOWN"
+    "notes": "Technische Daten dieser Variante noch nicht vollständig verifiziert. Deutscher Dualtron-Fachhändler weist die Dualtron-Modellpalette ausdrücklich ohne deutsche Straßenzulassung aus; keine eKFV-ABE für diese Modellreihe nachgewiesen. Nur abgesperrtes Privatgelände. Eine Drosselung auf 20/25 km/h ersetzt keine ABE. Vor Einzelfallbewertung Typenschild und Fahrzeugpapiere prüfen.",
+    "approval": "NO_ROAD"
   },
   {
     "brand": "Dualtron",
@@ -1724,8 +1724,8 @@
     "suspension": "",
     "status": "Modell gelistet · Daten offen",
     "source": "https://www.minimotors.com/",
-    "notes": "Technische Daten dieser Variante noch nicht vollständig verifiziert.",
-    "approval": "UNKNOWN"
+    "notes": "Technische Daten dieser Variante noch nicht vollständig verifiziert. Deutscher Dualtron-Fachhändler weist die Dualtron-Modellpalette ausdrücklich ohne deutsche Straßenzulassung aus; keine eKFV-ABE für diese Modellreihe nachgewiesen. Nur abgesperrtes Privatgelände. Eine Drosselung auf 20/25 km/h ersetzt keine ABE. Vor Einzelfallbewertung Typenschild und Fahrzeugpapiere prüfen.",
+    "approval": "NO_ROAD"
   },
   {
     "brand": "Trittbrett",
@@ -3848,8 +3848,8 @@
     "suspension": "Einstellbare Gummifederung v/h",
     "status": "Herstellerdaten",
     "source": "https://www.dualtronnordic.com/en/shop/electric-scooter-919/dualtron-victor-gen-2-136",
-    "notes": "Zusätzliche 60V/24Ah-Version mit 1440Wh und bis 80km Reichweite. Gen-2-Ausführung.",
-    "approval": "UNKNOWN"
+    "notes": "Zusätzliche 60V/24Ah-Version mit 1440Wh und bis 80km Reichweite. Gen-2-Ausführung. Deutscher Dualtron-Fachhändler weist die Dualtron-Modellpalette ausdrücklich ohne deutsche Straßenzulassung aus; keine eKFV-ABE für diese Modellreihe nachgewiesen. Nur abgesperrtes Privatgelände. Eine Drosselung auf 20/25 km/h ersetzt keine ABE. Vor Einzelfallbewertung Typenschild und Fahrzeugpapiere prüfen.",
+    "approval": "NO_ROAD"
   },
   {
     "brand": "Dualtron",
@@ -3866,8 +3866,8 @@
     "suspension": "Einstellbare Gummifederung v/h",
     "status": "Herstellerdaten",
     "source": "https://www.dualtronnordic.com/en/shop/electric-scooter-dualtron-920/dualtron-achilleus-limited-104",
-    "notes": "Neuere Achilleus-Limited-Ausführung; bitte nicht mit älteren Achilleus-Revisionen vermischen.",
-    "approval": "DE_VARIANT"
+    "notes": "Neuere Achilleus-Limited-Ausführung; bitte nicht mit älteren Achilleus-Revisionen vermischen. Deutscher Dualtron-Fachhändler weist die Dualtron-Modellpalette ausdrücklich ohne deutsche Straßenzulassung aus; keine eKFV-ABE für diese Modellreihe nachgewiesen. Nur abgesperrtes Privatgelände. Eine Drosselung auf 20/25 km/h ersetzt keine ABE. Vor Einzelfallbewertung Typenschild und Fahrzeugpapiere prüfen.",
+    "approval": "NO_ROAD"
   },
   {
     "brand": "VMAX",
