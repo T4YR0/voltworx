@@ -552,8 +552,10 @@ function renderActivePage(id){
   case "backup": break;
  }
 }
+const VW_LAST_PAGE_KEY="voltWorx:lastWorkshopPage:v1";
 function page(id,btn,fromBack=false){
  const target=$(id);if(!target)return;
+ try{localStorage.setItem(VW_LAST_PAGE_KEY,id);}catch(error){}
  const current=document.querySelector(".page.active")?.id;
  if(!fromBack&&current&&current!==id){vwPageHistory.push(current);if(vwPageHistory.length>30)vwPageHistory.shift();}
  document.querySelectorAll(".page").forEach(x=>x.classList.remove("active"));
@@ -565,6 +567,7 @@ function page(id,btn,fromBack=false){
  requestAnimationFrame(()=>{document.getElementById("vwModelsTop")?.classList.toggle("visible",id==="models"&&window.scrollY>420);try{renderActivePage(id);}catch(error){console.error("VOLT WORX Seitenwechsel:",error);}});
 }
 function goBackPage(){const previous=vwPageHistory.pop()||"home";page(previous,null,true);}
+function restoreLastWorkshopPage(){try{const id=localStorage.getItem(VW_LAST_PAGE_KEY);if(!id||id==="home")return;const target=$(id);if(!target||!target.classList.contains("page"))return;const nav=[...document.querySelectorAll(".navbtn")].find(button=>(button.getAttribute("onclick")||"").includes("page(\'"+id+"\'"));page(id,nav||null,true);}catch(error){console.warn("Letzter Werkstattbereich konnte nicht wiederhergestellt werden:",error);}}
 function brandOptions(){return [...new Set([...knownBrands,...db.models.map(m=>m.brand).filter(Boolean)])].sort();}
 function renderAll(){
  renderStats();renderModels();renderCompareSelectors();renderBrands();renderReports();
@@ -1102,9 +1105,9 @@ if(DEMO_MODE){
   },true);
   const cloud=$("vwCloudStatus");if(cloud)cloud.textContent="Cloud · Demo-Modus";
  }
- fetch("data/model-catalog.json?v=55",{cache:"no-store"}).then(response=>{if(!response.ok)throw Error("Katalog nicht erreichbar");return response.json();}).then(models=>mergePublicCatalog(models,false)).catch(()=>{}).finally(()=>{seedDemoRecords();applyDemoLock();renderAll();});
+ fetch("data/model-catalog.json?v=55",{cache:"no-store"}).then(response=>{if(!response.ok)throw Error("Katalog nicht erreichbar");return response.json();}).then(models=>mergePublicCatalog(models,false)).catch(()=>{}).finally(()=>{seedDemoRecords();applyDemoLock();renderAll();restoreLastWorkshopPage();});
 }else{
- loadDB();renderAll();
+ loadDB();renderAll();restoreLastWorkshopPage();
 if($("invoiceTaxRate"))$("invoiceTaxRate").addEventListener("change",renderInvoiceDraft);
  if($("invoicePaymentTermsOverride"))$("invoicePaymentTermsOverride").value=db.invoiceSettings?.paymentTerms||"";
  if($("invoiceTaxRate")&&db.invoiceSettings?.taxRate!==undefined)$("invoiceTaxRate").value=String(db.invoiceSettings.taxRate);
