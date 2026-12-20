@@ -877,9 +877,9 @@
     "brakes": "Scheibenbremsen v/h",
     "suspension": "",
     "status": "Teilweise verifiziert",
-    "source": "https://www.soflow.com/app/uploads/2020/12/Bedienungsanleitung-SO4-2nd-Gen_SO4-3rd-Gen_SO4-PRO_SO4-PRO-2nd-Gen_1.1.7_20220831.pdf",
-    "notes": "Herstellerhandbuch nennt mehrere Akkuvarianten; Kapazität und Reichweite revisionsabhängig.",
-    "approval": "UNKNOWN"
+    "source": "https://www.soflow.com/app/uploads/2023/08/SO4-Manual_all-languages.pdf",
+    "notes": "Herstellerhandbuch nennt mehrere Akkuvarianten; Kapazität und Reichweite revisionsabhängig. Herstellerhandbuch für SO4 PRO 2nd Gen führt Datenbestätigung für deutsche Straßenzulassung im Lieferumfang auf.",
+    "approval": "DE_ABE"
   },
   {
     "brand": "SoFlow",
@@ -2803,9 +2803,9 @@
     "brakes": "",
     "suspension": "",
     "status": "Modell erfasst – Daten offen",
-    "source": "https://docs.my-egret.com/de/brochure/260305_Egret_Gesamtbroschure_CB_DEU_S.pdf",
-    "notes": "Modell aufgenommen; Ausstattungs- und Länder-Versionen unterscheiden.",
-    "approval": "UNKNOWN"
+    "source": "https://streetbooster.de/e-scooter/mit-strassenzulassung/",
+    "notes": "Modell aufgenommen; Ausstattungs- und Länder-Versionen unterscheiden. KBA-ABE-Übersicht nennt Egret GT unter ABE P512 (Typ WUEGT1).",
+    "approval": "DE_ABE"
   },
   {
     "brand": "Egret",
@@ -4153,9 +4153,9 @@
     "brakes": "",
     "suspension": "",
     "status": "Modell erfasst – Daten offen",
-    "source": "https://www.soflow.com/de/faq-category/bedienungsanleitungen/",
-    "notes": "Hersteller führt SO3 Gen 2 in der Bedienungsanleitungsliste.",
-    "approval": "UNKNOWN"
+    "source": "https://www.soflow.com/app/uploads/blogs/21/2023/05/All-languages-Manual-SO3-2nd-GenSO3-Pro-0524.pdf",
+    "notes": "Hersteller führt SO3 Gen 2 in der Bedienungsanleitungsliste. Herstellerhandbuch führt Datenbestätigung für deutsche Straßenzulassung im Lieferumfang auf.",
+    "approval": "DE_ABE"
   },
   {
     "brand": "SoFlow",
@@ -4171,9 +4171,9 @@
     "brakes": "",
     "suspension": "",
     "status": "Modell erfasst – Daten offen",
-    "source": "https://www.soflow.com/de/faq-category/bedienungsanleitungen/",
-    "notes": "Hersteller führt SO3 PRO gemeinsam mit SO3 Gen 2 in der Bedienungsanleitungsliste.",
-    "approval": "UNKNOWN"
+    "source": "https://www.soflow.com/app/uploads/blogs/21/2023/05/All-languages-Manual-SO3-2nd-GenSO3-Pro-0524.pdf",
+    "notes": "Hersteller führt SO3 PRO gemeinsam mit SO3 Gen 2 in der Bedienungsanleitungsliste. Herstellerhandbuch führt Datenbestätigung für deutsche Straßenzulassung im Lieferumfang auf.",
+    "approval": "DE_ABE"
   },
   {
     "brand": "SoFlow",
@@ -4189,9 +4189,9 @@
     "brakes": "",
     "suspension": "",
     "status": "Modell erfasst – Daten offen",
-    "source": "https://www.soflow.com/de/faq-category/bedienungsanleitungen/",
-    "notes": "Ältere SO4-Generation laut offizieller Bedienungsanleitungsliste.",
-    "approval": "UNKNOWN"
+    "source": "https://www.soflow.com/app/uploads/2023/08/SO4-Manual_all-languages.pdf",
+    "notes": "Ältere SO4-Generation laut offizieller Bedienungsanleitungsliste. Herstellerhandbuch für SO4-Generationen führt Datenbestätigung für deutsche Straßenzulassung im Lieferumfang auf.",
+    "approval": "DE_ABE"
   },
   {
     "brand": "Segway / Ninebot",
