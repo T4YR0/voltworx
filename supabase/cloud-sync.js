@@ -90,6 +90,7 @@
    workspace_id:workspaceId,local_id:String(d.id),
    vehicle_id:vehicleIds.get(String(d.vehicleId))||null,
    code_or_reading:d.code||"Diagnose",
+   job_id:jobIds.get(String(d.jobId))||null,
    result_note:JSON.stringify({note:d.note||"",extra:d.extra||"",km:d.km||"",date:d.date||""})
   })));
   await upsertRows("service_entries",arr("history").map(h=>({
@@ -123,7 +124,7 @@
    if(group==="jobs")return {id,vehicleId:lookup.vehicleByUuid.get(row.vehicle_id)||"",customer:"",vehicle:"",problem:row.description||"",status:row.status||"Neu",date:dateDE(row.received_date||row.created_at),number:row.job_number||"",receivedDate:row.received_date||"",dueDate:row.promised_date||"",laborMinutes:Number(row.labor_minutes||0),laborAmount:Number(row.labor_amount||0),internalNotes:row.internal_notes||"",customerApproved:!!row.customer_approved};
    if(group==="diagnostics"){
     let details={};try{details=JSON.parse(row.result_note||"{}");}catch(e){details={note:row.result_note||""};}
-    return {id,vehicleId:lookup.vehicleByUuid.get(row.vehicle_id)||"",vehicle:"",code:row.code_or_reading||"",note:details.note||"",extra:details.extra||"",km:details.km||"",date:details.date||dateDE(row.created_at)};
+    return {id,vehicleId:lookup.vehicleByUuid.get(row.vehicle_id)||"",vehicle:"",jobId:lookup.jobByUuid?.get(row.job_id)||"",code:row.code_or_reading||"",note:details.note||"",extra:details.extra||"",km:details.km||"",date:details.date||dateDE(row.created_at)};
    }
    if(group==="history")return {id,vehicleId:lookup.vehicleByUuid.get(row.vehicle_id)||"",customer:"",vehicle:"",type:row.work_type||"",work:row.work_performed||"",parts:row.parts_used||"",notes:row.notes||"",date:dateDE(row.created_at),km:""};
    if(group==="reports"){
