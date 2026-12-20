@@ -79,8 +79,13 @@
   await upsertRows("repair_jobs",arr("jobs").map(j=>({
    workspace_id:workspaceId,local_id:String(j.id),
    vehicle_id:vehicleIds.get(String(j.vehicleId))||null,
-   description:j.problem||"Reparaturauftrag",status:j.status||"Neu"
+   description:j.problem||"Reparaturauftrag",status:j.status||"Neu",
+   job_number:j.number||null,received_date:j.receivedDate||null,promised_date:j.dueDate||null,
+   labor_minutes:Number(j.laborMinutes||0),labor_amount:Number(j.laborAmount||0),
+   internal_notes:j.internalNotes||null,customer_approved:!!j.customerApproved
   })));
+  const jobRows=await getRows("repair_jobs");
+  const jobIds=new Map(jobRows.map(x=>[String(x.local_id),x.id]));
   await upsertRows("diagnostics",arr("diagnostics").map(d=>({
    workspace_id:workspaceId,local_id:String(d.id),
    vehicle_id:vehicleIds.get(String(d.vehicleId))||null,
@@ -100,6 +105,7 @@
   await upsertRows("invoices",arr("invoices").map(i=>({
    workspace_id:workspaceId,local_id:String(i.id),invoice_number:i.number||"",
    customer_id:customerIds.get(String(i.customerId))||null,vehicle_id:vehicleIds.get(String(i.vehicleId))||null,
+   job_id:jobIds.get(String(i.jobId))||null,
    invoice_date:i.date||null,due_date:i.due||null,service_date:i.serviceDate||null,payment_terms:i.paymentTerms||null,status:i.status||"Offen",items:i.items||[],
    tax_rate:Number(i.taxRate||0),subtotal:Number(i.subtotal||0),tax_amount:Number(i.tax||0),total:Number(i.total||0),
    notes:i.notes||null,customer_snapshot:i.customerSnapshot||{},vehicle_snapshot:i.vehicleSnapshot||null,
@@ -114,7 +120,7 @@
     const m=(db.models||[]).find(x=>String(x.id)===String(row.model_id));
     return {id,customer:lookup.customerByUuid.get(row.customer_id)||"",modelId:row.model_id||"",modelText:[row.brand,row.model].filter(Boolean).join(" "),name:row.custom_name||"",serial:row.serial_number||"",year:row.build_year==null?"":String(row.build_year),km:row.mileage==null?"":String(row.mileage),info:row.details||"",created:dateDE(row.created_at)};
    }
-   if(group==="jobs")return {id,vehicleId:lookup.vehicleByUuid.get(row.vehicle_id)||"",customer:"",vehicle:"",problem:row.description||"",status:row.status||"Neu",date:dateDE(row.created_at)};
+   if(group==="jobs")return {id,vehicleId:lookup.vehicleByUuid.get(row.vehicle_id)||"",customer:"",vehicle:"",problem:row.description||"",status:row.status||"Neu",date:dateDE(row.received_date||row.created_at),number:row.job_number||"",receivedDate:row.received_date||"",dueDate:row.promised_date||"",laborMinutes:Number(row.labor_minutes||0),laborAmount:Number(row.labor_amount||0),internalNotes:row.internal_notes||"",customerApproved:!!row.customer_approved};
    if(group==="diagnostics"){
     let details={};try{details=JSON.parse(row.result_note||"{}");}catch(e){details={note:row.result_note||""};}
     return {id,vehicleId:lookup.vehicleByUuid.get(row.vehicle_id)||"",vehicle:"",code:row.code_or_reading||"",note:details.note||"",extra:details.extra||"",km:details.km||"",date:details.date||dateDE(row.created_at)};
@@ -124,7 +130,7 @@
     let details={};try{details=JSON.parse(row.information||"{}");}catch(e){details={info:row.information||""};}
     return {id,brand:row.brand,name:row.model,info:details.info||"",status:details.status||"Zu prüfen",date:details.date||dateDE(row.created_at)};
    }
-   if(group==="invoices")return {id,number:row.invoice_number||"",customerId:lookup.customerByUuid.get(row.customer_id)||"",vehicleId:lookup.vehicleByUuid.get(row.vehicle_id)||"",date:row.invoice_date||"",due:row.due_date||"",serviceDate:row.service_date||row.invoice_date||"",paymentTerms:row.payment_terms||"",status:row.status||"Offen",items:Array.isArray(row.items)?row.items:[],taxRate:Number(row.tax_rate||0),subtotal:Number(row.subtotal||0),tax:Number(row.tax_amount||0),total:Number(row.total||0),notes:row.notes||"",customerSnapshot:row.customer_snapshot||{},vehicleSnapshot:row.vehicle_snapshot||null,sender:row.sender||{},jobDescription:row.job_description||"",paidAt:row.paid_at||""};
+   if(group==="invoices")return {id,number:row.invoice_number||"",customerId:lookup.customerByUuid.get(row.customer_id)||"",vehicleId:lookup.vehicleByUuid.get(row.vehicle_id)||"",jobId:lookup.jobByUuid?.get(row.job_id)||"",date:row.invoice_date||"",due:row.due_date||"",serviceDate:row.service_date||row.invoice_date||"",paymentTerms:row.payment_terms||"",status:row.status||"Offen",items:Array.isArray(row.items)?row.items:[],taxRate:Number(row.tax_rate||0),subtotal:Number(row.subtotal||0),tax:Number(row.tax_amount||0),total:Number(row.total||0),notes:row.notes||"",customerSnapshot:row.customer_snapshot||{},vehicleSnapshot:row.vehicle_snapshot||null,sender:row.sender||{},jobDescription:row.job_description||"",paidAt:row.paid_at||""};
    return {id};
   });
  }
@@ -134,7 +140,8 @@
   const raw={};names.forEach((k,i)=>raw[k]=results[i]);
   const customerByUuid=new Map(raw.customers.map(x=>[x.id,String(x.local_id||"cloud-"+x.id)]));
   const vehicleByUuid=new Map(raw.vehicles.map(x=>[x.id,String(x.local_id||"cloud-"+x.id)]));
-  const lookup={customerByUuid,vehicleByUuid};
+  const jobByUuid=new Map(raw.jobs.map(x=>[x.id,String(x.local_id||"cloud-"+x.id)]));
+  const lookup={customerByUuid,vehicleByUuid,jobByUuid};
   const cloud={};
   names.forEach(k=>cloud[k]=fromCloud(raw[k],k,lookup));
   Object.keys(tables).forEach(k=>db[k]=merge(arr(k),cloud[k]));
