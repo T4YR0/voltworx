@@ -220,13 +220,7 @@ main{padding:15px}
  <div class="vwHeroCopy"><h1>Deine Werkstatt. Deine Kontrolle.</h1><p>Alle Fahrzeuge, Kunden und Werkstattaufträge an einem Ort.</p></div>
  <div class="vwHeroBottom"><span>HERSTELLERÜBERGREIFEND</span><span>·</span><span>KLAR STRUKTURIERT</span><span>·</span><span>STETIG ERWEITERT</span></div>
 </div>
-<div class="vwSectionHead"><div><small>DIREKTZUGRIFF</small><h2>Was steht an?</h2></div></div>
-<div class="vwQuickGrid">
- <button class="vwQuick" onclick="page('vehicles')"><span class="vwQuickIcon">＋</span><span><b>Fahrzeug aufnehmen</b><small>Neue Fahrzeugakte anlegen</small></span><strong>›</strong></button>
- <button class="vwQuick" onclick="page('customers')"><span class="vwQuickIcon">♙</span><span><b>Kunden verwalten</b><small>Kundenstamm öffnen</small></span><strong>›</strong></button>
- <button class="vwQuick" onclick="page('jobs')"><span class="vwQuickIcon">▤</span><span><b>Auftrag erstellen</b><small>Reparatur dokumentieren</small></span><strong>›</strong></button>
- <button class="vwQuick" onclick="page('diagnostics')"><span class="vwQuickIcon">⌁</span><span><b>Diagnose öffnen</b><small>Prüfung und Messwerte</small></span><strong>›</strong></button>
-</div>
+
 <div class="vwJobCenter" style="margin:14px 0 18px">
  <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:9px"><div><small style="color:var(--muted);letter-spacing:1px">WERKSTATT</small><b style="display:block;margin-top:3px">Auftragszentrale</b></div><button id="homeJobToggle" onclick="toggleHomeJobCenter()" aria-expanded="false">Details anzeigen⌄</button></div>
  <div id="homeJobSummary" style="display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px"></div>
@@ -234,6 +228,13 @@ main{padding:15px}
   <div id="homeJobList"></div>
   <button class="primary" style="margin-top:10px" onclick="page('jobs')">Alle Aufträge öffnen ↗</button>
  </div>
+</div>
+<div class="vwSectionHead"><div><small>DIREKTZUGRIFF</small><h2>Was steht an?</h2></div></div>
+<div class="vwQuickGrid">
+ <button class="vwQuick" onclick="page('vehicles')"><span class="vwQuickIcon">＋</span><span><b>Fahrzeug aufnehmen</b><small>Neue Fahrzeugakte anlegen</small></span><strong>›</strong></button>
+ <button class="vwQuick" onclick="page('customers')"><span class="vwQuickIcon">♙</span><span><b>Kunden verwalten</b><small>Kundenstamm öffnen</small></span><strong>›</strong></button>
+ <button class="vwQuick" onclick="page('jobs')"><span class="vwQuickIcon">▤</span><span><b>Auftrag erstellen</b><small>Reparatur dokumentieren</small></span><strong>›</strong></button>
+ <button class="vwQuick" onclick="page('diagnostics')"><span class="vwQuickIcon">⌁</span><span><b>Diagnose öffnen</b><small>Prüfung und Messwerte</small></span><strong>›</strong></button>
 </div>
 <div class="vwSectionHead"><div><small>LIVE-ÜBERSICHT</small><h2>Werkstatt auf einen Blick</h2></div><span class="vwLive"><i></i> AKTUELL</span></div>
 <div class="vwStats">
