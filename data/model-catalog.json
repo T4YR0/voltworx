@@ -914,8 +914,8 @@
     "suspension": "Federung v/h",
     "status": "Herstellerdaten",
     "source": "https://nami-electric.com/produit/stellar/",
-    "notes": "Herstellerangaben; reale Reichweite bei 25 km/h. Technische Daten nach Herstellerangaben; Reichweite ist ein Hersteller-/Testwert und abhängig von Bedingungen.",
-    "approval": "UNKNOWN"
+    "notes": "Herstellerangaben; reale Reichweite bei 25 km/h. Technische Daten nach Herstellerangaben; Reichweite ist ein Hersteller-/Testwert und abhängig von Bedingungen. NAMI-Herstellerhandbuch dokumentiert internationale Ausführungen mit 25 km/h; eine deutsche ABE ist in den geprüften Herstellerunterlagen nicht belegt. Exakte Typ-/ABE-Prüfung bleibt erforderlich.",
+    "approval": "GLOBAL_CHECK"
   },
   {
     "brand": "NAMI",
@@ -932,8 +932,8 @@
     "suspension": "Federung v/h",
     "status": "Herstellerdaten",
     "source": "https://nami-electric.com/produit/super-stellar/",
-    "notes": "Herstellerangaben; reale Reichweite bei 25 km/h. Technische Daten nach Herstellerangaben; Reichweite ist ein Hersteller-/Testwert und abhängig von Bedingungen.",
-    "approval": "UNKNOWN"
+    "notes": "Herstellerangaben; reale Reichweite bei 25 km/h. Technische Daten nach Herstellerangaben; Reichweite ist ein Hersteller-/Testwert und abhängig von Bedingungen. NAMI-Herstellerhandbuch dokumentiert internationale Ausführungen mit 25 km/h; eine deutsche ABE ist in den geprüften Herstellerunterlagen nicht belegt. Exakte Typ-/ABE-Prüfung bleibt erforderlich.",
+    "approval": "GLOBAL_CHECK"
   },
   {
     "brand": "NAMI",
@@ -950,8 +950,8 @@
     "suspension": "Hydraulische Federung, nicht einstellbar",
     "status": "Herstellerdaten",
     "source": "https://nami-electric.com/wp-content/uploads/2023/02/KLIMA-USER-MANUAL-2023-1.pdf",
-    "notes": "Akku- und Fahrwerksdaten aus NAMI Bedienungsanleitung; weitere Leistungsdaten je Revision prüfen.",
-    "approval": "UNKNOWN"
+    "notes": "Akku- und Fahrwerksdaten aus NAMI Bedienungsanleitung; weitere Leistungsdaten je Revision prüfen. NAMI-Herstellerhandbuch dokumentiert internationale Ausführungen mit 25 km/h; eine deutsche ABE ist in den geprüften Herstellerunterlagen nicht belegt. Exakte Typ-/ABE-Prüfung bleibt erforderlich.",
+    "approval": "GLOBAL_CHECK"
   },
   {
     "brand": "NAMI",
@@ -968,8 +968,8 @@
     "suspension": "Hydraulische KKE-Federung, einstellbar",
     "status": "Herstellerdaten",
     "source": "https://nami-electric.com/produit/klima-one/",
-    "notes": "Herstellerangabe: 60V/25Ah, 1×1000W, max. 2688W. Reichweite 150km bei max. 25km/h laut Hersteller; aktuelle Produktseite.",
-    "approval": "UNKNOWN"
+    "notes": "Herstellerangabe: 60V/25Ah, 1×1000W, max. 2688W. Reichweite 150km bei max. 25km/h laut Hersteller; aktuelle Produktseite. NAMI-Herstellerhandbuch dokumentiert internationale Ausführungen mit 25 km/h; eine deutsche ABE ist in den geprüften Herstellerunterlagen nicht belegt. Exakte Typ-/ABE-Prüfung bleibt erforderlich.",
+    "approval": "GLOBAL_CHECK"
   },
   {
     "brand": "NAMI",
@@ -986,8 +986,8 @@
     "suspension": "Hydraulische KKE-Federung, 150 mm, einstellbar",
     "status": "Herstellerdaten",
     "source": "https://nami-electric.com/produit/klima-max/",
-    "notes": "Aktuelle Herstellerseite: 60V/30Ah, 2×1000W, max. 5375W; 120km Herstellerreichweite bei max. 25km/h.",
-    "approval": "UNKNOWN"
+    "notes": "Aktuelle Herstellerseite: 60V/30Ah, 2×1000W, max. 5375W; 120km Herstellerreichweite bei max. 25km/h. NAMI-Herstellerhandbuch dokumentiert internationale Ausführungen mit 25 km/h; eine deutsche ABE ist in den geprüften Herstellerunterlagen nicht belegt. Exakte Typ-/ABE-Prüfung bleibt erforderlich.",
+    "approval": "GLOBAL_CHECK"
   },
   {
     "brand": "NAMI",
@@ -1004,8 +1004,8 @@
     "suspension": "Hydraulisch KKE",
     "status": "Herstellerdaten",
     "source": "https://nami-electric.com/produit/burn-e/",
-    "notes": "Herstellerangaben; reale Reichweite bei 25 km/h.",
-    "approval": "UNKNOWN"
+    "notes": "Herstellerangaben; reale Reichweite bei 25 km/h. NAMI-Herstellerhandbuch dokumentiert internationale Ausführungen mit 25 km/h; eine deutsche ABE ist in den geprüften Herstellerunterlagen nicht belegt. Exakte Typ-/ABE-Prüfung bleibt erforderlich.",
+    "approval": "GLOBAL_CHECK"
   },
   {
     "brand": "NAMI",
@@ -1022,8 +1022,8 @@
     "suspension": "Hydraulisch KKE",
     "status": "Herstellerdaten",
     "source": "https://nami-electric.com/produit/burn-e-max/",
-    "notes": "Herstellerangaben; reale Reichweite bei 25 km/h.",
-    "approval": "UNKNOWN"
+    "notes": "Herstellerangaben; reale Reichweite bei 25 km/h. NAMI-Herstellerhandbuch dokumentiert internationale Ausführungen mit 25 km/h; eine deutsche ABE ist in den geprüften Herstellerunterlagen nicht belegt. Exakte Typ-/ABE-Prüfung bleibt erforderlich.",
+    "approval": "GLOBAL_CHECK"
   },
   {
     "brand": "NAMI",
@@ -1040,8 +1040,8 @@
     "suspension": "Hydraulisch KKE, Upside-down-Gabel",
     "status": "Herstellerdaten",
     "source": "https://nami-electric.com/produit/blast/",
-    "notes": "Herstellerangaben; reale Reichweite bei 25 km/h.",
-    "approval": "UNKNOWN"
+    "notes": "Herstellerangaben; reale Reichweite bei 25 km/h. NAMI-Herstellerhandbuch dokumentiert internationale Ausführungen mit 25 km/h; eine deutsche ABE ist in den geprüften Herstellerunterlagen nicht belegt. Exakte Typ-/ABE-Prüfung bleibt erforderlich.",
+    "approval": "GLOBAL_CHECK"
   },
   {
     "brand": "NAMI",
@@ -1058,8 +1058,8 @@
     "suspension": "Hydraulisch KKE",
     "status": "Herstellerdaten",
     "source": "https://nami-electric.com/produit/blast-max/",
-    "notes": "Herstellerangaben; reale Reichweite bei 25 km/h.",
-    "approval": "UNKNOWN"
+    "notes": "Herstellerangaben; reale Reichweite bei 25 km/h. NAMI-Herstellerhandbuch dokumentiert internationale Ausführungen mit 25 km/h; eine deutsche ABE ist in den geprüften Herstellerunterlagen nicht belegt. Exakte Typ-/ABE-Prüfung bleibt erforderlich.",
+    "approval": "GLOBAL_CHECK"
   },
   {
     "brand": "Teverun",
@@ -1148,8 +1148,8 @@
     "suspension": "Federung",
     "status": "Herstellerdaten",
     "source": "https://teverun-europe.com/product/teverun-blade-gt-ii-60-v-26-ah-2x1500-w-5000-w/",
-    "notes": "60V/26Ah DMEGC-Ausführung; Pro- und GT+ Varianten haben andere Akkus. Für die in Deutschland angebotenen Blade-GT-II-Ausführungen wird keine deutsche Straßenzulassung ausgewiesen; Fahrzeugpapiere/Importvariante prüfen.",
-    "approval": "GLOBAL_CHECK"
+    "notes": "60V/26Ah DMEGC-Ausführung; Pro- und GT+ Varianten haben andere Akkus. Für die in Deutschland angebotenen Blade-GT-II-Ausführungen wird keine deutsche Straßenzulassung ausgewiesen; Fahrzeugpapiere/Importvariante prüfen. Teverun Deutschland weist die konkrete Blade-GT-II-Ausführung als nur für privaten Gebrauch außerhalb öffentlicher Verkehrsflächen aus.",
+    "approval": "NO_ROAD"
   },
   {
     "brand": "Teverun",
@@ -1166,8 +1166,8 @@
     "suspension": "Federung",
     "status": "Herstellerdaten",
     "source": "https://teverun-europe.com/blade-gt-ii/",
-    "notes": "60V/30Ah Samsung; Hersteller-Vergleichsseite nennt bis 100km. Motor-/Peak-Angaben aus GT-II-Familienangabe, genaue Variante bei Teilezuordnung prüfen. Für die in Deutschland angebotenen Blade-GT-II-Ausführungen wird keine deutsche Straßenzulassung ausgewiesen; Fahrzeugpapiere/Importvariante prüfen.",
-    "approval": "GLOBAL_CHECK"
+    "notes": "60V/30Ah Samsung; Hersteller-Vergleichsseite nennt bis 100km. Motor-/Peak-Angaben aus GT-II-Familienangabe, genaue Variante bei Teilezuordnung prüfen. Für die in Deutschland angebotenen Blade-GT-II-Ausführungen wird keine deutsche Straßenzulassung ausgewiesen; Fahrzeugpapiere/Importvariante prüfen. Teverun Deutschland führt die Blade-GT-II-Serie ohne deutsche Straßenzulassung; Nutzung laut Produkt-/Kategorieseite nur privat.",
+    "approval": "NO_ROAD"
   },
   {
     "brand": "Teverun",
@@ -1184,8 +1184,8 @@
     "suspension": "Einstellbare hydraulische KKE-Federung v/h",
     "status": "Herstellerdaten",
     "source": "https://teverun-europe.com/product/fighter-mini/",
-    "notes": "52V/30Ah DMEGC-Ausführung.",
-    "approval": "UNKNOWN"
+    "notes": "52V/30Ah DMEGC-Ausführung. Teverun Deutschland erklärt die konkrete 52V-30Ah-Ausführung ausdrücklich als ohne Straßenzulassung; nur privates Gelände.",
+    "approval": "NO_ROAD"
   },
   {
     "brand": "Teverun",
@@ -1220,8 +1220,8 @@
     "suspension": "Federung",
     "status": "Herstellerdaten",
     "source": "https://teverun-europe.com/fighter-eleven/",
-    "notes": "60V/26Ah DMEGC-Version; Gewicht nicht verlässlich angegeben.",
-    "approval": "UNKNOWN"
+    "notes": "60V/26Ah DMEGC-Version; Gewicht nicht verlässlich angegeben. Teverun Deutschland weist Fighter Eleven ausdrücklich als nur für privaten Gebrauch außerhalb öffentlicher Verkehrsflächen aus.",
+    "approval": "NO_ROAD"
   },
   {
     "brand": "Teverun",
@@ -1238,8 +1238,8 @@
     "suspension": "Einstellbare hydraulische KKE-Federung v/h",
     "status": "Herstellerdaten",
     "source": "https://teverun-europe.com/fighter-eleven/",
-    "notes": "60V/35Ah LG/Samsung-Version; Gewicht nicht verlässlich angegeben.",
-    "approval": "UNKNOWN"
+    "notes": "60V/35Ah LG/Samsung-Version; Gewicht nicht verlässlich angegeben. Teverun Deutschland weist Fighter Eleven+ ausdrücklich als nur für privaten Gebrauch außerhalb öffentlicher Verkehrsflächen aus.",
+    "approval": "NO_ROAD"
   },
   {
     "brand": "Teverun",
@@ -1256,8 +1256,8 @@
     "suspension": "",
     "status": "Modell gelistet · Daten offen",
     "source": "https://teverun-europe.com/e-scooters/",
-    "notes": "Technische Daten dieser Variante noch nicht vollständig verifiziert.",
-    "approval": "UNKNOWN"
+    "notes": "Technische Daten dieser Variante noch nicht vollständig verifiziert. Teverun Deutschland ordnet die Fighter-Supreme-Serie den Modellen ohne Straßenzulassung zu.",
+    "approval": "NO_ROAD"
   },
   {
     "brand": "Teverun",
@@ -1274,8 +1274,8 @@
     "suspension": "Einstellbare hydraulische Doppelfederung",
     "status": "Herstellerdaten",
     "source": "https://teverun-europe.com/fighter-supreme/",
-    "notes": "72V/60Ah Blade-SK-Akku. Herstellerseite nennt bis 9200W Peak und bis 100km/h; 200km-Reichweite ist nicht eindeutig für Ultra separat ausgewiesen.",
-    "approval": "UNKNOWN"
+    "notes": "72V/60Ah Blade-SK-Akku. Herstellerseite nennt bis 9200W Peak und bis 100km/h; 200km-Reichweite ist nicht eindeutig für Ultra separat ausgewiesen. Teverun Deutschland weist Fighter Supreme Ultra ausdrücklich als nur für privaten Gebrauch außerhalb öffentlicher Verkehrsflächen aus.",
+    "approval": "NO_ROAD"
   },
   {
     "brand": "Teverun",
@@ -1292,8 +1292,8 @@
     "suspension": "Einstellbare hydraulische KKE-Doppelfederung",
     "status": "Herstellerdaten",
     "source": "https://teverun-europe.com/e-scooters/",
-    "notes": "Technische Daten dieser Variante noch nicht vollständig verifiziert. Technische Daten nach Herstellerangaben; Reichweite ist ein Hersteller-/Testwert und abhängig von Bedingungen.",
-    "approval": "UNKNOWN"
+    "notes": "Technische Daten dieser Variante noch nicht vollständig verifiziert. Technische Daten nach Herstellerangaben; Reichweite ist ein Hersteller-/Testwert und abhängig von Bedingungen. Teverun Deutschland ordnet den Fighter Supreme 7260R der Hochleistungsserie ohne Straßenzulassung zu.",
+    "approval": "NO_ROAD"
   },
   {
     "brand": "Teverun",
@@ -3830,8 +3830,8 @@
     "suspension": "Einstellbare hydraulische KKE-Doppelfederung",
     "status": "Herstellerdaten",
     "source": "https://teverun-europe.com/blade-gt-ii/",
-    "notes": "60V/37,1Ah Samsung. Hersteller-Vergleichsseite nennt bis 120km und einstellbare hydraulische KKE-Federung.",
-    "approval": "UNKNOWN"
+    "notes": "60V/37,1Ah Samsung. Hersteller-Vergleichsseite nennt bis 120km und einstellbare hydraulische KKE-Federung. Teverun Deutschland weist diese 60V-37,1Ah-Ausführung ausdrücklich als nur für privaten Gebrauch außerhalb öffentlicher Verkehrsflächen aus.",
+    "approval": "NO_ROAD"
   },
   {
     "brand": "Dualtron",
