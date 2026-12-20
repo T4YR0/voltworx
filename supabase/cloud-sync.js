@@ -1,0 +1,171 @@
+/* VOLT WORX – Supabase cloud sync
+   Local storage remains the offline cache and backup. Cloud rows are scoped to the signed-in workspace. */
+(function(){
+ "use strict";
+ const cfg=window.VOLT_WORX_SUPABASE;
+ if(!window.supabase||!cfg?.url||!cfg?.publishableKey)return;
+ const client=window.supabase.createClient(cfg.url,cfg.publishableKey);
+ const tables={
+  customers:"customers",vehicles:"vehicles",jobs:"repair_jobs",
+  diagnostics:"diagnostics",history:"service_entries",reports:"model_reports"
+ };
+ let workspaceId=null,ready=false,busy=false,queued=false,lastSnapshot=null;
+ const status=document.createElement("div");
+ status.id="vwCloudStatus";
+ status.textContent="VOLT WORX · Cloud wird verbunden …";
+ status.style.cssText="position:fixed;left:12px;bottom:12px;z-index:99999;padding:8px 11px;border:1px solid #28545b;border-radius:8px;background:#101b21;color:#bceff1;font:11px system-ui;box-shadow:0 3px 14px #0007";
+ document.body.appendChild(status);
+ function say(message,error){
+  status.textContent="VOLT WORX · "+message;
+  status.style.borderColor=error?"#8b4545":"#28545b";
+  status.style.color=error?"#ffc4c4":"#bceff1";
+ }
+ function arr(group){return Array.isArray(db[group])?db[group]:[];}
+ function snapshot(){
+  const out={};
+  Object.keys(tables).forEach(k=>out[k]=new Set(arr(k).map(x=>String(x.id))));
+  return out;
+ }
+ function merge(local,remote){
+  const map=new Map();
+  (local||[]).forEach(x=>map.set(String(x.id),x));
+  (remote||[]).forEach(x=>map.set(String(x.id),x));
+  return [...map.values()];
+ }
+ function dateDE(value){
+  if(!value)return "";
+  const d=new Date(value);
+  return Number.isNaN(d.getTime())?String(value):d.toLocaleDateString("de-DE");
+ }
+ function cloudError(error,where){if(error)throw new Error(where+": "+error.message);}
+ async function getRows(table){
+  const {data,error}=await client.from(table).select("*").eq("workspace_id",workspaceId);
+  cloudError(error,"Laden "+table);return data||[];
+ }
+ async function upsertRows(table,rows){
+  for(let i=0;i<rows.length;i+=100){
+   const part=rows.slice(i,i+100);
+   if(!part.length)continue;
+   const {error}=await client.from(table).upsert(part,{onConflict:"workspace_id,local_id"});
+   cloudError(error,"Speichern "+table);
+  }
+ }
+ async function uploadAll(){
+  const customers=arr("customers").map(c=>({
+   workspace_id:workspaceId,local_id:String(c.id),name:c.name||"Unbenannter Kunde",
+   contact:c.contact||null,email:c.email||null,notes:c.notes||null
+  }));
+  await upsertRows("customers",customers);
+  const cRows=await getRows("customers");
+  const customerIds=new Map(cRows.map(x=>[String(x.local_id),x.id]));
+  const vehicles=arr("vehicles").map(v=>{
+   const m=(db.models||[]).find(x=>String(x.id)===String(v.modelId));
+   const modelText=v.modelText||((m?m.brand+" "+m.name:"")||"");
+   return {workspace_id:workspaceId,local_id:String(v.id),
+    customer_id:customerIds.get(String(v.customer))||null,
+    model_id:v.modelId?String(v.modelId):null,
+    brand:m?.brand||modelText.split(" ")[0]||null,
+    model:m?.name||(modelText.split(" ").slice(1).join(" ")||null),
+    custom_name:v.name||null,serial_number:v.serial||null,
+    build_year:v.year?Number.parseInt(v.year,10)||null:null,
+    mileage:v.km?Number.parseFloat(String(v.km).replace(",","."))||null:null,
+    details:v.info||null};
+  });
+  await upsertRows("vehicles",vehicles);
+  const vRows=await getRows("vehicles");
+  const vehicleIds=new Map(vRows.map(x=>[String(x.local_id),x.id]));
+  await upsertRows("repair_jobs",arr("jobs").map(j=>({
+   workspace_id:workspaceId,local_id:String(j.id),
+   vehicle_id:vehicleIds.get(String(j.vehicleId))||null,
+   description:j.problem||"Reparaturauftrag",status:j.status||"Neu"
+  })));
+  await upsertRows("diagnostics",arr("diagnostics").map(d=>({
+   workspace_id:workspaceId,local_id:String(d.id),
+   vehicle_id:vehicleIds.get(String(d.vehicleId))||null,
+   code_or_reading:d.code||"Diagnose",
+   result_note:JSON.stringify({note:d.note||"",extra:d.extra||"",km:d.km||"",date:d.date||""})
+  })));
+  await upsertRows("service_entries",arr("history").map(h=>({
+   workspace_id:workspaceId,local_id:String(h.id),
+   vehicle_id:vehicleIds.get(String(h.vehicleId))||null,
+   work_type:h.type||null,work_performed:h.work||"Service",
+   parts_used:h.parts||null,notes:[h.notes||"",h.km?"Kilometerstand: "+h.km+" km":""].filter(Boolean).join("\n")||null
+  })));
+  await upsertRows("model_reports",arr("reports").map(r=>({
+   workspace_id:workspaceId,local_id:String(r.id),brand:r.brand||"Unbekannt",
+   model:r.name||"Unbekannt",information:JSON.stringify({info:r.info||"",status:r.status||"",date:r.date||""})
+  })));
+ }
+ function fromCloud(rows,group,lookup){
+  return rows.map(row=>{
+   const id=String(row.local_id||("cloud-"+row.id));
+   if(group==="customers")return {id,name:row.name,contact:row.contact||"",email:row.email||"",notes:row.notes||""};
+   if(group==="vehicles"){
+    const m=(db.models||[]).find(x=>String(x.id)===String(row.model_id));
+    return {id,customer:lookup.customerByUuid.get(row.customer_id)||"",modelId:row.model_id||"",modelText:[row.brand,row.model].filter(Boolean).join(" "),name:row.custom_name||"",serial:row.serial_number||"",year:row.build_year==null?"":String(row.build_year),km:row.mileage==null?"":String(row.mileage),info:row.details||"",created:dateDE(row.created_at)};
+   }
+   if(group==="jobs")return {id,vehicleId:lookup.vehicleByUuid.get(row.vehicle_id)||"",customer:"",vehicle:"",problem:row.description||"",status:row.status||"Neu",date:dateDE(row.created_at)};
+   if(group==="diagnostics"){
+    let details={};try{details=JSON.parse(row.result_note||"{}");}catch(e){details={note:row.result_note||""};}
+    return {id,vehicleId:lookup.vehicleByUuid.get(row.vehicle_id)||"",vehicle:"",code:row.code_or_reading||"",note:details.note||"",extra:details.extra||"",km:details.km||"",date:details.date||dateDE(row.created_at)};
+   }
+   if(group==="history")return {id,vehicleId:lookup.vehicleByUuid.get(row.vehicle_id)||"",customer:"",vehicle:"",type:row.work_type||"",work:row.work_performed||"",parts:row.parts_used||"",notes:row.notes||"",date:dateDE(row.created_at),km:""};
+   if(group==="reports"){
+    let details={};try{details=JSON.parse(row.information||"{}");}catch(e){details={info:row.information||""};}
+    return {id,brand:row.brand,name:row.model,info:details.info||"",status:details.status||"Zu prüfen",date:details.date||dateDE(row.created_at)};
+   }
+   return {id};
+  });
+ }
+ async function downloadAll(){
+  const names=Object.keys(tables);
+  const results=await Promise.all(names.map(k=>getRows(tables[k])));
+  const raw={};names.forEach((k,i)=>raw[k]=results[i]);
+  const customerByUuid=new Map(raw.customers.map(x=>[x.id,String(x.local_id||"cloud-"+x.id)]));
+  const vehicleByUuid=new Map(raw.vehicles.map(x=>[x.id,String(x.local_id||"cloud-"+x.id)]));
+  const lookup={customerByUuid,vehicleByUuid};
+  const cloud={};
+  names.forEach(k=>cloud[k]=fromCloud(raw[k],k,lookup));
+  Object.keys(tables).forEach(k=>db[k]=merge(arr(k),cloud[k]));
+  localStorage.setItem(KEY,JSON.stringify(db));
+ }
+ async function syncNow(){
+  if(!ready||busy)return;
+  busy=true;
+  try{await uploadAll();lastSnapshot=snapshot();say("Synchronisiert");}
+  catch(e){say("Synchronisierung fehlgeschlagen: "+e.message,true);console.error("VOLT WORX cloud sync",e);}
+  finally{busy=false;if(queued){queued=false;syncNow();}}
+ }
+ function queueSync(){
+  if(!ready)return;
+  if(busy){queued=true;return;}
+  Promise.resolve().then(syncNow);
+ }
+ const originalSave=window.saveDB;
+ window.saveDB=function(){
+  originalSave();
+  queueSync();
+ };
+ async function init(){
+  try{
+   const {data,error}=await client.auth.getSession();cloudError(error,"Sitzung");
+   if(!data.session){say("Nicht angemeldet – lokale Speicherung aktiv");return;}
+   const {data:member,error:memberError}=await client.from("workspace_members").select("workspace_id").eq("user_id",data.session.user.id).limit(1).maybeSingle();
+   cloudError(memberError,"Werkstattzugang");
+   if(!member?.workspace_id)throw new Error("Kein Werkstattbereich gefunden. Bitte einmal ab- und wieder anmelden.");
+   workspaceId=member.workspace_id;
+   const localBefore=JSON.parse(JSON.stringify(db));
+   await downloadAll();
+   // If the cloud has no records yet, this safely uploads the existing browser data.
+   ready=true;
+   lastSnapshot=snapshot();
+   await syncNow();
+   renderAll();
+   say("Cloud verbunden · "+arr("customers").length+" Kunden · "+arr("vehicles").length+" Fahrzeuge");
+   client.auth.onAuthStateChange((event,session)=>{
+    if(event==="SIGNED_OUT"){ready=false;workspaceId=null;say("Abgemeldet – lokale Speicherung aktiv");}
+   });
+  }catch(e){say("Cloud nicht verfügbar: "+e.message,true);console.error("VOLT WORX cloud init",e);}
+ }
+ init();
+})();
