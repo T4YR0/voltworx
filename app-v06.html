@@ -701,7 +701,7 @@ function renderInvoiceSelectors(){
 }
 function saveInvoiceSettings(){
  const settings={name:$("invoiceSenderName").value.trim(),street:$("invoiceSenderStreet").value.trim(),city:$("invoiceSenderCity").value.trim(),tax:$("invoiceSenderTax").value.trim(),vat:$("invoiceSenderVat").value.trim(),iban:$("invoiceSenderIban").value.trim(),paymentTerms:$("invoicePaymentTerms").value.trim(),taxRate:Number($("invoiceDefaultTaxRate").value||19)};
- db.invoiceSettings=settings;saveDB();const status=$("invoiceSettingsSaved");if(status)status.textContent="Rechnungseinstellungen wurden gespeichert.";
+ db.invoiceSettings=settings;saveDB();if($("invoicePaymentTermsOverride"))$("invoicePaymentTermsOverride").value=settings.paymentTerms;if($("invoiceTaxRate")){$("invoiceTaxRate").value=String(settings.taxRate);renderInvoiceDraft();}const status=$("invoiceSettingsSaved");if(status)status.textContent="Rechnungseinstellungen wurden gespeichert.";
 }
 function invoiceDraftSum(){const subtotal=invoiceDraftItems.reduce((sum,x)=>sum+x.qty*x.price,0),rate=Number($("invoiceTaxRate")?.value||19),tax=subtotal*rate/100;return {subtotal,tax,total:subtotal+tax,rate};}
 function renderInvoiceDraft(){
