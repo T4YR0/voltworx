@@ -287,7 +287,7 @@
     db.jobs=arr("jobs").filter(x=>!vehicleIds.has(String(x.vehicleId)));
     db.diagnostics=arr("diagnostics").filter(x=>!vehicleIds.has(String(x.vehicleId)));
     db.history=arr("history").filter(x=>!vehicleIds.has(String(x.vehicleId)));
-    originalSave();renderAll();return;
+    originalSave();queueSync();renderAll();return;
    }
    if(group==="vehicles"){
     if(!confirm("Fahrzeugakte wirklich löschen? Zugehörige Aufträge, Diagnosen und Serviceeinträge werden ebenfalls gelöscht."))return;
@@ -296,7 +296,7 @@
     db.jobs=arr("jobs").filter(x=>!vehicleIds.has(String(x.vehicleId)));
     db.diagnostics=arr("diagnostics").filter(x=>!vehicleIds.has(String(x.vehicleId)));
     db.history=arr("history").filter(x=>!vehicleIds.has(String(x.vehicleId)));
-    originalSave();renderAll();return;
+    originalSave();queueSync();renderAll();return;
    }
    return originalRemove.call(this,group,id);
   };
