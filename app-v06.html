@@ -712,6 +712,13 @@ function renderJobCenter(){
  const homeSummary=$("homeJobSummary");if(homeSummary)homeSummary.innerHTML=html;
  const centerSummary=$("jobCenterSummary");if(centerSummary)centerSummary.innerHTML=summary.map(([,label,n])=>'<div class="card" style="padding:13px"><small style="color:var(--muted);letter-spacing:.7px">'+label+'</small><div style="font-size:25px;font-weight:800;margin-top:5px">'+n+'</div></div>').join("");
  const homeList=$("homeJobList");if(homeList)homeList.innerHTML=active.slice(0,4).map(j=>jobCard(j,true)).join("")||'<p style="color:var(--muted)">Aktuell keine offenen Werkstattaufträge.</p>';
+ if(homeList)homeList.querySelectorAll(".card").forEach(card=>{
+  card.style.padding="8px 10px";card.style.margin="0 0 7px";
+  const head=card.querySelector("b");if(head){head.style.fontSize="12px";head.style.lineHeight="1.3";}
+  const status=card.querySelector(".tag");if(status){status.style.fontSize="10px";status.style.padding="3px 6px";}
+  const description=card.querySelector("p");if(description){description.style.margin="4px 0";description.style.fontSize="11px";description.style.lineHeight="1.35";}
+  const meta=card.querySelector("small");if(meta){meta.style.fontSize="10px";meta.style.lineHeight="1.3";}
+ });
 }
 function renderJobs(){
  const list=$("jobList");if(!list)return;
