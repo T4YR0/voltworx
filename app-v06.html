@@ -108,8 +108,8 @@ main{padding:15px}
 <button class="navbtn active" onclick="page('home',this)"><span class="navicon">⌂</span>Übersicht</button>
 
 <div class="sideTitle">FAHRZEUGE</div>
-<button class="navbtn" onclick="page('models',this)"><span class="navicon">▣</span>Modellkatalog</button>
-<a class="navbtn" href="katalog.html" target="_blank" rel="noopener"><span class="navicon">↗</span>Öffentlicher Katalog</a>
+<button class="navbtn" onclick="page('models',this)"><span class="navicon">▣</span>Werkstatt-Katalog</button>
+<a class="navbtn" href="katalog.html" target="_blank" rel="noopener"><span class="navicon">▤</span>Öffentlicher Katalog</a>
 <button class="navbtn" onclick="page('compare',this)"><span class="navicon">⇄</span>Modellvergleich</button>
 <button class="navbtn" onclick="page('brands',this)"><span class="navicon">◈</span>Hersteller</button>
 <button class="navbtn" onclick="page('reports',this)"><span class="navicon">＋</span>Modell melden</button>
@@ -320,7 +320,20 @@ function seedCatalog(){
  ["VMAX","VX4","Ursprüngliche Serie · LT/ST/GT","", "48","500","1600","","55–100","10 Zoll Tubeless","Trommel v / Rekuperation h","Federung v/h","Teilweise verifiziert","https://www.vmax-escooter.de/products/vx4","Akku, Gewicht und Reichweite unterscheiden sich je nach LT/ST/GT."],
  ["VMAX","NEW VX4","V2 · 52 V / 20,3 Ah","1055.6","52","500","2800","31.7","100","10 Zoll Tubeless Offroad","Trommel v / Rekuperation + Scheibe h","Öldruck v / Elastomer h","Herstellerdaten","https://www.vmax-escooter.de/products/vx4-v2","Nicht mit dem ursprünglichen VX4 verwechseln."],
  ["VMAX","VX5","ST · 36 V / 7,8 Ah","280.8","36","400","800","16.2","25","9 Zoll Tubeless","Trommel v / Rekuperation h","","Herstellerdaten","https://www.vmax-escooter.de/collections/die-vx5-serie","ST-Akkuvariante."],
- ["VMAX","VX5","GT · 36 V / 10,4 Ah","374.4","36","400","800","16.7","36","9 Zoll Tubeless","Trommel v / Rekuperation h","","Herstellerdaten","https://www.vmax-escooter.de/collections/die-vx5-serie","GT-Akkuvariante."]
+ ["VMAX","VX5","GT · 36 V / 10,4 Ah","374.4","36","400","800","16.7","36","9 Zoll Tubeless","Trommel v / Rekuperation h","","Herstellerdaten","https://www.vmax-escooter.de/collections/die-vx5-serie","GT-Akkuvariante."],
+ ["Xiaomi","Mi Electric Scooter Pro 2","DE-Version · DDHBC07NEB","474","37","300","600","14.2","45","8,5 Zoll Luftreifen","E-ABS v / Scheibenbremse h","","Herstellerdaten","https://www.mi.com/de/mi-electric-scooter-Pro2/specs/","Deutsche Herstellerseite; Modellnummer DDHBC07NEB."],
+ ["Xiaomi","Electric Scooter 4 Pro (2nd Gen)","DE-Version","468","","400","1000","19","60","10 Zoll schlauchlos","Trommelbremsen + E-ABS","","Herstellerdaten","https://www.mi.com/de/product/xiaomi-electric-scooter-4-pro-2nd-gen/specs/","Herstellerdaten; Modellgeneration ausdrücklich 2nd Gen."],
+ ["NIU","KQi 100 P","EU / DE","243","48","300","600","17.3","29","9,5 Zoll Luftreifen","Trommel v / Rekuperation h","Doppelzylinder-Federung","Herstellerdaten","https://global.niu.com/de/product/kqi-100","EU/DE-Herstellerseite; KQi 100P."],
+ ["NIU","KQi 100 F","EU / DE","243","48","300","600","17.6","29","9,5 Zoll Luftreifen","Trommel v / Rekuperation h","Doppelzylinder-Federung","Herstellerdaten","https://global.niu.com/de/product/kqi-100","EU/DE-Herstellerseite; klappbarer Lenker, KQi 100F."],
+ ["NIU","KQi 200","Variante offen · P/F prüfen","","","","","","40","","","","Datenprüfung offen","https://global.niu.com/product-overview","Modellfamilie laut NIU Produktübersicht; Untervarianten und technische Daten prüfen."],
+ ["NIU","KQi Air","Global / EU-Variante prüfen","","","","","","50","","","","Datenprüfung offen","https://global.niu.com/product-overview","Leichtbau-/Carbon-Modell; genaue Marktvariante und Daten prüfen."],
+ ["KuKirin","G2 Pro","Revision offen","","","","","","","","","","Datenprüfung offen","https://www.kukirin-scooter.com/de/products","Mehrere Revisionen im Umlauf; Akku, Controller und Displayrevision prüfen."],
+ ["KuKirin","G2 Max","Revision offen","","","","","","","","","","Datenprüfung offen","https://www.kukirin-scooter.com/de/products","Revisionen und Controller-/Displayvarianten prüfen."],
+ ["KuKirin","G3 Pro","Revision offen","","","","","","","","","","Datenprüfung offen","https://www.kukirin-scooter.com/de/products","Dualmotor-Modell; genaue Revision und Komponenten prüfen."],
+ ["KuKirin","G4","Revision offen","","","","","","","","","","Datenprüfung offen","https://www.kukirin-scooter.com/de/products","Modellgeneration und Controller-/Displayversion prüfen."],
+ ["KuKirin","G4 Max","Revision offen","","","","","","","","","","Datenprüfung offen","https://www.kukirin-scooter.com/de/products","Technische Daten und Revision vor Teilezuordnung prüfen."],
+ ["SoFlow","SO4 PRO","2nd Gen · Akkuvariante offen","","48","500","","17","40","10 Zoll","Scheibenbremsen v/h","","Teilweise verifiziert","https://www.soflow.com/app/uploads/2020/12/Bedienungsanleitung-SO4-2nd-Gen_SO4-3rd-Gen_SO4-PRO_SO4-PRO-2nd-Gen_1.1.7_20220831.pdf","Herstellerhandbuch nennt mehrere Akkuvarianten; Kapazität und Reichweite revisionsabhängig."],
+ ["SoFlow","SO3","Generation / Akkuvariante offen","","","","","","","","","","Datenprüfung offen","https://www.soflow.com/","Modellfamilie; genaue Generation und Marktvariante prüfen."]
  ];
  let added=0,updated=0;
  for(const r of rows){
