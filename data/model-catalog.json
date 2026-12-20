@@ -385,10 +385,10 @@
     "range": "36",
     "tyres": "9 Zoll Tubeless",
     "brakes": "Trommel v / Rekuperation h",
-    "suspension": "Keine Federung",
-    "status": "Herstellerdaten",
-    "source": "https://www.vmax-escooter.de/products/vx5-vx5-pro",
-    "notes": "VX5 PRO Herstellerangaben: 375 Wh, 400 W, 800 W Peak, 17,2 kg, 30 km Reichweite, 9-Zoll Tubeless; bitte GT-Variante/Modelljahr abgleichen."
+    "suspension": "",
+    "status": "Teilweise verifiziert",
+    "source": "",
+    "notes": "GT-Akkuvariante mit 36 V / 10,4 Ah. Nicht mit VX5 PRO verwechseln; Herstellerdaten der genauen Generation ergänzen."
   },
   {
     "brand": "Segway / Ninebot",
@@ -2089,23 +2089,6 @@
     "status": "Herstellerdaten",
     "source": "https://epowerfun.de/ePF-2-START/102001",
     "notes": "Herstellerangaben; Reichweite bis 58 km unter Idealbedingungen."
-  },
-  {
-    "brand": "ePowerFun",
-    "name": "ePF-2 PRO",
-    "variant": "Modellreihe",
-    "wh": "",
-    "volt": "",
-    "rated": "",
-    "peak": "",
-    "weight": "",
-    "range": "",
-    "tyres": "",
-    "brakes": "",
-    "suspension": "",
-    "status": "Modell erfasst – Daten offen",
-    "source": "https://epowerfun.de/",
-    "notes": "Modell aufgenommen; technische Werte je nach Akku-/Ausstattungsvariante ergänzen."
   },
   {
     "brand": "ePowerFun",
