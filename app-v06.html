@@ -227,6 +227,12 @@ main{padding:15px}
  <button class="vwQuick" onclick="page('jobs')"><span class="vwQuickIcon">▤</span><span><b>Auftrag erstellen</b><small>Reparatur dokumentieren</small></span><strong>›</strong></button>
  <button class="vwQuick" onclick="page('diagnostics')"><span class="vwQuickIcon">⌁</span><span><b>Diagnose öffnen</b><small>Prüfung und Messwerte</small></span><strong>›</strong></button>
 </div>
+<div class="card vwJobCenter" style="margin:18px 0">
+ <div class="vwCardHead"><div><small>WERKSTATTSTEUERUNG</small><h2>Auftragszentrale</h2><p style="margin:5px 0 0;color:var(--muted)">Offene Arbeiten und aktuelle Aufträge im Blick.</p></div><button onclick="page('jobs')">Alle Aufträge ↗</button></div>
+ <div id="homeJobSummary" class="grid" style="grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:10px;margin:14px 0"></div>
+ <div id="homeJobList"></div>
+ <button class="primary" style="margin-top:12px" onclick="page('jobs')">+ Werkstattauftrag öffnen</button>
+</div>
 <div class="vwSectionHead"><div><small>LIVE-ÜBERSICHT</small><h2>Werkstatt auf einen Blick</h2></div><span class="vwLive"><i></i> AKTUELL</span></div>
 <div class="vwStats">
  <div class="vwStatCard"><div class="vwStatTop"><span>MODELLE</span><b>▦</b></div><div class="stat" id="statModels">0</div><small>Im Modellkatalog</small></div>
@@ -311,6 +317,8 @@ main{padding:15px}
 
 <section id="jobs" class="page">
 <h1>Reparaturaufträge</h1>
+<div id="jobCenterSummary" class="grid" style="grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:10px;margin:12px 0 18px"></div>
+<div class="toolbar" style="margin-bottom:14px"><input id="jobSearch" placeholder="Auftragsnummer, Kunde oder Scooter suchen…" oninput="renderJobs()"><select id="jobStatusFilter" onchange="renderJobs()"><option value="">Alle Status</option><option>Neu</option><option>Wartet auf Kundenfreigabe</option><option>In Bearbeitung</option><option>Wartet auf Ersatzteil</option><option>Abgeschlossen</option><option>Abgeholt</option></select></div>
 <div class="card">
 <label>Fahrzeugakte</label><select id="jobVehicle"></select>
 <label>Auftragsbeschreibung</label><textarea id="jobProblem" placeholder="Fehlerbeschreibung und gewünschte Arbeiten"></textarea>
@@ -675,14 +683,35 @@ function addJob(){
  $("jobCustomerApproved").checked=false;$("jobReceivedDate").value=new Date().toISOString().slice(0,10);
  saveDB();renderAll();alert("Werkstattauftrag "+db.jobs[0].number+" wurde angelegt.");
 }
+function jobVehicleInfo(j){
+ const v=db.vehicles.find(x=>String(x.id)===String(j.vehicleId));
+ return {v,vehicle:v?vehicleLabel(v):(j.vehicle||"Fahrzeug"),customer:v?customerName(v.customer):customerName(j.customer)};
+}
+function jobCard(j,compact=false){
+ const {v,vehicle,customer}=jobVehicleInfo(j);
+ const linkedInvoice=db.invoices.find(x=>String(x.jobId||"")===String(j.id));
+ const detailsId="jobDetail_"+String(j.id).replace(/[^a-zA-Z0-9_-]/g,"");
+ const meta=[customer,j.receivedDate?"Eingang: "+j.receivedDate:(j.date||""),j.dueDate?"Fertig bis: "+j.dueDate:"",j.laborMinutes?j.laborMinutes+" Min.":"",j.laborAmount?moneyEUR(j.laborAmount)+" netto Arbeitslohn":""].filter(Boolean).join(" · ");
+ return '<div class="card" style="margin:0 0 12px"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center"><b>'+esc(j.number||"Werkstattauftrag")+' · '+esc(vehicle)+'</b><span class="tag">'+esc(j.status||"Neu")+'</span></div><p style="margin:9px 0">'+esc(j.problem||"Keine Auftragsbeschreibung")+'</p><small style="color:var(--muted)">'+esc(meta)+'</small>'+(compact?'':'<div class="actions" style="margin-top:12px"><button onclick="toggleJobDetails(\''+esc(j.id)+'\')">Details anzeigen / schließen</button><button onclick="changeJobStatus(\''+esc(j.id)+'\')">Status ändern</button>'+(linkedInvoice?'<button disabled>Rechnung '+esc(linkedInvoice.number)+' vorhanden</button>':'<button class="primary" onclick="createInvoiceFromJob(\''+esc(j.id)+'\')">Rechnung erstellen</button>')+'<button class="danger" onclick="removeItem(\'jobs\',\''+esc(j.id)+'\')">Löschen</button></div><div id="'+detailsId+'" hidden style="margin-top:14px;padding-top:12px;border-top:1px solid var(--line)"><div class="grid"><div><small style="color:var(--muted)">Kunde</small><p>'+esc(customer)+'</p></div><div><small style="color:var(--muted)">Fahrzeug</small><p>'+esc(vehicle)+'</p></div><div><small style="color:var(--muted)">Eingang</small><p>'+esc(j.receivedDate||j.date||"—")+'</p></div><div><small style="color:var(--muted)">Geplante Fertigstellung</small><p>'+esc(j.dueDate||"—")+'</p></div><div><small style="color:var(--muted)">Arbeitszeit</small><p>'+esc(j.laborMinutes||0)+' Minuten</p></div><div><small style="color:var(--muted)">Arbeitslohn netto</small><p>'+moneyEUR(j.laborAmount||0)+'</p></div></div><p><b>Kundenfreigabe:</b> '+(j.customerApproved?'<span style="color:#35c99a">Liegt vor</span>':'<span style="color:#e0b56c">Noch nicht bestätigt</span>')+'</p><p><b>Interne Werkstattnotiz</b><br>'+esc(j.internalNotes||"Keine interne Notiz")+'</p><p><b>Verknüpfte Rechnung:</b> '+(linkedInvoice?esc(linkedInvoice.number):"Noch keine Rechnung")+'</p></div>')+'</div>';
+}
+function toggleJobDetails(id){
+ const el=$("jobDetail_"+String(id).replace(/[^a-zA-Z0-9_-]/g,""));if(el)el.hidden=!el.hidden;
+}
+function renderJobCenter(){
+ const active=db.jobs.filter(j=>!["Abgeschlossen","Abgeholt"].includes(j.status||"Neu"));
+ const countStatus=s=>db.jobs.filter(j=>(j.status||"Neu")===s).length;
+ const summary=[["OFFEN",active.length],["NEU",countStatus("Neu")],["IN BEARBEITUNG",countStatus("In Bearbeitung")],["WARTET AUF TEILE",countStatus("Wartet auf Ersatzteil")],["ABHOLBEREIT",countStatus("Abgeschlossen")]];
+ const html=summary.map(([label,n])=>'<div class="card" style="padding:13px"><small style="color:var(--muted);letter-spacing:.7px">'+label+'</small><div style="font-size:25px;font-weight:800;margin-top:5px">'+n+'</div></div>').join("");
+ const homeSummary=$("homeJobSummary");if(homeSummary)homeSummary.innerHTML=html;
+ const centerSummary=$("jobCenterSummary");if(centerSummary)centerSummary.innerHTML=html;
+ const homeList=$("homeJobList");if(homeList)homeList.innerHTML=active.slice(0,4).map(j=>jobCard(j,true)).join("")||'<p style="color:var(--muted)">Aktuell keine offenen Werkstattaufträge.</p>';
+}
 function renderJobs(){
  const list=$("jobList");if(!list)return;
- list.innerHTML=db.jobs.map(j=>{
-  const v=db.vehicles.find(x=>String(x.id)===String(j.vehicleId)),vehicle=v?vehicleLabel(v):(j.vehicle||"Fahrzeug"),customer=v?customerName(v.customer):customerName(j.customer);
-  const linkedInvoice=db.invoices.find(x=>String(x.jobId||"")===String(j.id));
-  const meta=[customer,j.receivedDate?"Eingang: "+j.receivedDate:(j.date||""),j.dueDate?"Fertig bis: "+j.dueDate:"",j.laborMinutes?j.laborMinutes+" Min.":"",j.laborAmount?moneyEUR(j.laborAmount)+" netto Arbeitslohn":""].filter(Boolean).join(" · ");
-  return '<div class="card"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><b>'+esc(j.number||"Werkstattauftrag")+' · '+esc(vehicle)+'</b><span class="tag">'+esc(j.status||"Neu")+'</span></div><p>'+esc(j.problem||"")+'</p><small style="color:var(--muted)">'+esc(meta)+'</small>'+(j.customerApproved?'<p style="color:#35c99a;margin:8px 0 0">✓ Kundenfreigabe liegt vor</p>':'<p style="color:#e0b56c;margin:8px 0 0">Kundenfreigabe noch nicht bestätigt</p>')+(j.internalNotes?'<p><small>Interne Notiz: '+esc(j.internalNotes)+'</small></p>':'')+'<div class="actions"><button onclick="changeJobStatus(\''+esc(j.id)+'\')">Status ändern</button>'+(linkedInvoice?'<button disabled>Rechnung '+esc(linkedInvoice.number)+' vorhanden</button>':'<button class="primary" onclick="createInvoiceFromJob(\''+esc(j.id)+'\')">Rechnung erstellen</button>')+'<button class="danger" onclick="removeItem(\'jobs\',\''+esc(j.id)+'\')">Löschen</button></div></div>';
- }).join("")||"<p>Keine Aufträge vorhanden.</p>";
+ renderJobCenter();
+ const search=($("jobSearch")?.value||"").toLowerCase().trim(),status=$("jobStatusFilter")?.value||"";
+ const rows=db.jobs.filter(j=>{const {vehicle,customer}=jobVehicleInfo(j);return (!status||(j.status||"Neu")===status)&&(!search||[j.number,vehicle,customer,j.problem,j.internalNotes].join(" ").toLowerCase().includes(search));});
+ list.innerHTML=rows.map(j=>jobCard(j)).join("")||"<p>Keine passenden Aufträge vorhanden.</p>";
 }
 function changeJobStatus(id){
  const j=db.jobs.find(x=>String(x.id)===String(id));if(!j)return;
