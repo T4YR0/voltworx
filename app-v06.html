@@ -605,7 +605,7 @@ if(DEMO_MODE){
    if(button.matches(".navbtn,.menuBtn,.vwQuick")||action.includes("page(")||action.includes("toggleMenu(")||action.includes("openVehicle(")||action.includes("showCustomerVehicles("))return;
    event.preventDefault();event.stopImmediatePropagation();
   },true);
-  const cloud=$("vwCloudStatus");if(cloud)cloud.textContent="Besucher-Demo · Beispieldaten";
+  const cloud=$("vwCloudStatus");if(cloud)cloud.textContent="Cloud · Demo-Modus";
  }
  fetch("data/model-catalog.json?v=visitor-demo").then(response=>{if(!response.ok)throw Error("Katalog nicht erreichbar");return response.json();}).then(models=>{
   const known=new Set(db.models.map(m=>[m.brand,m.name,m.variant||""].join("|").toLowerCase()));
