@@ -2568,10 +2568,10 @@
     "tyres": "10 Zoll schlauchlos, luftgefüllt",
     "brakes": "Trommelbremse v / Rekuperation h",
     "suspension": "Keine",
-    "status": "Herstellerdaten",
+    "status": "Hersteller-/Vertriebspartnerdaten",
     "source": "https://streetbooster.de/e-scooter/pure-flex-mercurygrey",
-    "notes": "Deutscher Vertrieb; 500W Dauer- / 960W Spitzenleistung, 36V/9,5Ah.",
-    "approval": "UNKNOWN"
+    "notes": "36 V / 9,5 Ah (342 Wh), 500 W Dauer- / 960 W Spitzenleistung, 16,2 kg, bis 40 km. STREETBOOSTER führt das Modell mit Straßenzulassung; konkrete ABE/Typenschildausführung prüfen.",
+    "approval": "DE_ABE"
   },
   {
     "brand": "PURE",
@@ -2586,10 +2586,10 @@
     "tyres": "",
     "brakes": "",
     "suspension": "",
-    "status": "Modell erfasst – Daten offen",
-    "source": "https://streetbooster.de/e-scooter",
-    "notes": "PURE-Modell; Modellgeneration und technische Variante prüfen.",
-    "approval": "UNKNOWN"
+    "status": "Hersteller-/Vertriebspartnerdaten",
+    "source": "https://streetbooster.de/PURE-McLaren-Flex",
+    "notes": "36 V / 9,5 Ah (342 Wh), 500 W Dauer- / 960 W Spitzenleistung, 16,2 kg, bis 40 km. STREETBOOSTER nennt Straßenzulassung ausdrücklich; konkrete ABE/Typenschildausführung prüfen.",
+    "approval": "DE_ABE"
   },
   {
     "brand": "PURE",
@@ -4786,5 +4786,59 @@
     "source": "https://teverun.com/de/product/teverun-tetra/",
     "notes": "Vierspuriges All-Terrain-Fahrzeug mit vier Motoren; Hersteller nennt 9.900 W Peak, 60 V / 60 Ah, bis 200 km. Gewicht und Nennleistung nicht angegeben. Globale Ausführung bis 55 km/h; deutsche eKFV-Zulassung nicht belegt, daher vor Straßenbetrieb Typgenehmigung prüfen.",
     "approval": "GLOBAL_CHECK"
+  },
+  {
+    "brand": "PURE",
+    "name": "AIR⁴",
+    "variant": "Standard · 37V / 7,2Ah · Global",
+    "wh": "266.4",
+    "volt": "37",
+    "rated": "500",
+    "peak": "",
+    "weight": "16.2",
+    "range": "30",
+    "tyres": "10 Zoll",
+    "brakes": "Trommel v / Rekuperation h",
+    "suspension": "Keine",
+    "status": "Herstellerhandbuch – internationale Version",
+    "source": "https://comscoot.com/wp-content/uploads/2025/03/Pure_Air4_Bedienungsanleitung_de.pdf",
+    "notes": "AIR⁴ Standard: 37 V / 7,2 Ah (266,4 Wh), 500 W, 16,2 kg, bis 30 km. Handbuch nennt bis 25 km/h; deutsche ABE für diese konkrete Variante nicht belegt.",
+    "approval": "EU_CHECK"
+  },
+  {
+    "brand": "PURE",
+    "name": "AIR⁴ Pro",
+    "variant": "37V / 9,6Ah · Global",
+    "wh": "355.2",
+    "volt": "37",
+    "rated": "500",
+    "peak": "900",
+    "weight": "17.2",
+    "range": "40",
+    "tyres": "10 Zoll",
+    "brakes": "Trommel v / Rekuperation h",
+    "suspension": "Keine",
+    "status": "Herstellerhandbuch – internationale Version",
+    "source": "https://comscoot.com/wp-content/uploads/2025/03/Pure_Air4_Bedienungsanleitung_de.pdf",
+    "notes": "AIR⁴ Pro: 37 V / 9,6 Ah (355,2 Wh), 500 W Dauer- / 900 W Spitze, 17,2 kg, bis 40 km. Handbuch nennt bis 25 km/h; deutsche ABE für diese konkrete Variante nicht belegt.",
+    "approval": "EU_CHECK"
+  },
+  {
+    "brand": "PURE",
+    "name": "AIR⁴ Pro+",
+    "variant": "36V / 12Ah · Global",
+    "wh": "432",
+    "volt": "36",
+    "rated": "500",
+    "peak": "900",
+    "weight": "17.2",
+    "range": "50",
+    "tyres": "10 Zoll",
+    "brakes": "Trommel v / Rekuperation h",
+    "suspension": "Keine",
+    "status": "Herstellerhandbuch – internationale Version",
+    "source": "https://comscoot.com/wp-content/uploads/2025/03/Pure_Air4_Bedienungsanleitung_de.pdf",
+    "notes": "AIR⁴ Pro+: 36 V / 12 Ah (432 Wh), 500 W Dauer- / 900 W Spitze, 17,2 kg, bis 50 km. Handbuch nennt bis 25 km/h; deutsche ABE für diese konkrete Variante nicht belegt.",
+    "approval": "EU_CHECK"
   }
 ]
