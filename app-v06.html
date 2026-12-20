@@ -365,6 +365,7 @@ main{padding:15px}
 <div id="invoiceDraftTotals" class="card" style="margin-top:12px">Noch keine Positionen hinzugefügt.</div>
 <div class="actions"><button class="primary" onclick="addInvoice()">Rechnung erstellen</button></div></div>
 <div id="invoiceOverview" class="grid" style="grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin:18px 0"></div>
+<div id="invoiceRevenueTrend" class="card" style="margin:0 0 16px"></div>
 <div class="toolbar"><input id="invoiceSearch" placeholder="Rechnungsnummer oder Kunde suchen…" oninput="renderInvoices()"><select id="invoiceStatusFilter" onchange="renderInvoices()"><option value="">Alle Rechnungen</option><option value="Offen">Offen</option><option value="Überfällig">Überfällig</option><option value="Bezahlt">Bezahlt</option></select></div><div id="invoiceList"></div>
 </section>
 
@@ -744,8 +745,29 @@ function renderInvoiceOverview(){
  ];
  target.innerHTML=cards.map((c,i)=>'<div class="card" style="margin:0;min-width:0"><small style="color:var(--muted)">'+c.label+'</small><div class="stat" style="font-size:clamp(21px,3vw,29px);overflow-wrap:anywhere">'+moneyEUR(c.total)+'</div><div style="font-size:13px;color:var(--muted)">'+c.count+' Rechnung(en)</div><small style="display:block;margin-top:7px;color:var(--muted)">'+c.hint+'</small></div>').join("");
 }
+function renderInvoiceRevenueTrend(){
+ const target=$("invoiceRevenueTrend");if(!target)return;
+ const now=new Date(),months=[];
+ for(let offset=5;offset>=0;offset--){
+  const d=new Date(now.getFullYear(),now.getMonth()-offset,1);
+  months.push({key:d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0"),label:d.toLocaleDateString("de-DE",{month:"short"})});
+ }
+ const values=months.map(m=>{
+  const billed=(db.invoices||[]).filter(x=>String(x.date||"").slice(0,7)===m.key).reduce((n,x)=>n+Number(x.total||0),0);
+  const received=(db.invoices||[]).filter(x=>x.status==="Bezahlt"&&String(x.paidAt||"").slice(0,7)===m.key).reduce((n,x)=>n+Number(x.total||0),0);
+  return {...m,billed,received};
+ });
+ const max=Math.max(1,...values.flatMap(x=>[x.billed,x.received]));
+ const bars=values.map(x=>{
+  const billedHeight=x.billed?Math.max(3,x.billed/max*100):0,receivedHeight=x.received?Math.max(3,x.received/max*100):0;
+  return '<div style="flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:7px;justify-content:flex-end;height:178px"><div style="height:132px;width:100%;display:flex;align-items:flex-end;justify-content:center;gap:4px"><div title="Fakturiert: '+moneyEUR(x.billed)+'" style="width:35%;max-width:22px;height:'+billedHeight+'%;min-height:'+(x.billed?3:0)+'px;background:#258f9a;border-radius:5px 5px 0 0"></div><div title="Eingegangen: '+moneyEUR(x.received)+'" style="width:35%;max-width:22px;height:'+receivedHeight+'%;min-height:'+(x.received?3:0)+'px;background:#35c99a;border-radius:5px 5px 0 0"></div></div><small style="font-size:11px;color:var(--muted)">'+x.label+'</small><small style="font-size:10px;color:var(--muted);white-space:nowrap">'+(x.billed||x.received?moneyEUR(x.billed+x.received):"–")+'</small></div>';
+ }).join("");
+ const billedTotal=values.reduce((n,x)=>n+x.billed,0),receivedTotal=values.reduce((n,x)=>n+x.received,0);
+ target.innerHTML='<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap"><div><h2 style="margin:0 0 4px">Umsatzverlauf</h2><small style="color:var(--muted)">Letzte 6 Monate · Rechnungssumme und Zahlungseingänge</small></div><div style="display:flex;gap:12px;flex-wrap:wrap;font-size:11px"><span><i style="display:inline-block;width:9px;height:9px;background:#258f9a;border-radius:2px"></i> Fakturiert</span><span><i style="display:inline-block;width:9px;height:9px;background:#35c99a;border-radius:2px"></i> Eingegangen</span></div></div><div style="display:flex;gap:8px;align-items:flex-end;margin-top:16px">'+bars+'</div><div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:12px;margin-top:8px"><small style="color:var(--muted)">Fakturiert: <b>'+moneyEUR(billedTotal)+'</b></small><small style="color:var(--muted)">Eingegangen: <b style="color:#35c99a">'+moneyEUR(receivedTotal)+'</b></small></div>';
+}
 function renderInvoices(){
  renderInvoiceOverview();
+ renderInvoiceRevenueTrend();
  const list=$("invoiceList");if(!list)return;const q=($("invoiceSearch")?.value||"").toLowerCase(),filter=$("invoiceStatusFilter")?.value||"";
  const rows=db.invoices.filter(x=>(!filter||invoiceEffectiveStatus(x)===filter)&&(!q||[x.number,x.customerSnapshot?.name,customerName(x.customerId)].join(" ").toLowerCase().includes(q)));
  list.innerHTML=rows.map(x=>{
