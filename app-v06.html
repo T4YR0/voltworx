@@ -696,7 +696,7 @@ function jobCard(j,compact=false){
  const linkedInvoice=db.invoices.find(x=>String(x.jobId||"")===String(j.id));
  const detailsId="jobDetail_"+String(j.id).replace(/[^a-zA-Z0-9_-]/g,"");
  const meta=[customer,j.receivedDate?"Eingang: "+j.receivedDate:(j.date||""),j.dueDate?"Fertig bis: "+j.dueDate:"",j.laborMinutes?j.laborMinutes+" Min.":"",j.laborAmount?moneyEUR(j.laborAmount)+" netto Arbeitslohn":""].filter(Boolean).join(" · ");
- return '<div class="card" style="margin:0 0 12px"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center"><b>'+esc(j.number||"Werkstattauftrag")+' · '+esc(vehicle)+'</b><span class="tag">'+esc(j.status||"Neu")+'</span></div><p style="margin:9px 0">'+esc(j.problem||"Keine Auftragsbeschreibung")+'</p><small style="color:var(--muted)">'+esc(meta)+'</small>'+(compact?'':'<div class="actions" style="margin-top:12px"><button onclick="toggleJobDetails(\''+esc(j.id)+'\')">Details anzeigen / schließen</button><button onclick="changeJobStatus(\''+esc(j.id)+'\')">Status ändern</button>'+(linkedInvoice?'<button disabled>Rechnung '+esc(linkedInvoice.number)+' vorhanden</button>':'<button class="primary" onclick="createInvoiceFromJob(\''+esc(j.id)+'\')">Rechnung erstellen</button>')+'<button class="danger" onclick="removeItem(\'jobs\',\''+esc(j.id)+'\')">Löschen</button></div><div id="'+detailsId+'" hidden style="margin-top:14px;padding-top:12px;border-top:1px solid var(--line)"><div class="grid"><div><small style="color:var(--muted)">Kunde</small><p>'+esc(customer)+'</p></div><div><small style="color:var(--muted)">Fahrzeug</small><p>'+esc(vehicle)+'</p></div><div><small style="color:var(--muted)">Eingang</small><p>'+esc(j.receivedDate||j.date||"—")+'</p></div><div><small style="color:var(--muted)">Geplante Fertigstellung</small><p>'+esc(j.dueDate||"—")+'</p></div><div><small style="color:var(--muted)">Arbeitszeit</small><p>'+esc(j.laborMinutes||0)+' Minuten</p></div><div><small style="color:var(--muted)">Arbeitslohn netto</small><p>'+moneyEUR(j.laborAmount||0)+'</p></div></div><p><b>Kundenfreigabe:</b> '+(j.customerApproved?'<span style="color:#35c99a">Liegt vor</span>':'<span style="color:#e0b56c">Noch nicht bestätigt</span>')+'</p><p><b>Interne Werkstattnotiz</b><br>'+esc(j.internalNotes||"Keine interne Notiz")+'</p><p><b>Verknüpfte Rechnung:</b> '+(linkedInvoice?esc(linkedInvoice.number):"Noch keine Rechnung")+'</p></div>')+'</div>';
+ return '<div class="card" style="margin:0 0 12px"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center"><b>'+esc(j.number||"Werkstattauftrag")+' · '+esc(vehicle)+'</b><span class="tag">'+esc(j.status||"Neu")+'</span></div><p style="margin:9px 0">'+esc(j.problem||"Keine Auftragsbeschreibung")+'</p><small style="color:var(--muted)">'+esc(meta)+'</small>'+(compact?'':'<div class="actions" style="margin-top:12px"><button onclick="toggleJobDetails(\''+esc(j.id)+'\')">Details anzeigen / schließen</button><button onclick="editJob(\''+esc(j.id)+'\')">Auftrag bearbeiten</button><button onclick="changeJobStatus(\''+esc(j.id)+'\')">Status ändern</button>'+(linkedInvoice?'<button disabled>Rechnung '+esc(linkedInvoice.number)+' vorhanden</button>':'<button class="primary" onclick="createInvoiceFromJob(\''+esc(j.id)+'\')">Rechnung erstellen</button>')+'<button class="danger" onclick="removeItem(\'jobs\',\''+esc(j.id)+'\')">Löschen</button></div><div id="'+detailsId+'" hidden style="margin-top:14px;padding-top:12px;border-top:1px solid var(--line)"><div class="grid"><div><small style="color:var(--muted)">Kunde</small><p>'+esc(customer)+'</p></div><div><small style="color:var(--muted)">Fahrzeug</small><p>'+esc(vehicle)+'</p></div><div><small style="color:var(--muted)">Eingang</small><p>'+esc(j.receivedDate||j.date||"—")+'</p></div><div><small style="color:var(--muted)">Geplante Fertigstellung</small><p>'+esc(j.dueDate||"—")+'</p></div><div><small style="color:var(--muted)">Arbeitszeit</small><p>'+esc(j.laborMinutes||0)+' Minuten</p></div><div><small style="color:var(--muted)">Arbeitslohn netto</small><p>'+moneyEUR(j.laborAmount||0)+'</p></div></div><p><b>Kundenfreigabe:</b> '+(j.customerApproved?'<span style="color:#35c99a">Liegt vor</span>':'<span style="color:#e0b56c">Noch nicht bestätigt</span>')+'</p><p><b>Interne Werkstattnotiz</b><br>'+esc(j.internalNotes||"Keine interne Notiz")+'</p><p><b>Verknüpfte Diagnose:</b> '+(db.diagnostics.find(d=>String(d.id)===String(j.diagnosticId))?esc(db.diagnostics.find(d=>String(d.id)===String(j.diagnosticId)).code||"Diagnose")+" · "+esc(db.diagnostics.find(d=>String(d.id)===String(j.diagnosticId)).date||""):"Keine Diagnose verknüpft")+'</p><button onclick="linkJobDiagnostic(\''+esc(j.id)+'\')">Diagnose verknüpfen / ändern</button><p><b>Verknüpfte Rechnung:</b> '+(linkedInvoice?esc(linkedInvoice.number):"Noch keine Rechnung")+'</p></div>')+'</div>';
 }
 function toggleJobDetails(id){
  const el=$("jobDetail_"+String(id).replace(/[^a-zA-Z0-9_-]/g,""));if(el)el.hidden=!el.hidden;
@@ -727,6 +727,32 @@ function renderJobs(){
  const search=($("jobSearch")?.value||"").toLowerCase().trim(),status=$("jobStatusFilter")?.value||"";
  const rows=db.jobs.filter(j=>{const {vehicle,customer}=jobVehicleInfo(j);return (!status||(j.status||"Neu")===status)&&(!search||[j.number,vehicle,customer,j.problem,j.internalNotes].join(" ").toLowerCase().includes(search));});
  list.innerHTML=rows.map(j=>jobCard(j)).join("")||"<p>Keine passenden Aufträge vorhanden.</p>";
+}
+function editJob(id){
+ const j=db.jobs.find(x=>String(x.id)===String(id));if(!j)return;
+ const problem=prompt("Auftragsbeschreibung:",j.problem||"");if(problem===null)return;
+ const received=prompt("Eingangsdatum (YYYY-MM-DD):",j.receivedDate||"");if(received===null)return;
+ const due=prompt("Geplante Fertigstellung (YYYY-MM-DD):",j.dueDate||"");if(due===null)return;
+ const minutes=prompt("Arbeitszeit in Minuten:",String(j.laborMinutes||0));if(minutes===null)return;
+ const amount=prompt("Arbeitslohn netto in Euro:",String(j.laborAmount||0));if(amount===null)return;
+ const notes=prompt("Interne Werkstattnotiz:",j.internalNotes||"");if(notes===null)return;
+ const approved=confirm("Liegt die Kundenfreigabe vor? OK = Ja, Abbrechen = Nein");
+ const mins=Number(minutes),eur=Number(String(amount).replace(",","."));
+ if(!problem.trim()||!Number.isFinite(mins)||mins<0||!Number.isFinite(eur)||eur<0)return alert("Bitte Eingaben prüfen. Auftrag wurde nicht geändert.");
+ j.problem=problem.trim();j.receivedDate=received.trim();j.date=received.trim();j.dueDate=due.trim();j.laborMinutes=mins;j.laborAmount=eur;j.internalNotes=notes.trim();j.customerApproved=approved;
+ saveDB();renderAll();alert("Werkstattauftrag aktualisiert.");
+}
+function linkJobDiagnostic(id){
+ const j=db.jobs.find(x=>String(x.id)===String(id));if(!j)return;
+ const candidates=db.diagnostics.filter(d=>String(d.vehicleId)===String(j.vehicleId));
+ if(!candidates.length)return alert("Für dieses Fahrzeug gibt es noch keinen Diagnosebericht.");
+ const options=candidates.map((d,i)=>(i+1)+": "+(d.date||"ohne Datum")+" · "+(d.code||"Diagnose")+" · "+(d.note||d.extra||"ohne Beschreibung").slice(0,90));
+ const answer=prompt("Diagnosebericht auswählen (Nummer):\n"+options.join("\n")+"\n0 = Verknüpfung lösen",j.diagnosticId?String(candidates.findIndex(d=>String(d.id)===String(j.diagnosticId))+1):"1");
+ if(answer===null)return;const n=Number(answer);
+ if(n===0)j.diagnosticId="";
+ else if(Number.isInteger(n)&&n>=1&&n<=candidates.length)j.diagnosticId=candidates[n-1].id;
+ else return alert("Ungültige Auswahl.");
+ saveDB();renderAll();
 }
 function changeJobStatus(id){
  const j=db.jobs.find(x=>String(x.id)===String(id));if(!j)return;
