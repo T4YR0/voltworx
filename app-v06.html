@@ -210,7 +210,7 @@ main{padding:15px}
 <div class="toolbar">
 <input id="search" placeholder="Modell oder Hersteller suchen…" oninput="renderModels()">
 <select id="brandFilter" onchange="renderModels()"><option value="">Alle Hersteller</option></select>
-<button class="primary" onclick="editModel(null)">+ Modell hinzufügen</button>
+<button class="primary" id="vwAddModelBtn" onclick="editModel(null)" hidden>+ Werkstattmodell hinzufügen</button>
 </div>
 <div id="modelRows" class="vwWorkshopModelGrid"></div>
 </section>
@@ -437,6 +437,7 @@ function renderStats(){
  $("workshopStatus").textContent=db.vehicles.length+" Fahrzeugakten · "+db.history.length+" Serviceeinträge · "+db.jobs.length+" Reparaturaufträge gespeichert.";
 }
 function renderModels(){
+ const addBtn=$("vwAddModelBtn");if(addBtn)addBtn.hidden=!window.VW_PERMISSIONS?.canManageWorkshopModels;
  let filter=$("brandFilter").value,search=($("search").value||"").toLowerCase();
  $("brandFilter").innerHTML='<option value="">Alle Hersteller</option>'+brandOptions().map(b=>`<option value="${esc(b)}">${esc(b)}</option>`).join("");
  $("brandFilter").value=filter;
@@ -457,17 +458,18 @@ function renderModels(){
   </div>
   <div class="vwModelExtra">${[m.ah?("Kapazität: "+m.ah+" Ah"):"",m.tyres?("Reifen: "+m.tyres):"",m.brakes?("Bremsen: "+m.brakes):"",m.suspension?("Federung: "+m.suspension):"",m.year?("Modelljahr: "+m.year):"",m.region?("Region: "+m.region):""].filter(Boolean).map(x=>'<span>'+esc(x)+'</span>').join("")}</div>
   ${m.notes?'<div class="vwModelNote">'+esc(m.notes)+'</div>':""}
-  <div class="vwModelFooter">${m.source?'<a href="'+esc(m.source)+'" target="_blank" rel="noopener">Quelle / Herstellerangaben ↗</a>':'<span></span>'}<div class="vwModelActions"><button onclick="editModel('${m.id}')">Bearbeiten</button><button class="danger" onclick="deleteModel('${m.id}')">Löschen</button></div></div>
+  <div class="vwModelFooter">${m.source?'<a href="'+esc(m.source)+'" target="_blank" rel="noopener">Quelle / Herstellerangaben ↗</a>':'<span></span>'}<div class="vwModelActions" ${window.VW_PERMISSIONS?.canManageWorkshopModels?'':'hidden'}><button onclick="editModel('${m.id}')">Bearbeiten</button><button class="danger" onclick="deleteModel('${m.id}')">Löschen</button></div></div>
  </article>`).join("")||'<div class="empty">Keine Modelle gefunden.</div>';
 }
 function editModel(id){
+ if(!window.VW_PERMISSIONS?.canManageWorkshopModels){alert("Nur Werkstatt-Admins dürfen Werkstattmodelle bearbeiten.");return;}
  let m=id?db.models.find(x=>x.id===id):normalizeModel({id:uid(),brand:"",name:""});
  let fields=[["brand","Hersteller"],["name","Modell"],["variant","Variante"],["year","Modelljahr"],["buildYear","Baujahr Fahrzeug"],["region","Region / Zulassung"],["wh","Akku Wh"],["volt","Spannung V"],["ah","Kapazität Ah"],["rated","Motor Nennleistung W"],["peak","Motor Peak W"],["weight","Gewicht kg"],["range","Reichweite km"],["tyres","Reifen"],["brakes","Bremsen"],["suspension","Federung"],["status","Datenstatus"],["source","Quelle / Link"],["notes","Notizen"]];
  for(let [key,label] of fields){let answer=prompt(label+"\n\nAktueller Wert: "+(m[key]??""),m[key]??"");if(answer===null)return;m[key]=answer.trim();}
  if(id){let i=db.models.findIndex(x=>x.id===id);db.models[i]=m;}else db.models.push(m);
  saveDB();renderAll();
 }
-function deleteModel(id){if(!confirm("Modell wirklich löschen?"))return;db.models=db.models.filter(m=>m.id!==id);saveDB();renderAll();}
+function deleteModel(id){if(!window.VW_PERMISSIONS?.canManageWorkshopModels){alert("Nur Werkstatt-Admins dürfen Werkstattmodelle löschen.");return;}if(!confirm("Werkstattmodell wirklich löschen?"))return;db.models=db.models.filter(m=>m.id!==id);saveDB();renderAll();}
 function renderCompareSelectors(){
  let opts='<option value="">Bitte auswählen</option>'+db.models.slice().sort((a,b)=>(a.brand+a.name).localeCompare(b.brand+b.name)).map(m=>`<option value="${m.id}">${esc(m.brand)} ${esc(m.name)} ${esc(m.variant)}</option>`).join("");
  ["cmp1","cmp2","cmp3"].forEach(id=>{let old=$(id).value;$(id).innerHTML=opts;if(db.models.some(m=>m.id===old))$(id).value=old;});
