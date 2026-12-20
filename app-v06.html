@@ -687,7 +687,7 @@ function renderJobs(){
 function changeJobStatus(id){
  const j=db.jobs.find(x=>String(x.id)===String(id));if(!j)return;
  const statuses=["Neu","Wartet auf Kundenfreigabe","In Bearbeitung","Wartet auf Ersatzteil","Abgeschlossen","Abgeholt"];
- const next=prompt("Neuer Status:\\n"+statuses.join("\\n"),j.status);if(next===null)return;
+ const next=prompt("Neuer Status:\n"+statuses.join("\n"),j.status);if(next===null)return;
  if(!statuses.includes(next))return alert("Bitte einen gültigen Status eingeben.");
  j.status=next;saveDB();renderAll();
 }
