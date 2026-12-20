@@ -15,7 +15,7 @@
     "status": "Herstellerdaten",
     "source": "https://support.segway.com/support_product.php?segcatid=18",
     "notes": "Globalversion; bis 60 km/h, nicht mit einer deutschen D-Version gleichsetzen.",
-    "approval": "DE_VARIANT"
+    "approval": "GLOBAL_CHECK"
   },
   {
     "brand": "Segway / Ninebot",
@@ -249,7 +249,7 @@
     "status": "Herstellerdaten – Global",
     "source": "https://support.segway.com/support_product.php?segcatid=83",
     "notes": "Globale US-Spezifikation, nicht ungeprüft auf deutsche F2-Pro-D-Version übertragen; 20 mph / 32 km/h globale Version.",
-    "approval": "DE_VARIANT"
+    "approval": "GLOBAL_CHECK"
   },
   {
     "brand": "Xiaomi",
