@@ -8,7 +8,7 @@
  const client=window.supabase.createClient(cfg.url,cfg.publishableKey);
  const tables={
   customers:"customers",vehicles:"vehicles",jobs:"repair_jobs",
-  diagnostics:"diagnostics",history:"service_entries",reports:"model_reports"
+  diagnostics:"diagnostics",history:"service_entries",reports:"model_reports",invoices:"invoices"
  };
  let workspaceId=null,ready=false,busy=false,queued=false,lastSnapshot=null;
  window.VW_PERMISSIONS={canManageWorkshopModels:false,role:"member",ready:false};
@@ -97,6 +97,14 @@
    workspace_id:workspaceId,local_id:String(r.id),brand:r.brand||"Unbekannt",
    model:r.name||"Unbekannt",information:JSON.stringify({info:r.info||"",status:r.status||"",date:r.date||""})
   })));
+  await upsertRows("invoices",arr("invoices").map(i=>({
+   workspace_id:workspaceId,local_id:String(i.id),invoice_number:i.number||"",
+   customer_id:customerIds.get(String(i.customerId))||null,vehicle_id:vehicleIds.get(String(i.vehicleId))||null,
+   invoice_date:i.date||null,due_date:i.due||null,status:i.status||"Offen",items:i.items||[],
+   tax_rate:Number(i.taxRate||0),subtotal:Number(i.subtotal||0),tax_amount:Number(i.tax||0),total:Number(i.total||0),
+   notes:i.notes||null,customer_snapshot:i.customerSnapshot||{},vehicle_snapshot:i.vehicleSnapshot||null,
+   sender:i.sender||{},job_description:i.jobDescription||null,paid_at:i.paidAt||null
+  })));
  }
  function fromCloud(rows,group,lookup){
   return rows.map(row=>{
@@ -116,6 +124,7 @@
     let details={};try{details=JSON.parse(row.information||"{}");}catch(e){details={info:row.information||""};}
     return {id,brand:row.brand,name:row.model,info:details.info||"",status:details.status||"Zu prüfen",date:details.date||dateDE(row.created_at)};
    }
+   if(group==="invoices")return {id,number:row.invoice_number||"",customerId:lookup.customerByUuid.get(row.customer_id)||"",vehicleId:lookup.vehicleByUuid.get(row.vehicle_id)||"",date:row.invoice_date||"",due:row.due_date||"",status:row.status||"Offen",items:Array.isArray(row.items)?row.items:[],taxRate:Number(row.tax_rate||0),subtotal:Number(row.subtotal||0),tax:Number(row.tax_amount||0),total:Number(row.total||0),notes:row.notes||"",customerSnapshot:row.customer_snapshot||{},vehicleSnapshot:row.vehicle_snapshot||null,sender:row.sender||{},jobDescription:row.job_description||"",paidAt:row.paid_at||""};
    return {id};
   });
  }
@@ -134,7 +143,7 @@
  async function deleteCloudRowsMissingLocally(){
   // Löschungen aus dem lokalen Datensatz müssen auch in der Cloud ankommen.
   // Abhängige Tabellen zuerst löschen, damit Fremdschlüssel nicht blockieren.
-  const order=["diagnostics","jobs","history","vehicles","customers","reports"];
+  const order=["invoices","diagnostics","jobs","history","vehicles","customers","reports"];
   for(const group of order){
    const table=tables[group],keep=new Set(arr(group).map(x=>String(x.id)));
    const rows=await getRows(table);
