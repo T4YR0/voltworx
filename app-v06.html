@@ -70,7 +70,7 @@ th{color:var(--cyan);background:#111a21}
   .vwSectionHead{margin:0 0 8px;min-height:0}.vwSectionHead>div>small{display:block;color:#6e929e;margin-bottom:2px;font-size:8px;line-height:1.2}.vwSectionHead h2{margin:0;font-size:14px;line-height:1.2;font-weight:700;color:#eaf4f7}.vwCardHead>div>small{display:block;color:#6e929e;margin-bottom:5px}.vwCardHead h2{margin:0;font-size:17px;color:#eaf4f7}
   .vwLive,.vwStatusPill{display:flex;align-items:center;gap:7px;padding:6px 9px;border:1px solid #285044;border-radius:20px;color:#8fe0b8;font-size:9px;font-weight:800;letter-spacing:.7px;background:#10251f}
   .vwStats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:18px}
-  .vwStatCard{min-width:0;padding:7px 9px 6px;border:1px solid #263943;border-radius:9px;background:linear-gradient(145deg,#17232b,#111920);box-shadow:0 3px 9px #0002}
+  .vwStatCard{display:block;width:100%;min-width:0;padding:7px 9px 6px;border:1px solid #263943;border-radius:9px;background:linear-gradient(145deg,#17232b,#111920);box-shadow:0 3px 9px #0002;color:inherit;font:inherit;text-align:left;cursor:pointer;transition:border-color .18s,transform .18s,background .18s}.vwStatCard:hover,.vwStatCard:focus-visible{border-color:#35cbd0;background:linear-gradient(145deg,#1a3038,#14232b);transform:translateY(-1px);outline:none}.vwStatCard:focus-visible{box-shadow:0 0 0 2px #35cbd055,0 3px 9px #0002}
   .vwStatTop{color:#849ba5;font-size:8px}.vwStatTop b{font-size:13px;color:#5edadd;font-weight:500}
   .vwStatCard .stat{font-size:21px;line-height:1.1;margin:5px 0 2px;color:#eafcff}.vwStatCard>small{font-size:9px;color:#7f949e}
   .vwQuickGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:24px}
@@ -238,10 +238,10 @@ main{padding:15px}
 </div>
 <div class="vwSectionHead"><div><small>LIVE-ÜBERSICHT</small><h2>Werkstatt auf einen Blick</h2></div></div>
 <div class="vwStats">
- <div class="vwStatCard"><div class="vwStatTop"><span>MODELLE</span><b>▦</b></div><div class="stat" id="statModels">0</div><small>Im Modellkatalog</small></div>
- <div class="vwStatCard"><div class="vwStatTop"><span>KUNDEN</span><b>♙</b></div><div class="stat" id="statCustomers">0</div><small>In der Verwaltung</small></div>
- <div class="vwStatCard"><div class="vwStatTop"><span>FAHRZEUGE</span><b>⌁</b></div><div class="stat" id="statVehicles">0</div><small>Digitale Fahrzeugakten</small></div>
- <div class="vwStatCard"><div class="vwStatTop"><span>AUFTRÄGE</span><b>▤</b></div><div class="stat" id="statJobs">0</div><small>Gespeicherte Aufträge</small></div>
+ <button type="button" class="vwStatCard" onclick="page('models')"><div class="vwStatTop"><span>MODELLE</span><b>▦</b></div><div class="stat" id="statModels">0</div><small>Im Modellkatalog</small></button>
+ <button type="button" class="vwStatCard" onclick="page('customers')"><div class="vwStatTop"><span>KUNDEN</span><b>♙</b></div><div class="stat" id="statCustomers">0</div><small>In der Verwaltung</small></button>
+ <button type="button" class="vwStatCard" onclick="page('vehicles')"><div class="vwStatTop"><span>FAHRZEUGE</span><b>⌁</b></div><div class="stat" id="statVehicles">0</div><small>Digitale Fahrzeugakten</small></button>
+ <button type="button" class="vwStatCard" onclick="page('jobs')"><div class="vwStatTop"><span>AUFTRÄGE</span><b>▤</b></div><div class="stat" id="statJobs">0</div><small>Gespeicherte Aufträge</small></button>
 </div>
 <div class="vwHomeLower">
  <div class="card vwStatusCard"><div class="vwCardHead"><div><small>SYSTEMÜBERSICHT</small><h2>Werkstattstatus</h2></div><span class="vwStatusPill"><i></i> BEREIT</span></div><p id="workshopStatus">Deine Werkstattdaten werden geladen.</p></div>
