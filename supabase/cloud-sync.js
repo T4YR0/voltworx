@@ -267,7 +267,9 @@
    const {data:member,error:memberError}=await client.from("workspace_members").select("workspace_id,role").eq("user_id",data.session.user.id).limit(1).maybeSingle();
    cloudError(memberError,"Werkstattzugang");
    if(!member?.workspace_id)throw new Error("Kein Werkstattbereich gefunden. Bitte einmal ab- und wieder anmelden.");
-   workspaceId=member.workspace_id;\n   if(typeof window.switchWorkspaceStorage==="function")window.switchWorkspaceStorage(workspaceId);\n   else throw new Error("Werkstattbezogener lokaler Speicher ist nicht verfügbar. Bitte Seite aktualisieren.");
+   workspaceId=member.workspace_id;
+   if(typeof window.switchWorkspaceStorage==="function")window.switchWorkspaceStorage(workspaceId);
+   else throw new Error("Werkstattbezogener lokaler Speicher ist nicht verfügbar. Bitte Seite aktualisieren.");
    const role=String(member.role||"member").toLowerCase();
    window.VW_PERMISSIONS={canManageWorkshopModels:["owner","admin"].includes(role),role,ready:true};
    renderModels();
