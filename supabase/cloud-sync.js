@@ -11,6 +11,7 @@
   diagnostics:"diagnostics",history:"service_entries",reports:"model_reports"
  };
  let workspaceId=null,ready=false,busy=false,queued=false,lastSnapshot=null;
+ window.VW_PERMISSIONS={canManageWorkshopModels:false,role:"member",ready:false};
  const status=document.getElementById("vwCloudStatus");
  if(!status)throw new Error("Cloud-Statusfeld in der Seitenleiste fehlt");
  status.textContent="Cloud · wird verbunden …";
@@ -151,10 +152,13 @@
   try{
    const {data,error}=await client.auth.getSession();cloudError(error,"Sitzung");
    if(!data.session){say("Nicht angemeldet – lokale Speicherung aktiv");return;}
-   const {data:member,error:memberError}=await client.from("workspace_members").select("workspace_id").eq("user_id",data.session.user.id).limit(1).maybeSingle();
+   const {data:member,error:memberError}=await client.from("workspace_members").select("workspace_id,role").eq("user_id",data.session.user.id).limit(1).maybeSingle();
    cloudError(memberError,"Werkstattzugang");
    if(!member?.workspace_id)throw new Error("Kein Werkstattbereich gefunden. Bitte einmal ab- und wieder anmelden.");
    workspaceId=member.workspace_id;
+   const role=String(member.role||"member").toLowerCase();
+   window.VW_PERMISSIONS={canManageWorkshopModels:["owner","admin"].includes(role),role,ready:true};
+   renderModels();
    const localBefore=JSON.parse(JSON.stringify(db));
    await downloadAll();
    // If the cloud has no records yet, this safely uploads the existing browser data.
@@ -164,7 +168,7 @@
    renderAll();
    say("Cloud verbunden · "+arr("customers").length+" Kunden · "+arr("vehicles").length+" Fahrzeuge");
    client.auth.onAuthStateChange((event,session)=>{
-    if(event==="SIGNED_OUT"){ready=false;workspaceId=null;say("Abgemeldet – lokale Speicherung aktiv");}
+    if(event==="SIGNED_OUT"){ready=false;workspaceId=null;window.VW_PERMISSIONS={canManageWorkshopModels:false,role:"member",ready:false};renderModels();say("Abgemeldet – lokale Speicherung aktiv");}
    });
   }catch(e){say("Cloud nicht verfügbar: "+e.message,true);console.error("VOLT WORX cloud init",e);}
  }
