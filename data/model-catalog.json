@@ -2019,8 +2019,8 @@
     "brand": "Punk Electric",
     "name": "Rebel",
     "variant": "Modellreihe",
-    "wh": "1872",
-    "volt": "60",
+    "wh": "",
+    "volt": "",
     "rated": "2000",
     "peak": "3600",
     "weight": "40",
@@ -2030,7 +2030,7 @@
     "suspension": "Adaptive Gummifederung",
     "status": "Herstellerdaten · EU 25 km/h",
     "source": "https://punkelectric.eu/de/products/punk-rebel-pro",
-    "notes": "Basismodell Rebel laut Hersteller-Familienangaben: 60 V / 31,2 Ah = 1.872 Wh (Kapazität wie Rebel-Pro-Basisvariante), 2×1.000 W, 3.600 W Peak, ca. 40 kg, bis 90 km Eco. Exakte Akkuvariante anhand Typenschild prüfen; 25 km/h EU, deutsche ABE nicht belegt.",
+    "notes": "Basismodell Rebel: 2×1.000 W, 3.600 W Peak, ca. 40 kg, bis 90 km laut Hersteller. Akku-Spannung und Kapazität für die Basisversion nicht eindeutig ausgewiesen; daher keine Übertragung der Rebel-Pro-Akkuwerte. 25 km/h EU, deutsche ABE nicht belegt.",
     "approval": "EU_CHECK"
   },
   {
