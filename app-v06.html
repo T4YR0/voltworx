@@ -678,10 +678,10 @@ if(DEMO_MODE){
   },true);
   const cloud=$("vwCloudStatus");if(cloud)cloud.textContent="Cloud · Demo-Modus";
  }
- fetch("data/model-catalog.json?v=33").then(response=>{if(!response.ok)throw Error("Katalog nicht erreichbar");return response.json();}).then(models=>mergePublicCatalog(models,false)).catch(()=>{}).finally(()=>{seedDemoRecords();applyDemoLock();renderAll();});
+ fetch("data/model-catalog.json?v=34").then(response=>{if(!response.ok)throw Error("Katalog nicht erreichbar");return response.json();}).then(models=>mergePublicCatalog(models,false)).catch(()=>{}).finally(()=>{seedDemoRecords();applyDemoLock();renderAll();});
 }else{
  loadDB();renderAll();
- fetch("data/model-catalog.json?v=33").then(response=>{if(!response.ok)throw Error("Katalog nicht erreichbar");return response.json();}).then(models=>mergePublicCatalog(models,true)).then(()=>renderAll()).catch(error=>console.warn("Öffentlicher Modellkatalog konnte nicht geladen werden:",error));
+ fetch("data/model-catalog.json?v=34").then(response=>{if(!response.ok)throw Error("Katalog nicht erreichbar");return response.json();}).then(models=>mergePublicCatalog(models,true)).then(()=>renderAll()).catch(error=>console.warn("Öffentlicher Modellkatalog konnte nicht geladen werden:",error));
 }
 </script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
