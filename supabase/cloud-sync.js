@@ -260,82 +260,14 @@
   };
  }
 
- function normalizeLocalDB(){
-  db={...emptyDB(),...db};
-  db.invoices=Array.isArray(db.invoices)?db.invoices:[];
-  db.invoiceSettings=db.invoiceSettings||{};
-  db.models=(db.models||[]).map(normalizeModel);
-  seedCatalog();
- }
- function activateWorkspaceCache(id){
-  const legacyKey="voltworx_v06";
-  const markerKey="voltworx_v06_legacy_workspace";
-  const backupKey="voltworx_v06_legacy_backup";
-  const scopedKey=legacyKey+"_workspace_"+String(id);
-  const assigned=localStorage.getItem(markerKey);
-  const scoped=localStorage.getItem(scopedKey);
-  if(!localStorage.getItem(backupKey)){
-   const legacy=localStorage.getItem(legacyKey);
-   if(legacy)localStorage.setItem(backupKey,legacy);
-  }
-  KEY=scopedKey;
-  if(scoped){
-   db=JSON.parse(scoped);
-   normalizeLocalDB();
-   saveDB();
-   if(!assigned)localStorage.setItem(markerKey,String(id));
-   return "existing";
-  }
-  if(!assigned||assigned===String(id)){
-   normalizeLocalDB();
-   saveDB();
-   localStorage.setItem(markerKey,String(id));
-   return "migrated";
-  }
-  db=emptyDB();
-  normalizeLocalDB();
-  saveDB();
-  return "new";
- }
- function activateGuestCache(){
-  if(!localStorage.getItem("voltworx_v06_legacy_workspace"))return;
-  KEY="voltworx_v06_guest";
-  const saved=localStorage.getItem(KEY);
-  if(saved){db=JSON.parse(saved);normalizeLocalDB();}
-  else{db=emptyDB();normalizeLocalDB();saveDB();}
-  renderAll();
- }
- let activeUserId=null,authListenerInstalled=false,wasSignedOut=false;
- function installAuthListener(){
-  if(authListenerInstalled)return;
-  authListenerInstalled=true;
-  client.auth.onAuthStateChange((event,session)=>{
-   if(event==="SIGNED_OUT"){
-    ready=false;workspaceId=null;activeUserId=null;wasSignedOut=true;
-    window.VW_PERMISSIONS={canManageWorkshopModels:false,role:"member",ready:false};
-    try{activateGuestCache();}catch(e){console.error("VOLT WORX guest cache",e);}
-    renderModels();say("Abgemeldet – lokaler Gastbereich aktiv");
-   }else if(event==="SIGNED_IN"&&session?.user?.id&&
-      (wasSignedOut||session.user.id!==activeUserId)){
-    window.location.reload();
-   }
-  });
- }
  async function init(){
   try{
-   installAuthListener();
    const {data,error}=await client.auth.getSession();cloudError(error,"Sitzung");
-   if(!data.session){
-    activateGuestCache();
-    say("Nicht angemeldet – lokale Speicherung aktiv");
-    return;
-   }
-   activeUserId=data.session.user.id;
+   if(!data.session){say("Nicht angemeldet – lokale Speicherung aktiv");return;}
    const {data:member,error:memberError}=await client.from("workspace_members").select("workspace_id,role").eq("user_id",data.session.user.id).limit(1).maybeSingle();
    cloudError(memberError,"Werkstattzugang");
    if(!member?.workspace_id)throw new Error("Kein Werkstattbereich gefunden. Bitte einmal ab- und wieder anmelden.");
    workspaceId=member.workspace_id;
-   const cacheState=activateWorkspaceCache(workspaceId);
    const role=String(member.role||"member").toLowerCase();
    window.VW_PERMISSIONS={canManageWorkshopModels:["owner","admin"].includes(role),role,ready:true};
    renderModels();
@@ -345,7 +277,6 @@
    await syncNow();
    renderAll();
    say("Cloud verbunden · "+(window.VW_PERMISSIONS.canManageWorkshopModels?"Admin":"Mitglied")+" · "+arr("customers").length+" Kunden · "+arr("vehicles").length+" Fahrzeuge");
-   console.info("VOLT WORX local cache:",cacheState,"workspace:",workspaceId);
   }catch(e){say("Cloud nicht verfügbar: "+e.message,true);console.error("VOLT WORX cloud init",e);}
  }
  init();
