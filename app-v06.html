@@ -139,6 +139,9 @@ main{padding:15px}
 /* Two-model comparison matrix: optimized for narrow phone screens. */
 .compareSelectors{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .compareSelectors .card{min-width:0;margin:0;padding:12px}
+.compareSelectors input{margin:5px 0 8px;font-size:13px}
+.compareSelectors select{margin:0 0 3px;font-size:13px}
+@media(max-width:520px){.compareSelectors input{font-size:12px;padding:10px 8px}}
 .compareMatrix{width:100%;min-width:0;border-collapse:collapse;table-layout:fixed;margin-top:14px;border:1px solid var(--line);border-radius:12px;overflow:hidden}
 .compareMatrix th,.compareMatrix td{padding:10px 8px;border-bottom:1px solid var(--line);font-size:12px;overflow-wrap:anywhere;word-break:break-word}
 .compareMatrix th{background:#14232b;color:var(--text);vertical-align:bottom}
@@ -244,8 +247,8 @@ main{padding:15px}
 <h1>Modellvergleich</h1>
 <p>Zwei Modelle direkt gegenüberstellen – übersichtlich auf dem iPhone und ohne seitliches Scrollen.</p>
 <div class="compareSelectors">
-<div class="card"><label>Scooter 1</label><select id="cmp1" onchange="renderCompare()"></select></div>
-<div class="card"><label>Scooter 2</label><select id="cmp2" onchange="renderCompare()"></select></div>
+<div class="card"><label>Scooter 1</label><input id="cmpSearch1" type="search" placeholder="Hersteller oder Modell suchen…" oninput="filterCompareOptions(1)"><select id="cmp1" onchange="selectCompareModel(1)"></select></div>
+<div class="card"><label>Scooter 2</label><input id="cmpSearch2" type="search" placeholder="Hersteller oder Modell suchen…" oninput="filterCompareOptions(2)"><select id="cmp2" onchange="selectCompareModel(2)"></select></div>
 </div>
 <div id="compareResults" class="compareGrid"><div class="compareEmpty">Bitte mindestens ein Modell auswählen.</div></div>
 </section>
@@ -494,9 +497,25 @@ function editModel(id){
  saveDB();renderAll();
 }
 function deleteModel(id){if(!window.VW_PERMISSIONS?.canManageWorkshopModels){alert("Nur Werkstatt-Admins dürfen Werkstattmodelle löschen.");return;}if(!confirm("Werkstattmodell wirklich löschen?"))return;db.models=db.models.filter(m=>m.id!==id);saveDB();renderAll();}
+function compareModelOptions(query,selectedId){
+ let q=(query||"").trim().toLocaleLowerCase("de");
+ let models=db.models.slice().sort((a,b)=>(a.brand+a.name).localeCompare(b.brand+b.name));
+ if(q)models=models.filter(m=>(m.brand+" "+m.name+" "+(m.variant||"")).toLocaleLowerCase("de").includes(q));
+ let html='<option value="">' +(q?"Treffer auswählen…":"Bitte auswählen") +'</option>';
+ if(selectedId&&!models.some(m=>m.id===selectedId)){let chosen=db.models.find(m=>m.id===selectedId);if(chosen)html+='<option value="'+esc(chosen.id)+'" selected>'+esc(chosen.brand+" "+chosen.name+" "+(chosen.variant||""))+'</option>';}
+ return html+models.map(m=>'<option value="'+esc(m.id)+'"'+(m.id===selectedId?" selected":"")+' >'+esc(m.brand+" "+m.name+" "+(m.variant||""))+'</option>').join("");
+}
+function filterCompareOptions(slot){
+ let id="cmp"+slot,search=$("cmpSearch"+slot),select=$(id),selected=select.value;
+ select.innerHTML=compareModelOptions(search.value,selected);
+ if(selected&&Array.from(select.options).some(o=>o.value===selected))select.value=selected;
+}
+function selectCompareModel(slot){
+ $("cmpSearch"+slot).value="";let select=$("cmp"+slot),selected=select.value;
+ select.innerHTML=compareModelOptions("",selected);select.value=selected;renderCompare();
+}
 function renderCompareSelectors(){
- let opts='<option value="">Bitte auswählen</option>'+db.models.slice().sort((a,b)=>(a.brand+a.name).localeCompare(b.brand+b.name)).map(m=>`<option value="${m.id}">${esc(m.brand)} ${esc(m.name)} ${esc(m.variant)}</option>`).join("");
- ["cmp1","cmp2"].forEach(id=>{let old=$(id).value;$(id).innerHTML=opts;if(db.models.some(m=>m.id===old))$(id).value=old;});
+ [1,2].forEach(slot=>{let id="cmp"+slot,old=$(id).value;$(id).innerHTML=compareModelOptions("",old);if(db.models.some(m=>m.id===old))$(id).value=old;});
  renderCompare();
 }
 function renderCompare(){
