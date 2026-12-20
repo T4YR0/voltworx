@@ -10,11 +10,11 @@
   diagnostics:"diagnostics",history:"service_entries",reports:"model_reports"
  };
  let workspaceId=null,ready=false,busy=false,queued=false,lastSnapshot=null;
- const status=document.createElement("div");
+ const status=document.getElementById("vwCloudStatus")||document.createElement("span");
  status.id="vwCloudStatus";
- status.textContent="VOLT WORX · Cloud wird verbunden …";
- status.style.cssText="position:fixed;left:12px;bottom:12px;z-index:99999;padding:8px 11px;border:1px solid #28545b;border-radius:8px;background:#101b21;color:#bceff1;font:11px system-ui;box-shadow:0 3px 14px #0007";
- document.body.appendChild(status);
+ status.textContent="Cloud · wird verbunden …";
+ status.style.cssText="display:inline-flex;align-items:center;gap:6px;padding:6px 9px;border:1px solid #31515b;border-radius:8px;background:#101b21;color:#bceff1;font:10px system-ui;white-space:nowrap";
+ if(!status.isConnected){const header=document.querySelector("header");(header||document.body).appendChild(status);}
  function say(message,error){
   status.textContent="VOLT WORX · "+message;
   status.style.borderColor=error?"#8b4545":"#28545b";
