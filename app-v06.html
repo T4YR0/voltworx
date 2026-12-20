@@ -323,7 +323,7 @@ main{padding:15px}
 <section id="jobs" class="page">
 <h1>Reparaturaufträge</h1>
 <div id="jobCenterSummary" class="grid" style="grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:10px;margin:12px 0 18px"></div>
-<div class="toolbar" style="margin-bottom:14px"><input id="jobSearch" placeholder="Auftragsnummer, Kunde oder Scooter suchen…" oninput="renderJobs()"><select id="jobStatusFilter" onchange="renderJobs()"><option value="">Alle Status</option><option>Neu</option><option>Wartet auf Kundenfreigabe</option><option>In Bearbeitung</option><option>Wartet auf Ersatzteil</option><option>Abgeschlossen</option><option>Abgeholt</option></select></div>
+<div class="toolbar" style="margin-bottom:14px"><input id="jobSearch" placeholder="Auftragsnummer, Kunde oder Scooter suchen…" oninput="renderJobs()"><select id="jobStatusFilter" onchange="renderJobs()"><option value="">Alle Status</option><option value="Offen">Offen</option><option>Neu</option><option>Wartet auf Kundenfreigabe</option><option>In Bearbeitung</option><option>Wartet auf Ersatzteil</option><option>Abgeschlossen</option><option>Abgeholt</option></select></div>
 <div class="card">
 <label>Fahrzeugakte</label><select id="jobVehicle"></select>
 <label>Auftragsbeschreibung</label><textarea id="jobProblem" placeholder="Fehlerbeschreibung und gewünschte Arbeiten"></textarea>
@@ -534,7 +534,8 @@ function switchWorkspaceStorage(workspaceId){
  renderAll();
 }
 function toggleMenu(){$("sidebar").classList.toggle("open");$("overlay").classList.toggle("show");}
-function openAllJobs(){page("jobs");requestAnimationFrame(()=>{const list=$("jobList");if(list)list.scrollIntoView({behavior:"smooth",block:"start"});});}
+function openAllJobs(status=""){page("jobs");const filter=$("jobStatusFilter");if(filter)filter.value=status;const search=$("jobSearch");if(search)search.value="";renderJobs();requestAnimationFrame(()=>{const list=$("jobList");if(list)list.scrollIntoView({behavior:"smooth",block:"start"});});}
+function openJobsByStatus(status){openAllJobs(status);}
  function openModelCatalog(){page("models");requestAnimationFrame(()=>{const search=$("search");if(search)search.scrollIntoView({behavior:"smooth",block:"center"});});}
 let vwPageHistory=[];
 function page(id,btn,fromBack=false){
@@ -787,7 +788,8 @@ function renderJobCenter(){
  const active=db.jobs.filter(j=>!["Abgeschlossen","Abgeholt"].includes(j.status||"Neu"));
  const countStatus=s=>db.jobs.filter(j=>(j.status||"Neu")===s).length;
  const summary=[["▤","OFFEN",active.length],["＋","NEU",countStatus("Neu")],["🔧","IN ARBEIT",countStatus("In Bearbeitung")],["▣","ERSATZTEILE",countStatus("Wartet auf Ersatzteil")],["✓","ABHOLBEREIT",countStatus("Abgeschlossen")]];
- const html=summary.map(([symbol,label,n])=>'<div style="min-width:0;text-align:center;padding:9px 2px;border:1px solid var(--line);border-radius:9px;background:var(--panel)"><div style="font-size:19px;line-height:1.2;color:var(--cyan)">'+symbol+'</div><b style="display:block;font-size:17px;margin:3px 0">'+n+'</b><small style="font-size:8px;letter-spacing:.25px;color:var(--muted);white-space:nowrap">'+label+'</small></div>').join("");
+ const statusTargets=["Offen","Neu","In Bearbeitung","Wartet auf Ersatzteil","Abgeschlossen"];
+  const html=summary.map(([symbol,label,n],i)=>'<button type="button" onclick="openJobsByStatus(\''+statusTargets[i]+'\')" style="min-width:0;text-align:center;padding:9px 2px;border:1px solid var(--line);border-radius:9px;background:var(--panel);color:var(--text);cursor:pointer"><div style="font-size:19px;line-height:1.2;color:var(--cyan)">'+symbol+'</div><b style="display:block;font-size:17px;margin:3px 0">'+n+'</b><small style="font-size:8px;letter-spacing:.25px;color:var(--muted);white-space:nowrap">'+label+'</small></button>').join("");
  const homeSummary=$("homeJobSummary");if(homeSummary)homeSummary.innerHTML=html;
  const centerSummary=$("jobCenterSummary");if(centerSummary)centerSummary.innerHTML=summary.map(([,label,n])=>'<div class="card" style="padding:13px"><small style="color:var(--muted);letter-spacing:.7px">'+label+'</small><div style="font-size:25px;font-weight:800;margin-top:5px">'+n+'</div></div>').join("");
  const homeList=$("homeJobList");if(homeList)homeList.innerHTML=active.slice(0,4).map(j=>jobCard(j,true)).join("")||'<p style="color:var(--muted)">Aktuell keine offenen Werkstattaufträge.</p>';
@@ -803,7 +805,7 @@ function renderJobs(){
  const list=$("jobList");if(!list)return;
  renderJobCenter();
  const search=($("jobSearch")?.value||"").toLowerCase().trim(),status=$("jobStatusFilter")?.value||"";
- const rows=db.jobs.filter(j=>{const {vehicle,customer}=jobVehicleInfo(j);return (!status||(j.status||"Neu")===status)&&(!search||[j.number,vehicle,customer,j.problem,j.internalNotes].join(" ").toLowerCase().includes(search));});
+ const rows=db.jobs.filter(j=>{const {vehicle,customer}=jobVehicleInfo(j);return (!status||(status==="Offen"?!["Abgeschlossen","Abgeholt"].includes(j.status||"Neu"):(j.status||"Neu")===status))&&(!search||[j.number,vehicle,customer,j.problem,j.internalNotes].join(" ").toLowerCase().includes(search));});
  list.innerHTML=rows.map(j=>jobCard(j)).join("")||"<p>Keine passenden Aufträge vorhanden.</p>";
 }
 function editJob(id){
