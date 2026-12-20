@@ -364,7 +364,7 @@ main{padding:15px}
 <div class="grid"><div><label>Umsatzsteuer</label><select id="invoiceTaxRate"><option value="19">19 %</option><option value="7">7 %</option><option value="0">0 %</option></select></div><div><label>Zahlungsbedingungen</label><input id="invoicePaymentTermsOverride" placeholder="Standard wird aus den Rechnungseinstellungen übernommen"></div><div><label>Zusätzliche Hinweise</label><input id="invoiceNotes" placeholder="Hinweise zur Rechnung"></div></div>
 <div id="invoiceDraftTotals" class="card" style="margin-top:12px">Noch keine Positionen hinzugefügt.</div>
 <div class="actions"><button class="primary" onclick="addInvoice()">Rechnung erstellen</button></div></div>
-<div class="toolbar"><input id="invoiceSearch" placeholder="Rechnungsnummer oder Kunde suchen…" oninput="renderInvoices()"><select id="invoiceStatusFilter" onchange="renderInvoices()"><option value="">Alle Rechnungen</option><option value="Offen">Offen</option><option value="Bezahlt">Bezahlt</option></select></div><div id="invoiceList"></div>
+<div class="toolbar"><input id="invoiceSearch" placeholder="Rechnungsnummer oder Kunde suchen…" oninput="renderInvoices()"><select id="invoiceStatusFilter" onchange="renderInvoices()"><option value="">Alle Rechnungen</option><option value="Offen">Offen</option><option value="Überfällig">Überfällig</option><option value="Bezahlt">Bezahlt</option></select></div><div id="invoiceList"></div>
 </section>
 
 <section id="invoiceSettings" class="page">
@@ -724,12 +724,32 @@ function addInvoice(){
  db.invoices.unshift({id:uid(),number,customerId:customer.id,customerSnapshot:{...customer,address:$("invoiceAddress").value.trim()},vehicleId:vehicle?.id||"",vehicleSnapshot:vehicle?{label:vehicleLabel(vehicle),serial:vehicle.serial||"",year:vehicle.year||""}:null,jobId:job?.id||"",jobDescription:job?.problem||"",date,due,serviceDate,paymentTerms:$("invoicePaymentTermsOverride").value.trim()||db.invoiceSettings?.paymentTerms||"",status:"Offen",items:invoiceDraftItems.map(x=>({...x})),taxRate:totals.rate,subtotal:totals.subtotal,tax:totals.tax,total:totals.total,notes:$("invoiceNotes").value.trim(),sender,created:new Date().toISOString()});
  invoiceDraftItems=[];$("invoiceNumber").value="";$("invoiceAddress").value="";$("invoiceNotes").value="";renderAll();renderInvoiceDraft();alert("Rechnung "+number+" wurde erstellt.");
 }
+function invoiceEffectiveStatus(x){
+ if(x.status==="Bezahlt")return "Bezahlt";
+ if(x.due&&x.due<invoiceDateToday())return "Überfällig";
+ return "Offen";
+}
 function renderInvoices(){
  const list=$("invoiceList");if(!list)return;const q=($("invoiceSearch")?.value||"").toLowerCase(),filter=$("invoiceStatusFilter")?.value||"";
- const rows=db.invoices.filter(x=>(!filter||x.status===filter)&&(!q||[x.number,x.customerSnapshot?.name,customerName(x.customerId)].join(" ").toLowerCase().includes(q)));
- list.innerHTML=rows.map(x=>'<div class="card"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><div><b>'+esc(x.number)+'</b><p>'+esc(x.customerSnapshot?.name||customerName(x.customerId))+' · '+esc(x.date||"")+'</p><small>'+esc(x.vehicleSnapshot?.label||"Ohne Fahrzeug")+' · '+(x.items||[]).length+' Position(en)</small></div><div style="text-align:right"><b>'+moneyEUR(x.total)+'</b><br><span class="status">'+esc(x.status||"Offen")+'</span></div></div><div class="actions"><button onclick="printInvoice(\''+esc(x.id)+'\')">Rechnung drucken / PDF</button><button onclick="toggleInvoicePaid(\''+esc(x.id)+'\')">'+(x.status==="Bezahlt"?"Als offen markieren":"Als bezahlt markieren")+'</button><button class="danger" onclick="removeItem(\'invoices\',\''+esc(x.id)+'\')">Löschen</button></div></div>').join("")||"<p>Noch keine Rechnungen erstellt.</p>";
+ const rows=db.invoices.filter(x=>(!filter||invoiceEffectiveStatus(x)===filter)&&(!q||[x.number,x.customerSnapshot?.name,customerName(x.customerId)].join(" ").toLowerCase().includes(q)));
+ list.innerHTML=rows.map(x=>{
+  const status=invoiceEffectiveStatus(x),paid=status==="Bezahlt",overdue=status==="Überfällig";
+  const meta=[x.due?"Fällig: "+x.due:"Kein Fälligkeitsdatum",paid&&x.paidAt?"Bezahlt am: "+x.paidAt:""].filter(Boolean).join(" · ");
+  const paymentControl=paid
+   ? '<button onclick="reopenInvoice(\''+esc(x.id)+'\')">Zahlung zurücknehmen</button>'
+   : '<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:10px"><label style="margin:0">Zahlung eingegangen am <input id="paidDate_'+esc(x.id)+'" type="date" value="'+invoiceDateToday()+'" style="max-width:155px"></label><button class="primary" onclick="markInvoicePaid(\''+esc(x.id)+'\')">Zahlung verbuchen</button></div>';
+  return '<div class="card"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><div><b>'+esc(x.number)+'</b><p>'+esc(x.customerSnapshot?.name||customerName(x.customerId))+' · '+esc(x.date||"")+'</p><small>'+esc(x.vehicleSnapshot?.label||"Ohne Fahrzeug")+' · '+(x.items||[]).length+' Position(en)'+(meta?' · '+esc(meta):"")+'</small></div><div style="text-align:right"><b>'+moneyEUR(x.total)+'</b><br><span class="status" style="'+(overdue?'color:#ff9b72;border-color:#a9573b':paid?'color:#6ed6ad;border-color:#327b62':'')+'">'+status+'</span></div></div><div class="actions"><button onclick="printInvoice(\''+esc(x.id)+'\')">Rechnung drucken / PDF</button>'+paymentControl+'<button class="danger" onclick="removeItem(\'invoices\',\''+esc(x.id)+'\')">Löschen</button></div></div>';
+ }).join("")||"<p>Keine passenden Rechnungen gefunden.</p>";
 }
-function toggleInvoicePaid(id){const x=db.invoices.find(x=>String(x.id)===String(id));if(!x)return;x.status=x.status==="Bezahlt"?"Offen":"Bezahlt";x.paidAt=x.status==="Bezahlt"?invoiceDateToday():"";saveDB();renderInvoices();}
+function markInvoicePaid(id){
+ const x=db.invoices.find(x=>String(x.id)===String(id));if(!x)return;
+ const date=$("paidDate_"+id)?.value||invoiceDateToday();if(!date){alert("Bitte das Zahlungsdatum auswählen.");return;}
+ x.status="Bezahlt";x.paidAt=date;saveDB();renderInvoices();
+}
+function reopenInvoice(id){
+ const x=db.invoices.find(x=>String(x.id)===String(id));if(!x)return;
+ x.status="Offen";x.paidAt="";saveDB();renderInvoices();
+}
 function printInvoice(id){
  const x=db.invoices.find(x=>String(x.id)===String(id));if(!x)return;
  const w=window.open("","_blank");if(!w){alert("Drucken wurde vom Browser blockiert. Bitte Pop-ups für VOLT WORX erlauben.");return;}
