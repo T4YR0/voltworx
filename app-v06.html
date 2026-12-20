@@ -100,6 +100,22 @@ main{padding:15px}
 /* Sidebar brand is intentionally quieter than the main header brand. */
 .vwSidebarWordmark{font-size:17px!important;letter-spacing:1.4px!important}
 @media(max-width:520px){.vwWordmark{font-size:25px;letter-spacing:1.3px}.vwSidebarWordmark{font-size:19px}.vwScooterLogo{width:120px}.vwHeroBrand .vwScooterLogo{width:175px}}
+
+/* Workshop model catalog styled to match the public catalog. */
+.vwWorkshopModelGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:13px;margin:14px 0}
+.vwModelCard{min-width:0;padding:16px;border:1px solid var(--line);border-radius:13px;background:linear-gradient(145deg,#15212a,#10171d)}
+.vwModelTop{display:flex;align-items:flex-start;justify-content:space-between;gap:9px}
+.vwModelIdentity{min-width:0}.vwModelMaker{font-size:11px;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:var(--cyan)}
+.vwModelIdentity h2{font-size:19px;margin:6px 0 4px;overflow-wrap:anywhere}.vwModelVariant{min-height:30px;color:var(--muted);font-size:13px;overflow-wrap:anywhere}
+.vwModelStatus{flex:0 0 auto;max-width:45%;padding:5px 7px;border:1px solid #34545a;border-radius:20px;color:#a6e8e8;font-size:10px;line-height:1.3;text-align:center;white-space:normal}
+.vwModelBadges{margin-top:7px}.vwApproval{display:inline-flex;padding:5px 8px;border:1px solid;border-radius:7px;font-size:10px;font-weight:700;line-height:1.25}
+.vwApproval.de-abe{color:#8de7bd;border-color:#27664b;background:#10251d}.vwApproval.de-other{color:#c4a8ff;border-color:#59427e;background:#211832}.vwApproval.de-variant{color:#8bd8ef;border-color:#285a70;background:#10212a}.vwApproval.eu-check{color:#f3d28a;border-color:#765b27;background:#2b2110}.vwApproval.global-check{color:#ffc18a;border-color:#754a28;background:#2b1b10}.vwApproval.no-road{color:#ff9b9b;border-color:#793b42;background:#2b1519}.vwApproval.unknown{color:#b7c1c8;border-color:#46545d;background:#182127}
+.vwModelSpecs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:14px 0}
+.vwModelSpec{min-width:0;padding:9px;border-radius:8px;background:#0b1217}.vwModelSpec b{display:block;font-size:14px;overflow-wrap:anywhere}.vwModelSpec small{display:block;margin-top:3px;color:var(--muted);font-size:10px;letter-spacing:.25px}
+.vwModelExtra{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 10px}.vwModelExtra span{padding:5px 7px;border:1px solid #293943;border-radius:7px;color:#b8c8cf;font-size:10px}
+.vwModelNote{margin:8px 0;padding:9px 10px;border-left:2px solid #315e66;background:#0d171d;border-radius:0 7px 7px 0;color:#aebdc5;font-size:12px;line-height:1.45;overflow-wrap:anywhere}
+.vwModelFooter{display:flex;align-items:center;justify-content:space-between;gap:9px;flex-wrap:wrap;margin-top:11px;padding-top:10px;border-top:1px solid var(--line)}.vwModelFooter>a{color:var(--cyan);font-size:12px;text-decoration:none}.vwModelActions{display:flex;gap:6px;margin:0}.vwModelActions button{padding:7px 9px;font-size:11px}
+@media(max-width:700px){.vwWorkshopModelGrid{grid-template-columns:1fr;gap:11px}.vwModelCard{padding:15px}.vwModelFooter{align-items:flex-start}.vwModelActions{width:100%}.vwModelActions button{flex:1}}
 /* Mobile model catalog: show every field without horizontal scrolling. */
 @media(max-width:700px){
  #models .tablewrap{overflow:visible;border:0;background:transparent}
@@ -196,10 +212,7 @@ main{padding:15px}
 <select id="brandFilter" onchange="renderModels()"><option value="">Alle Hersteller</option></select>
 <button class="primary" onclick="editModel(null)">+ Modell hinzufügen</button>
 </div>
-<div class="tablewrap"><table>
-<thead><tr><th>Hersteller / Modell</th><th>Akku</th><th>Motor</th><th>Status</th><th>Aktionen</th></tr></thead>
-<tbody id="modelRows"></tbody>
-</table></div>
+<div id="modelRows" class="vwWorkshopModelGrid"></div>
 </section>
 
 <section id="compare" class="page">
@@ -427,8 +440,25 @@ function renderModels(){
  let filter=$("brandFilter").value,search=($("search").value||"").toLowerCase();
  $("brandFilter").innerHTML='<option value="">Alle Hersteller</option>'+brandOptions().map(b=>`<option value="${esc(b)}">${esc(b)}</option>`).join("");
  $("brandFilter").value=filter;
- let list=db.models.filter(m=>(!filter||m.brand===filter)&&(`${m.brand} ${m.name} ${m.variant}`.toLowerCase().includes(search)));
- $("modelRows").innerHTML=list.map(m=>`<tr><td><b>${esc(m.brand)} ${esc(m.name)}</b><br><small>${esc(m.variant||"")}</small></td><td>${val(m.wh)} ${m.wh?"Wh":""}<br><small>${val(m.volt)} V · ${val(m.ah)} Ah</small></td><td>${val(m.rated)} W<br><small>Peak: ${val(m.peak)} W</small></td><td><span class="tag">${esc(m.status)}</span></td><td><div class="actions"><button onclick="editModel('${m.id}')">Bearbeiten</button><button class="danger" onclick="deleteModel('${m.id}')">Löschen</button></div></td></tr>`).join("")||'<tr><td colspan="5">Keine Modelle gefunden.</td></tr>';
+ let list=db.models.filter(m=>(!filter||m.brand===filter)&&(`${m.brand} ${m.name} ${m.variant} ${m.notes}`.toLowerCase().includes(search)));
+ const show=v=>v!==undefined&&v!==null&&v!==""?v:"—";
+ const approvalNames={DE_ABE:"DE · ABE bestätigt",DE_OTHER:"DE · andere Fahrzeugklasse",DE_VARIANT:"DE-Ausführung · ABE prüfen",EU_CHECK:"EU-Ausführung · DE-Zulassung prüfen",GLOBAL_CHECK:"Global/Import · DE-Zulassung offen",NO_ROAD:"Keine Straßenzulassung",UNKNOWN:"Zulassung nicht geprüft"};
+ const approvalClasses={DE_ABE:"de-abe",DE_OTHER:"de-other",DE_VARIANT:"de-variant",EU_CHECK:"eu-check",GLOBAL_CHECK:"global-check",NO_ROAD:"no-road",UNKNOWN:"unknown"};
+ $("modelRows").innerHTML=list.map(m=>`<article class="vwModelCard">
+  <div class="vwModelTop"><div class="vwModelIdentity"><div class="vwModelMaker">${esc(m.brand)}</div><h2>${esc(m.name)}</h2><div class="vwModelVariant">${esc(m.variant||"")}</div></div><span class="vwModelStatus">${esc(m.status||"Nicht verifiziert")}</span></div>
+  <div class="vwModelBadges">${m.approval?'<span class="vwApproval '+(approvalClasses[m.approval]||"unknown")+'">'+esc(approvalNames[m.approval]||approvalNames.UNKNOWN)+'</span>':""}</div>
+  <div class="vwModelSpecs">
+   <div class="vwModelSpec"><b>${esc(show(m.volt))}${m.volt?" V":""}</b><small>AKKUSPANNUNG</small></div>
+   <div class="vwModelSpec"><b>${esc(show(m.wh))}${m.wh?" Wh":""}</b><small>AKKUKAPAZITÄT</small></div>
+   <div class="vwModelSpec"><b>${esc(show(m.rated))}${m.rated?" W":""}</b><small>NENNLEISTUNG</small></div>
+   <div class="vwModelSpec"><b>${esc(show(m.peak))}${m.peak?" W":""}</b><small>PEAKLEISTUNG</small></div>
+   <div class="vwModelSpec"><b>${esc(show(m.range))}${m.range?" km":""}</b><small>REICHWEITE</small></div>
+   <div class="vwModelSpec"><b>${esc(show(m.weight))}${m.weight?" kg":""}</b><small>GEWICHT</small></div>
+  </div>
+  <div class="vwModelExtra">${[m.ah?("Kapazität: "+m.ah+" Ah"):"",m.tyres?("Reifen: "+m.tyres):"",m.brakes?("Bremsen: "+m.brakes):"",m.suspension?("Federung: "+m.suspension):"",m.year?("Modelljahr: "+m.year):"",m.region?("Region: "+m.region):""].filter(Boolean).map(x=>'<span>'+esc(x)+'</span>').join("")}</div>
+  ${m.notes?'<div class="vwModelNote">'+esc(m.notes)+'</div>':""}
+  <div class="vwModelFooter">${m.source?'<a href="'+esc(m.source)+'" target="_blank" rel="noopener">Quelle / Herstellerangaben ↗</a>':'<span></span>'}<div class="vwModelActions"><button onclick="editModel('${m.id}')">Bearbeiten</button><button class="danger" onclick="deleteModel('${m.id}')">Löschen</button></div></div>
+ </article>`).join("")||'<div class="empty">Keine Modelle gefunden.</div>';
 }
 function editModel(id){
  let m=id?db.models.find(x=>x.id===id):normalizeModel({id:uid(),brand:"",name:""});
