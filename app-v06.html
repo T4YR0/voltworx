@@ -164,7 +164,11 @@ main{padding:15px}
  .compareMatrix .compareModelName{font-size:11px}
  .compareMatrix td strong{font-size:11px}
 }
-\n/* Bring workshop actions to the top of the home screen. */\n.vwQuickGrid{margin:12px 0 24px;gap:11px}.vwQuick{min-height:76px;border-color:#31515b;background:linear-gradient(145deg,#172832,#111b22);box-shadow:0 5px 16px #0002}.vwQuick b{font-size:14px}.vwQuick small{font-size:11px}.vwQuickIcon{background:#12333a;color:#55d9d3;border:1px solid #28616a}\n</style>
+\n/* Bring workshop actions to the top of the home screen. */\n.vwQuickGrid{margin:12px 0 24px;gap:11px}.vwQuick{min-height:76px;border-color:#31515b;background:linear-gradient(145deg,#172832,#111b22);box-shadow:0 5px 16px #0002}.vwQuick b{font-size:14px}.vwQuick small{font-size:11px}.vwQuickIcon{background:#12333a;color:#55d9d3;border:1px solid #28616a}\n
+/* Account actions are regular sidebar navigation entries; red is their only distinction. */
+.navbtn.vwAuthNav{color:#ff7777!important;background:transparent!important;border:0!important;border-radius:8px!important;margin:2px 0!important;padding:12px!important;text-align:left!important;width:100%!important;box-shadow:none!important}
+.navbtn.vwAuthNav:hover{background:#351b20!important;color:#ff9a9a!important}
+</style>
 </head>
 <body>
 <header>
@@ -198,6 +202,8 @@ main{padding:15px}
 
 <div class="sideTitle">SYSTEM</div>
 <button class="navbtn" onclick="page('backup',this)"><span class="navicon">⇩</span>Datensicherung</button>
+<button class="navbtn vwAuthNav" id="vwLoginNav" onclick="window.open('app-v31.html','_blank','noopener')"><span class="navicon">↪</span>Anmelden</button>
+<button class="navbtn vwAuthNav" id="vwLogoutNav" onclick="vwSidebarLogout()"><span class="navicon">↩</span>Abmelden</button>
 <div style="flex:1;min-height:24px"></div>
 <div id="vwCloudStatus" role="status" style="display:flex;align-items:center;gap:7px;margin:8px 3px 4px;padding:10px 11px;border:1px solid #31515b;border-radius:9px;background:#101b21;color:#bceff1;font:11px Arial,sans-serif;white-space:normal">Cloud · wird geladen</div>
 </aside>
@@ -733,6 +739,26 @@ if(DEMO_MODE){
 <script src="supabase/config.js"></script>
 <script src="supabase/cloud-sync.js?v=roles2" onerror="document.getElementById('vwCloudStatus')?.replaceChildren(document.createTextNode('Cloud · Skript nicht geladen'))"></script>
 <script>
+</script>
+<script>
+async function vwSidebarLogout(){
+ try{
+  if(!window.supabase||!window.VOLT_WORX_SUPABASE?.url||!window.VOLT_WORX_SUPABASE?.publishableKey){window.open('app-v31.html','_blank','noopener');return;}
+  const client=window.supabase.createClient(window.VOLT_WORX_SUPABASE.url,window.VOLT_WORX_SUPABASE.publishableKey);
+  const {error}=await client.auth.signOut();if(error)throw error;
+  const login=document.getElementById('vwLoginNav'),logout=document.getElementById('vwLogoutNav');
+  if(login)login.style.display='';if(logout)logout.style.display='none';
+  const status=document.getElementById('vwCloudStatus');if(status)status.textContent='Cloud · abgemeldet';
+ }catch(e){alert('Abmelden fehlgeschlagen: '+(e.message||e));}
+}
+(async function(){
+ try{if(!window.supabase||!window.VOLT_WORX_SUPABASE?.url||!window.VOLT_WORX_SUPABASE?.publishableKey)return;
+ const c=window.supabase.createClient(window.VOLT_WORX_SUPABASE.url,window.VOLT_WORX_SUPABASE.publishableKey);
+ const {data}=await c.auth.getSession();const logged=!!data.session;
+ const login=document.getElementById('vwLoginNav'),logout=document.getElementById('vwLogoutNav');
+ if(login)login.style.display=logged?'none':'';if(logout)logout.style.display=logged?'':'none';
+ }catch(e){}
+})();
 </script>
 </body>
 </html>
