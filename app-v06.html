@@ -227,11 +227,13 @@ main{padding:15px}
  <button class="vwQuick" onclick="page('jobs')"><span class="vwQuickIcon">▤</span><span><b>Auftrag erstellen</b><small>Reparatur dokumentieren</small></span><strong>›</strong></button>
  <button class="vwQuick" onclick="page('diagnostics')"><span class="vwQuickIcon">⌁</span><span><b>Diagnose öffnen</b><small>Prüfung und Messwerte</small></span><strong>›</strong></button>
 </div>
-<div class="card vwJobCenter" style="margin:18px 0">
- <div class="vwCardHead"><div><small>WERKSTATTSTEUERUNG</small><h2>Auftragszentrale</h2><p style="margin:5px 0 0;color:var(--muted)">Offene Arbeiten und aktuelle Aufträge im Blick.</p></div><button onclick="page('jobs')">Alle Aufträge ↗</button></div>
- <div id="homeJobSummary" class="grid" style="grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:10px;margin:14px 0"></div>
- <div id="homeJobList"></div>
- <button class="primary" style="margin-top:12px" onclick="page('jobs')">+ Werkstattauftrag öffnen</button>
+<div class="vwJobCenter" style="margin:14px 0 18px">
+ <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:9px"><div><small style="color:var(--muted);letter-spacing:1px">WERKSTATT</small><b style="display:block;margin-top:3px">Auftragszentrale</b></div><button id="homeJobToggle" onclick="toggleHomeJobCenter()" aria-expanded="false">Details anzeigen⌄</button></div>
+ <div id="homeJobSummary" style="display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px"></div>
+ <div id="homeJobExpanded" hidden style="margin-top:12px;padding:13px;border:1px solid var(--line);border-radius:11px;background:var(--panel)">
+  <div id="homeJobList"></div>
+  <button class="primary" style="margin-top:10px" onclick="page('jobs')">Alle Aufträge öffnen ↗</button>
+ </div>
 </div>
 <div class="vwSectionHead"><div><small>LIVE-ÜBERSICHT</small><h2>Werkstatt auf einen Blick</h2></div><span class="vwLive"><i></i> AKTUELL</span></div>
 <div class="vwStats">
@@ -697,13 +699,17 @@ function jobCard(j,compact=false){
 function toggleJobDetails(id){
  const el=$("jobDetail_"+String(id).replace(/[^a-zA-Z0-9_-]/g,""));if(el)el.hidden=!el.hidden;
 }
+function toggleHomeJobCenter(){
+ const panel=$("homeJobExpanded"),btn=$("homeJobToggle");if(!panel||!btn)return;
+ panel.hidden=!panel.hidden;btn.textContent=panel.hidden?"Details anzeigen⌄":"Einklappen⌃";btn.setAttribute("aria-expanded",String(!panel.hidden));
+}
 function renderJobCenter(){
  const active=db.jobs.filter(j=>!["Abgeschlossen","Abgeholt"].includes(j.status||"Neu"));
  const countStatus=s=>db.jobs.filter(j=>(j.status||"Neu")===s).length;
- const summary=[["OFFEN",active.length],["NEU",countStatus("Neu")],["IN BEARBEITUNG",countStatus("In Bearbeitung")],["WARTET AUF TEILE",countStatus("Wartet auf Ersatzteil")],["ABHOLBEREIT",countStatus("Abgeschlossen")]];
- const html=summary.map(([label,n])=>'<div class="card" style="padding:13px"><small style="color:var(--muted);letter-spacing:.7px">'+label+'</small><div style="font-size:25px;font-weight:800;margin-top:5px">'+n+'</div></div>').join("");
+ const summary=[["▤","OFFEN",active.length],["＋","NEU",countStatus("Neu")],["🔧","IN ARBEIT",countStatus("In Bearbeitung")],["▣","ERSATZTEILE",countStatus("Wartet auf Ersatzteil")],["✓","ABHOLBEREIT",countStatus("Abgeschlossen")]];
+ const html=summary.map(([symbol,label,n])=>'<div style="min-width:0;text-align:center;padding:9px 2px;border:1px solid var(--line);border-radius:9px;background:var(--panel)"><div style="font-size:19px;line-height:1.2;color:var(--cyan)">'+symbol+'</div><b style="display:block;font-size:17px;margin:3px 0">'+n+'</b><small style="font-size:8px;letter-spacing:.25px;color:var(--muted);white-space:nowrap">'+label+'</small></div>').join("");
  const homeSummary=$("homeJobSummary");if(homeSummary)homeSummary.innerHTML=html;
- const centerSummary=$("jobCenterSummary");if(centerSummary)centerSummary.innerHTML=html;
+ const centerSummary=$("jobCenterSummary");if(centerSummary)centerSummary.innerHTML=summary.map(([label,n])=>'<div class="card" style="padding:13px"><small style="color:var(--muted);letter-spacing:.7px">'+label+'</small><div style="font-size:25px;font-weight:800;margin-top:5px">'+n+'</div></div>').join("");
  const homeList=$("homeJobList");if(homeList)homeList.innerHTML=active.slice(0,4).map(j=>jobCard(j,true)).join("")||'<p style="color:var(--muted)">Aktuell keine offenen Werkstattaufträge.</p>';
 }
 function renderJobs(){
