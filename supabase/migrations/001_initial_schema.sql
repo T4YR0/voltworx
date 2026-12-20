@@ -47,7 +47,10 @@ begin
   values (new_workspace_id,auth.uid(),'owner');
   return new_workspace_id;
 end;
-$$;
+$;
+
+revoke all on function public.is_workspace_member(uuid) from public;
+grant execute on function public.is_workspace_member(uuid) to authenticated;
 
 create table if not exists public.customers (
   id uuid primary key default gen_random_uuid(),
