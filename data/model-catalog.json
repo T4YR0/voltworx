@@ -788,15 +788,15 @@
     "wh": "1200",
     "volt": "60",
     "rated": "2000",
-    "peak": "2400",
+    "peak": "",
     "weight": "37",
     "range": "75",
     "tyres": "11 Zoll tubeless",
     "brakes": "Scheibenbremsen v/h + E-Bremse",
     "suspension": "Federung v/h",
     "status": "Herstellerdaten",
-    "source": "https://www.kukirin.global/collections/single-motor-e-scooters/products/kukirin-g4-electric-scooter",
-    "notes": "Offizielle G4-Angaben; einzelne ältere Datenblätter nennen abweichende Gewichte."
+    "source": "https://kukirin-eu.com/de/collections/elektrische-scooter/products/elektro-roller-kukirin-g4",
+    "notes": "EU-Herstellerangaben: 60V/20Ah (1200Wh), 2000W Nennleistung, 37kg, 11-Zoll-Tubeless, Scheibenbremsen v/h plus E-Bremse. Keine belastbare separate Peak-Angabe."
   },
   {
     "brand": "KuKirin",
@@ -3585,5 +3585,39 @@
     "status": "Herstellerdaten",
     "source": "https://de-de.segway.com/ekickscooter/products/f2-pro-d-ii.html",
     "notes": "D-II-Version: ca. 50 km bei 20 km/h, bis 65 km bei 15 km/h. Nicht mit F2 Pro global oder älteren D-Versionen verwechseln."
+  },
+  {
+    "brand": "KuKirin",
+    "name": "G2 VMP",
+    "variant": "EU · 25 km/h",
+    "wh": "748.8",
+    "volt": "48",
+    "rated": "500",
+    "peak": "",
+    "weight": "25.3",
+    "range": "65",
+    "tyres": "10 Zoll Vakuumreifen",
+    "brakes": "Scheibenbremsen v/h + E-Bremse",
+    "suspension": "",
+    "status": "Herstellerdaten",
+    "source": "https://kukirin-eu.com/products/kukirin-g2-vmp-eu-electric-scooter",
+    "notes": "EU/VMP-Ausführung; 48V/15,6Ah. Nicht mit dem offenen G2 (800W) oder G2 Pro VMP verwechseln."
+  },
+  {
+    "brand": "KuKirin",
+    "name": "G2 Pro ABE",
+    "variant": "Deutschland · 20 km/h",
+    "wh": "748.8",
+    "volt": "48",
+    "rated": "500",
+    "peak": "",
+    "weight": "22.3",
+    "range": "65",
+    "tyres": "9 Zoll schlauchlos",
+    "brakes": "Doppelte Scheibenbremsen + Motorabschaltung",
+    "suspension": "Federstoßdämpfer",
+    "status": "Herstellerdaten",
+    "source": "https://kukirin-germany.com/en/products/kukirin-g2-pro-abe-electric-scooter",
+    "notes": "Deutsche ABE-Version: 48V/15,6Ah, 500W, 20km/h. Nicht mit dem G2 Pro ohne ABE oder G2 Pro VMP gleichsetzen."
   }
 ]
