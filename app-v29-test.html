@@ -18,13 +18,13 @@ iframe{display:block;width:100%;height:100%;border:0}
 <script>
 (async function(){
  const demo=new URLSearchParams(window.location.search).has("demo");
- if(demo){document.getElementById("base").src="app-v18-1.html?home=27&vwbuild=20261221homepolish3";return;}
+ if(demo){document.getElementById("base").src="app-v18-1.html?home=27&vwbuild=20261221homepolish4";return;}
  const cfg=window.VOLT_WORX_SUPABASE;
  if(!window.supabase||!cfg?.url||!cfg?.publishableKey){document.body.innerHTML="<p style=\"padding:24px;color:#eafcff;font:16px sans-serif\">VOLT WORX: Anmeldung konnte nicht geprüft werden. Bitte neu laden.</p>";return;}
  const client=window.supabase.createClient(cfg.url,cfg.publishableKey);
  const {data,error}=await client.auth.getSession();
  if(error||!data.session){window.location.replace("app-v31.html");return;}
- document.getElementById("base").src="app-v18-1.html?home=27&vwbuild=20261221homepolish3";
+ document.getElementById("base").src="app-v18-1.html?home=27&vwbuild=20261221homepolish4";
 })();
 </script>
 <script>
@@ -316,53 +316,38 @@ function install(){
    .vw18Heading{flex-wrap:wrap}
    .vw18Heading .vw28Action{flex-basis:100%}
 
-   /* Deutlich sichtbares Startseiten-Facelift – nur Darstellung */
-   #home .vwHomeHero{position:relative!important;isolation:isolate;min-height:230px!important;padding:30px 28px 23px!important;margin:4px 0 28px!important;overflow:hidden!important;border:1px solid rgba(0,218,218,.58)!important;border-radius:22px!important;background:radial-gradient(ellipse at 82% 18%,rgba(0,224,220,.25),transparent 37%),linear-gradient(120deg,#183b43 0%,#142832 48%,#101820 100%)!important;box-shadow:0 18px 48px rgba(0,0,0,.32),0 0 26px rgba(0,205,205,.08),inset 0 1px 0 rgba(255,255,255,.07)!important}
-   #home .vwHomeHero:after{content:"";position:absolute;z-index:-1;width:310px;height:310px;right:-105px;top:-135px;border:1px solid rgba(70,235,230,.24);border-radius:50%;box-shadow:0 0 0 25px rgba(70,235,230,.035),0 0 0 52px rgba(70,235,230,.025),0 0 0 82px rgba(70,235,230,.018);pointer-events:none}
-   #home .vwHeroGlow{width:290px!important;height:290px!important;right:5%!important;top:0!important;opacity:.19!important;filter:blur(75px)!important}
+   /* VOLT WORX Startseite – dunkel, klar und mit dezentem Puls */
+   #home .vwHomeHero{position:relative!important;isolation:isolate;min-height:218px!important;padding:27px 26px 21px!important;margin:4px 0 24px!important;overflow:hidden!important;border:1px solid rgba(0,190,195,.30)!important;border-radius:17px!important;background:linear-gradient(120deg,#121f27 0%,#101a22 58%,#0d151c 100%)!important;box-shadow:0 12px 30px rgba(0,0,0,.30),inset 0 1px 0 rgba(255,255,255,.025)!important}
+   #home .vwHomeHero:before{content:"";position:absolute;z-index:-1;left:0;top:18%;bottom:18%;width:2px;background:#00bfc5;box-shadow:0 0 9px rgba(0,210,210,.48);animation:vwHomePulse 4.8s ease-in-out infinite;pointer-events:none}
+   #home .vwHomeHero:after{content:"";position:absolute;z-index:-1;width:270px;height:270px;right:-115px;top:-150px;border:1px solid rgba(0,190,195,.13);border-radius:50%;box-shadow:0 0 0 28px rgba(0,190,195,.018),0 0 0 58px rgba(0,190,195,.012);pointer-events:none}
+   @keyframes vwHomePulse{0%,100%{opacity:.42;box-shadow:0 0 5px rgba(0,210,210,.25)}50%{opacity:1;box-shadow:0 0 13px rgba(0,210,210,.65)}}
+   #home .vwHeroGlow{width:230px!important;height:230px!important;right:4%!important;top:0!important;opacity:.10!important;filter:blur(85px)!important}
    #home .vwHeroTop,#home .vwHeroCopy,#home .vwHeroBottom{position:relative;z-index:1}
-   #home .vwEyebrow{font-size:10px!important;letter-spacing:2px!important}
-   #home .vwVersion{font-size:9px!important;padding:7px 11px!important;border-radius:30px!important;background:rgba(0,210,210,.10)!important;border-color:rgba(0,220,220,.30)!important;color:#a6eeee!important}
-   #home .vwHeroCopy{padding:38px 0 32px!important}
-   #home .vwHeroCopy h1{max-width:650px!important;font-size:clamp(31px,5vw,45px)!important;line-height:1.08!important;letter-spacing:-1.6px!important}
-   #home .vwHeroCopy p{max-width:490px!important;font-size:15px!important;line-height:1.7!important;color:#c1d5da!important}
-   #home .vwHeroBottom{font-size:9px!important;letter-spacing:1.2px!important;color:#9bbdc2!important}
-   #home .vwSectionHead{margin:0 0 13px!important}
-   #home .vwSectionHead h2{font-size:18px!important;letter-spacing:-.35px!important}
-   #home .vwSectionHead>div>small{font-size:9px!important;letter-spacing:1.8px!important;color:#59d5d3!important}
-   #home .vwQuickGrid{gap:12px!important;margin:0 0 28px!important}
-   #home .vwQuick{min-height:91px!important;padding:16px!important;gap:14px!important;border:1px solid #31515b!important;border-radius:16px!important;background:linear-gradient(145deg,#1a303a 0%,#121e27 100%)!important;box-shadow:0 8px 22px rgba(0,0,0,.19),inset 0 1px 0 rgba(255,255,255,.025)!important}
-   #home .vwQuick:hover{border-color:#00d5d5!important;box-shadow:0 10px 26px rgba(0,0,0,.25),0 0 16px rgba(0,213,213,.09)!important;transform:translateY(-2px)!important}
-   #home .vwQuickIcon{flex-basis:46px!important;height:46px!important;border-radius:14px!important;font-size:23px!important;background:linear-gradient(145deg,#15505a,#12343d)!important;border:1px solid #34747a!important;color:#76eeee!important}
-   #home .vwQuick b{font-size:14px!important}
-   #home .vwQuick small{font-size:10px!important;line-height:1.45!important;color:#9bb0b8!important}
-   #home .vwQuick>strong{font-size:23px!important;color:#4edcda!important}
-   #home .vwStats{gap:12px!important;margin-bottom:22px!important}
-   #home .vwStatCard{min-height:108px!important;padding:15px 16px 13px!important;border:1px solid #2b4650!important;border-radius:15px!important;background:linear-gradient(145deg,#1a2c36,#111c24)!important;box-shadow:0 7px 20px rgba(0,0,0,.18)!important}
-   #home .vwStatTop{font-size:9px!important;letter-spacing:1.25px!important}
-   #home .vwStatTop b{font-size:16px!important;color:#54dedd!important}
-   #home .vwStatCard .stat{font-size:29px!important;margin:10px 0 5px!important;color:#f0ffff!important}
-   #home .vwStatCard>small{font-size:10px!important;color:#91a9b2!important}
-   #home .vwHomeLower .card{padding:18px!important;border:1px solid #2b4650!important;border-radius:16px!important;background:linear-gradient(145deg,#172832,#111a22)!important}
-   @media(max-width:700px){#home .vwHomeHero{min-height:210px!important;padding:21px 17px 19px!important;border-radius:18px!important}#home .vwHeroCopy{padding:31px 0 27px!important}#home .vwHeroCopy h1{font-size:30px!important;letter-spacing:-1px!important}#home .vwHeroCopy p{font-size:13px!important}#home .vwVersion{font-size:7px!important;padding:6px 8px!important}#home .vwHeroBottom{font-size:7px!important;letter-spacing:.7px!important;gap:6px!important}#home .vwQuick{min-height:84px!important;padding:12px 10px!important;gap:9px!important}#home .vwQuickIcon{flex-basis:36px!important;height:36px!important;border-radius:11px!important;font-size:19px!important}#home .vwQuick b{font-size:12px!important}#home .vwQuick small{font-size:9px!important}#home .vwStatCard{min-height:98px!important;padding:12px!important}#home .vwStatCard .stat{font-size:26px!important}}
-
-  `;
-
-  d.head.appendChild(style);
-
-  let currentVehicleId=null;
-
-  const actions={
-   diagnosis:["Neue Diagnose","diagnosis"],
-   repair:["Reparatur erfassen","repair"],
-   service:["Serviceeintrag erstellen","service"],
-   all:["Neuer Werkstattauftrag","repair"]
-  };
-
-  function updateAction(){
-   const heading=d.querySelector(".vw18Heading");
-   const tabs=d.querySelector(".vw17Tabs");
-   if(!heading||!tabs)return;
+   #home .vwEyebrow{font-size:9px!important;letter-spacing:1.8px!important;color:#79bfc1!important}
+   #home .vwVersion{font-size:8px!important;padding:6px 9px!important;border-radius:20px!important;background:rgba(0,190,195,.055)!important;border-color:rgba(0,190,195,.20)!important;color:#9bd5d5!important}
+   #home .vwHeroCopy{padding:34px 0 28px!important}
+   #home .vwHeroCopy h1{max-width:650px!important;font-size:clamp(29px,4.7vw,41px)!important;line-height:1.1!important;letter-spacing:-1.25px!important}
+   #home .vwHeroCopy p{max-width:470px!important;font-size:14px!important;line-height:1.65!important;color:#aabdc4!important}
+   #home .vwHeroBottom{font-size:8px!important;letter-spacing:1px!important;color:#819ba4!important}
+   #home .vwSectionHead{margin:0 0 12px!important}
+   #home .vwSectionHead h2{font-size:17px!important;letter-spacing:-.25px!important}
+   #home .vwSectionHead>div>small{font-size:8px!important;letter-spacing:1.6px!important;color:#65bfc0!important}
+   #home .vwQuickGrid{gap:10px!important;margin:0 0 24px!important}
+   #home .vwQuick{min-height:82px!important;padding:13px!important;gap:12px!important;border:1px solid #263b45!important;border-radius:11px!important;background:#121d25!important;box-shadow:0 5px 15px rgba(0,0,0,.20),inset 0 1px 0 rgba(255,255,255,.018)!important;transition:border-color .2s,box-shadow .2s,transform .2s!important}
+   #home .vwQuick:hover{border-color:rgba(0,195,198,.55)!important;box-shadow:0 7px 18px rgba(0,0,0,.24),0 0 11px rgba(0,195,198,.055)!important;transform:translateY(-1px)!important}
+   #home .vwQuickIcon{flex-basis:40px!important;height:40px!important;border-radius:10px!important;font-size:20px!important;background:#142b33!important;border:1px solid #28515a!important;color:#65d2d1!important}
+   #home .vwQuick b{font-size:13px!important;color:#e3edef!important}
+   #home .vwQuick small{font-size:9px!important;line-height:1.45!important;color:#8da2aa!important}
+   #home .vwQuick>strong{font-size:20px!important;color:#4dbfc0!important}
+   #home .vwStats{gap:10px!important;margin-bottom:20px!important}
+   #home .vwStatCard{min-height:99px!important;padding:13px 14px 11px!important;border:1px solid #263b45!important;border-radius:11px!important;background:#121d25!important;box-shadow:0 5px 15px rgba(0,0,0,.20)!important}
+   #home .vwStatTop{font-size:8px!important;letter-spacing:1.15px!important;color:#91a7af!important}
+   #home .vwStatTop b{font-size:15px!important;color:#59c9c8!important}
+   #home .vwStatCard .stat{font-size:27px!important;margin:9px 0 4px!important;color:#e8f1f2!important}
+   #home .vwStatCard>small{font-size:9px!important;color:#8299a2!important}
+   #home .vwHomeLower .card{padding:17px!important;border:1px solid #263b45!important;border-radius:12px!important;background:#121d25!important}
+   @media(max-width:700px){#home .vwHomeHero{min-height:195px!important;padding:19px 16px 17px!important;border-radius:14px!important}#home .vwHeroCopy{padding:27px 0 23px!important}#home .vwHeroCopy h1{font-size:28px!important;letter-spacing:-.8px!important}#home .vwHeroCopy p{font-size:12px!important}#home .vwVersion{font-size:7px!important;padding:5px 7px!important}#home .vwHeroBottom{font-size:7px!important;letter-spacing:.6px!important;gap:6px!important}#home .vwQuick{min-height:76px!important;padding:10px 9px!important;gap:8px!important}#home .vwQuickIcon{flex-basis:34px!important;height:34px!important;border-radius:9px!important;font-size:17px!important}#home .vwQuick b{font-size:11px!important}#home .vwQuick small{font-size:8px!important}#home .vwStatCard{min-height:91px!important;padding:10px!important}#home .vwStatCard .stat{font-size:24px!important}}
+   @media(prefers-reduced-motion:reduce){#home .vwHomeHero:before{animation:none!important}}
 
    const active=tabs.querySelector(".vw17Tab.active");
    if(!active)return;
