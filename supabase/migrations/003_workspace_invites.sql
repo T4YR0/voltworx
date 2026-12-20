@@ -75,6 +75,13 @@ begin
     raise exception 'Der Einladungslink ist ungültig, abgelaufen oder bereits verwendet.';
   end if;
 
+  if exists (
+    select 1 from public.workspace_members wm
+    where wm.user_id = auth.uid() and wm.workspace_id <> v_workspace_id
+  ) then
+    raise exception 'Dieses Konto ist bereits einer anderen Werkstatt zugeordnet. Verwende dafür ein separates Konto.';
+  end if;
+
   if not exists (
     select 1 from public.workspace_members wm
     where wm.workspace_id = v_workspace_id and wm.user_id = auth.uid()
