@@ -72,7 +72,7 @@ function install(){
   // Logo-Korrektur direkt in der tatsächlich geladenen Haupt-App erzwingen.
   const logoFix=d.getElementById("vwLogoXPositionFix")||d.createElement("style");
   logoFix.id="vwLogoXPositionFix";
-  logoFix.textContent=".vwWordmark span,.vwSidebarWordmark span,.vwBrand span,.logo span{display:inline-block!important;position:relative!important;transform:translateX(4px) skewX(-12deg)!important;}";
+  logoFix.textContent=".vwWordmark span,.vwSidebarWordmark span,.vwBrand span,.logo span{color:#00d5d5!important;display:inline-block!important;position:relative!important;transform:skewX(-12deg)!important;transform-origin:center}.vwWordmark span:after,.vwSidebarWordmark span:after,.vwBrand span:after,.logo span:after{content:none!important;display:none!important}";
   d.head.appendChild(logoFix);
 
   function updateVehicleView(id,entry){
