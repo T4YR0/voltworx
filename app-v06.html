@@ -1114,7 +1114,7 @@ if(DEMO_MODE){
   },true);
   const cloud=$("vwCloudStatus");if(cloud)cloud.textContent="Cloud · Demo-Modus";
  }
- fetch("data/model-catalog.json?v=55",{cache:"no-store"}).then(response=>{if(!response.ok)throw Error("Katalog nicht erreichbar");return response.json();}).then(models=>mergePublicCatalog(models,false)).catch(()=>{}).finally(()=>{seedDemoRecords();applyDemoLock();renderAll();});
+ fetch("data/model-catalog.json?v=56",{cache:"no-store"}).then(response=>{if(!response.ok)throw Error("Katalog nicht erreichbar");return response.json();}).then(models=>mergePublicCatalog(models,false)).catch(()=>{}).finally(()=>{seedDemoRecords();applyDemoLock();renderAll();});
 }else{
  loadDB();renderAll();vwRestoreLastPage();
 if($("invoiceTaxRate"))$("invoiceTaxRate").addEventListener("change",renderInvoiceDraft);
@@ -1123,7 +1123,7 @@ if($("invoiceTaxRate"))$("invoiceTaxRate").addEventListener("change",renderInvoi
  if($("invoiceDefaultTaxRate")&&db.invoiceSettings?.taxRate!==undefined)$("invoiceDefaultTaxRate").value=String(db.invoiceSettings.taxRate);
 if($("invoiceSenderName")){for(const [id,key] of [["invoiceSenderName","name"],["invoiceSenderStreet","street"],["invoiceSenderCity","city"],["invoiceSenderTax","tax"],["invoiceSenderVat","vat"],["invoiceSenderIban","iban"]])$(id).value=db.invoiceSettings?.[key]||"";}
 if($("invoiceDate"))$("invoiceDate").value=invoiceDateToday();if($("invoiceDue")){const d=new Date();d.setDate(d.getDate()+14);$("invoiceDue").value=d.toISOString().slice(0,10);}renderInvoiceDraft();
- fetch("data/model-catalog.json?v=55",{cache:"no-store"}).then(response=>{if(!response.ok)throw Error("Katalog nicht erreichbar");return response.json();}).then(models=>mergePublicCatalog(models,true)).then(()=>renderAll()).catch(error=>console.warn("Öffentlicher Modellkatalog konnte nicht geladen werden:",error));
+ fetch("data/model-catalog.json?v=56",{cache:"no-store"}).then(response=>{if(!response.ok)throw Error("Katalog nicht erreichbar");return response.json();}).then(models=>mergePublicCatalog(models,true)).then(()=>renderAll()).catch(error=>console.warn("Öffentlicher Modellkatalog konnte nicht geladen werden:",error));
 }
 </script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
