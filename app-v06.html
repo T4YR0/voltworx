@@ -283,7 +283,7 @@ main{padding:15px}
 </section>
 
 <section id="publicCatalog" class="page">
-<div class="vwPublicCatalogFrame"><iframe title="Öffentlicher VOLT WORX Modellkatalog" src="katalog.html?embed=1&vwbuild=20261221catalognames18" loading="lazy"></iframe></div>
+<div class="vwPublicCatalogFrame"><iframe title="Öffentlicher VOLT WORX Modellkatalog" src="katalog.html?embed=1&vwbuild=20261221catalogdata21" loading="lazy"></iframe></div>
 </section>
 
 <section id="compare" class="page">
@@ -623,12 +623,13 @@ function renderStats(){
  $("statJobs").textContent=db.jobs.length;
  $("workshopStatus").textContent=db.vehicles.length+" Fahrzeugakten · "+db.history.length+" Serviceeinträge · "+db.jobs.length+" Reparaturaufträge gespeichert.";
 }
+function vwModelSearchKey(value){return String(value??"").normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]/g,"");}
 function renderModels(){
  const addBtn=$("vwAddModelBtn");if(addBtn)addBtn.hidden=!window.VW_PERMISSIONS?.canManageWorkshopModels;
  let filter=$("brandFilter").value,search=($("search").value||"").toLowerCase();
  $("brandFilter").innerHTML='<option value="">Alle Hersteller</option>'+brandOptions().map(b=>`<option value="${esc(b)}">${esc(b)}</option>`).join("");
  $("brandFilter").value=filter;
- let list=db.models.filter(m=>(!filter||m.brand===filter)&&(`${m.brand} ${m.name} ${m.variant} ${m.notes}`.toLowerCase().includes(search)));
+ let list=db.models.filter(m=>(!filter||m.brand===filter)&&vwModelSearchKey([m.brand,m.name,m.variant,m.notes,m.source,m.volt,m.wh,m.rated,m.peak,m.weight,m.range,m.year,m.buildYear,m.ah,m.tyres,m.brakes,m.suspension,m.region,m.approval,m.status].join(" ")).includes(vwModelSearchKey(search)));
  const show=v=>v!==undefined&&v!==null&&v!==""?v:"—";
  const approvalNames={DE_ABE:"DE · ABE bestätigt",DE_OTHER:"DE · andere Fahrzeugklasse",DE_VARIANT:"DE-Ausführung · ABE prüfen",EU_CHECK:"EU-Ausführung · DE-Zulassung prüfen",GLOBAL_CHECK:"Global/Import · DE-Zulassung offen",NO_ROAD:"Keine Straßenzulassung",UNKNOWN:"Zulassung nicht geprüft"};
  const approvalClasses={DE_ABE:"de-abe",DE_OTHER:"de-other",DE_VARIANT:"de-variant",EU_CHECK:"eu-check",GLOBAL_CHECK:"global-check",NO_ROAD:"no-road",UNKNOWN:"unknown"};
@@ -660,7 +661,7 @@ function deleteModel(id){if(!window.VW_PERMISSIONS?.canManageWorkshopModels){ale
 function compareModelOptions(query,selectedId){
  let q=(query||"").trim().toLocaleLowerCase("de");
  let models=db.models.slice().sort((a,b)=>(a.brand+a.name).localeCompare(b.brand+b.name));
- if(q)models=models.filter(m=>(m.brand+" "+m.name+" "+(m.variant||"")).toLocaleLowerCase("de").includes(q));
+ if(q)models=models.filter(m=>vwModelSearchKey([m.brand,m.name,m.variant,m.notes,m.year,m.buildYear,m.volt,m.wh,m.rated,m.peak].join(" ")).includes(vwModelSearchKey(q)));
  let html='<option value="">' +(q?"Treffer auswählen…":"Bitte auswählen") +'</option>';
  if(selectedId&&!models.some(m=>m.id===selectedId)){let chosen=db.models.find(m=>m.id===selectedId);if(chosen)html+='<option value="'+esc(chosen.id)+'" selected>'+esc(chosen.brand+" "+chosen.name+" "+(chosen.variant||""))+'</option>';}
  return html+models.map(m=>'<option value="'+esc(m.id)+'"'+(m.id===selectedId?" selected":"")+' >'+esc(m.brand+" "+m.name+" "+(m.variant||""))+'</option>').join("");
