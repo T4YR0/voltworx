@@ -501,7 +501,8 @@
     "status": "Herstellerdaten",
     "source": "https://www.soflow.com/de/produkt/so4-pro-max2/",
     "notes": "Modelljahr 2026; Wechselakku. KBA-ABE P523; Typ SO4 PRO GT / MAX, Ausführung SMX.",
-    "approval": "DE_ABE"
+    "approval": "DE_ABE",
+    "year": "2026"
   },
   {
     "brand": "NIU",
@@ -1276,7 +1277,8 @@
     "status": "Herstellerdaten · Global",
     "source": "https://teverunshop.com/de/products/fighter-supreme-ultra",
     "notes": "2026 Fighter Supreme Ultra: 72V/60Ah SK, 2×2000W, 9200W Peak, 62,5kg, bis 200km, 105km/h. Keine deutsche Straßenzulassung belegt; Privatgelände.",
-    "approval": "NO_ROAD"
+    "approval": "NO_ROAD",
+    "year": "2026"
   },
   {
     "brand": "Teverun",
@@ -3063,7 +3065,7 @@
   {
     "brand": "NIU",
     "name": "KQi 100P",
-    "variant": "Modellreihe",
+    "variant": "DE-Version · 20 km/h",
     "wh": "243",
     "volt": "48",
     "rated": "300",
@@ -3081,7 +3083,7 @@
   {
     "brand": "NIU",
     "name": "KQi 100F",
-    "variant": "Modellreihe",
+    "variant": "DE-Version · 20 km/h",
     "wh": "243",
     "volt": "48",
     "rated": "300",
@@ -3135,7 +3137,7 @@
   {
     "brand": "NIU",
     "name": "KQi 300P",
-    "variant": "Modellreihe",
+    "variant": "DE-Version · 20 km/h",
     "wh": "486.7",
     "volt": "48",
     "rated": "450",
@@ -5276,5 +5278,23 @@
     "notes": "2026er-Modell. KuKirin Europe nennt 1500-W-Motor, 52 V / 22,5 Ah = 1170 Wh, bis 65 km/h, bis 65 km Reichweite (Mode 2), 35,5 kg, IPX4 und hydraulische Federung v/h. Andere Händlerseiten nennen abweichende Reichweiten; Hersteller-Europe-Angabe übernommen. Keine deutsche eKFV-Zulassung aus Globaldaten ableiten.",
     "approval": "GLOBAL_CHECK",
     "year": "2026"
+  },
+  {
+    "brand": "NIU",
+    "name": "KQi 300P",
+    "variant": "EU-Version · 25 km/h",
+    "wh": "486.7",
+    "volt": "48",
+    "rated": "450",
+    "peak": "900",
+    "weight": "20.85",
+    "range": "48",
+    "tyres": "10,5 Zoll Tubeless",
+    "brakes": "Doppelscheibenbremsen v/h + Rekuperation",
+    "suspension": "Hydraulisch · 45 mm",
+    "status": "Herstellerdaten · EU-Version",
+    "source": "https://shopeu.niu.com/de/products/niu-kqi-300p-electric-scooter",
+    "notes": "EU-Shopversion mit 25 km/h. 48 V / 486,7 Wh, 450 W Nenn- / 900 W Maximalleistung, 20,85 kg, bis 48 km. Nicht mit der deutschen 20-km/h-Ausführung gleichsetzen.",
+    "approval": "EU_CHECK"
   }
 ]
