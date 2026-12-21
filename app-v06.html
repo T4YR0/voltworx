@@ -600,7 +600,7 @@ function page(id,btn,fromBack=false){
  $("sidebar").classList.remove("open");$("overlay").classList.remove("show");
  requestAnimationFrame(()=>{try{renderActivePage(id);}catch(error){console.error("VOLT WORX Seitenwechsel:",error);}});
 }
-function goBackPage(){const previous=vwPageHistory.pop()||"home";page(previous,null,true);}
+function goBackPage(){$("sidebar").classList.add("open");$("overlay").classList.add("show");}
 const VW_LAST_PAGE_KEY="vw-last-page-v1";
 const VW_RESTORABLE_PAGES=new Set(["home","models","publicCatalog","compare","brands","reports","customers","vehicles","jobs","history","invoices","invoiceSettings","diagnostics","errorcodes","backup"]);
 function vwRestoreLastPage(){
