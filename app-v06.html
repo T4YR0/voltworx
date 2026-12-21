@@ -167,8 +167,8 @@ main{padding:15px}
  .compareMatrix td strong{font-size:11px}
 }
 \n/* Bring workshop actions to the top of the home screen. */\n.vwQuickGrid{margin:12px 0 24px;gap:11px}.vwQuick{min-height:76px;border-color:#31515b;background:linear-gradient(145deg,#172832,#111b22);box-shadow:0 5px 16px #0002}.vwQuick b{font-size:14px}.vwQuick small{font-size:11px}.vwQuickIcon{background:#12333a;color:#55d9d3;border:1px solid #28616a}\n
-.vwCatalogPanel{display:block;width:100%;position:relative;background:linear-gradient(125deg,#172b34,#10171d 70%);border:1px solid #28515a;border-radius:16px;padding:22px;box-shadow:none;overflow:hidden;margin-top:16px}.vwCatalogPanel>h1{margin-top:0}.vwCatalogPanel>p{margin-top:0}@media(max-width:600px){.vwCatalogPanel{padding:15px 12px 13px;border-radius:13px}}.vwCatalogPanel>h1{margin-top:0}.vwCatalogPanel>p{margin-top:0}@media(max-width:600px){.vwCatalogPanel{padding:13px;border-radius:12px}}
- .vwCatalogLogo{font-size:23px;font-weight:900;letter-spacing:1.6px;line-height:1;margin:0 0 12px;color:#eaf2f5}.vwCatalogLogo span{color:#00d5d5}
+.vwCatalogPanel{display:block;width:100%;position:relative;background:linear-gradient(125deg,#172b34,#10171d 70%);border:1px solid #28515a;border-radius:16px;padding:22px;box-shadow:none;overflow:hidden;margin:2px 0 18px}.vwCatalogPanel:after{content:"";position:absolute;width:170px;height:170px;right:5%;top:-65px;border-radius:50%;background:#00d5d5;filter:blur(85px);opacity:.13;pointer-events:none}.vwCatalogPanel>h1{position:relative;z-index:1;margin:10px 0 7px}.vwCatalogPanel>p{position:relative;z-index:1;margin:0;max-width:760px;color:#a7bac3}.vwCatalogEyebrow{position:relative;z-index:1;color:#8ce7e3;font-size:10px;letter-spacing:1.5px;font-weight:800}.vwCatalogFilters{padding:10px 14px;border:1px solid #263640;border-radius:13px;background:#121b22;margin-bottom:16px}.vwCatalogFilters .toolbar{margin:0}.vwCatalogFilters input,.vwCatalogFilters select{margin:0}.vwCatalogLogo{position:relative;z-index:1;font-size:23px;font-weight:900;letter-spacing:1.6px;line-height:1;margin:0 0 12px;color:#eaf2f5}.vwCatalogLogo span{color:#00d5d5;display:inline-block;transform:skewX(-12deg);transform-origin:center}
+@media(max-width:600px){.vwCatalogPanel{padding:18px 15px;border-radius:13px}.vwCatalogFilters{padding:9px;border-radius:11px}.vwCatalogFilters .toolbar{gap:7px}.vwCatalogFilters .toolbar>*{min-width:100%}}
 </style>
 </head>
 <body>
@@ -252,15 +252,19 @@ main{padding:15px}
 
 <section id="models" class="page">
 <div class="vwCatalogPanel">
-<div class="vwCatalogLogo">VOLT WOR<span>X</span></div><h1>Modellkatalog</h1>
+<div class="vwCatalogLogo">VOLT WOR<span>X</span></div>
+<div class="vwCatalogEyebrow">WERKSTATT · MODELLDATENBANK</div>
+<h1>Modellkatalog</h1>
 <p>Technische Modellinformationen und Varianten verwalten.</p>
+</div>
+<div class="vwCatalogFilters">
 <div class="toolbar">
 <input id="search" placeholder="Modell oder Hersteller suchen…" oninput="renderModels()">
 <select id="brandFilter" onchange="renderModels()"><option value="">Alle Hersteller</option></select>
 <button class="primary" id="vwAddModelBtn" onclick="editModel(null)" hidden>+ Werkstattmodell hinzufügen</button>
 </div>
-<div id="modelRows" class="vwWorkshopModelGrid"></div>
 </div>
+<div id="modelRows" class="vwWorkshopModelGrid"></div>
 </section>
 
 <section id="compare" class="page">
