@@ -186,6 +186,7 @@ main{padding:15px}
 <div class="sideTitle">FAHRZEUGE</div>
 <button class="navbtn" onclick="page('models',this)"><span class="navicon">▣</span>Werkstatt-Katalog</button>
 <button class="navbtn" onclick="window.open('katalog.html','_blank','noopener')"><span class="navicon">▤</span>Öffentlicher Katalog</button>
+<button class="navbtn" onclick="window.open('fehlercodes.html','_blank','noopener')"><span class="navicon">⌕</span>Öffentliche Fehlercode-Datenbank</button>
 <button class="navbtn" onclick="page('compare',this)"><span class="navicon">⇄</span>Modellvergleich</button>
 <button class="navbtn" onclick="page('brands',this)"><span class="navicon">◈</span>Hersteller</button>
 <button class="navbtn" onclick="page('reports',this)"><span class="navicon">＋</span>Modell melden</button>
@@ -195,6 +196,7 @@ main{padding:15px}
 <button class="navbtn" onclick="page('vehicles',this)"><span class="navicon" style="color:#00c7c7">▣</span>Fahrzeugakten</button>
 <button class="navbtn" onclick="page('jobs',this)"><span class="navicon">▤</span>Reparaturaufträge</button>
 <button class="navbtn" onclick="page('diagnostics',this)"><span class="navicon">⌁</span>Diagnoseprotokoll</button>
+<button class="navbtn" onclick="page('errorcodes',this)"><span class="navicon">⌕</span>Fehlercode-Datenbank</button>
 <button class="navbtn" onclick="page('history',this)"><span class="navicon">◷</span>Servicehistorie</button>
 <button class="navbtn" onclick="page('invoices',this)"><span class="navicon">€</span>Rechnungen</button>
 <button class="navbtn" onclick="page('invoiceSettings',this)"><span class="navicon">⚙</span>Rechnungseinstellungen</button>
@@ -364,6 +366,14 @@ main{padding:15px}
 <button class="primary" onclick="addDiagnostic()">Eintrag speichern</button>
 </div>
 <div id="diagList"></div>
+</section>
+
+<section id="errorcodes" class="page">
+<h1>Werkstatt-Fehlercode-Datenbank</h1>
+<p>Herstellerbezogene Fehlercodes mit Ursachen, Prüfansätzen und Originalquellen.</p>
+<div class="card" style="padding:0;overflow:hidden">
+<iframe title="Werkstatt-Fehlercode-Datenbank" src="fehlercodes.html?mode=workshop" loading="lazy" style="display:block;width:100%;height:calc(100vh - 190px);min-height:680px;border:0;background:#090e12"></iframe>
+</div>
 </section>
 
 <section id="invoices" class="page">
@@ -566,7 +576,7 @@ function page(id,btn,fromBack=false){
 }
 function goBackPage(){const previous=vwPageHistory.pop()||"home";page(previous,null,true);}
 const VW_LAST_PAGE_KEY="vw-last-page-v1";
-const VW_RESTORABLE_PAGES=new Set(["home","models","compare","brands","reports","customers","vehicles","jobs","history","invoices","invoiceSettings","diagnostics","backup"]);
+const VW_RESTORABLE_PAGES=new Set(["home","models","compare","brands","reports","customers","vehicles","jobs","history","invoices","invoiceSettings","diagnostics","errorcodes","backup"]);
 function vwRestoreLastPage(){
  try{
   const saved=localStorage.getItem(VW_LAST_PAGE_KEY);
