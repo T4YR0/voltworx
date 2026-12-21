@@ -177,7 +177,7 @@ main{padding:15px}
 #models .vwCatalogEyebrow{font-size:9px!important;letter-spacing:1.25px!important}
 #models .vwCatalogPanel>h1{font-size:24px!important;margin:6px 0 4px!important;line-height:1.15!important}
 #models .vwCatalogPanel>p{font-size:12px!important;line-height:1.4!important}
-#models .vwCatalogFilters{padding:6px 8px!important;margin-bottom:12px!important;border-radius:10px!important}
+#models .vwCatalogFilters{position:sticky!important;top:0!important;z-index:40!important;padding:6px 8px!important;margin-bottom:12px!important;border-radius:10px!important;background:rgba(18,27,34,.97)!important;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
 #models .vwCatalogFilters .toolbar{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(112px,.48fr)!important;gap:6px!important}
 #models .vwCatalogFilters input,#models .vwCatalogFilters select{width:100%!important;min-width:0!important;min-height:32px!important;height:32px!important;padding:5px 8px!important;font-size:11px!important;line-height:1.2!important;border-radius:7px!important}
 #models .vwCatalogFilters button{min-height:32px!important;height:32px!important;padding:5px 8px!important;font-size:11px!important}
@@ -611,7 +611,7 @@ function vwRestoreLastPage(){
   page(saved,nav||null,true);
  }catch(error){console.warn("VOLT WORX: letzte Seite konnte nicht wiederhergestellt werden.",error);}
 }
-function brandOptions(){return [...new Set([...knownBrands,...db.models.map(m=>m.brand).filter(Boolean)])].sort();}
+function brandOptions(){return [...new Set([...knownBrands,...db.models.map(m=>m.brand).filter(Boolean)])].sort((a,b)=>a.localeCompare(b,"de",{sensitivity:"base"}));}
 function renderAll(){
  renderStats();renderModels();renderCompareSelectors();renderBrands();renderReports();
  renderCustomers();renderVehicleSelectors();renderVehicles();renderJobs();renderHistory();renderDiagnostics();renderInvoices();renderInvoiceSelectors();renderRecent();
