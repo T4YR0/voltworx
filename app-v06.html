@@ -182,6 +182,7 @@ main{padding:15px}
 #models .vwCatalogFilters input,#models .vwCatalogFilters select{width:100%!important;min-width:0!important;min-height:32px!important;height:32px!important;padding:5px 8px!important;font-size:11px!important;line-height:1.2!important;border-radius:7px!important}
 #models .vwCatalogFilters button{min-height:32px!important;height:32px!important;padding:5px 8px!important;font-size:11px!important}
 @media(max-width:600px){#models .vwCatalogPanel{padding:14px 14px!important}#models .vwCatalogLogo{font-size:18px!important}#models .vwCatalogPanel>h1{font-size:21px!important}#models .vwCatalogFilters .toolbar{grid-template-columns:minmax(0,1fr) minmax(100px,.52fr)!important;gap:5px!important}#models .vwCatalogFilters input,#models .vwCatalogFilters select{font-size:10px!important;padding:5px 7px!important}}
+.vwBackToTop{position:fixed;right:18px;bottom:22px;z-index:60;display:none;align-items:center;justify-content:center;width:46px;height:46px;padding:0;border:1px solid #00d5d5;border-radius:50%;background:linear-gradient(145deg,#06464a,#073238);color:#00e2e2;font-size:25px;font-weight:700;line-height:1;box-shadow:0 5px 18px #0008,0 0 14px #00d5d52b;cursor:pointer;transition:transform .18s,box-shadow .18s}.vwBackToTop.visible{display:flex}.vwBackToTop:active{transform:translateY(2px)}@media(max-width:700px){.vwBackToTop{right:14px;bottom:18px;width:44px;height:44px}}
 </style>
 </head>
 <body>
@@ -225,6 +226,7 @@ main{padding:15px}
 <div class="overlay" id="overlay" onclick="toggleMenu()"></div>
 
 <main>
+<button type="button" class="vwBackToTop" id="vwBackToTop" aria-label="Nach oben" title="Nach oben" onclick="vwScrollToTop()">↑</button>
 <div class="vwBackBar" id="vwBackBar"><button type="button" class="vwBackBtn" onclick="goBackPage()"><span>←</span> Zurück</button></div>
 <section id="home" class="page active">
 <div class="vwHomeHero">
@@ -587,6 +589,7 @@ function renderActivePage(id){
   case "backup": break;
  }
 }
+function vwScrollToTop(){window.scrollTo({top:0,behavior:"smooth"});const main=document.querySelector("main");if(main&&main.scrollTop>0)main.scrollTo({top:0,behavior:"smooth"});}
 function page(id,btn,fromBack=false){
  const target=$(id);if(!target)return;
  try{if(VW_RESTORABLE_PAGES.has(id))localStorage.setItem(VW_LAST_PAGE_KEY,id);}catch(error){}
@@ -597,6 +600,7 @@ function page(id,btn,fromBack=false){
  document.querySelectorAll(".navbtn").forEach(x=>x.classList.remove("active"));
  if(btn)btn.classList.add("active");
  $("vwBackBar").classList.toggle("visible",id!=="home");
+ const topBtn=$("vwBackToTop");if(topBtn)topBtn.classList.toggle("visible",id!=="home");
  $("sidebar").classList.remove("open");$("overlay").classList.remove("show");
  requestAnimationFrame(()=>{try{renderActivePage(id);}catch(error){console.error("VOLT WORX Seitenwechsel:",error);}});
 }
