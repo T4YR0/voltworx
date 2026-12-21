@@ -18,13 +18,13 @@ iframe{display:block;width:100%;height:100%;border:0}
 <script>
 (async function(){
  const demo=new URLSearchParams(window.location.search).has("demo");
- if(demo){document.getElementById("base").src="app-v18-1.html?home=27&vwbuild=20261221navback01";return;}
+ if(demo){document.getElementById("base").src="app-v18-1.html?home=27&vwbuild=20261222stable01";return;}
  const cfg=window.VOLT_WORX_SUPABASE;
  if(!window.supabase||!cfg?.url||!cfg?.publishableKey){document.body.innerHTML="<p style=\"padding:24px;color:#eafcff;font:16px sans-serif\">VOLT WORX: Anmeldung konnte nicht geprüft werden. Bitte neu laden.</p>";return;}
  const client=window.supabase.createClient(cfg.url,cfg.publishableKey);
  let sessionResult;try{sessionResult=await Promise.race([client.auth.getSession(),new Promise((_,reject)=>setTimeout(()=>reject(new Error("Anmeldedienst antwortet nicht rechtzeitig")),9000))]);}catch(e){document.body.innerHTML="<main style=\"min-height:100%;display:grid;place-items:center;padding:24px;color:#eafcff;font:15px Arial,sans-serif;text-align:center\"><div><h2>VOLT WORX</h2><p>Die Anmeldung braucht gerade zu lange.</p><p>Bitte prüfe deine Internetverbindung und versuche es erneut.</p><a href=\"app-v31.html\" style=\"display:inline-block;padding:12px 18px;border:1px solid #35d5df;border-radius:9px;color:#35d5df;text-decoration:none\">Zum Werkstattzugang</a><p><a href=\"index.html?vwrefresh=20261221fresh02\" style=\"color:#9aadb4\">Startseite neu laden</a></p></div></main>";return;}const {data,error}=sessionResult;
  if(error||!data.session){window.location.replace("app-v31.html");return;}
- document.getElementById("base").src="app-v18-1.html?home=27&vwbuild=20261221navback01";
+ document.getElementById("base").src="app-v18-1.html?home=27&vwbuild=20261222stable01";
 })();
 </script>
 <script>
