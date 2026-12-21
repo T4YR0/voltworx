@@ -283,7 +283,7 @@ main{padding:15px}
 </section>
 
 <section id="publicCatalog" class="page">
-<div class="vwPublicCatalogFrame"><iframe title="Öffentlicher VOLT WORX Modellkatalog" src="katalog.html?embed=1&vwbuild=20261221catalogdata22" loading="lazy"></iframe></div>
+<div class="vwPublicCatalogFrame"><iframe title="Öffentlicher VOLT WORX Modellkatalog" src="katalog.html?embed=1&vwbuild=20261221catalogdata23" loading="lazy"></iframe></div>
 </section>
 
 <section id="compare" class="page">
@@ -1094,6 +1094,12 @@ function importData(){
  reader.readAsText(file);
 }
 function mergePublicCatalog(models,persist){
+ const incomingKeys=new Set(models.filter(m=>m.brand&&m.name).map(m=>[m.brand,m.name,m.variant||""].map(x=>String(x||"").trim().toLowerCase()).join("|")));
+ db.models=db.models.filter(m=>{
+  const managed=String(m.id||"").startsWith("vw-public-")||String(m.id||"").startsWith("vwcat-");
+  const key=[m.brand,m.name,m.variant||""].map(x=>String(x||"").trim().toLowerCase()).join("|");
+  return !managed||incomingKeys.has(key);
+ });
  const index=new Map();
  db.models.forEach(m=>index.set([m.brand,m.name,m.variant||""].map(x=>String(x||"").trim().toLowerCase()).join("|"),m));
  let added=0,updated=0;
