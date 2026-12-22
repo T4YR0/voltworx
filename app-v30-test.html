@@ -2927,5 +2927,120 @@ appFrame.addEventListener("load",()=>{if(appFrame.dataset.vwReady!=="1")return;t
 })();
 </script>
 
+<script>
+(function(){
+ const frame=document.getElementById("app");let tries=0,done=false;
+ function install(){
+  if(done)return;
+  try{
+   const w=frame.contentWindow,d=w.document;
+   if(!w.db||typeof w.page!=="function"||typeof w.renderJobs!=="function"){
+    if(++tries<200)setTimeout(install,150);return;
+   }
+   const home=d.getElementById("home");if(!home)return;
+   const esc=w.esc||((x)=>String(x??""));
+   const css=d.createElement("style");
+   css.textContent=`
+    #home.vwDashboard{padding-bottom:30px}
+    .vwDashHero{position:relative;overflow:hidden;padding:20px 18px 17px;border:1px solid #24434b;border-radius:17px;background:linear-gradient(125deg,#14272e,#10171e 70%);margin-bottom:13px}
+    .vwDashHero:after{content:"";position:absolute;width:170px;height:170px;right:-75px;top:-85px;border-radius:50%;background:#20cbd31a;filter:blur(4px)}
+    .vwDashTop{display:flex;justify-content:space-between;align-items:center;gap:8px;position:relative;z-index:1}
+    .vwDashEyebrow{font-size:9px;letter-spacing:1.6px;color:#8daab2;font-weight:700}
+    .vwDashOnline{font-size:9px;color:#64ded9;border:1px solid #28565c;border-radius:30px;padding:5px 8px;white-space:nowrap}
+    .vwDashHero h1{font-size:25px;margin:17px 0 5px;line-height:1.12;position:relative;z-index:1}
+    .vwDashHero p{margin:0;color:#9eb2ba;font-size:12px;position:relative;z-index:1}
+    .vwDashSearch{position:relative;margin:0 0 15px}
+    .vwDashSearch input{width:100%;height:46px;padding:0 14px 0 42px;border:1px solid #31515b;border-radius:12px;background:#111b22;color:#eefcff;font-size:13px;outline:none}
+    .vwDashSearch input:focus{border-color:#39dce5;box-shadow:0 0 0 2px #39dce51c}
+    .vwDashSearchIcon{position:absolute;left:15px;top:13px;color:#39dce5;font-size:17px;pointer-events:none}
+    .vwDashResults{display:none;position:absolute;z-index:20;top:51px;left:0;right:0;max-height:300px;overflow:auto;background:#111b22;border:1px solid #31515b;border-radius:12px;box-shadow:0 14px 30px #0009}
+    .vwDashResult{display:block;width:100%;text-align:left;padding:11px 13px;border:0;border-bottom:1px solid #253943;background:transparent;color:#eaf7fa;border-radius:0}
+    .vwDashResult:last-child{border-bottom:0}.vwDashResult small{display:block;color:#8ea5ad;margin-top:3px;font-size:10px}
+    .vwDashSection{display:flex;align-items:center;justify-content:space-between;margin:17px 1px 9px}
+    .vwDashSection small{display:block;color:#8ea5ad;font-size:9px;letter-spacing:1.3px;font-weight:700}
+    .vwDashSection h2{font-size:16px;margin:3px 0 0}
+    .vwDashMetrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+    .vwDashMetric{min-width:0;padding:12px 10px;border:1px solid #293d47;border-radius:12px;background:#121c23}
+    .vwDashMetric b{display:block;font-size:25px;line-height:1.1;color:#39dce5;font-weight:700}
+    .vwDashMetric span{display:block;color:#a6b8bf;font-size:10px;margin-top:6px;line-height:1.25}
+    .vwDashQuick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+    .vwDashAction{display:flex;align-items:center;gap:11px;min-width:0;text-align:left;padding:13px 11px;border:1px solid #293d47;border-radius:12px;background:#121c23;color:#edf9fb}
+    .vwDashAction:active{border-color:#39dce5;background:#172a31}
+    .vwDashAction i{display:grid;place-items:center;flex:0 0 35px;height:35px;border-radius:10px;background:#17363d;color:#39dce5;font-style:normal;font-size:18px}
+    .vwDashAction b{display:block;font-size:12px}.vwDashAction small{display:block;color:#8ea5ad;font-size:9px;margin-top:3px}
+    .vwDashJobs{display:grid;gap:8px}
+    .vwDashJob{display:block;width:100%;text-align:left;padding:12px;border:1px solid #293d47;border-radius:12px;background:#121c23;color:#edf9fb}
+    .vwDashJobTop{display:flex;justify-content:space-between;align-items:center;gap:8px}
+    .vwDashJob strong{font-size:12px}.vwDashJob p{font-size:11px;color:#b1c2c8;margin:6px 0 4px}.vwDashJob small{font-size:10px;color:#8199a2}
+    .vwDashStatus{font-size:9px;border-radius:20px;padding:4px 7px;background:#20343b;color:#b5e9e9;white-space:nowrap}
+    .vwDashEmpty{padding:15px;border:1px dashed #31444d;border-radius:12px;color:#91a5ad;font-size:11px;text-align:center}
+    @media(max-width:390px){.vwDashHero h1{font-size:22px}.vwDashMetric{padding:10px 8px}.vwDashMetric b{font-size:22px}.vwDashAction{padding:11px 9px;gap:8px}}
+   `;
+   d.head.appendChild(css);
+   home.classList.add("vwDashboard");
+   home.innerHTML=`
+    <div class="vwDashHero">
+     <div class="vwDashTop"><span class="vwDashEyebrow">VOLT WORX · WORKSHOP</span><span class="vwDashOnline">● SYSTEM BEREIT</span></div>
+     <h1>Werkstatt-Cockpit</h1><p>Alles im Blick. Jeder Auftrag im Griff.</p>
+    </div>
+    <div class="vwDashSearch"><span class="vwDashSearchIcon">⌕</span><input id="vwDashSearchInput" type="search" placeholder="Kunde, Fahrzeug, Seriennummer oder Auftrag suchen …" autocomplete="off" oninput="vwDashSearch(this.value)" onkeydown="if(event.key==='Escape'){this.value='';vwDashSearch('')}"><div id="vwDashResults" class="vwDashResults"></div></div>
+    <div class="vwDashSection"><div><small>WERKSTATTSTATUS</small><h2>Aktueller Überblick</h2></div></div>
+    <div class="vwDashMetrics">
+     <div class="vwDashMetric"><b id="vwDashOpen">0</b><span>Offene Aufträge</span></div>
+     <div class="vwDashMetric"><b id="vwDashWorking">0</b><span>In Bearbeitung</span></div>
+     <div class="vwDashMetric"><b id="vwDashErrors">0</b><span>Offene Fehler</span></div>
+    </div>
+    <div class="vwDashSection"><div><small>DIREKTZUGRIFF</small><h2>Schnell loslegen</h2></div></div>
+    <div class="vwDashQuick">
+     <button class="vwDashAction" onclick="vwDashGo('customers','customerName')"><i>＋</i><span><b>Neuer Kunde</b><small>Kundenstamm erweitern</small></span></button>
+     <button class="vwDashAction" onclick="vwDashGo('jobs','jobVehicle')"><i>⚒</i><span><b>Neuer Auftrag</b><small>Reparatur starten</small></span></button>
+     <button class="vwDashAction" onclick="vwDashGo('diagnostics','diagVehicle')"><i>⌁</i><span><b>Diagnose</b><small>Fehler erfassen</small></span></button>
+     <button class="vwDashAction" onclick="vwDashGo('vehicles','vehicleCustomer')"><i>▱</i><span><b>Fahrzeug aufnehmen</b><small>Fahrzeugakte anlegen</small></span></button>
+    </div>
+    <div class="vwDashSection"><div><small>WERKSTATT</small><h2>Offene Aufträge</h2></div><button onclick="page('jobs')">Alle anzeigen ↗</button></div>
+    <div id="vwDashJobList" class="vwDashJobs"></div>
+    <div style="display:none"><div id="statModels"></div><div id="statCustomers"></div><div id="statVehicles"></div><div id="statJobs"></div><div id="workshopStatus"></div><div id="recentVehicles"></div></div>
+   `;
+   w.vwDashGo=function(id,field){w.page(id);setTimeout(()=>{const el=d.getElementById(field);if(el){el.scrollIntoView({behavior:"smooth",block:"center"});el.focus();}},250);};
+   w.vwDashOpenResult=function(type,id){
+    const box=d.getElementById("vwDashResults");if(box)box.style.display="none";
+    const q=d.getElementById("vwDashSearchInput");if(q)q.value="";
+    if(type==="vehicle")w.openVehicle(id);
+    else if(type==="customer")w.showCustomerVehicles(id);
+    else if(type==="job"){w.page("jobs");setTimeout(()=>{const input=d.getElementById("jobSearch");if(input){const job=w.db.jobs.find(x=>String(x.id)===String(id));input.value=job?.number||"";w.renderJobs();}},180);}
+   };
+   w.vwDashSearch=function(query){
+    const box=d.getElementById("vwDashResults");if(!box)return;
+    const q=String(query||"").trim().toLocaleLowerCase("de");
+    if(!q){box.style.display="none";box.innerHTML="";return;}
+    const norm=x=>String(x||"").toLocaleLowerCase("de");
+    const rows=[];
+    w.db.vehicles.filter(v=>[w.vehicleLabel(v),w.customerName(v.customer),v.serial].some(x=>norm(x).includes(q))).slice(0,4).forEach(v=>rows.push({type:"vehicle",id:v.id,title:w.vehicleLabel(v),meta:"Fahrzeug · "+w.customerName(v.customer)}));
+    w.db.customers.filter(c=>[c.name,c.contact,c.email].some(x=>norm(x).includes(q))).slice(0,3).forEach(c=>rows.push({type:"customer",id:c.id,title:c.name,meta:"Kunde · "+(c.contact||c.email||"Kundenakte")}));
+    w.db.jobs.filter(j=>[j.number,j.problem,j.status].some(x=>norm(x).includes(q))).slice(0,3).forEach(j=>{const info=w.jobVehicleInfo(j);rows.push({type:"job",id:j.id,title:(j.number||"Auftrag")+" · "+info.vehicle,meta:"Auftrag · "+(j.status||"Neu")});});
+    box.innerHTML=rows.length?rows.map(r=>'<button class="vwDashResult" onclick="vwDashOpenResult(\''+r.type+'\',\''+String(r.id).replace(/'/g,"&#39;")+'\')">'+esc(r.title)+'<small>'+esc(r.meta)+'</small></button>').join(""):'<div class="vwDashEmpty">Keine passenden Einträge gefunden.</div>';
+    box.style.display="block";
+   };
+   w.vwDashRender=function(){
+    const db=w.db||{};
+    const open=(db.jobs||[]).filter(j=>!["Abgeschlossen","Abgeholt"].includes(j.status||"Neu"));
+    const working=open.filter(j=>(j.status||"Neu")==="In Bearbeitung");
+    const errors=(db.diagnostics||[]).filter(x=>/offen|fehler|error/i.test([x.status,x.result,x.state,x.note].join(" ")));
+    const set=(id,val)=>{const el=d.getElementById(id);if(el)el.textContent=val;};
+    set("vwDashOpen",open.length);set("vwDashWorking",working.length);set("vwDashErrors",errors.length);
+    const list=d.getElementById("vwDashJobList");if(!list)return;
+    const sorted=open.slice().sort((a,b)=>(Date.parse(b.receivedDate||b.date||"")||Number(b.createdAt)||0)-(Date.parse(a.receivedDate||a.date||"")||Number(a.createdAt)||0)).slice(0,4);
+    list.innerHTML=sorted.length?sorted.map(j=>{const info=w.jobVehicleInfo(j);return '<button class="vwDashJob" onclick="page(\'jobs\');setTimeout(()=>{const x=document.getElementById(\'jobSearch\');if(x){x.value=\''+String(j.number||"").replace(/'/g,"\\'")+'\';renderJobs();}},150)"><div class="vwDashJobTop"><strong>'+esc(j.number||"Werkstattauftrag")+' · '+esc(info.vehicle)+'</strong><span class="vwDashStatus">'+esc(j.status||"Neu")+'</span></div><p>'+esc(j.problem||"Keine Auftragsbeschreibung")+'</p><small>'+esc(info.customer||"")+(j.receivedDate?" · Eingang: "+esc(j.receivedDate):"")+'</small></button>';}).join(""):'<div class="vwDashEmpty">Aktuell keine offenen Aufträge.</div>';
+   };
+   const oldStats=w.renderStats;w.renderStats=function(){const result=oldStats.apply(this,arguments);w.vwDashRender();return result;};
+   const oldJobs=w.renderJobs;w.renderJobs=function(){const result=oldJobs.apply(this,arguments);w.vwDashRender();return result;};
+   w.vwDashRender();done=true;
+  }catch(e){if(++tries<200)setTimeout(install,150);else console.error("VOLT WORX Cockpit:",e);}
+ }
+ frame.addEventListener("load",()=>{if(frame.dataset.vwReady==="1")setTimeout(install,250);});
+ if(frame.dataset.vwReady==="1"&&frame.contentDocument?.readyState==="complete")setTimeout(install,250);
+})();
+</script>
+
 </body>
 </html>
