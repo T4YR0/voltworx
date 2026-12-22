@@ -3018,7 +3018,7 @@ appFrame.addEventListener("load",()=>{if(appFrame.dataset.vwReady!=="1")return;t
     const rows=[];
     db().vehicles.filter(v=>[w.vehicleLabel(v),w.customerName(v.customer),v.serial].some(x=>norm(x).includes(q))).slice(0,4).forEach(v=>rows.push({type:"vehicle",id:v.id,title:w.vehicleLabel(v),meta:"Fahrzeug · "+w.customerName(v.customer)}));
     db().customers.filter(c=>[c.name,c.contact,c.email].some(x=>norm(x).includes(q))).slice(0,3).forEach(c=>rows.push({type:"customer",id:c.id,title:c.name,meta:"Kunde · "+(c.contact||c.email||"Kundenakte")}));
-    w.db.jobs.filter(j=>[j.number,j.problem,j.status].some(x=>norm(x).includes(q))).slice(0,3).forEach(j=>{const info=w.jobVehicleInfo(j);rows.push({type:"job",id:j.id,title:(j.number||"Auftrag")+" · "+info.vehicle,meta:"Auftrag · "+(j.status||"Neu")});});
+    db().jobs.filter(j=>[j.number,j.problem,j.status].some(x=>norm(x).includes(q))).slice(0,3).forEach(j=>{const info=w.jobVehicleInfo(j);rows.push({type:"job",id:j.id,title:(j.number||"Auftrag")+" · "+info.vehicle,meta:"Auftrag · "+(j.status||"Neu")});});
     box.innerHTML=rows.length?rows.map(r=>'<button class="vwDashResult" onclick="vwDashOpenResult(\''+r.type+'\',\''+String(r.id).replace(/'/g,"&#39;")+'\')">'+esc(r.title)+'<small>'+esc(r.meta)+'</small></button>').join(""):'<div class="vwDashEmpty">Keine passenden Einträge gefunden.</div>';
     box.style.display="block";
    };
