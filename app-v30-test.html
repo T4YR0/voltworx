@@ -3003,12 +3003,23 @@ appFrame.addEventListener("load",()=>{if(appFrame.dataset.vwReady!=="1")return;t
     <div style="display:none"><div id="statModels"></div><div id="statCustomers"></div><div id="statVehicles"></div><div id="statJobs"></div><div id="workshopStatus"></div><div id="recentVehicles"></div></div>
    `;
    w.vwDashGo=function(id,field){w.page(id);setTimeout(()=>{const el=d.getElementById(field);if(el){el.scrollIntoView({behavior:"smooth",block:"center"});el.focus();}},250);};
+   w.vwDashOpenJob=function(id){
+    const job=db().jobs.find(x=>String(x.id)===String(id));if(!job)return;
+    w.page("jobs");
+    setTimeout(()=>{
+     const input=d.getElementById("jobSearch");if(input)input.value=job.number||"";
+     w.renderJobs();
+     const detailsId="jobDetail_"+String(job.id).replace(/[^a-zA-Z0-9_-]/g,"");
+     const details=d.getElementById(detailsId);
+     if(details){details.hidden=false;const card=details.closest(".card");if(card){card.scrollIntoView({behavior:"smooth",block:"center"});card.style.outline="2px solid var(--cyan)";setTimeout(()=>{card.style.outline="";},1800);}}
+    },180);
+   };
    w.vwDashOpenResult=function(type,id){
     const box=d.getElementById("vwDashResults");if(box)box.style.display="none";
     const q=d.getElementById("vwDashSearchInput");if(q)q.value="";
     if(type==="vehicle")w.openVehicle(id);
     else if(type==="customer")w.showCustomerVehicles(id);
-    else if(type==="job"){w.page("jobs");setTimeout(()=>{const input=d.getElementById("jobSearch");if(input){const job=db().jobs.find(x=>String(x.id)===String(id));input.value=job?.number||"";w.renderJobs();}},180);}
+    else if(type==="job")w.vwDashOpenJob(id);
    };
    w.vwDashSearch=function(query){
     const box=d.getElementById("vwDashResults");if(!box)return;
@@ -3031,7 +3042,7 @@ appFrame.addEventListener("load",()=>{if(appFrame.dataset.vwReady!=="1")return;t
     set("vwDashOpen",open.length);set("vwDashWorking",working.length);set("vwDashErrors",errors.length);
     const list=d.getElementById("vwDashJobList");if(!list)return;
     const sorted=open.slice().sort((a,b)=>(Date.parse(b.receivedDate||b.date||"")||Number(b.createdAt)||0)-(Date.parse(a.receivedDate||a.date||"")||Number(a.createdAt)||0)).slice(0,4);
-    list.innerHTML=sorted.length?sorted.map(j=>{const info=w.jobVehicleInfo(j);return '<button class="vwDashJob" onclick="page(\'jobs\');setTimeout(()=>{const x=document.getElementById(\'jobSearch\');if(x){x.value=\''+String(j.number||"").replace(/'/g,"\\'")+'\';renderJobs();}},150)"><div class="vwDashJobTop"><strong>'+esc(j.number||"Werkstattauftrag")+' · '+esc(info.vehicle)+'</strong><span class="vwDashStatus">'+esc(j.status||"Neu")+'</span></div><p>'+esc(j.problem||"Keine Auftragsbeschreibung")+'</p><small>'+esc(info.customer||"")+(j.receivedDate?" · Eingang: "+esc(j.receivedDate):"")+'</small></button>';}).join(""):'<div class="vwDashEmpty">Aktuell keine offenen Aufträge.</div>';
+    list.innerHTML=sorted.length?sorted.map(j=>{const info=w.jobVehicleInfo(j);return '<button class="vwDashJob" onclick="vwDashOpenJob(\\''+String(j.id).replace(/'/g,"\\\\'")+'\\')"><div class="vwDashJobTop"><strong>'+esc(j.number||"Werkstattauftrag")+' · '+esc(info.vehicle)+'</strong><span class="vwDashStatus">'+esc(j.status||"Neu")+'</span></div><p>'+esc(j.problem||"Keine Auftragsbeschreibung")+'</p><small>'+esc(info.customer||"")+(j.receivedDate?" · Eingang: "+esc(j.receivedDate):"")+'</small></button>';}).join(""):'<div class="vwDashEmpty">Aktuell keine offenen Aufträge.</div>';
    };
    const oldStats=w.renderStats;w.renderStats=function(){const result=oldStats.apply(this,arguments);w.vwDashRender();return result;};
    const oldJobs=w.renderJobs;w.renderJobs=function(){const result=oldJobs.apply(this,arguments);w.vwDashRender();return result;};
