@@ -2934,9 +2934,10 @@ appFrame.addEventListener("load",()=>{if(appFrame.dataset.vwReady!=="1")return;t
   if(done)return;
   try{
    const w=frame.contentWindow,d=w.document;
-   if(!w.db||typeof w.page!=="function"||typeof w.renderJobs!=="function"){
+   if(!w.eval("typeof db !== 'undefined'")||typeof w.page!=="function"||typeof w.renderJobs!=="function"){
     if(++tries<200)setTimeout(install,150);return;
    }
+   const db=()=>w.eval("db");
    const home=d.getElementById("home");if(!home)return;
    const esc=w.esc||((x)=>String(x??""));
    const css=d.createElement("style");
@@ -3007,7 +3008,7 @@ appFrame.addEventListener("load",()=>{if(appFrame.dataset.vwReady!=="1")return;t
     const q=d.getElementById("vwDashSearchInput");if(q)q.value="";
     if(type==="vehicle")w.openVehicle(id);
     else if(type==="customer")w.showCustomerVehicles(id);
-    else if(type==="job"){w.page("jobs");setTimeout(()=>{const input=d.getElementById("jobSearch");if(input){const job=w.db.jobs.find(x=>String(x.id)===String(id));input.value=job?.number||"";w.renderJobs();}},180);}
+    else if(type==="job"){w.page("jobs");setTimeout(()=>{const input=d.getElementById("jobSearch");if(input){const job=db().jobs.find(x=>String(x.id)===String(id));input.value=job?.number||"";w.renderJobs();}},180);}
    };
    w.vwDashSearch=function(query){
     const box=d.getElementById("vwDashResults");if(!box)return;
@@ -3015,17 +3016,17 @@ appFrame.addEventListener("load",()=>{if(appFrame.dataset.vwReady!=="1")return;t
     if(!q){box.style.display="none";box.innerHTML="";return;}
     const norm=x=>String(x||"").toLocaleLowerCase("de");
     const rows=[];
-    w.db.vehicles.filter(v=>[w.vehicleLabel(v),w.customerName(v.customer),v.serial].some(x=>norm(x).includes(q))).slice(0,4).forEach(v=>rows.push({type:"vehicle",id:v.id,title:w.vehicleLabel(v),meta:"Fahrzeug · "+w.customerName(v.customer)}));
-    w.db.customers.filter(c=>[c.name,c.contact,c.email].some(x=>norm(x).includes(q))).slice(0,3).forEach(c=>rows.push({type:"customer",id:c.id,title:c.name,meta:"Kunde · "+(c.contact||c.email||"Kundenakte")}));
+    db().vehicles.filter(v=>[w.vehicleLabel(v),w.customerName(v.customer),v.serial].some(x=>norm(x).includes(q))).slice(0,4).forEach(v=>rows.push({type:"vehicle",id:v.id,title:w.vehicleLabel(v),meta:"Fahrzeug · "+w.customerName(v.customer)}));
+    db().customers.filter(c=>[c.name,c.contact,c.email].some(x=>norm(x).includes(q))).slice(0,3).forEach(c=>rows.push({type:"customer",id:c.id,title:c.name,meta:"Kunde · "+(c.contact||c.email||"Kundenakte")}));
     w.db.jobs.filter(j=>[j.number,j.problem,j.status].some(x=>norm(x).includes(q))).slice(0,3).forEach(j=>{const info=w.jobVehicleInfo(j);rows.push({type:"job",id:j.id,title:(j.number||"Auftrag")+" · "+info.vehicle,meta:"Auftrag · "+(j.status||"Neu")});});
     box.innerHTML=rows.length?rows.map(r=>'<button class="vwDashResult" onclick="vwDashOpenResult(\''+r.type+'\',\''+String(r.id).replace(/'/g,"&#39;")+'\')">'+esc(r.title)+'<small>'+esc(r.meta)+'</small></button>').join(""):'<div class="vwDashEmpty">Keine passenden Einträge gefunden.</div>';
     box.style.display="block";
    };
    w.vwDashRender=function(){
-    const db=w.db||{};
-    const open=(db.jobs||[]).filter(j=>!["Abgeschlossen","Abgeholt"].includes(j.status||"Neu"));
+    const data=db()||{};
+    const open=(data.jobs||[]).filter(j=>!["Abgeschlossen","Abgeholt"].includes(j.status||"Neu"));
     const working=open.filter(j=>(j.status||"Neu")==="In Bearbeitung");
-    const errors=(db.diagnostics||[]).filter(x=>/offen|fehler|error/i.test([x.status,x.result,x.state,x.note].join(" ")));
+    const errors=(data.diagnostics||[]).filter(x=>/offen|fehler|error/i.test([x.status,x.result,x.state,x.note].join(" ")));
     const set=(id,val)=>{const el=d.getElementById(id);if(el)el.textContent=val;};
     set("vwDashOpen",open.length);set("vwDashWorking",working.length);set("vwDashErrors",errors.length);
     const list=d.getElementById("vwDashJobList");if(!list)return;
