@@ -400,6 +400,7 @@ inner.addEventListener("load",function(){
    const result=await Promise.race([window.supabase.createClient(cfg.url,cfg.publishableKey).auth.getSession(),new Promise((_,reject)=>setTimeout(()=>reject(new Error("timeout")),9000))]);
    if(result.error||!result.data.session){window.location.replace("app-v31.html");return;}
    frame.dataset.vwReady="1";
+   frame.addEventListener("load",()=>{frame.style.visibility="visible";document.getElementById("vwLoading")?.remove();},{once:true});
    frame.src="app-v06.html?home=27&build=20261222cataloglayout01&vwbuild=20261222topbutton01";
   }catch(e){const box=document.getElementById("vwLoading");if(box)box.innerHTML='<div><strong>VOLT WOR<span style="color:#39dce5">X</span></strong><p>Die Anmeldung braucht gerade zu lange.</p><a href="app-v31.html" style="color:#39dce5">Zum Werkstattzugang</a></div>';}
  })();
