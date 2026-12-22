@@ -996,7 +996,7 @@ function install(){
   if(done)return;
   try{
    const w=frame.contentWindow;
-   if(!w||!w.vw29Ready||typeof w.renderCustomers!=="function"||typeof w.renderJobs!=="function"){
+   if(!w||typeof w.renderCustomers!=="function"||typeof w.renderJobs!=="function"){
     if(++tries<200)setTimeout(install,150);
     return;
    }
