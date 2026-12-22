@@ -987,7 +987,48 @@ function install(){
      VOLT WORX · Werkstattbericht · Erstellt am ${esc(new Date().toLocaleDateString("de-DE"))}
      <br>Dieser Bericht dokumentiert die in VOLT WORX erfassten Prüfergebnisse.
     </footer>
-   </body>
+   
+<script>
+(function(){
+ const frame=document.getElementById("app");
+ let tries=0,done=false;
+ function install(){
+  if(done)return;
+  try{
+   const w=frame.contentWindow;
+   if(!w||!w.vw29Ready||typeof w.renderCustomers!=="function"||typeof w.renderJobs!=="function"){
+    if(++tries<200)setTimeout(install,150);
+    return;
+   }
+   const oldCustomers=w.renderCustomers;
+   w.renderCustomers=function(){
+    const db=w.eval("db");
+    if(Array.isArray(db.customers)){
+     db.customers.sort((a,b)=>String(a.name||"").localeCompare(String(b.name||""),"de",{sensitivity:"base"}));
+    }
+    return oldCustomers.apply(this,arguments);
+   };
+   const oldJobs=w.renderJobs;
+   w.renderJobs=function(){
+    const db=w.eval("db");
+    if(Array.isArray(db.jobs)){
+     const stamp=j=>Date.parse(String(j.receivedDate||j.date||j.createdAt||""))||0;
+     db.jobs.sort((a,b)=>stamp(b)-stamp(a));
+    }
+    return oldJobs.apply(this,arguments);
+   };
+   done=true;
+   w.renderCustomers();
+   w.renderJobs();
+   console.info("VOLT WORX: Kunden und Reparaturaufträge sortiert.");
+  }catch(e){if(++tries<200)setTimeout(install,150);}
+ }
+ frame.addEventListener("load",install);
+ if(frame.contentDocument&&frame.contentDocument.readyState==="complete")install();
+})();
+</script>
+
+</body>
    </html>
    `);
 
