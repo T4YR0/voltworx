@@ -33,6 +33,10 @@ inner.addEventListener("load",function(){
 
   d.title="VOLT WORX v0.8";
 
+  const homeCleanup=d.createElement("style");
+  homeCleanup.textContent=".vwRecentCard{display:none!important}.vwHomeLower{grid-template-columns:1fr!important}";
+  d.head.appendChild(homeCleanup);
+
   const version=d.querySelector("header div:last-child");
   if(version)version.textContent="WORKSHOP SYSTEM · v0.8";
 
