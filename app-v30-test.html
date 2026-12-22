@@ -9,12 +9,16 @@
 <style>
 *{box-sizing:border-box}
 html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#0b0f13}
-#app{display:block;width:100%;height:100%;border:0;background:#0b0f13}
+#app{display:block;width:100%;height:100%;border:0;background:#0b0f13;visibility:hidden}
+#vwLoading{position:fixed;inset:0;display:grid;place-items:center;padding:24px;background:#0b0f13;color:#eafcff;font:14px Arial,sans-serif;text-align:center;z-index:10}
+#vwLoading strong{display:block;font-size:23px;letter-spacing:1.5px;margin-bottom:12px}#vwLoading strong span{color:#39dce5}#vwLoading p{color:#9aadb4}
+#vwLoading .spin{width:24px;height:24px;border:2px solid #24434a;border-top-color:#39dce5;border-radius:50%;margin:18px auto 0;animation:vwspin .8s linear infinite}@keyframes vwspin{to{transform:rotate(360deg)}}
 </style>
 </head>
 <body>
 <div id="vw29bar" style="display:none"><select id="vw29lang"><option value="de">Deutsch</option><option value="en">English</option><option value="fr">Français</option><option value="es">Español</option><option value="pl">Polski</option><option value="nl">Nederlands</option><option value="ru">Русский</option></select></div>
-<iframe id="app" title="VOLT WORX" src="about:blank"></iframe>
+<div id="vwLoading"><div><strong>VOLT WOR<span style="color:#39dce5">X</span></strong><p>Werkstatt wird geladen …</p><div class="spin"></div></div></div>
+<iframe id="app" title="VOLT WORX"></iframe>
 <script>
 
 const inner=document.getElementById("app");
@@ -391,13 +395,13 @@ inner.addEventListener("load",function(){
  const frame=document.getElementById("app");
  (async function(){
   const cfg=window.VOLT_WORX_SUPABASE;
-  if(!window.supabase||!cfg?.url||!cfg?.publishableKey){document.body.innerHTML='<main style="min-height:100%;display:grid;place-items:center;padding:24px;color:#eafcff;font:15px Arial,sans-serif;text-align:center"><div><h2>VOLT WORX</h2><p>Anmeldung konnte nicht geprüft werden.</p></div></main>';return;}
+  if(!window.supabase||!cfg?.url||!cfg?.publishableKey){const box=document.getElementById("vwLoading");if(box)box.innerHTML='<div><strong>VOLT WOR<span style="color:#39dce5">X</span></strong><p>Anmeldung konnte nicht geprüft werden.</p><a href="app-v31.html" style="color:#39dce5">Zum Werkstattzugang</a></div>';return;}
   try{
    const result=await Promise.race([window.supabase.createClient(cfg.url,cfg.publishableKey).auth.getSession(),new Promise((_,reject)=>setTimeout(()=>reject(new Error("timeout")),9000))]);
    if(result.error||!result.data.session){window.location.replace("app-v31.html");return;}
    frame.dataset.vwReady="1";
    frame.src="app-v06.html?home=27&build=20261222cataloglayout01&vwbuild=20261222topbutton01";
-  }catch(e){document.body.innerHTML='<main style="min-height:100%;display:grid;place-items:center;padding:24px;color:#eafcff;font:15px Arial,sans-serif;text-align:center"><div><h2>VOLT WORX</h2><p>Die Anmeldung braucht gerade zu lange.</p><a href="app-v31.html" style="color:#00d5d5">Zum Werkstattzugang</a></div></main>';}
+  }catch(e){const box=document.getElementById("vwLoading");if(box)box.innerHTML='<div><strong>VOLT WOR<span style="color:#39dce5">X</span></strong><p>Die Anmeldung braucht gerade zu lange.</p><a href="app-v31.html" style="color:#39dce5">Zum Werkstattzugang</a></div>';}
  })();
 })();
 </script>
