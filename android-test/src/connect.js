@@ -49,7 +49,7 @@ import { BleClient } from '@capacitor-community/bluetooth-le';
   };
   async function connectNative(deviceId) {
     try {
-      if (scanning) { await BleClient.stopLEScan(); scanning = false; clearTimeout(scanTimer); }
+      if (scanning) { await BleClient.stopLEScan(); scanning = false; clearTimeout(scanTimer); if (el('connectScanButton')) el('connectScanButton').disabled = false; }
       setStatus('Verbinde mit Gerät …');
       await BleClient.connect(deviceId, () => {
         nativeDeviceId = null; setConnected(false);
@@ -92,7 +92,7 @@ import { BleClient } from '@capacitor-community/bluetooth-le';
         }, 20000);
       } else if (navigator.bluetooth?.requestDevice) {
         setStatus('Bluetooth-Gerät im Bluefy-Auswahldialog wählen …');
-        webDevice = await navigator.bluetooth.requestDevice({acceptAllDevices:true, optionalServices:[]});
+        webDevice = await navigator.bluetooth.requestDevice({acceptAllDevices:true, optionalServices:['generic_access','device_information','battery_service']});
         setStatus('Verbinde mit '+(webDevice.name || 'Bluetooth-Gerät')+' …');
         const server = await webDevice.gatt.connect();
         const services = await server.getPrimaryServices();
