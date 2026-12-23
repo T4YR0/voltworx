@@ -14,14 +14,14 @@ function install(){if(target)return;try{const frame=findAppFrame(base.contentWin
 const connectStyle=target.document.createElement("style");
 connectStyle.textContent="#vwConnectPage{padding-bottom:32px}#vwConnectPage .vwConnectCard{background:linear-gradient(145deg,#14232b,#10171d);border:1px solid #29424b;border-radius:16px;padding:20px;margin:12px 0 18px;box-shadow:0 12px 35px #0004}#vwConnectPage .vwConnectEyebrow{color:#39dce5;font-size:11px;font-weight:800;letter-spacing:1.4px}#vwConnectPage h2{color:#edf7f8;margin:8px 0;font-size:24px}#vwConnectPage p{color:#a9bdc4;line-height:1.55}#vwConnectPage .vwConnectAction{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:12px 18px;border:1px solid #35d5df;border-radius:10px;background:#0b343a;color:#dffeff;font-weight:800;font-size:14px;cursor:pointer;touch-action:manipulation}#vwConnectPage .vwConnectAction:disabled{opacity:.55}#vwConnectPage .vwConnectStatus{margin-top:15px;padding:13px;border:1px solid #29424b;border-radius:10px;background:#0b141a;color:#d9eef0;font-size:13px;line-height:1.5;overflow-wrap:anywhere}#vwConnectPage .vwConnectHint{font-size:12px;color:#8da5ad}@media(max-width:520px){#vwConnectPage .vwConnectCard{padding:16px}#vwConnectPage h2{font-size:21px}}";
 target.document.head.appendChild(connectStyle);
-const sidebar=target.document.getElementById("sidebar");
+const connectSidebar=target.document.getElementById("sidebar");
 const main=target.document.querySelector("main");
-if(sidebar&&!sidebar.querySelector("#vwConnectNav")){
+if(connectSidebar&&!connectSidebar.querySelector("#vwConnectNav")){
  const navGroup=target.document.createElement("div");
  navGroup.id="vwConnectNavGroup";
  navGroup.innerHTML='<div class="sideTitle">CONNECT</div><button type="button" class="navbtn" id="vwConnectNav"><span class="navicon">⌁</span>Connect</button>';
  const workshop=[...sidebar.querySelectorAll(".sideTitle")].find(el=>(el.textContent||"").trim().toUpperCase()==="WERKSTATT");
- if(workshop)sidebar.insertBefore(navGroup,workshop);else sidebar.appendChild(navGroup);
+ if(workshop)connectSidebar.insertBefore(navGroup,workshop);else connectSidebar.appendChild(navGroup);
  const nav=navGroup.querySelector("#vwConnectNav");
  nav.addEventListener("click",()=>{if(typeof target.page==="function")target.page("connect",nav);});
 }
