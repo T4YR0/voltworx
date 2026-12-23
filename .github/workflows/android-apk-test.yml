@@ -136,7 +136,6 @@ jobs:
           python3 - <<'PY'
           from pathlib import Path
           import cairosvg
-          from PIL import Image
           svg = Path("/tmp/voltworx-icon.svg").read_bytes()
           root = Path("android/app/src/main/res")
           sizes = {"mdpi":48,"hdpi":72,"xhdpi":96,"xxhdpi":144,"xxxhdpi":192}
