@@ -27,6 +27,27 @@ jobs:
           distribution: temurin
           java-version: '21'
 
+      - name: Prepare local web app
+        run: |
+          mkdir -p android-test/www
+          cp ./*.html android-test/www/
+          cp -R assets data supabase android-test/www/
+          cat > android-test/www/index.html <<'EOF'
+          <!doctype html>
+          <html lang="de">
+          <head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta http-equiv="refresh" content="0;url=app-v31.html"><title>VOLT WORX</title></head>
+          <body style="margin:0;background:#0b1015;color:#edf7f8;font-family:Arial,sans-serif"><p style="padding:24px">VOLT WORX wird geöffnet …</p><script>location.replace("app-v31.html");</script></body>
+          </html>
+          EOF
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("android-test/www/app-v31.html")
+          s = p.read_text()
+          s = s.replace('app-v29.html?home=27&vwbuild=20261220s&nav=uniform1', 'app-v30-test.html')
+          p.write_text(s)
+          print("Local login target:", "app-v30-test.html" in s)
+          PY
+
       - name: Install Capacitor
         working-directory: android-test
         run: npm install
@@ -39,20 +60,6 @@ jobs:
         working-directory: android-test
         run: npx cap sync android
 
-      - name: Explicitly allow cleartext traffic for test build
-        working-directory: android-test
-        run: |
-          python3 - <<'PY'
-          from pathlib import Path
-          p = Path("android/app/src/main/AndroidManifest.xml")
-          s = p.read_text()
-          s = s.replace("<application", '<application android:usesCleartextTraffic="true"', 1)
-          if 'android:usesCleartextTraffic="true"' not in s:
-              raise SystemExit("Could not patch Android application manifest")
-          p.write_text(s)
-          print("Manifest cleartext flag enabled")
-          PY
-
       - name: Build debug APK
         working-directory: android-test/android
         run: ./gradlew assembleDebug
@@ -60,7 +67,7 @@ jobs:
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: volt-worx-android-test-apk
+          name: volt-worx-android-local-test-apk
           path: android-test/android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 30
