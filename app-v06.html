@@ -332,13 +332,15 @@ main{padding:15px}
  </div>
  <div style="margin-top:17px;padding:13px;border:1px solid var(--line);border-radius:10px;background:#0d141a">
   <div style="font-size:11px;color:var(--muted);margin-bottom:5px">VERBINDUNGSSTATUS</div>
-  <strong style="color:#f0d18a">Bluetooth-Modul noch nicht installiert</strong>
-  <p style="font-size:12px;margin:7px 0 0">Die Android-App ist startklar. Als Nächstes ergänzen wir die native Bluetooth-LE-Komponente und testen zuerst mit einem originalen Ninebot G3. Bis dahin wird keine Verbindung vorgetäuscht.</p>
+  <strong id="connectStatus" style="color:#f0d18a">Bluetooth bereit zur Initialisierung</strong>
+  <p id="connectHint" style="font-size:12px;margin:7px 0 0">Suche nach BLE-Geräten. Zunächst werden nur Verbindung und verfügbare Dienste erkannt – es werden keine Fahrzeugdaten geschrieben oder Einstellungen verändert.</p>
  </div>
  <div class="toolbar" style="margin-top:14px">
-  <button type="button" disabled style="opacity:.55;cursor:not-allowed">Roller suchen</button>
-  <button type="button" disabled style="opacity:.55;cursor:not-allowed">Verbindung trennen</button>
+  <button type="button" class="primary" id="connectScanButton" onclick="vwConnectScan()">Bluetooth-Geräte suchen</button>
+  <button type="button" id="connectDisconnectButton" onclick="vwConnectDisconnect()" disabled style="opacity:.55;cursor:not-allowed">Verbindung trennen</button>
  </div>
+ <div id="connectDeviceList" style="display:grid;gap:8px;margin-top:12px"></div>
+ <div id="connectDeviceInfo" style="margin-top:12px"></div>
 </div>
 <div class="grid">
  <div class="card"><small>TESTFAHRZEUG 01</small><h2 style="margin:7px 0">Ninebot G3</h2><span class="tag">Original-Controller</span><p style="font-size:12px">Erstes Referenzgerät für die Bluetooth-Analyse.</p></div>
@@ -1109,7 +1111,8 @@ function printInvoice(id){
  '<table><thead><tr><th style="width:38px">Pos.</th><th>Leistung / Artikel</th><th class="num">Menge</th><th class="num">Einzelpreis netto</th><th class="num">Gesamt netto</th></tr></thead><tbody>'+rows+'</tbody></table>'+
  '<section class="bottom"><div class="payment">'+(payment?'<strong>Zahlungsinformationen</strong>'+payment:'<strong>Vielen Dank für Ihren Auftrag.</strong>')+'</div><div class="totals"><div class="sumrow"><span>Nettosumme</span><strong>'+moneyEUR(x.subtotal)+'</strong></div><div class="sumrow"><span>'+taxLabel+'</span><strong>'+moneyEUR(x.tax)+'</strong></div><div class="sumrow grand"><span>Gesamtbetrag</span><strong>'+moneyEUR(x.total)+'</strong></div></div></section>'+
  (x.notes?'<div class="notes"><strong>Hinweise</strong><br>'+esc(x.notes)+'</div>':"")+
- '<footer class="footer"><div>'+(s.tax?"Steuernummer: "+esc(s.tax)+" &nbsp; ":"")+(s.vat?"USt-IdNr.: "+esc(s.vat):"")+'</div><div class="thanks">Vielen Dank für Ihr Vertrauen.</div></footer></main><script>window.onload=()=>setTimeout(()=>window.print(),450)<\/script></body></html>');
+ '<footer class="footer"><div>'+(s.tax?"Steuernummer: "+esc(s.tax)+" &nbsp; ":"")+(s.vat?"USt-IdNr.: "+esc(s.vat):"")+'</div><div class="thanks">Vielen Dank für Ihr Vertrauen.</div></footer></main><script>window.onload=()=>setTimeout(()=>window.print(),450)<\/script><script src="connect.js"></script>
+</body></html>');
  w.document.close();
 }
 
