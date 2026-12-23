@@ -1111,8 +1111,7 @@ function printInvoice(id){
  '<table><thead><tr><th style="width:38px">Pos.</th><th>Leistung / Artikel</th><th class="num">Menge</th><th class="num">Einzelpreis netto</th><th class="num">Gesamt netto</th></tr></thead><tbody>'+rows+'</tbody></table>'+
  '<section class="bottom"><div class="payment">'+(payment?'<strong>Zahlungsinformationen</strong>'+payment:'<strong>Vielen Dank für Ihren Auftrag.</strong>')+'</div><div class="totals"><div class="sumrow"><span>Nettosumme</span><strong>'+moneyEUR(x.subtotal)+'</strong></div><div class="sumrow"><span>'+taxLabel+'</span><strong>'+moneyEUR(x.tax)+'</strong></div><div class="sumrow grand"><span>Gesamtbetrag</span><strong>'+moneyEUR(x.total)+'</strong></div></div></section>'+
  (x.notes?'<div class="notes"><strong>Hinweise</strong><br>'+esc(x.notes)+'</div>':"")+
- '<footer class="footer"><div>'+(s.tax?"Steuernummer: "+esc(s.tax)+" &nbsp; ":"")+(s.vat?"USt-IdNr.: "+esc(s.vat):"")+'</div><div class="thanks">Vielen Dank für Ihr Vertrauen.</div></footer></main><script>window.onload=()=>setTimeout(()=>window.print(),450)<\/script>
-</body></html>');
+ '<footer class="footer"><div>'+(s.tax?"Steuernummer: "+esc(s.tax)+" &nbsp; ":"")+(s.vat?"USt-IdNr.: "+esc(s.vat):"")+'</div><div class="thanks">Vielen Dank für Ihr Vertrauen.</div></footer></main><script>window.onload=()=>setTimeout(()=>window.print(),450)<\/script></body></html>');
  w.document.close();
 }
 
