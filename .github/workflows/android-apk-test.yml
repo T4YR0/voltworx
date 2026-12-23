@@ -50,6 +50,35 @@ jobs:
           print("Local login target:", "app-v30-test.html" in s)
           PY
 
+      - name: Validate embedded JavaScript before APK build
+        run: |
+          python3 - <<'PY'
+          from html.parser import HTMLParser
+          from pathlib import Path
+          class Scripts(HTMLParser):
+              def __init__(self):
+                  super().__init__(); self.inside=False; self.parts=[]
+              def handle_starttag(self, tag, attrs):
+                  if tag == "script": self.inside=True; self.parts.append("")
+              def handle_endtag(self, tag):
+                  if tag == "script": self.inside=False
+              def handle_data(self, data):
+                  if self.inside and self.parts: self.parts[-1] += data
+          for name in ["app-v06.html", "app-v30-test.html", "app-v31.html"]:
+              parser=Scripts(); parser.feed(Path(name).read_text())
+              for i, code in enumerate(parser.parts):
+                  if not code.strip(): continue
+                  target=Path("/tmp") / f"{name.replace('.html','')}-script-{i}.js"
+                  target.write_text(code)
+                  import subprocess
+                  result=subprocess.run(["node","--check",str(target)],capture_output=True,text=True)
+                  if result.returncode:
+                      print(f"SYNTAX ERROR: {name}, inline script {i}")
+                      print(result.stderr)
+                      raise SystemExit(1)
+              print(f"JavaScript syntax OK: {name} ({len(parser.parts)} inline scripts)")
+          PY
+
       - name: Install Capacitor
         working-directory: android-test
         run: npm install
