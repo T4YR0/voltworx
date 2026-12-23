@@ -1,0 +1,16 @@
+{
+  "name": "voltworx-android-test",
+  "version": "0.1.0",
+  "private": true,
+  "description": "VOLT WORX Android test wrapper",
+  "scripts": {
+    "android:sync": "cap sync android"
+  },
+  "dependencies": {
+    "@capacitor/android": "8.5.3",
+    "@capacitor/core": "8.5.3"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "8.5.3"
+  }
+}
