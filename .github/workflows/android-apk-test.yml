@@ -114,6 +114,42 @@ jobs:
           print("Manifest networking flags added:", "usesCleartextTraffic=\"true\"" in s)
           PY
 
+      - name: Apply original VOLT WORX launcher icon
+        working-directory: android-test
+        run: |
+          python3 -m pip install --quiet cairosvg
+          mkdir -p android/app/src/main/res
+          cat > /tmp/voltworx-icon.svg <<'EOF'
+          <svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+            <rect width="512" height="512" rx="92" fill="#10151b"/>
+            <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M116 154h278l-31-26H194l-32-82h-31" stroke="#00d5df" stroke-width="13"/>
+              <circle cx="166" cy="166" r="31" stroke="#eaf3f6" stroke-width="13"/>
+              <circle cx="380" cy="166" r="31" stroke="#eaf3f6" stroke-width="13"/>
+              <path d="M349 128 318 43h-30M308 45h63" stroke="#eaf3f6" stroke-width="13"/>
+              <path d="M78 52h66M64 82h47M86 112h39" stroke="#00d5df" stroke-width="9"/>
+            </g>
+            <text x="256" y="292" text-anchor="middle" font-family="DejaVu Sans, sans-serif" font-size="94" font-weight="900" letter-spacing="-5" fill="#edf5f8">VOLT</text>
+            <text x="256" y="397" text-anchor="middle" font-family="DejaVu Sans, sans-serif" font-size="91" font-weight="900" letter-spacing="-5" fill="#edf5f8">WOR<tspan fill="#00d5df" font-style="italic">X</tspan></text>
+          </svg>
+          EOF
+          python3 - <<'PY'
+          from pathlib import Path
+          import cairosvg
+          from PIL import Image
+          svg = Path("/tmp/voltworx-icon.svg").read_bytes()
+          root = Path("android/app/src/main/res")
+          sizes = {"mdpi":48,"hdpi":72,"xhdpi":96,"xxhdpi":144,"xxxhdpi":192}
+          for density,size in sizes.items():
+              folder=root/f"mipmap-{density}"
+              folder.mkdir(parents=True,exist_ok=True)
+              png=cairosvg.svg2png(bytestring=svg,output_width=size,output_height=size)
+              (folder/"ic_launcher.png").write_bytes(png)
+              (folder/"ic_launcher_round.png").write_bytes(png)
+              (folder/"ic_launcher_foreground.png").write_bytes(png)
+          print("Original simple VOLT WORX icon generated for all Android densities.")
+          PY
+
       - name: Sync Android project
         working-directory: android-test
         run: npx cap sync android
