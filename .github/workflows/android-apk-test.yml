@@ -7,6 +7,8 @@ on:
       - android-apk-test
     paths:
       - 'android-test/**'
+      - 'app-v31.html'
+      - 'app-v06.html'
       - '.github/workflows/android-apk-test.yml'
 
 jobs:
@@ -27,6 +29,27 @@ jobs:
           distribution: temurin
           java-version: '21'
 
+      - name: Prepare local web app
+        run: |
+          mkdir -p android-test/www
+          cp ./*.html android-test/www/
+          cp -R assets data supabase android-test/www/
+          cat > android-test/www/index.html <<'EOF'
+          <!doctype html>
+          <html lang="de">
+          <head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta http-equiv="refresh" content="0;url=app-v31.html"><title>VOLT WORX</title></head>
+          <body style="margin:0;background:#0b1015;color:#edf7f8;font-family:Arial,sans-serif"><p style="padding:24px">VOLT WORX wird geöffnet …</p><script>location.replace("app-v31.html");</script></body>
+          </html>
+          EOF
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("android-test/www/app-v31.html")
+          s = p.read_text()
+          s = s.replace('app-v29.html?home=27&vwbuild=20261220s&nav=uniform1', 'app-v30-test.html')
+          p.write_text(s)
+          print("Local login target:", "app-v30-test.html" in s)
+          PY
+
       - name: Install Capacitor
         working-directory: android-test
         run: npm install
@@ -34,6 +57,29 @@ jobs:
       - name: Generate Android project
         working-directory: android-test
         run: npx cap add android
+
+      - name: Allow local WebView networking for diagnosis
+        working-directory: android-test
+        run: |
+          mkdir -p android/app/src/main/res/xml
+          cat > android/app/src/main/res/xml/network_security_config.xml <<'EOF'
+          <?xml version="1.0" encoding="utf-8"?>
+          <network-security-config>
+            <base-config cleartextTrafficPermitted="true">
+              <trust-anchors>
+                <certificates src="system" />
+              </trust-anchors>
+            </base-config>
+          </network-security-config>
+          EOF
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("android/app/src/main/AndroidManifest.xml")
+          s = p.read_text()
+          s = s.replace('<application', '<application android:usesCleartextTraffic="true" android:networkSecurityConfig="@xml/network_security_config"', 1)
+          p.write_text(s)
+          print("Manifest networking flags added:", "usesCleartextTraffic=\"true\"" in s)
+          PY
 
       - name: Sync Android project
         working-directory: android-test
@@ -46,7 +92,7 @@ jobs:
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: volt-worx-android-test-apk
+          name: volt-worx-android-local-test-apk
           path: android-test/android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 30
