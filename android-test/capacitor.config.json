@@ -1,0 +1,20 @@
+{
+  "appId": "de.voltworx.workshop",
+  "appName": "VOLT WORX",
+  "webDir": "www",
+  "server": {
+    "url": "https://t4yr0.github.io/voltworx/app-v30-test.html",
+    "cleartext": false,
+    "allowNavigation": [
+      "t4yr0.github.io",
+      "volt-worx.de",
+      "www.volt-worx.de",
+      "rxglovjltwggiogspgul.supabase.co",
+      "cdn.jsdelivr.net"
+    ]
+  },
+  "android": {
+    "backgroundColor": "#0b1015",
+    "allowMixedContent": false
+  }
+}
