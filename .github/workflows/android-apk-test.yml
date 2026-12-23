@@ -57,6 +57,29 @@ jobs:
         working-directory: android-test
         run: npx cap add android
 
+      - name: Allow local WebView networking for diagnosis
+        working-directory: android-test
+        run: |
+          mkdir -p android/app/src/main/res/xml
+          cat > android/app/src/main/res/xml/network_security_config.xml <<'EOF'
+          <?xml version="1.0" encoding="utf-8"?>
+          <network-security-config>
+            <base-config cleartextTrafficPermitted="true">
+              <trust-anchors>
+                <certificates src="system" />
+              </trust-anchors>
+            </base-config>
+          </network-security-config>
+          EOF
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("android/app/src/main/AndroidManifest.xml")
+          s = p.read_text()
+          s = s.replace('<application', '<application android:usesCleartextTraffic="true" android:networkSecurityConfig="@xml/network_security_config"', 1)
+          p.write_text(s)
+          print("Manifest networking flags added:", "usesCleartextTraffic=\"true\"" in s)
+          PY
+
       - name: Sync Android project
         working-directory: android-test
         run: npx cap sync android
