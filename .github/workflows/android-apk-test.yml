@@ -8,6 +8,7 @@ on:
     paths:
       - 'android-test/**'
       - 'app-v31.html'
+      - 'app-v06.html'
       - '.github/workflows/android-apk-test.yml'
 
 jobs:
