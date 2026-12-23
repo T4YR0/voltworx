@@ -206,6 +206,9 @@ main{padding:15px}
 <button class="navbtn" onclick="page('brands',this)"><span class="navicon">◈</span>Hersteller</button>
 <button class="navbtn" onclick="page('reports',this)"><span class="navicon">＋</span>Modell melden</button>
 
+<div class="sideTitle">CONNECT</div>
+<button class="navbtn" onclick="page('connect',this)"><span class="navicon">⌁</span>Connect</button>
+
 <div class="sideTitle">WERKSTATT</div>
 <button class="navbtn" onclick="page('customers',this)"><span class="navicon">♙</span>Kunden</button>
 <button class="navbtn" onclick="page('vehicles',this)"><span class="navicon">▣</span>Fahrzeugakten</button>
@@ -312,6 +315,47 @@ main{padding:15px}
 <button class="primary" onclick="submitReport()">Meldung speichern</button>
 </div>
 <div id="reportList"></div>
+</section>
+
+<section id="connect" class="page">
+<div class="vwCatalogPanel">
+<div class="vwCatalogLogo">VOLT WOR<span>X</span></div>
+<div class="vwCatalogEyebrow">BLUETOOTH · FAHRZEUGDIAGNOSE</div>
+<h1>CONNECT</h1>
+<p>Roller verbinden, Steuergeräte erkennen und verfügbare Fahrzeugdaten direkt in VOLT WORX übernehmen.</p>
+</div>
+<div class="card" style="border-color:#28717a;background:linear-gradient(145deg,#14272e,#111a20)">
+ <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+  <div style="width:48px;height:48px;display:grid;place-items:center;border:1px solid #28717a;border-radius:13px;background:#10343a;color:#55e2df;font-size:25px">ᛒ</div>
+  <div style="flex:1;min-width:180px"><small style="letter-spacing:1px;color:#8ce7e3">BLUETOOTH-LE</small><h2 style="margin:4px 0">Fahrzeugverbindung</h2><span style="color:var(--muted);font-size:12px">Native Android-Schnittstelle wird vorbereitet</span></div>
+  <span class="tag">Vorbereitung</span>
+ </div>
+ <div style="margin-top:17px;padding:13px;border:1px solid var(--line);border-radius:10px;background:#0d141a">
+  <div style="font-size:11px;color:var(--muted);margin-bottom:5px">VERBINDUNGSSTATUS</div>
+  <strong style="color:#f0d18a">Bluetooth-Modul noch nicht installiert</strong>
+  <p style="font-size:12px;margin:7px 0 0">Die Android-App ist startklar. Als Nächstes ergänzen wir die native Bluetooth-LE-Komponente und testen zuerst mit einem originalen Ninebot G3. Bis dahin wird keine Verbindung vorgetäuscht.</p>
+ </div>
+ <div class="toolbar" style="margin-top:14px">
+  <button type="button" disabled style="opacity:.55;cursor:not-allowed">Roller suchen</button>
+  <button type="button" disabled style="opacity:.55;cursor:not-allowed">Verbindung trennen</button>
+ </div>
+</div>
+<div class="grid">
+ <div class="card"><small>TESTFAHRZEUG 01</small><h2 style="margin:7px 0">Ninebot G3</h2><span class="tag">Original-Controller</span><p style="font-size:12px">Erstes Referenzgerät für die Bluetooth-Analyse.</p></div>
+ <div class="card"><small>WEITERE TESTFAHRZEUGE</small><h2 style="margin:7px 0">Ninebot G3 · G30</h2><span class="tag">G30 mit XiaoDash</span><p style="font-size:12px">Vergleichstests nach erfolgreicher G3-Verbindung.</p></div>
+</div>
+<div class="card">
+ <h2>Geplante Live-Daten</h2>
+ <div class="detailGrid">
+  <div class="detail">Akkuspannung<b>–</b></div>
+  <div class="detail">Batteriestatus<b>–</b></div>
+  <div class="detail">Controller<b>–</b></div>
+  <div class="detail">Firmware<b>–</b></div>
+  <div class="detail">Fehlercodes<b>–</b></div>
+  <div class="detail">Kilometerstand<b>–</b></div>
+ </div>
+ <p style="font-size:11px;margin-bottom:0">Welche Werte verfügbar sind, hängt vom jeweiligen Roller und dessen Kommunikationsprotokoll ab.</p>
+</div>
 </section>
 
 <section id="customers" class="page">
