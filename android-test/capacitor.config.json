@@ -4,7 +4,7 @@
   "webDir": "www",
   "server": {
     "url": "https://t4yr0.github.io/voltworx/app-v30-test.html",
-    "cleartext": false,
+    "cleartext": true,
     "allowNavigation": [
       "t4yr0.github.io",
       "volt-worx.de",
