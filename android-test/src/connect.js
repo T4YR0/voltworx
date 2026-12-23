@@ -1,0 +1,135 @@
+import { Capacitor } from '@capacitor/core';
+import { BleClient } from '@capacitor-community/bluetooth-le';
+
+(() => {
+  let nativeDeviceId = null;
+  let webDevice = null;
+  let scanTimer = null;
+  let scanning = false;
+  const seen = new Map();
+
+  const el = (id) => document.getElementById(id);
+  const setStatus = (message, color = '#f0d18a') => {
+    const node = el('connectStatus');
+    if (node) { node.textContent = message; node.style.color = color; }
+  };
+  const setHint = (message) => { const node = el('connectHint'); if (node) node.textContent = message; };
+  const escapeHtml = (value) => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const setConnected = (yes) => {
+    const button = el('connectDisconnectButton');
+    if (button) { button.disabled = !yes; button.style.opacity = yes ? '1' : '.55'; button.style.cursor = yes ? 'pointer' : 'not--allowed'; }
+  };
+  const renderDevices = () => {
+    const root = el('connectDeviceList');
+    if (!root) return;
+    if (!seen.size) { root.innerHTML = ''; return; }
+    root.innerHTML = [...seen.values()].map(d => {
+      const id = escapeHtml(d.deviceId);
+      const name = escapeHtml(d.name || 'Unbekanntes BLE-Gerät');
+      return '<button type="button" class="card" style="text-align:left;width:100%;cursor:pointer" data-ble-id="'+id+'"><b>'+name+'</b><small style="display:block;color:var(--muted);margin-top:5px">Geräte-ID: '+id+'</small></button>';
+    }).join('');
+    root.querySelectorAll('[data-ble-id]').forEach(button => button.addEventListener('click', () => connectNative(button.getAttribute('data-ble-id'))));
+  };
+  const renderServices = (services) => {
+    const root = el('connectDeviceInfo');
+    if (!root) return;
+    if (!services.length) {
+      root.innerHTML = '<div class="card"><b>Verbunden – keine GATT-Dienste gemeldet</b><p style="font-size:12px;color:var(--muted)">Das Gerät hat bei der Abfrage keine Dienste bereitgestellt.</p></div>';
+      return;
+    }
+    root.innerHTML = '<div class="card"><h2>Erkannte Bluetooth-Dienste</h2><p style="font-size:12px;color:var(--muted)">Nur Strukturinformationen. Noch keine Messwerte und keine Schreibzugriffe.</p>'+
+      services.map(service => '<div style="padding:10px 0;border-top:1px solid var(--line)"><b style="font-size:12px;overflow-wrap:anywhere">'+escapeHtml(service.uuid)+'</b>'+
+        (service.characteristics || []).map(ch => {
+          const props = Object.entries(ch.properties || {}).filter(([,v]) => v).map(([k]) => k).join(' · ') || 'keine Eigenschaften gemeldet';
+          return '<div style="margin:8px 0 0 10px;font-size:11px;color:var(--muted);overflow-wrap:anywhere">↳ '+escapeHtml(ch.uuid)+'<br>'+escapeHtml(props)+'</div>';
+        }).join('')+'</div>').join('')+'</div>';
+  };
+  const initialize = async () => {
+    if (Capacitor.isNativePlatform()) await BleClient.initialize();
+  };
+  async function connectNative(deviceId) {
+    try {
+      if (scanning) { await BleClient.stopLEScan(); scanning = false; clearTimeout(scanTimer); }
+      setStatus('Verbinde mit Gerät …');
+      await BleClient.connect(deviceId, () => {
+        nativeDeviceId = null; setConnected(false);
+        setStatus('Bluetooth-Verbindung getrennt', '#f0d18a');
+      });
+      nativeDeviceId = deviceId;
+      setConnected(true);
+      setStatus('Verbunden – Dienste werden gelesen', '#7fe0a2');
+      const services = await BleClient.getServices(deviceId);
+      renderServices(services);
+      setHint('Verbindung steht. Es wurden ausschließlich BLE-Dienste und Eigenschaften abgefragt.');
+    } catch (error) {
+      setStatus('Verbindung fehlgeschlagen', '#ff9b9b');
+      setHint(error?.message || String(error));
+    }
+  }
+  window.vwConnectScan = async () => {
+    const scanButton = el('connectScanButton');
+    if (scanButton) scanButton.disabled = true;
+    seen.clear();
+    renderDevices();
+    el('connectDeviceInfo') && (el('connectDeviceInfo').innerHTML = '');
+    try {
+      setStatus('Bluetooth wird vorbereitet …');
+      if (Capacitor.isNativePlatform()) {
+        await initialize();
+        setStatus('Suche nach BLE-Geräten …');
+        await BleClient.requestLEScan({}, result => {
+          const d = result.device;
+          if (!d?.deviceId) return;
+          seen.set(d.deviceId, {deviceId:d.deviceId,name:d.name || result.localName});
+          renderDevices();
+        });
+        scanning = true;
+        setHint('Gefundene Geräte antippen, um die Verbindung herzustellen. Suche endet automatisch nach 20 Sekunden.');
+        scanTimer = setTimeout(async () => {
+          if (scanning) { try { await BleClient.stopLEScan(); } catch (_) {} scanning = false; }
+          setStatus(seen.size ? 'Suche beendet – Gerät auswählen' : 'Keine BLE-Geräte gefunden', seen.size ? '#7fe0a2' : '#f0d18a');
+          if (scanButton) scanButton.disabled = false;
+        }, 20000);
+      } else if (navigator.bluetooth?.requestDevice) {
+        setStatus('Bluetooth-Gerät im Bluefy-Auswahldialog wählen …');
+        webDevice = await navigator.bluetooth.requestDevice({acceptAllDevices:true, optionalServices:[]});
+        setStatus('Verbinde mit '+(webDevice.name || 'Bluetooth-Gerät')+' …');
+        const server = await webDevice.gatt.connect();
+        const services = await server.getPrimaryServices();
+        nativeDeviceId = null;
+        setConnected(true);
+        webDevice.addEventListener('gattserverdisconnected', () => {
+          setConnected(false); setStatus('Bluetooth-Verbindung getrennt');
+        });
+        renderServices(services.map(service => ({uuid:service.uuid,characteristics:[]})));
+        const expanded = [];
+        for (const service of services) {
+          const characteristics = await service.getCharacteristics();
+          expanded.push({uuid:service.uuid,characteristics:characteristics.map(ch => ({uuid:ch.uuid,properties:ch.properties}))});
+        }
+        renderServices(expanded);
+        setStatus('Verbunden – Dienste erkannt', '#7fe0a2');
+        setHint('Bluefy hat eine BLE-Verbindung hergestellt. Es wurden nur Dienst- und Eigenschaftslisten gelesen.');
+      } else {
+        throw new Error('Dieser Browser bietet keine Web-Bluetooth-Schnittstelle. Bitte Bluefy verwenden oder die Android-App öffnen.');
+      }
+    } catch (error) {
+      setStatus('Bluetooth konnte nicht gestartet werden', '#ff9b9b');
+      setHint(error?.message || String(error));
+      if (scanButton) scanButton.disabled = false;
+    }
+  };
+  window.vwConnectDisconnect = async () => {
+    try {
+      if (nativeDeviceId) { await BleClient.disconnect(nativeDeviceId); nativeDeviceId = null; }
+      if (webDevice?.gatt?.connected) webDevice.gatt.disconnect();
+      webDevice = null; setConnected(false);
+      if (el('connectDeviceInfo')) el('connectDeviceInfo').innerHTML = '';
+      setStatus('Verbindung getrennt');
+      setHint('Es besteht keine aktive Bluetooth-Verbindung.');
+    } catch (error) {
+      setStatus('Trennen fehlgeschlagen', '#ff9b9b');
+      setHint(error?.message || String(error));
+    }
+  };
+})();
