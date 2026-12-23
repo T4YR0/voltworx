@@ -133,3 +133,5 @@ import { BleClient } from '@capacitor-community/bluetooth-le';
     }
   };
 })();
+
+// Rebuild after correcting the HTML script placement in the Android test branch.
