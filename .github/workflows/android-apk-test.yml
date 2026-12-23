@@ -44,17 +44,13 @@ jobs:
         run: |
           python3 - <<'PY'
           from pathlib import Path
-          import re
           p = Path("android/app/src/main/AndroidManifest.xml")
           s = p.read_text()
-          def patch(m):
-              attrs = re.sub(r'\\s+android:usesCleartextTraffic="[^"]*"', '', m.group(1))
-              return '<application' + attrs + ' android:usesCleartextTraffic="true">'
-          s, n = re.subn(r'<application\\b([^>]*)>', patch, s, count=1)
-          if n != 1:
+          s = s.replace("<application", '<application android:usesCleartextTraffic="true"', 1)
+          if 'android:usesCleartextTraffic="true"' not in s:
               raise SystemExit("Could not patch Android application manifest")
           p.write_text(s)
-          print("Manifest cleartext flag:", 'android:usesCleartextTraffic="true"' in s)
+          print("Manifest cleartext flag enabled")
           PY
 
       - name: Build debug APK
