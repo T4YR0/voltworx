@@ -54,6 +54,10 @@ jobs:
         working-directory: android-test
         run: npm install
 
+      - name: Bundle shared BLE interface
+        working-directory: android-test
+        run: npx esbuild src/connect.js --bundle --format=iife --outfile=www/connect.js
+
       - name: Generate Android project
         working-directory: android-test
         run: npx cap add android
