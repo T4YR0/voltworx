@@ -3371,6 +3371,57 @@ appFrame.addEventListener("load",()=>{if(appFrame.dataset.vwReady!=="1")return;t
     html.vwStandalone body{height:auto!important;min-height:100dvh!important;overflow-y:visible!important}
    `;
    d.head.appendChild(crossDeviceStyle);
+
+   /* Final override: Reparatur-Status immer als fünf kompakte Chips in einer Zeile */
+   const jobsCompactFinalStyle=d.createElement("style");
+   jobsCompactFinalStyle.textContent=`
+    #jobCenterSummary{
+     display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;
+     align-items:center!important;justify-content:space-between!important;
+     gap:4px!important;width:100%!important;max-width:100%!important;
+     overflow-x:hidden!important;overflow-y:hidden!important;
+     margin:8px 0 12px!important;padding:0!important;
+    }
+    #jobCenterSummary>.vwJobStatusCard{
+     display:flex!important;flex:1 1 0!important;flex-direction:column!important;
+     align-items:center!important;justify-content:center!important;
+     gap:2px!important;width:0!important;min-width:0!important;max-width:none!important;
+     height:42px!important;min-height:42px!important;max-height:42px!important;
+     margin:0!important;padding:3px 1px!important;overflow:hidden!important;
+     border:1px solid #263943!important;border-radius:7px!important;
+     box-shadow:none!important;text-align:center!important;
+    }
+    #jobCenterSummary>.vwJobStatusCard .vwJobStatusIcon{
+     display:flex!important;flex:0 0 14px!important;
+     width:14px!important;height:14px!important;
+     border-radius:4px!important;font-size:9px!important;line-height:14px!important;
+     background:rgba(0,199,199,.10)!important;
+    }
+    #jobCenterSummary>.vwJobStatusCard .vwJobStatusText{
+     display:flex!important;flex-direction:row!important;align-items:baseline!important;
+     justify-content:center!important;gap:3px!important;
+     width:100%!important;min-width:0!important;overflow:hidden!important;
+    }
+    #jobCenterSummary>.vwJobStatusCard .vwJobStatusText b{
+     flex:0 0 auto!important;font-size:11px!important;line-height:1!important;
+    }
+    #jobCenterSummary>.vwJobStatusCard .vwJobStatusText small{
+     display:block!important;min-width:0!important;max-width:100%!important;
+     overflow:hidden!important;text-overflow:clip!important;white-space:nowrap!important;
+     font-size:6px!important;line-height:1!important;letter-spacing:0!important;
+     text-align:left!important;
+    }
+    @media(max-width:420px){
+     #jobCenterSummary{gap:3px!important}
+     #jobCenterSummary>.vwJobStatusCard{height:39px!important;min-height:39px!important;padding:2px 0!important}
+     #jobCenterSummary>.vwJobStatusCard .vwJobStatusIcon{width:12px!important;height:12px!important;flex-basis:12px!important;font-size:8px!important;line-height:12px!important}
+     #jobCenterSummary>.vwJobStatusCard .vwJobStatusText{gap:2px!important}
+     #jobCenterSummary>.vwJobStatusCard .vwJobStatusText small{font-size:5.5px!important}
+     #jobCenterSummary>.vwJobStatusCard .vwJobStatusText b{font-size:10px!important}
+    }
+   `;
+   d.head.appendChild(jobsCompactFinalStyle);
+
    const sidebar=d.getElementById("sidebar"),main=d.querySelector("main");
    if(sidebar&&!d.getElementById("vwConnectNav")){
     const group=d.createElement("div");group.id="vwConnectNavGroup";
