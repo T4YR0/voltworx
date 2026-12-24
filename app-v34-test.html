@@ -2,7 +2,12 @@
 <html lang="de">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b0f13">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="VOLT WORX">
 <title>VOLT WORX – Stabiler Testaufbau</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="supabase/config.js"></script>
@@ -3156,9 +3161,27 @@ appFrame.addEventListener("load",()=>{if(appFrame.dataset.vwReady!=="1")return;t
    if(!w||!d||d.readyState!=="complete"||typeof w.page!=="function"||!d.getElementById("sidebar")){
     if(++tries<160)setTimeout(install,150);return;
    }
+   /* iPhone Home-Bildschirm / Standalone: eigenen Viewport und sichere Bildschirmränder setzen. */
+   let viewport=d.querySelector('meta[name="viewport"]');
+   if(!viewport){viewport=d.createElement("meta");viewport.name="viewport";d.head.appendChild(viewport);}
+   viewport.content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover";
+   const isIOSStandalone=!!(w.navigator.standalone||w.matchMedia("(display-mode: standalone)").matches);
+   d.documentElement.classList.toggle("vwStandalone",isIOSStandalone);
+   d.documentElement.style.setProperty("--vw-safe-top","env(safe-area-inset-top, 0px)");
+   d.documentElement.style.setProperty("--vw-safe-bottom","env(safe-area-inset-bottom, 0px)");
    const style=d.createElement("style");
    style.textContent=`
-    html,body{max-width:100%;overflow-x:hidden}
+    html,body{max-width:100%;overflow-x:hidden;-webkit-text-size-adjust:100%;overscroll-behavior-y:contain}
+    html.vwStandalone,html.vwStandalone body{min-height:100%;height:100%;height:100dvh}
+    html.vwStandalone body{padding-bottom:var(--vw-safe-bottom)}
+    html.vwStandalone header{padding-top:var(--vw-safe-top);height:calc(65px + var(--vw-safe-top));min-height:calc(65px + var(--vw-safe-top))}
+    html.vwStandalone .sidebar{top:calc(65px + var(--vw-safe-top));bottom:var(--vw-safe-bottom);height:auto;max-height:none}
+    html.vwStandalone .overlay.show{top:calc(65px + var(--vw-safe-top));bottom:var(--vw-safe-bottom)}
+    html.vwStandalone main{padding-bottom:calc(24px + var(--vw-safe-bottom));-webkit-overflow-scrolling:touch}
+    html.vwStandalone button,html.vwStandalone input,html.vwStandalone select,html.vwStandalone textarea{font-size:16px}
+    html.vwStandalone button,.navbtn,.menuBtn{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+    html.vwStandalone *{-webkit-overflow-scrolling:touch}
+   `;
     button,.navbtn,.menuBtn,.vwDashAction,.vwQuick{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
     .vwBrand{display:flex;align-items:center;min-width:0;flex:0 0 auto}
     .vwWordmark{display:inline-flex;align-items:center;white-space:nowrap;width:max-content;max-width:none;font-family:"Arial Black",Arial,sans-serif;font-size:44px;font-weight:950;letter-spacing:1.35px;line-height:1;flex:0 0 auto;text-shadow:0 2px 16px #0008}
