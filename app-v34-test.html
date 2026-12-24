@@ -37,7 +37,7 @@ if(main&&!target.document.getElementById("connect")){
   if(!target.navigator.bluetooth){status.textContent="Dieser Browser unterstützt die Bluetooth-Gerätesuche nicht. Öffne VOLT WORX bitte in Bluefy und starte die Suche dort.";return;}
   scan.disabled=true;scan.textContent="Suche läuft …";status.textContent="Bluetooth-Geräte werden gesucht. Bitte wähle deinen Roller im Auswahlfenster aus.";
   try{
-   const device=await target.navigator.bluetooth.requestDevice({acceptAllDevices:true,optionalServices:["generic_access","device_information","battery_service","0000180f-0000-1000-8000-00805f9b34fb"]});
+   const device=await target.navigator.bluetooth.requestDevice({acceptAllDevices:true,optionalServices:["generic_access","device_information","battery_service","0000180f-0000-1000-8000-00805f9b34fb","6e400001-0000-0000-006e-696e65626f74","6e400001-b5a3-f393-e0a9-e50e24dcca9e"]});
    status.textContent="Gerät gefunden: "+(device.name||"Unbekanntes Gerät")+". Verbindung wird aufgebaut …";
    if(!device.gatt){status.textContent="Gerät gefunden: "+(device.name||"Unbekanntes Gerät")+". Dieses Gerät stellt keine GATT-Verbindung bereit.";return;}
    const server=await Promise.race([device.gatt.connect(),new Promise((_,reject)=>setTimeout(()=>reject(new Error("Zeitüberschreitung beim Verbindungsaufbau nach 15 Sekunden.")),15000))]);
