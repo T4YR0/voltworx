@@ -2917,6 +2917,53 @@ appFrame.addEventListener("load",()=>{if(appFrame.dataset.vwReady!=="1")return;t
     }
     return oldJobs.apply(this,arguments);
    };
+   /* Statusfelder in der Auftragszentrale vereinheitlichen und kompakt darstellen. */
+   if(typeof w.renderJobCenter==="function"&&!w.vwCompactJobsInstalled){
+    const renderJobCenterOriginal=w.renderJobCenter;
+    w.renderJobCenter=function(){
+     renderJobCenterOriginal.apply(this,arguments);
+     const homeSummary=d.getElementById("homeJobSummary");
+     const centerSummary=d.getElementById("jobCenterSummary");
+     if(homeSummary){
+      homeSummary.querySelectorAll("button").forEach((button,index)=>{
+       button.classList.add("vwJobStatusCard");
+       const parts=button.querySelectorAll("div,b,small");
+       if(parts.length>=3){
+        const icon=parts[0],count=parts[1],label=parts[2];
+        icon.classList.add("vwJobStatusIcon");
+        const text=d.createElement("span");text.className="vwJobStatusText";
+        label.classList.add("vwJobStatusLabel");
+        text.append(label,count);
+        const symbol=d.createElement("span");symbol.className="vwJobStatusIcon";symbol.textContent=icon.textContent;
+        icon.replaceWith(symbol);
+        button.replaceChildren(symbol,text);
+       }
+      });
+      if(centerSummary)centerSummary.innerHTML=homeSummary.innerHTML;
+     }
+    };
+    w.vwCompactJobsInstalled=true;
+    w.renderJobCenter();
+   }
+   /* Direktzugriffe auf der Startseite: Zurück führt wieder zur Startseite,
+      statt versehentlich nur die Navigationsleiste zu öffnen. */
+   if(typeof w.vwDashGo==="function"&&!w.vwDashHomeBackInstalled){
+    const dashGoOriginal=w.vwDashGo;
+    w.vwDashGo=function(id,field){
+     w.vwDashReturnHome=true;
+     return dashGoOriginal.apply(this,arguments);
+    };
+    const backOriginal=w.goBackPage;
+    w.goBackPage=function(){
+     if(w.vwDashReturnHome){
+      w.vwDashReturnHome=false;
+      w.page("home");
+      return;
+     }
+     return backOriginal.apply(this,arguments);
+    };
+    w.vwDashHomeBackInstalled=true;
+   }
    done=true;
    w.renderCustomers();
    w.renderJobs();
@@ -3076,6 +3123,15 @@ appFrame.addEventListener("load",()=>{if(appFrame.dataset.vwReady!=="1")return;t
     .vwSidebarWordmark span{display:inline-block;margin-left:1px;color:#39dce5;font-family:"Arial Black",Impact,sans-serif;font-weight:1000;font-size:1.14em;line-height:.85;transform:skewX(-13deg) scaleX(1.08);text-shadow:0 0 4px #39dce588,0 0 12px #39dce544;letter-spacing:-1px}
     @media(max-width:520px){.vwWordmark{font-size:36px;letter-spacing:.95px}.vwWordmark span{font-size:1.12em}.vwSidebarWordmark{font-size:16px}}
     #vwConnectNav .navicon{color:#39dce5!important}
+    /* Kompakte Statusfelder in der Auftragsübersicht */
+    #jobCenterSummary,#homeJobSummary{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:8px!important;margin:10px 0 14px!important}
+    #jobCenterSummary .vwJobStatusCard,#homeJobSummary .vwJobStatusCard{display:flex!important;align-items:center!important;justify-content:flex-start!important;gap:9px!important;min-width:0!important;min-height:54px!important;height:54px!important;padding:7px 9px!important;text-align:left!important;border:1px solid var(--line)!important;border-radius:10px!important;background:linear-gradient(145deg,var(--panel),rgba(0,199,199,.045))!important;color:var(--text)!important;cursor:pointer!important;box-shadow:0 2px 8px #0002!important}
+    #jobCenterSummary .vwJobStatusCard:active,#homeJobSummary .vwJobStatusCard:active{transform:translateY(1px)!important}
+    .vwJobStatusIcon{display:flex!important;align-items:center!important;justify-content:center!important;flex:0 0 28px!important;width:28px!important;height:28px!important;border-radius:8px!important;background:rgba(0,199,199,.11)!important;color:var(--cyan)!important;font-size:15px!important;line-height:1!important}
+    .vwJobStatusText{display:flex!important;flex-direction:column!important;gap:2px!important;min-width:0!important}
+    .vwJobStatusText small{overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important;color:var(--muted)!important;font-size:9px!important;font-weight:700!important;letter-spacing:.3px!important;line-height:1.15!important}
+    .vwJobStatusText b{font-size:17px!important;font-weight:800!important;line-height:1.1!important}
+    @media(max-width:700px){#jobCenterSummary,#homeJobSummary{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:7px!important}#jobCenterSummary .vwJobStatusCard,#homeJobSummary .vwJobStatusCard{min-height:50px!important;height:50px!important;padding:6px 8px!important}.vwJobStatusIcon{flex-basis:26px!important;width:26px!important;height:26px!important}}
     #vwConnectPage{padding-bottom:32px}
     #vwHomeConnect{max-width:560px;margin:15px auto 20px}
     #vwHomeConnect button{width:100%;display:flex;align-items:center;justify-content:flex-start;gap:12px;padding:13px 16px;border:1px solid #263943;border-radius:12px;background:linear-gradient(110deg,#111b23,#10171d);color:#eaf6f8;text-align:left;cursor:pointer}
