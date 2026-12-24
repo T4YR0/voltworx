@@ -1390,7 +1390,13 @@ function retry(){
  if(attempts<200){
   setTimeout(install,150);
  }else{
-  alert("VOLT WORX v1.1 konnte nicht gestartet werden. Bitte Seite neu laden.");
+  w.vw11StartupError = "Die Diagnose-Erweiterung v1.1 konnte nicht initialisiert werden.";
+  console.error(w.vw11StartupError, {
+   openVehicle: typeof w.openVehicle,
+   extraFields: typeof w.vw08ExtraFields,
+   save: typeof w.vw08Save,
+   v10Ready: w.vw10Ready
+  });
  }
 }
 
