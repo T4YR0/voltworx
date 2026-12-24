@@ -3373,6 +3373,7 @@ appFrame.addEventListener("load",()=>{if(appFrame.dataset.vwReady!=="1")return;t
     box.style.display="block";
    };
    w.vwDashRender=function(){
+    const d=w.document;
     const data=db()||{};
     const open=(data.jobs||[]).filter(j=>!["Abgeschlossen","Abgeholt"].includes(j.status||"Neu"));
     const working=open.filter(j=>(j.status||"Neu")==="In Bearbeitung");
