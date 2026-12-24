@@ -8,7 +8,23 @@ import { BleClient } from '@capacitor-community/bluetooth-le';
   let scanning = false;
   const seen = new Map();
 
-  const el = (id) => document.getElementById(id);
+  const appFrame = document.getElementById('app');
+  let appDocument = document;
+  const bindAppFrame = () => {
+    try {
+      const child = appFrame?.contentWindow;
+      const childDoc = child?.document;
+      if (!childDoc) return false;
+      appDocument = childDoc;
+      child.vwConnectScan = (...args) => window.vwConnectScan(...args);
+      child.vwConnectDisconnect = (...args) => window.vwConnectDisconnect(...args);
+      return true;
+    } catch (_) { return false; }
+  };
+  const el = (id) => {
+    bindAppFrame();
+    return appDocument.getElementById(id) || document.getElementById(id);
+  };
   const setStatus = (message, color = '#f0d18a') => {
     const node = el('connectStatus');
     if (node) { node.textContent = message; node.style.color = color; }
@@ -132,6 +148,10 @@ import { BleClient } from '@capacitor-community/bluetooth-le';
       setHint(error?.message || String(error));
     }
   };
+  if (appFrame) {
+    appFrame.addEventListener('load', bindAppFrame);
+    bindAppFrame();
+  }
 })();
 
 // Rebuild after correcting the HTML script placement in the Android test branch.
