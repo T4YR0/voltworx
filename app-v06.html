@@ -585,6 +585,7 @@ function renderActivePage(id){
   case "history": renderHistory();break;
   case "diagnostics": renderDiagnostics();break;
   case "invoices": renderInvoices();renderInvoiceSelectors();break;
+  case "connect": break;
   case "invoiceSettings": break;
   case "backup": break;
  }
@@ -606,7 +607,7 @@ function page(id,btn,fromBack=false){
 }
 function goBackPage(){$("sidebar").classList.add("open");$("overlay").classList.add("show");}
 const VW_LAST_PAGE_KEY="vw-last-page-v1";
-const VW_RESTORABLE_PAGES=new Set(["home","models","publicCatalog","compare","brands","reports","customers","vehicles","jobs","history","invoices","invoiceSettings","diagnostics","errorcodes","backup"]);
+const VW_RESTORABLE_PAGES=new Set(["home","connect","models","publicCatalog","compare","brands","reports","customers","vehicles","jobs","history","invoices","invoiceSettings","diagnostics","errorcodes","backup"]);
 function vwRestoreLastPage(){
  try{
   const saved=localStorage.getItem(VW_LAST_PAGE_KEY);
