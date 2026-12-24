@@ -1194,7 +1194,7 @@ function retry(){
  }else{
   let detail="Unbekannter Installationsfehler";
   try{detail=String(err && err.message || detail);}catch(ignore){}
-  alert("VOLT WORX v0.9 konnte nicht gestartet werden. Bitte Seite neu laden.");
+  if(window.console&&console.warn)console.warn("VOLT WORX v0.9: Zusatzmodul konnte nicht initialisiert werden; Grundfunktionen bleiben verfügbar.");
  }
 }
 
@@ -1473,7 +1473,7 @@ function retry(){
  if(attempts<200){
   setTimeout(install,150);
  }else{
-  alert("VOLT WORX v1.1 konnte nicht gestartet werden. Bitte Seite neu laden.");
+  if(window.console&&console.warn)console.warn("VOLT WORX v1.1 konnte nicht gestartet werden. Bitte Seite neu laden.);
  }
 }
 
@@ -1492,7 +1492,7 @@ let installed=false;
 function retry(){
  attempts++;
  if(attempts<200)setTimeout(install,150);
- else alert("VOLT WORX v1.2 konnte nicht gestartet werden. Bitte Seite neu laden.");
+ else if(window.console&&console.warn)console.warn("VOLT WORX v1.2 konnte nicht gestartet werden. Bitte Seite neu laden.);
 }
 
 function install(){
@@ -1544,7 +1544,7 @@ let installed=false;
 function retry(){
  attempts++;
  if(attempts<200)setTimeout(install,150);
- else alert("VOLT WORX v1.3 konnte nicht gestartet werden. Bitte Seite neu laden.");
+ else if(window.console&&console.warn)console.warn("VOLT WORX v1.3 konnte nicht gestartet werden. Bitte Seite neu laden.);
 }
 
 function install(){
@@ -1602,7 +1602,7 @@ let installed=false;
 function retry(){
  attempts++;
  if(attempts<200)setTimeout(install,150);
- else alert("VOLT WORX v1.4 konnte nicht gestartet werden. Bitte Seite neu laden.");
+ else if(window.console&&console.warn)console.warn("VOLT WORX v1.4 konnte nicht gestartet werden. Bitte Seite neu laden.);
 }
 
 function install(){
@@ -1755,7 +1755,7 @@ let attempts=0,installed=false;
 function retry(){
  attempts++;
  if(attempts<200)setTimeout(install,150);
- else alert("VOLT WORX v1.5 konnte nicht gestartet werden. Bitte Seite neu laden.");
+ else if(window.console&&console.warn)console.warn("VOLT WORX v1.5 konnte nicht gestartet werden. Bitte Seite neu laden.);
 }
 
 function install(){
@@ -2110,7 +2110,7 @@ let attempts=0,installed=false;
 function retry(){
  attempts++;
  if(attempts<200)setTimeout(install,150);
- else alert("VOLT WORX v1.6 konnte nicht gestartet werden. Bitte Seite neu laden.");
+ else if(window.console&&console.warn)console.warn("VOLT WORX v1.6 konnte nicht gestartet werden. Bitte Seite neu laden.);
 }
 
 function install(){
@@ -2283,7 +2283,7 @@ let attempts=0,installed=false;
 function retry(){
  attempts++;
  if(attempts<200)setTimeout(install,150);
- else alert("VOLT WORX v1.7 konnte nicht gestartet werden. Bitte Seite neu laden.");
+ else if(window.console&&console.warn)console.warn("VOLT WORX v1.7 konnte nicht gestartet werden. Bitte Seite neu laden.);
 }
 
 function install(){
@@ -2471,7 +2471,7 @@ let attempts=0,installed=false;
 function retry(){
  attempts++;
  if(attempts<200)setTimeout(install,150);
- else alert("VOLT WORX v1.8.1 konnte nicht gestartet werden. Bitte Seite neu laden.");
+ else if(window.console&&console.warn)console.warn("VOLT WORX v1.8.1 konnte nicht gestartet werden. Bitte Seite neu laden.);
 }
 
 function install(){
