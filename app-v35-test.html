@@ -1042,7 +1042,7 @@ function install(){
    var sidebar=d.getElementById("sidebar");
    if(sidebar&&!d.getElementById("vwConnectNavGroup")){
     var group=d.createElement("div");group.id="vwConnectNavGroup";
-    group.innerHTML='<div class="sideTitle">CONNECT</div><button type="button" class="navbtn" id="vwConnectNav"><span class="navicon">ϟ</span>Connect</button>';
+    group.innerHTML='<div class="sideTitle">CONNECT</div><button type="button" class="navbtn" id="vwConnectNav"><span class="navicon" aria-hidden="true" style="display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border:1px solid #39dce5;border-radius:6px;color:#39dce5;font-size:9px;font-weight:700;line-height:1;box-sizing:border-box">BT</span>Connect</button>';
     var titles=sidebar.getElementsByClassName("sideTitle"),workshop=null,i;
     for(i=0;i<titles.length;i++){if((titles[i].textContent||"").replace(/^\\s+|\\s+$/g,"").toUpperCase()==="WERKSTATT"){workshop=titles[i];break;}}
     if(workshop)sidebar.insertBefore(group,workshop);else sidebar.appendChild(group);
@@ -1059,7 +1059,7 @@ function install(){
    if(home){quick=home.querySelector?home.querySelector(".vwQuickGrid"):null;}
    if(quick&&!d.getElementById("vwHomeConnect")){
     var card=d.createElement("div");card.id="vwHomeConnect";
-    card.innerHTML='<button type="button"><span class="bolt">ϟ</span><span><b>CONNECT</b><small>Roller verbinden und Fahrzeugdaten auslesen</small></span></button>';
+    card.innerHTML='<button type="button"><span class="bolt" aria-hidden="true" style="display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border:1px solid #39dce5;border-radius:7px;color:#39dce5;font-size:9px;font-weight:700;line-height:1;box-sizing:border-box">BT</span><span><b>CONNECT</b><small>Roller verbinden und Fahrzeugdaten auslesen</small></span></button>';
     card.getElementsByTagName("button")[0].onclick=function(){w.page("connect",d.getElementById("vwConnectNav"));};
     if(quick.nextSibling)quick.parentNode.insertBefore(card,quick.nextSibling);else quick.parentNode.appendChild(card);
    }
@@ -3405,7 +3405,7 @@ appFrame.addEventListener("load",()=>{if(appFrame.dataset.vwReady!=="1")return;t
       if(!d.getElementById("vwConnectNavGroup")){
         var group=d.createElement("div");
         group.id="vwConnectNavGroup";
-        group.innerHTML='<div class="sideTitle">CONNECT</div><button type="button" class="navbtn" id="vwConnectNav"><span class="navicon" aria-hidden="true">ϟ</span>Connect</button>';
+        group.innerHTML='<div class="sideTitle">CONNECT</div><button type="button" class="navbtn" id="vwConnectNav"><span class="navicon" aria-hidden="true" style="display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border:1px solid #39dce5;border-radius:6px;color:#39dce5;font-size:9px;font-weight:700;line-height:1;box-sizing:border-box">BT</span>Connect</button>';
         var titles=sidebar.getElementsByClassName("sideTitle"), workshop=null, i;
         for(i=0;i<titles.length;i++){
           if((titles[i].textContent||"").replace(/^\\s+|\\s+$/g,"").toUpperCase()==="WERKSTATT"){workshop=titles[i];break;}
@@ -3444,7 +3444,7 @@ appFrame.addEventListener("load",()=>{if(appFrame.dataset.vwReady!=="1")return;t
       if(home && !d.getElementById("vwHomeConnect")){
         var card=d.createElement("div");
         card.id="vwHomeConnect";
-        card.innerHTML='<button type="button"><span class="bolt" aria-hidden="true">ϟ</span><span><b>CONNECT</b><small>Roller verbinden und Fahrzeugdaten auslesen</small></span></button>';
+        card.innerHTML='<button type="button"><span class="bolt" aria-hidden="true" style="display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border:1px solid #39dce5;border-radius:7px;color:#39dce5;font-size:9px;font-weight:700;line-height:1;box-sizing:border-box">BT</span><span><b>CONNECT</b><small>Roller verbinden und Fahrzeugdaten auslesen</small></span></button>';
         card.getElementsByTagName("button")[0].onclick=function(){w.page("connect",d.getElementById("vwConnectNav"));};
         var quick=home.querySelector(".vwQuickGrid,.vwDashQuick");
         if(quick && quick.parentNode) quick.parentNode.insertBefore(card,quick.nextSibling);
