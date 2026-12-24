@@ -2624,26 +2624,27 @@ function findAppFrame(win,depth=0){
  return null;
 }
 
-function retry(){
+function retry(reason){
+ if(reason)lastError=reason;
  attempts++;
- if(attempts<250)setTimeout(install,200);
- else alert("VOLT WORX v2.8 konnte nicht gestartet werden.\n"+
-  (lastError?"Ursache: "+lastError:"App-Oberfläche wurde nicht gefunden."));
+ if(attempts<400)setTimeout(install,200);
+ else if(window.console&&console.error)console.error(
+  "VOLT WORX v2.8: Werkstattmodul nicht bereit. "+(lastError||"Unbekannter Startfehler.")
+ );
 }
 
 function install(){
  if(installed)return;
  try{
-  const app={contentWindow:appFrame.contentWindow};
-  if(!app)return retry();
-
-  const w=app.contentWindow;
+  if(!appFrame){retry("Haupt-Frame #app fehlt.");return;}
+  const w=appFrame.contentWindow;
+  if(!w){retry("Fenster der App ist noch nicht verfügbar.");return;}
   const d=w.document;
-  if(!w.vw18Ready)return retry();
-
-  if(typeof w.openVehicle!=="function")return retry();
-  if(typeof w.vw08Save!=="function")return retry();
-  if(typeof w.saveDB!=="function")return retry();
+  if(!d||!d.body){retry("App-Dokument wird noch geladen.");return;}
+  if(!w.vw18Ready){retry("Vorherige Werkstattmodule (v1.8.1) sind noch nicht bereit.");return;}
+  if(typeof w.openVehicle!=="function"){retry("Fahrzeugansicht openVehicle fehlt.");return;}
+  if(typeof w.vw08Save!=="function"){retry("Speicherfunktion vw08Save fehlt.");return;}
+  if(typeof w.saveDB!=="function"){retry("Datenbankfunktion saveDB fehlt.");return;}
 
   installed=true;
   w.vw28Ready=true;
