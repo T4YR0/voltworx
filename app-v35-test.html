@@ -3097,29 +3097,15 @@ appFrame.addEventListener("load",()=>{if(appFrame.dataset.vwReady!=="1")return;t
     w.vwCompactJobsInstalled=true;
     w.renderJobCenter();
    }
-   /* Nur wenn ein Schnellzugriff DIREKT auf der Startseite geöffnet wurde,
-      führt der obere Zurück-Button wieder zur Startseite. Normale Navigation
-      behält ihr bisheriges Verhalten (Sidebar öffnen). */
-   if(typeof w.page==="function"&&!w.vwScopedHomeBackInstalled){
-    const pageOriginal=w.page;
-    w.page=function(id,btn,fromBack){
-     const current=d.querySelector(".page.active")?.id;
-     if(current==="home"&&!btn)w.vwDashReturnHome=true;
-     else if(btn)w.vwDashReturnHome=false;
-     return pageOriginal.apply(this,arguments);
-    };
-    const backOriginal=w.goBackPage;
+   /* Zurück-Verhalten wiederherstellen: keine globale page()-Umschaltung. */
+   if(typeof w.page==="function"&&!w.vwGlobalHomeBackInstalled){
     w.goBackPage=function(){
-     if(w.vwDashReturnHome){
-      w.vwDashReturnHome=false;
-      if(Array.isArray(w.vwPageHistory))w.vwPageHistory.length=0;
-      w.page("home",null,true);
-      try{w.vwScrollToTop();}catch(error){}
-      return;
-     }
-     return backOriginal.apply(this,arguments);
+     w.vwDashReturnHome=false;
+     if(Array.isArray(w.vwPageHistory))w.vwPageHistory.length=0;
+     w.page("home",null,true);
+     try{w.vwScrollToTop();}catch(error){}
     };
-    w.vwScopedHomeBackInstalled=true;
+    w.vwGlobalHomeBackInstalled=true;
    }
    done=true;
    w.renderCustomers();
