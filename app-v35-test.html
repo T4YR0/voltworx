@@ -3391,48 +3391,41 @@ appFrame.addEventListener("load",()=>{if(appFrame.dataset.vwReady!=="1")return;t
    `;
    d.head.appendChild(crossDeviceStyle);
 
-   /* Final override: Reparatur-Status immer als fünf kompakte Chips in einer Zeile */
+   /* Reparaturaufträge: beide möglichen Summary-Container als kompakte Fünfer-Leiste */
    const jobsCompactFinalStyle=d.createElement("style");
    jobsCompactFinalStyle.textContent=`
-    /* Reparaturaufträge: fünf kleine Statusfelder zuverlässig in EINER Zeile */
-    #jobCenterSummary{
-     display:flex!important;display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;
-     grid-auto-flow:column!important;grid-auto-columns:minmax(0,1fr)!important;
-     flex-wrap:nowrap!important;gap:4px!important;width:100%!important;max-width:100%!important;
+    #jobCenterSummary,#homeJobSummary{
+     display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;
+     grid-auto-flow:row!important;gap:4px!important;width:100%!important;max-width:100%!important;
      overflow:hidden!important;margin:8px 0 12px!important;padding:0!important;
     }
-    #jobCenterSummary>.vwJobStatusCard,
-    #jobCenterSummary>.card,
-    #jobCenterSummary>button,
-    #jobCenterSummary>*{
-     display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;
-     flex:1 1 0!important;min-width:0!important;width:100%!important;max-width:none!important;
-     height:39px!important;min-height:39px!important;max-height:39px!important;
-     margin:0!important;padding:2px 1px!important;gap:1px!important;overflow:hidden!important;
-     border:1px solid #263943!important;border-radius:7px!important;box-shadow:none!important;
+    #jobCenterSummary>*,#homeJobSummary>*{
+     display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:center!important;
+     flex:0 0 auto!important;min-width:0!important;width:100%!important;max-width:100%!important;
+     height:42px!important;min-height:42px!important;max-height:42px!important;
+     margin:0!important;padding:3px 2px!important;gap:3px!important;overflow:hidden!important;
+     border:1px solid #263943!important;border-radius:8px!important;box-shadow:none!important;
      text-align:center!important;
     }
-    #jobCenterSummary .vwJobStatusIcon{display:none!important;width:0!important;height:0!important;font-size:0!important;flex:0 0 0!important}
-    #jobCenterSummary .vwJobStatusText{
+    #jobCenterSummary .vwJobStatusIcon,#homeJobSummary .vwJobStatusIcon{display:none!important;width:0!important;height:0!important;font-size:0!important;flex:0 0 0!important}
+    #jobCenterSummary .vwJobStatusText,#homeJobSummary .vwJobStatusText{
      display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:center!important;
      gap:3px!important;width:100%!important;min-width:0!important;overflow:hidden!important;
     }
-    #jobCenterSummary small{
+    #jobCenterSummary small,#homeJobSummary small{
      display:block!important;max-width:100%!important;min-width:0!important;
      overflow:hidden!important;text-overflow:clip!important;white-space:nowrap!important;
-     font-size:6px!important;line-height:1!important;letter-spacing:0!important;text-align:center!important;
+     font-size:6.5px!important;line-height:1!important;letter-spacing:0!important;text-align:center!important;
     }
-    #jobCenterSummary b,#jobCenterSummary>*>div{
-     display:block!important;flex:0 0 auto!important;font-size:11px!important;line-height:1!important;
-     margin:0!important;
+    #jobCenterSummary b,#homeJobSummary b,
+    #jobCenterSummary>*>div:not(.vwJobStatusText),#homeJobSummary>*>div:not(.vwJobStatusText){
+     display:block!important;flex:0 0 auto!important;font-size:12px!important;line-height:1!important;margin:0!important;
     }
     @media(max-width:420px){
-     #jobCenterSummary{gap:3px!important}
-     #jobCenterSummary>*,#jobCenterSummary>.vwJobStatusCard,#jobCenterSummary>.card{
-      height:36px!important;min-height:36px!important;max-height:36px!important;padding:1px 0!important;
-     }
-     #jobCenterSummary small{font-size:5.5px!important}
-     #jobCenterSummary b,#jobCenterSummary>*>div{font-size:10px!important}
+     #jobCenterSummary,#homeJobSummary{gap:3px!important}
+     #jobCenterSummary>*,#homeJobSummary>*{height:38px!important;min-height:38px!important;max-height:38px!important;padding:2px 0!important}
+     #jobCenterSummary small,#homeJobSummary small{font-size:5.7px!important}
+     #jobCenterSummary b,#homeJobSummary b{font-size:11px!important}
     }
    `;
    d.head.appendChild(jobsCompactFinalStyle);
