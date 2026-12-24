@@ -1042,7 +1042,7 @@ function install(){
    var sidebar=d.getElementById("sidebar");
    if(sidebar&&!d.getElementById("vwConnectNavGroup")){
     var group=d.createElement("div");group.id="vwConnectNavGroup";
-    group.innerHTML='<div class="sideTitle">CONNECT</div><button type="button" class="navbtn" id="vwConnectNav"><span class="navicon" aria-hidden="true" style="color:#39dce5;font-size:20px;line-height:1">⚡︎</span>Connect</button>';
+    group.innerHTML='<div class="sideTitle">CONNECT</div><button type="button" class="navbtn" id="vwConnectNav"><span class="navicon" aria-hidden="true"><svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22" style="display:block;fill:#39dce5"><path d="M13.2 1.8 4.7 13.1c-.4.5 0 1.2.6 1.2h5.2l-.8 7.9c-.1.8.9 1.1 1.3.5l8.4-11.3c.4-.5 0-1.2-.6-1.2h-5.2l.8-7.9c.1-.8-.8-1.1-1.2-.5Z"/></svg></span>Connect</button>';
     var titles=sidebar.getElementsByClassName("sideTitle"),workshop=null,i;
     for(i=0;i<titles.length;i++){if((titles[i].textContent||"").replace(/^\\s+|\\s+$/g,"").toUpperCase()==="WERKSTATT"){workshop=titles[i];break;}}
     if(workshop)sidebar.insertBefore(group,workshop);else sidebar.appendChild(group);
@@ -1059,7 +1059,7 @@ function install(){
    if(home){quick=home.querySelector?home.querySelector(".vwQuickGrid"):null;}
    if(quick&&!d.getElementById("vwHomeConnect")){
     var card=d.createElement("div");card.id="vwHomeConnect";
-    card.innerHTML='<button type="button"><span class="bolt" aria-hidden="true" style="color:#39dce5;font-size:23px;line-height:1">⚡︎</span><span><b>CONNECT</b><small>Roller verbinden und Fahrzeugdaten auslesen</small></span></button>';
+    card.innerHTML='<button type="button"><span class="bolt" aria-hidden="true"><svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22" style="display:block;fill:#39dce5"><path d="M13.2 1.8 4.7 13.1c-.4.5 0 1.2.6 1.2h5.2l-.8 7.9c-.1.8.9 1.1 1.3.5l8.4-11.3c.4-.5 0-1.2-.6-1.2h-5.2l.8-7.9c.1-.8-.8-1.1-1.2-.5Z"/></svg></span><span><b>CONNECT</b><small>Roller verbinden und Fahrzeugdaten auslesen</small></span></button>';
     card.getElementsByTagName("button")[0].onclick=function(){w.page("connect",d.getElementById("vwConnectNav"));};
     if(quick.nextSibling)quick.parentNode.insertBefore(card,quick.nextSibling);else quick.parentNode.appendChild(card);
    }
@@ -3341,7 +3341,7 @@ appFrame.addEventListener("load",()=>{if(appFrame.dataset.vwReady!=="1")return;t
    const sidebar=d.getElementById("sidebar"),main=d.querySelector("main");
    if(sidebar&&!d.getElementById("vwConnectNav")){
     const group=d.createElement("div");group.id="vwConnectNavGroup";
-    group.innerHTML='<div class="sideTitle">CONNECT</div><button type="button" class="navbtn" id="vwConnectNav"><span class="navicon" aria-hidden="true">BT</span>Connect</button>';
+    group.innerHTML='<div class="sideTitle">CONNECT</div><button type="button" class="navbtn" id="vwConnectNav"><span class="navicon" aria-hidden="true"><svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22" style="display:block;fill:#39dce5"><path d="M13.2 1.8 4.7 13.1c-.4.5 0 1.2.6 1.2h5.2l-.8 7.9c-.1.8.9 1.1 1.3.5l8.4-11.3c.4-.5 0-1.2-.6-1.2h-5.2l.8-7.9c.1-.8-.8-1.1-1.2-.5Z"/></svg></span>Connect</button>';
     const workshop=[...sidebar.querySelectorAll(".sideTitle")].find(el=>(el.textContent||"").trim().toUpperCase()==="WERKSTATT");
     if(workshop)sidebar.insertBefore(group,workshop);else sidebar.appendChild(group);
     const nav=group.querySelector("button");nav.addEventListener("click",()=>w.page("connect",nav));
@@ -3356,7 +3356,7 @@ appFrame.addEventListener("load",()=>{if(appFrame.dataset.vwReady!=="1")return;t
    const home=d.getElementById("home"),quick=home?.querySelector(".vwDashQuick,.vwQuickGrid");
    if(quick&&!d.getElementById("vwHomeConnect")){
     const card=d.createElement("div");card.id="vwHomeConnect";
-    card.innerHTML='<button type="button"><span class="bolt" aria-hidden="true">BT</span><span><b>CONNECT</b><small>Roller verbinden und Fahrzeugdaten auslesen</small></span></button>';
+    card.innerHTML='<button type="button"><span class="bolt" aria-hidden="true"><svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22" style="display:block;fill:#39dce5"><path d="M13.2 1.8 4.7 13.1c-.4.5 0 1.2.6 1.2h5.2l-.8 7.9c-.1.8.9 1.1 1.3.5l8.4-11.3c.4-.5 0-1.2-.6-1.2h-5.2l.8-7.9c.1-.8-.8-1.1-1.2-.5Z"/></svg></span><span><b>CONNECT</b><small>Roller verbinden und Fahrzeugdaten auslesen</small></span></button>';
     card.querySelector("button").addEventListener("click",()=>w.page("connect",d.getElementById("vwConnectNav")));
     quick.insertAdjacentElement("afterend",card);
    }
