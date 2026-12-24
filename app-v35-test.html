@@ -1053,7 +1053,7 @@ function install(){
     var section=d.createElement("section");section.id="connect";section.className="page";
     section.innerHTML='<div id="vwConnectPage"><div class="vwConnectEyebrow">VOLT WORX · BLUETOOTH</div><h1>Connect</h1><p>Die zentrale Verbindung zu deinem E-Scooter – markenübergreifend.</p><div class="vwConnectCard"><div class="vwConnectEyebrow">GERÄTEVERBINDUNG</div><h2>Roller verbinden</h2><p>Öffne die Bluetooth-Geräteauswahl und wähle deinen E-Scooter. Die Geräteauswahl wird vom Browser bereitgestellt.</p><button type="button" class="vwConnectAction" id="vwConnectScan">Bluetooth-Geräte suchen</button><div class="vwConnectStatus" id="vwConnectStatus" role="status">Bereit. Tippe auf „Bluetooth-Geräte suchen“.</div><div id="vwConnectDeviceInfo"></div><p style="font-size:12px;color:#8da5ad">Die Bluetooth-Auswahl hängt von Browser und Gerät ab. Eine BLE-Verbindung allein bedeutet noch nicht, dass alle Rollerwerte ausgelesen werden können.</p></div></div>';
     var back=d.getElementById("vwBackBar");main.insertBefore(section,back?back.nextSibling:main.firstChild);
-    var scan=d.getElementById("vwConnectScan");scan.onclick=function(){d.getElementById("vwConnectStatus").textContent="Die Bluetooth-Gerätesuche ist in dieser älteren Testoberfläche noch nicht aktiv.";};
+    var scan=d.getElementById("vwConnectScan");scan.onclick=function(){d.getElementById("vwConnectStatus").textContent="iPhone-Safari unterstützt Web Bluetooth derzeit nicht. Bitte Connect in einem Browser mit Web-Bluetooth-Unterstützung öffnen, z. B. Bluefy mit aktivierter Bluetooth-Erweiterung.";};
    }
    var home=d.getElementById("home"),quick=null;
    if(home){quick=home.querySelector?home.querySelector(".vwQuickGrid"):null;}
@@ -1339,7 +1339,7 @@ function retry(){
  if(attempts<200){
   setTimeout(install,150);
  }else{
-  alert("VOLT WORX v1.0 konnte nicht gestartet werden. Bitte Seite neu laden.");
+  if(window.console&&console.warn)console.warn("VOLT WORX v1.0: Zusatzmodul konnte nicht initialisiert werden; Grundfunktionen bleiben verfügbar.");
  }
 }
 
@@ -3436,7 +3436,7 @@ appFrame.addEventListener("load",()=>{if(appFrame.dataset.vwReady!=="1")return;t
         main.insertBefore(section,back?back.nextSibling:main.firstChild);
         d.getElementById("vwConnectScan").onclick=function(){
           var status=d.getElementById("vwConnectStatus");
-          status.textContent="Die Bluetooth-Gerätesuche ist in dieser älteren Testoberfläche noch nicht aktiv.";
+          status.textContent="iPhone-Safari unterstützt Web Bluetooth derzeit nicht. Bitte Connect in einem Browser mit Web-Bluetooth-Unterstützung öffnen, z. B. Bluefy mit aktivierter Bluetooth-Erweiterung.";
         };
       }
 
