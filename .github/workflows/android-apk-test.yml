@@ -154,6 +154,7 @@ jobs:
               icon.save(folder / "ic_launcher_round.png", optimize=True)
               icon.save(folder / "ic_launcher_foreground.png", optimize=True)
           print(f"Installed exact repository logo ({image.width}x{image.height}) into all launcher densities.")
+          print("Launcher icon source:", source)
           PY
 
       - name: Sync Android project
