@@ -3040,6 +3040,21 @@ appFrame.addEventListener("load",()=>{if(appFrame.dataset.vwReady!=="1")return;t
        });
       }
      }
+     /* Fallback: renderJobs() erzeugt im Auftragsbereich .card-Kacheln, falls keine Startseiten-Zusammenfassung vorhanden ist. Diese ebenfalls in Status-Chips umwandeln. */
+     if(centerSummary){
+      const statusSymbols={"Neu":"＋","Offen":"○","In Bearbeitung":"↻","Abgeschlossen":"✓","Abgeholt":"↗"};
+      centerSummary.querySelectorAll(":scope > .card:not(.vwJobStatusCard)").forEach(card=>{
+       const label=card.querySelector("small");
+       const count=card.querySelector("div");
+       if(!label||!count)return;
+       const name=label.textContent.trim();
+       const symbol=d.createElement("span");symbol.className="vwJobStatusIcon";symbol.textContent=statusSymbols[name]||"•";
+       const text=d.createElement("span");text.className="vwJobStatusText";
+       text.append(label,count);
+       card.classList.add("vwJobStatusCard");
+       card.replaceChildren(symbol,text);
+      });
+     }
      /* Eigene Auftragsübersicht: alle offenen Aufträge separat und einzeln öffnbar. */
      let openPanel=d.getElementById("vwOpenJobsPanel");
      if(centerSummary&&!openPanel){
@@ -3297,7 +3312,7 @@ appFrame.addEventListener("load",()=>{if(appFrame.dataset.vwReady!=="1")return;t
     }
     #jobCenterSummary::-webkit-scrollbar{display:none!important}
     #jobCenterSummary>.card,
-    #jobCenterSummary>.vwJobStatusCard{
+    #jobCenterSummary>.vwJobStatusCard, #jobCenterSummary>.card{
      display:flex!important;flex:1 0 76px!important;flex-direction:row!important;
      align-items:center!important;justify-content:space-between!important;
      gap:5px!important;min-width:76px!important;width:auto!important;
