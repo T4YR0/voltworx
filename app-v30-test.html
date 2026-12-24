@@ -359,7 +359,7 @@ inner.addEventListener("load",function(){
    const w=inner.contentWindow;
    const ready=w&&w.document&&w.document.readyState==="complete"
 &&typeof w.openVehicle==="function"
-&&w.openVehicle.toString().includes("vehicleCard")
+&&typeof w.eval("db") === "object"
     &&w.eval("typeof db !== 'undefined'");
 
    if(ready){
