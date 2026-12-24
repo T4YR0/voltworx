@@ -3097,16 +3097,7 @@ appFrame.addEventListener("load",()=>{if(appFrame.dataset.vwReady!=="1")return;t
     w.vwCompactJobsInstalled=true;
     w.renderJobCenter();
    }
-   /* Zurück-Verhalten wiederherstellen: keine globale page()-Umschaltung. */
-   if(typeof w.page==="function"&&!w.vwGlobalHomeBackInstalled){
-    w.goBackPage=function(){
-     w.vwDashReturnHome=false;
-     if(Array.isArray(w.vwPageHistory))w.vwPageHistory.length=0;
-     w.page("home",null,true);
-     try{w.vwScrollToTop();}catch(error){}
-    };
-    w.vwGlobalHomeBackInstalled=true;
-   }
+   /* goBackPage bleibt unverändert: der Zurück-Button öffnet die Navigation. */
    done=true;
    w.renderCustomers();
    w.renderJobs();
