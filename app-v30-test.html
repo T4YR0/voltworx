@@ -1272,8 +1272,8 @@ function install(){
   if(!w.vw10Ready){
    const v10Dependencies =
     typeof w.openVehicle==="function" &&
-    typeof w.vw08OpenForm==="function" &&
-    typeof w.vw09Report==="function";
+    typeof w.vw08ExtraFields==="function" &&
+    typeof w.vw08Save==="function";
    if(v10Dependencies) w.vw10Ready=true;
    else return retry();
   }
