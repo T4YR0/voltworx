@@ -359,8 +359,7 @@ inner.addEventListener("load",function(){
    const w=inner.contentWindow;
    const ready=w&&w.document&&w.document.readyState==="complete"
 &&typeof w.openVehicle==="function"
-&&typeof w.eval("db") === "object"
-    &&w.eval("typeof db !== 'undefined'");
+&&w.eval("typeof db !== 'undefined' && typeof saveDB === 'function' && typeof vehicleLabel === 'function' && typeof esc === 'function'");
 
    if(ready){
     start();
