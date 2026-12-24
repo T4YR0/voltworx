@@ -1175,6 +1175,74 @@ function install(){
 })();
 </script>
 
+
+<script>
+/* Reparaturaufträge: Ergebnisliste nach oben holen und Status-Kacheln als Filter nutzen. */
+(function(){
+ const frame=document.getElementById("app");if(!frame)return;
+ let tries=0,done=false;
+ function install(){
+  if(done)return;
+  try{
+   const w=frame.contentWindow,d=w.document;
+   if(!w||!d||typeof w.renderJobs!=="function"||typeof w.renderJobCenter!=="function"){
+    if(++tries<160)setTimeout(install,200);return;
+   }
+   const jobsPage=d.getElementById("jobs"),list=d.getElementById("jobList");
+   if(!jobsPage||!list){if(++tries<160)setTimeout(install,200);return;}
+   const toolbar=jobsPage.querySelector(".toolbar");
+   const formCard=Array.from(jobsPage.children).find(x=>x.classList&&x.classList.contains("card"));
+   if(toolbar&&formCard&&list.parentElement===jobsPage){
+    if(!d.getElementById("vwJobListHeading")){
+     const h=d.createElement("h2");h.id="vwJobListHeading";h.textContent="Auftragsübersicht";
+     h.style.cssText="font-size:17px;margin:16px 0 9px";
+     toolbar.insertAdjacentElement("afterend",h);
+    }
+    const heading=d.getElementById("vwJobListHeading");
+    if(heading&&list.previousElementSibling!==heading)heading.insertAdjacentElement("afterend",list);
+   }
+   const original=w.renderJobCenter;
+   if(!w.vwJobStatusFilterInstalled){
+    w.renderJobCenter=function(){
+     original.apply(this,arguments);
+     const box=d.getElementById("jobCenterSummary");if(!box)return;
+     const data=w.eval("db"),jobs=Array.isArray(data.jobs)?data.jobs:[];
+     const active=jobs.filter(j=>!["Abgeschlossen","Abgeholt"].includes(j.status||"Neu"));
+     const buckets=[
+      {label:"OFFEN",filter:"Offen",count:active.length},
+      {label:"NEU",filter:"Neu",count:jobs.filter(j=>(j.status||"Neu")==="Neu").length},
+      {label:"IN ARBEIT",filter:"In Bearbeitung",count:jobs.filter(j=>j.status==="In Bearbeitung").length},
+      {label:"ERSATZTEILE",filter:"Wartet auf Ersatzteil",count:jobs.filter(j=>j.status==="Wartet auf Ersatzteil").length},
+      {label:"ABHOLBEREIT",filter:"Abgeschlossen",count:jobs.filter(j=>j.status==="Abgeschlossen").length}
+     ];
+     box.innerHTML=buckets.map((b,i)=>'<button type="button" class="vwJobStatusFilter" data-filter="'+encodeURIComponent(b.filter)+'"><span>'+b.label+'</span><b>'+b.count+'</b></button>').join("");
+     box.querySelectorAll(".vwJobStatusFilter").forEach(button=>{
+      button.addEventListener("click",()=>{
+       const filter=decodeURIComponent(button.dataset.filter||"");
+       const status=d.getElementById("jobStatusFilter"),search=d.getElementById("jobSearch");
+       if(status)status.value=filter;if(search)search.value="";
+       w.renderJobs();
+       const h=d.getElementById("vwJobListHeading")||d.getElementById("jobList");
+       if(h)h.scrollIntoView({behavior:"smooth",block:"start"});
+      });
+     });
+    };
+    w.vwJobStatusFilterInstalled=true;
+    const style=d.createElement("style");style.id="vwJobStatusFilterStyle";
+    style.textContent='#jobCenterSummary{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:4px!important}#jobCenterSummary .vwJobStatusFilter{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:3px!important;min-width:0!important;height:40px!important;padding:3px 1px!important;border:1px solid var(--line)!important;border-radius:8px!important;background:var(--panel)!important;color:var(--text)!important;cursor:pointer!important}#jobCenterSummary .vwJobStatusFilter span{font-size:6px!important;line-height:1!important;white-space:nowrap!important;color:var(--muted)!important}#jobCenterSummary .vwJobStatusFilter b{font-size:12px!important;line-height:1!important}#jobList{scroll-margin-top:12px}#vwJobListHeading{color:var(--text)}';
+    d.head.appendChild(style);
+   }
+   w.vwJobStatusFilterInstalled=true;
+   w.renderJobCenter();
+   w.renderJobs();
+   done=true;
+  }catch(e){if(++tries<160)setTimeout(install,200);}
+ }
+ frame.addEventListener("load",install);
+ if(frame.contentDocument&&frame.contentDocument.readyState==="complete")install();
+})();
+</script>
+
 </body>
    </html>
    `);
