@@ -8,6 +8,7 @@ import { BleClient } from '@capacitor-community/bluetooth-le';
   let webDevice = null;
   let scanTimer = null;
   let scanning = false;
+  let initPromise = null;
   const seen = new Map();
 
   const appFrame = document.getElementById('app');
@@ -62,8 +63,22 @@ import { BleClient } from '@capacitor-community/bluetooth-le';
           return '<div style="margin:8px 0 0 10px;font-size:11px;color:var(--muted);overflow-wrap:anywhere">↳ '+escapeHtml(ch.uuid)+'<br>'+escapeHtml(props)+'</div>';
         }).join('')+'</div>').join('')+'</div>';
   };
+  const isNativeAndroid = () => {
+    try { return Capacitor.isNativePlatform() && Capacitor.getPlatform() === 'android'; }
+    catch (_) { return false; }
+  };
   const initialize = async () => {
-    if (Capacitor.isNativePlatform()) await BleClient.initialize();
+    if (!isNativeAndroid()) return false;
+    if (!initPromise) {
+      initPromise = BleClient.initialize().catch(error => {
+        initPromise = null;
+        throw new Error('Android-Bluetoothmodul konnte nicht initialisiert werden: ' + (error?.message || error));
+      });
+    }
+    await initPromise;
+    const subtitle = el('connectSubtitle');
+    if (subtitle) subtitle.textContent = 'Android-Bluetoothschnittstelle bereit';
+    return true;
   };
   async function connectNative(deviceId) {
     try {
@@ -92,7 +107,7 @@ import { BleClient } from '@capacitor-community/bluetooth-le';
     el('connectDeviceInfo') && (el('connectDeviceInfo').innerHTML = '');
     try {
       setStatus('Bluetooth wird vorbereitet …');
-      if (Capacitor.isNativePlatform()) {
+      if (isNativeAndroid()) {
         await initialize();
         setStatus('Suche nach BLE-Geräten …');
         await BleClient.requestLEScan({}, result => {
@@ -133,7 +148,7 @@ import { BleClient } from '@capacitor-community/bluetooth-le';
       }
     } catch (error) {
       setStatus('Bluetooth konnte nicht gestartet werden', '#ff9b9b');
-      setHint(error?.message || String(error));
+      setHint((error?.message || String(error)) + (isNativeAndroid() ? ' · Android-App erkannt' : ' · Keine native Android-Bluetoothschnittstelle erkannt'));
       if (scanButton) scanButton.disabled = false;
     }
   };
@@ -151,8 +166,14 @@ import { BleClient } from '@capacitor-community/bluetooth-le';
     }
   };
   if (appFrame) {
-    appFrame.addEventListener('load', bindAppFrame);
+    appFrame.addEventListener('load', () => {
+      bindAppFrame();
+      setTimeout(bindAppFrame, 250);
+      setTimeout(bindAppFrame, 1000);
+    });
     bindAppFrame();
+    setTimeout(bindAppFrame, 250);
+    setTimeout(bindAppFrame, 1000);
   }
 })();
 
