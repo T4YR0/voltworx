@@ -3286,7 +3286,39 @@ appFrame.addEventListener("load",()=>{if(appFrame.dataset.vwReady!=="1")return;t
     .vwJobStatusText small{overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important;color:var(--muted)!important;font-size:9px!important;font-weight:700!important;letter-spacing:.3px!important;line-height:1.15!important}
     .vwJobStatusText b{font-size:17px!important;font-weight:800!important;line-height:1.1!important}
     @media(max-width:700px){#jobCenterSummary,#homeJobSummary{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:7px!important}#jobCenterSummary .vwJobStatusCard,#homeJobSummary .vwJobStatusCard{min-height:50px!important;height:50px!important;padding:6px 8px!important}.vwJobStatusIcon{flex-basis:26px!important;width:26px!important;height:26px!important}}
-    /* Reparaturaufträge: fünf kompakte Statusfilter in genau einer Zeile */
+    /* Reparaturaufträge: Status-Kacheln als schmale, einzeilige Chips */
+    #jobCenterSummary{
+     display:flex!important;flex-flow:row nowrap!important;align-items:stretch!important;
+     gap:5px!important;width:100%!important;max-width:100%!important;
+     overflow-x:auto!important;overflow-y:hidden!important;
+     padding:2px 0 7px!important;margin:8px 0 14px!important;
+     -webkit-overflow-scrolling:touch!important;scrollbar-width:none!important;
+    }
+    #jobCenterSummary::-webkit-scrollbar{display:none!important}
+    #jobCenterSummary>.card,
+    #jobCenterSummary>.vwJobStatusCard{
+     display:flex!important;flex:1 0 76px!important;flex-direction:row!important;
+     align-items:center!important;justify-content:space-between!important;
+     gap:5px!important;min-width:76px!important;width:auto!important;
+     height:38px!important;min-height:38px!important;max-height:38px!important;
+     padding:5px 7px!important;margin:0!important;border-radius:8px!important;
+     white-space:nowrap!important;overflow:hidden!important;
+     box-shadow:none!important;text-align:left!important;
+    }
+    #jobCenterSummary>.card small,
+    #jobCenterSummary>.vwJobStatusCard small,
+    #jobCenterSummary .vwJobStatusText small{
+     display:block!important;min-width:0!important;overflow:hidden!important;
+     text-overflow:ellipsis!important;white-space:nowrap!important;
+     font-size:8px!important;line-height:1!important;letter-spacing:.1px!important;
+    }
+    #jobCenterSummary>.card>div:not(.vwJobStatusText),
+    #jobCenterSummary .vwJobStatusText b{
+     flex:0 0 auto!important;font-size:13px!important;line-height:1!important;
+     margin:0!important;font-weight:800!important;
+    }
+    #jobCenterSummary .vwJobStatusIcon{display:none!important}
+
     #jobCenterSummary{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:5px!important;margin:8px 0 14px!important}
     #jobCenterSummary .vwJobStatusCard{height:48px!important;min-height:48px!important;padding:4px 2px!important;gap:0!important;justify-content:center!important;align-items:center!important;flex-direction:column!important;border-radius:8px!important;box-shadow:none!important}
     #jobCenterSummary .vwJobStatusIcon{display:none!important}
