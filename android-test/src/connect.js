@@ -84,15 +84,12 @@ import { BleClient } from '@capacitor-community/bluetooth-le';
     try {
       if (scanning) { await BleClient.stopLEScan(); scanning = false; clearTimeout(scanTimer); if (el('connectScanButton')) el('connectScanButton').disabled = false; }
       setStatus('Verbinde mit Gerät …');
-      await BleClient.connect(deviceId, () => {
-        nativeDeviceId = null; setConnected(false);
-        setStatus('Bluetooth-Verbindung getrennt', '#f0d18a');
-      });
+      await BleClient.connect({ deviceId, timeout: 15000 });
       nativeDeviceId = deviceId;
       setConnected(true);
       setStatus('Verbunden – Dienste werden gelesen', '#7fe0a2');
-      const services = await BleClient.getServices(deviceId);
-      renderServices(services);
+      const result = await BleClient.getServices({ deviceId });
+      renderServices(result?.services || []);
       setHint('Verbindung steht. Es wurden ausschließlich BLE-Dienste und Eigenschaften abgefragt.');
     } catch (error) {
       setStatus('Verbindung fehlgeschlagen', '#ff9b9b');
@@ -113,16 +110,16 @@ import { BleClient } from '@capacitor-community/bluetooth-le';
       setStatus('Bluetooth wird vorbereitet …');
       if (isNativeAndroid()) {
         await initialize();
-        if (!(await BleClient.isEnabled())) await BleClient.requestEnable();
+        const enabled = await BleClient.isEnabled();
+        if (!enabled?.value) await BleClient.requestEnable();
         setStatus('Android-Geräteauswahl wird geöffnet …');
         // Use the plugin's native picker instead of repeatedly starting/stopping
         // requestLEScan; this avoids the known second-scan issue on Android.
         const device = await BleClient.requestDevice({
-          acceptAllDevices: true,
           optionalServices: [
-            'generic_access',
-            'device_information',
-            'battery_service',
+            '00001800-0000-1000-8000-00805f9b34fb',
+            '0000180a-0000-1000-8000-00805f9b34fb',
+            '0000180f-0000-1000-8000-00805f9b34fb',
             '6e400001-0000-0000-006e-696e65626f74',
             '6e400001-b5a3-f393-e0a9-e50e24dcca9e'
           ]
@@ -170,7 +167,7 @@ import { BleClient } from '@capacitor-community/bluetooth-le';
   };
   window.vwConnectDisconnect = async () => {
     try {
-      if (nativeDeviceId) { await BleClient.disconnect(nativeDeviceId); nativeDeviceId = null; }
+      if (nativeDeviceId) { await BleClient.disconnect({ deviceId: nativeDeviceId }); nativeDeviceId = null; }
       if (webDevice?.gatt?.connected) webDevice.gatt.disconnect();
       webDevice = null; setConnected(false);
       if (el('connectDeviceInfo')) el('connectDeviceInfo').innerHTML = '';
