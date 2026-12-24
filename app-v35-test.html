@@ -3356,5 +3356,106 @@ appFrame.addEventListener("load",()=>{if(appFrame.dataset.vwReady!=="1")return;t
  if(frame.dataset.vwReady==="1"&&frame.contentDocument?.readyState==="complete")setTimeout(install,80);
 })();
 </script>
+
+<script>
+/* VOLT WORX Connect: echter App-Start-Einbau (nicht im Diagnosebericht-Template). */
+(function(){
+  var tries=0, frame=document.getElementById("app");
+  function install(){
+    try{
+      if(!frame || !frame.contentWindow || !frame.contentDocument) return retry();
+      var w=frame.contentWindow, d=frame.contentDocument;
+      var sidebar=d.getElementById("sidebar"), main=d.getElementsByTagName("main")[0];
+      if(!sidebar || !main || typeof w.page!=="function") return retry();
+
+      if(!d.getElementById("vwConnectRuntimeStyle")){
+        var style=d.createElement("style");
+        style.id="vwConnectRuntimeStyle";
+        style.type="text/css";
+        style.appendChild(d.createTextNode(
+          "#vwConnectNavGroup{display:block!important;visibility:visible!important}" +
+          "#vwConnectNav{display:flex!important;visibility:visible!important;opacity:1!important}" +
+          "#vwConnectPage{padding-bottom:32px}" +
+          "#vwConnectPage .vwConnectCard{background:linear-gradient(145deg,#14232b,#10171d);border:1px solid #29424b;border-radius:16px;padding:18px;margin:12px 0}" +
+          "#vwConnectPage .vwConnectEyebrow{color:#39dce5;font-size:11px;font-weight:bold;letter-spacing:1.3px}" +
+          "#vwConnectPage h2{color:#edf7f8;margin:8px 0;font-size:22px}" +
+          "#vwConnectPage p{color:#a9bdc4;line-height:1.5}" +
+          "#vwConnectPage .vwConnectAction{min-height:44px;padding:11px 16px;border:1px solid #35d5df;border-radius:9px;background:#0b343a;color:#dffeff;font-weight:bold;font-size:14px}" +
+          "#vwConnectPage .vwConnectStatus{margin-top:14px;padding:12px;border:1px solid #29424b;border-radius:9px;background:#0b141a;color:#d9eef0;font-size:13px;line-height:1.5}" +
+          "#vwHomeConnect{max-width:560px;margin:15px auto 20px}" +
+          "#vwHomeConnect button{width:100%;display:flex;align-items:center;gap:12px;padding:13px 16px;border:1px solid #263943;border-radius:12px;background:linear-gradient(110deg,#111b23,#10171d);color:#eaf6f8;text-align:left}" +
+          "#vwHomeConnect .bolt{color:#39dce5;font-size:23px}" +
+          "#vwHomeConnect b{display:block;font-size:13px;letter-spacing:.5px}" +
+          "#vwHomeConnect small{display:block;margin-top:3px;color:#91a5ad;font-size:11px}"
+        ));
+        d.head.appendChild(style);
+      }
+
+      if(!d.getElementById("vwConnectNavGroup")){
+        var group=d.createElement("div");
+        group.id="vwConnectNavGroup";
+        group.innerHTML='<div class="sideTitle">CONNECT</div><button type="button" class="navbtn" id="vwConnectNav"><span class="navicon" aria-hidden="true">ϟ</span>Connect</button>';
+        var titles=sidebar.getElementsByClassName("sideTitle"), workshop=null, i;
+        for(i=0;i<titles.length;i++){
+          if((titles[i].textContent||"").replace(/^\\s+|\\s+$/g,"").toUpperCase()==="WERKSTATT"){workshop=titles[i];break;}
+        }
+        if(workshop) sidebar.insertBefore(group,workshop);
+        else sidebar.appendChild(group);
+        group.getElementsByTagName("button")[0].onclick=function(){w.page("connect",this);};
+      }
+
+      if(!d.getElementById("connect")){
+        var section=d.createElement("section");
+        section.id="connect";
+        section.className="page";
+        section.innerHTML=
+          '<div id="vwConnectPage">' +
+          '<div class="vwConnectEyebrow">VOLT WORX · BLUETOOTH</div>' +
+          '<h1>Connect</h1>' +
+          '<p>Die zentrale Verbindung zu deinem E-Scooter – markenübergreifend.</p>' +
+          '<div class="vwConnectCard">' +
+          '<div class="vwConnectEyebrow">GERÄTEVERBINDUNG</div>' +
+          '<h2>Roller verbinden</h2>' +
+          '<p>Verbinde einen kompatiblen Scooter über die Bluetooth-Funktion deines Browsers.</p>' +
+          '<button type="button" class="vwConnectAction" id="vwConnectScan">Bluetooth-Geräte suchen</button>' +
+          '<div class="vwConnectStatus" id="vwConnectStatus" role="status">Bereit. Tippe auf „Bluetooth-Geräte suchen“.</div>' +
+          '<p style="font-size:12px;color:#8da5ad">Die eigentliche Gerätesuche und das Auslesen von Fahrzeugdaten hängen von Browser, Gerät und unterstütztem Scooter-Protokoll ab.</p>' +
+          '</div></div>';
+        var back=d.getElementById("vwBackBar");
+        main.insertBefore(section,back?back.nextSibling:main.firstChild);
+        d.getElementById("vwConnectScan").onclick=function(){
+          var status=d.getElementById("vwConnectStatus");
+          status.textContent="Die Bluetooth-Gerätesuche ist in dieser älteren Testoberfläche noch nicht aktiv.";
+        };
+      }
+
+      var home=d.getElementById("home");
+      if(home && !d.getElementById("vwHomeConnect")){
+        var card=d.createElement("div");
+        card.id="vwHomeConnect";
+        card.innerHTML='<button type="button"><span class="bolt" aria-hidden="true">ϟ</span><span><b>CONNECT</b><small>Roller verbinden und Fahrzeugdaten auslesen</small></span></button>';
+        card.getElementsByTagName("button")[0].onclick=function(){w.page("connect",d.getElementById("vwConnectNav"));};
+        var quick=home.querySelector(".vwQuickGrid,.vwDashQuick");
+        if(quick && quick.parentNode) quick.parentNode.insertBefore(card,quick.nextSibling);
+        else home.appendChild(card);
+      }
+      return;
+    }catch(e){retry();}
+  }
+  function retry(){
+    tries++;
+    if(tries<120) window.setTimeout(install,500);
+  }
+  if(frame){
+    frame.addEventListener("load",function(){window.setTimeout(install,100);});
+    window.setTimeout(install,250);
+    var n=0, timer=window.setInterval(function(){
+      n++; install();
+      if(n>120) window.clearInterval(timer);
+    },500);
+  }
+})();
+</script>
+
 </body>
 </html>
