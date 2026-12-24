@@ -132,13 +132,11 @@ jobs:
       - name: Apply exact VOLT WORX logo as Android launcher icon
         working-directory: android-test
         run: |
-          sudo apt-get update -qq
-          sudo apt-get install -y webp
           mkdir -p android/app/src/main/res
           python3 - <<'PY'
           from pathlib import Path
           import subprocess
-          source = Path("www/assets/voltworx-logo.webp")
+          source = Path("www/assets/voltworx-logo.jpg")
           if not source.exists():
               raise SystemExit(f"Official logo asset missing: {source}")
           print("Source asset bytes:", source.stat().st_size)
