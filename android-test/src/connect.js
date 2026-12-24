@@ -1,3 +1,4 @@
+// Build refresh: official VOLT WORX launcher artwork is generated in the Android workflow.
 import { Capacitor } from '@capacitor/core';
 import { BleClient } from '@capacitor-community/bluetooth-le';
 
