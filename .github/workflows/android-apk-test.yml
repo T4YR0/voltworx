@@ -91,12 +91,12 @@ jobs:
         run: |
           python3 - <<'PY'
           from pathlib import Path
-          p = Path("android-test/www/app-v06.html")
+          p = Path("android-test/www/app-v30-test.html")
           s = p.read_text()
           tag = '<script src="connect.js"></script>'
           if tag not in s:
               if "</body>" not in s:
-                  raise SystemExit("Could not find </body> in the Android app copy")
+                  raise SystemExit("Could not find </body> in the Android wrapper")
               s = s.replace("</body>", tag + "</body>", 1)
               p.write_text(s)
           print("BLE interface attached:", tag in p.read_text())
