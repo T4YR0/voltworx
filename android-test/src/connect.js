@@ -99,33 +99,48 @@ import { BleClient } from '@capacitor-community/bluetooth-le';
       setHint(error?.message || String(error));
     }
   }
+  let scanRequestActive = false;
   window.vwConnectScan = async () => {
+    if (scanRequestActive) return;
+    scanRequestActive = true;
     const scanButton = el('connectScanButton');
-    if (scanButton) scanButton.disabled = true;
+    if (scanButton) { scanButton.disabled = true; scanButton.textContent = 'Bluetooth wird geöffnet …'; }
     seen.clear();
     renderDevices();
-    el('connectDeviceInfo') && (el('connectDeviceInfo').innerHTML = '');
+    const info = el('connectDeviceInfo');
+    if (info) info.innerHTML = '';
     try {
       setStatus('Bluetooth wird vorbereitet …');
       if (isNativeAndroid()) {
         await initialize();
-        setStatus('Suche nach BLE-Geräten …');
-        await BleClient.requestLEScan({}, result => {
-          const d = result.device;
-          if (!d?.deviceId) return;
-          seen.set(d.deviceId, {deviceId:d.deviceId,name:d.name || result.localName});
-          renderDevices();
+        if (!(await BleClient.isEnabled())) await BleClient.requestEnable();
+        setStatus('Android-Geräteauswahl wird geöffnet …');
+        // Use the plugin's native picker instead of repeatedly starting/stopping
+        // requestLEScan; this avoids the known second-scan issue on Android.
+        const device = await BleClient.requestDevice({
+          acceptAllDevices: true,
+          optionalServices: [
+            'generic_access',
+            'device_information',
+            'battery_service',
+            '6e400001-0000-0000-006e-696e65626f74',
+            '6e400001-b5a3-f393-e0a9-e50e24dcca9e'
+          ]
         });
-        scanning = true;
-        setHint('Gefundene Geräte antippen, um die Verbindung herzustellen. Suche endet automatisch nach 20 Sekunden.');
-        scanTimer = setTimeout(async () => {
-          if (scanning) { try { await BleClient.stopLEScan(); } catch (_) {} scanning = false; }
-          setStatus(seen.size ? 'Suche beendet – Gerät auswählen' : 'Keine BLE-Geräte gefunden', seen.size ? '#7fe0a2' : '#f0d18a');
-          if (scanButton) scanButton.disabled = false;
-        }, 20000);
+        if (!device?.deviceId) throw new Error('Android hat kein Bluetooth-Gerät zurückgegeben.');
+        seen.set(device.deviceId, {deviceId:device.deviceId,name:device.name || 'Bluetooth-Gerät'});
+        renderDevices();
+        await connectNative(device.deviceId);
       } else if (navigator.bluetooth?.requestDevice) {
         setStatus('Bluetooth-Gerät im Bluefy-Auswahldialog wählen …');
-        webDevice = await navigator.bluetooth.requestDevice({acceptAllDevices:true, optionalServices:['generic_access','device_information','battery_service']});
+        webDevice = await navigator.bluetooth.requestDevice({
+          acceptAllDevices:true,
+          optionalServices:[
+            'generic_access','device_information','battery_service',
+            '6e400001-0000-0000-006e-696e65626f74',
+            '6e400001-b5a3-f393-e0a9-e50e24dcca9e'
+          ]
+        });
         setStatus('Verbinde mit '+(webDevice.name || 'Bluetooth-Gerät')+' …');
         const server = await webDevice.gatt.connect();
         const services = await server.getPrimaryServices();
@@ -134,7 +149,6 @@ import { BleClient } from '@capacitor-community/bluetooth-le';
         webDevice.addEventListener('gattserverdisconnected', () => {
           setConnected(false); setStatus('Bluetooth-Verbindung getrennt');
         });
-        renderServices(services.map(service => ({uuid:service.uuid,characteristics:[]})));
         const expanded = [];
         for (const service of services) {
           const characteristics = await service.getCharacteristics();
@@ -149,7 +163,9 @@ import { BleClient } from '@capacitor-community/bluetooth-le';
     } catch (error) {
       setStatus('Bluetooth konnte nicht gestartet werden', '#ff9b9b');
       setHint((error?.message || String(error)) + (isNativeAndroid() ? ' · Android-App erkannt' : ' · Keine native Android-Bluetoothschnittstelle erkannt'));
-      if (scanButton) scanButton.disabled = false;
+    } finally {
+      scanRequestActive = false;
+      if (scanButton) { scanButton.disabled = false; scanButton.textContent = 'Bluetooth-Geräte suchen'; }
     }
   };
   window.vwConnectDisconnect = async () => {
