@@ -183,6 +183,18 @@ main{padding:15px}
 #models .vwCatalogFilters button{min-height:32px!important;height:32px!important;padding:5px 8px!important;font-size:11px!important}
 @media(max-width:600px){#models .vwCatalogPanel{padding:14px 14px!important}#models .vwCatalogLogo{font-size:18px!important}#models .vwCatalogPanel>h1{font-size:21px!important}#models .vwCatalogFilters .toolbar{grid-template-columns:minmax(0,1fr) minmax(100px,.52fr)!important;gap:5px!important}#models .vwCatalogFilters input,#models .vwCatalogFilters select{font-size:10px!important;padding:5px 7px!important}}
 .vwBackToTop{position:fixed;right:18px;bottom:22px;z-index:60;display:none;align-items:center;justify-content:center;width:46px;height:46px;padding:0;border:1px solid #00d5d5;border-radius:50%;background:linear-gradient(145deg,#06464a,#073238);color:#00e2e2;font-size:25px;font-weight:700;line-height:1;box-shadow:0 5px 18px #0008,0 0 14px #00d5d52b;cursor:pointer;transition:transform .18s,box-shadow .18s}.vwBackToTop.visible{display:flex}.vwBackToTop:active{transform:translateY(2px)}@media(max-width:700px){.vwBackToTop{right:14px;bottom:18px;width:44px;height:44px}}
+
+/* Compact repair-order status overview */
+#jobCenterSummary,#homeJobSummary{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:8px!important;margin:10px 0 14px!important}
+.vwJobStatusCard{display:flex!important;align-items:center!important;justify-content:flex-start!important;gap:9px!important;min-width:0!important;min-height:56px!important;height:56px!important;padding:8px 10px!important;text-align:left!important;border:1px solid var(--line)!important;border-radius:10px!important;background:linear-gradient(145deg,var(--panel),rgba(0,199,199,.045))!important;color:var(--text)!important;cursor:pointer!important;box-shadow:0 2px 8px #0002!important;transition:border-color .16s,transform .16s,background .16s!important}
+.vwJobStatusCard:active{transform:translateY(1px)!important}
+.vwJobStatusCard:hover{border-color:var(--cyan)!important;background:rgba(0,199,199,.08)!important}
+.vwJobStatusIcon{display:flex!important;align-items:center!important;justify-content:center!important;flex:0 0 29px!important;width:29px!important;height:29px!important;border-radius:8px!important;background:rgba(0,199,199,.11)!important;color:var(--cyan)!important;font-size:15px!important;line-height:1!important}
+.vwJobStatusText{display:flex!important;flex-direction:column!important;gap:2px!important;min-width:0!important}
+.vwJobStatusText small{overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important;color:var(--muted)!important;font-size:9px!important;font-weight:700!important;letter-spacing:.35px!important;line-height:1.15!important}
+.vwJobStatusText b{font-size:17px!important;font-weight:800!important;line-height:1.1!important}
+@media(max-width:700px){#jobCenterSummary,#homeJobSummary{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:7px!important}.vwJobStatusCard{min-height:52px!important;height:52px!important;padding:7px 9px!important}.vwJobStatusIcon{flex-basis:27px!important;width:27px!important;height:27px!important}}
+
 </style>
 </head>
 <body>
@@ -855,9 +867,9 @@ function renderJobCenter(){
  const countStatus=s=>db.jobs.filter(j=>(j.status||"Neu")===s).length;
  const summary=[["▤","OFFEN",active.length],["＋","NEU",countStatus("Neu")],["🔧","IN ARBEIT",countStatus("In Bearbeitung")],["▣","ERSATZTEILE",countStatus("Wartet auf Ersatzteil")],["✓","ABHOLBEREIT",countStatus("Abgeschlossen")]];
  const statusTargets=["Offen","Neu","In Bearbeitung","Wartet auf Ersatzteil","Abgeschlossen"];
-  const html=summary.map(([symbol,label,n],i)=>'<button type="button" onclick="openJobsByStatus(\''+statusTargets[i]+'\')" style="min-width:0;text-align:center;padding:9px 2px;border:1px solid var(--line);border-radius:9px;background:var(--panel);color:var(--text);cursor:pointer"><div style="font-size:19px;line-height:1.2;color:var(--cyan)">'+symbol+'</div><b style="display:block;font-size:17px;margin:3px 0">'+n+'</b><small style="font-size:8px;letter-spacing:.25px;color:var(--muted);white-space:nowrap">'+label+'</small></button>').join("");
+ const html=summary.map(([symbol,label,n],i)=>'<button type="button" class="vwJobStatusCard" onclick="openJobsByStatus(\''+statusTargets[i]+'\')"><span class="vwJobStatusIcon">'+symbol+'</span><span class="vwJobStatusText"><small>'+label+'</small><b>'+n+'</b></span></button>').join("");
  const homeSummary=$("homeJobSummary");if(homeSummary)homeSummary.innerHTML=html;
- const centerSummary=$("jobCenterSummary");if(centerSummary)centerSummary.innerHTML=summary.map(([,label,n])=>'<div class="card" style="padding:13px"><small style="color:var(--muted);letter-spacing:.7px">'+label+'</small><div style="font-size:25px;font-weight:800;margin-top:5px">'+n+'</div></div>').join("");
+ const centerSummary=$("jobCenterSummary");if(centerSummary)centerSummary.innerHTML=html;
  const homeList=$("homeJobList");if(homeList)homeList.innerHTML=active.slice(0,4).map(j=>jobCard(j,true)).join("")||'<p style="color:var(--muted)">Aktuell keine offenen Werkstattaufträge.</p>';
  if(homeList)homeList.querySelectorAll(".card").forEach(card=>{
   card.style.padding="8px 10px";card.style.margin="0 0 7px";
