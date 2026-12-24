@@ -437,7 +437,7 @@ inner.addEventListener("load",function(){
    if(!result.data.session){window.location.replace("app-v35-access.html");return;}
    frame.dataset.vwReady="1";
    frame.addEventListener("load",()=>{frame.style.visibility="visible";document.getElementById("vwLoading")?.remove();},{once:true});
-   frame.src="app-v06.html?home=27&build=20261222cataloglayout01&vwbuild=20261222topbutton01";
+   frame.src="app-v06.html?home=27&build=20261222cataloglayout01&vwbuild=20261225jobcompact05";
   }catch(e){showError("Anmeldung konnte nicht geprüft werden: "+(e.message||"Unbekannter Fehler"));}
  })();
 })();
@@ -1071,6 +1071,75 @@ function install(){
  if(window.setInterval){var checks=0,timer=window.setInterval(function(){checks++;install();if(checks>120)window.clearInterval(timer);},500);}
 })();
 </script>
+
+<script>
+/* Unabhängige Reparatur-Status-Kompaktierung – nach allen anderen App-Erweiterungen laden. */
+(function(){
+ const frame=document.getElementById("app");
+ if(!frame)return;
+ function apply(){
+  try{
+   const d=frame.contentDocument;
+   if(!d||!d.head)return false;
+   let style=d.getElementById("vwJobsHardCompact");
+   if(!style){
+    style=d.createElement("style");style.id="vwJobsHardCompact";
+    style.textContent=`
+     #jobCenterSummary{
+      display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;
+      grid-auto-flow:row!important;gap:4px!important;width:100%!important;
+      margin:8px 0 12px!important;padding:0!important;overflow:hidden!important;
+     }
+     #jobCenterSummary>*{
+      display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:center!important;
+      box-sizing:border-box!important;width:100%!important;min-width:0!important;max-width:100%!important;
+      height:40px!important;min-height:40px!important;max-height:40px!important;
+      margin:0!important;padding:2px!important;gap:3px!important;overflow:hidden!important;
+      border-radius:8px!important;box-shadow:none!important;text-align:center!important;
+     }
+     #jobCenterSummary .vwJobStatusIcon{display:none!important}
+     #jobCenterSummary .vwJobStatusText{display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:center!important;gap:3px!important;min-width:0!important;width:100%!important}
+     #jobCenterSummary small{display:block!important;min-width:0!important;max-width:100%!important;font-size:6px!important;line-height:1!important;letter-spacing:0!important;white-space:nowrap!important;overflow:hidden!important}
+     #jobCenterSummary b{font-size:11px!important;line-height:1!important;margin:0!important}
+     #jobCenterSummary .vwJobStatusText>div{font-size:11px!important;line-height:1!important;margin:0!important}
+     @media(max-width:420px){#jobCenterSummary{gap:3px!important}#jobCenterSummary>*{height:38px!important;min-height:38px!important;max-height:38px!important;padding:1px!important}#jobCenterSummary small{font-size:5.5px!important}}
+    `;
+    d.head.appendChild(style);
+   }
+   const box=d.getElementById("jobCenterSummary");
+   if(box){
+    box.style.setProperty("display","grid","important");
+    box.style.setProperty("grid-template-columns","repeat(5,minmax(0,1fr))","important");
+    box.style.setProperty("gap","4px","important");
+    box.style.setProperty("width","100%","important");
+    box.querySelectorAll(":scope > *").forEach(card=>{
+     ["height","min-height","max-height"].forEach(k=>card.style.setProperty(k,"40px","important"));
+     card.style.setProperty("min-width","0","important");
+     card.style.setProperty("width","100%","important");
+     card.style.setProperty("padding","2px","important");
+     card.style.setProperty("margin","0","important");
+     card.style.setProperty("display","flex","important");
+     card.style.setProperty("align-items","center","important");
+     card.style.setProperty("justify-content","center","important");
+     card.querySelectorAll("small").forEach(x=>x.style.setProperty("font-size","6px","important"));
+     card.querySelectorAll(".vwJobStatusText>div, b").forEach(x=>x.style.setProperty("font-size","11px","important"));
+    });
+   }
+   return true;
+  }catch(e){return false;}
+ }
+ function install(){apply();try{
+  const d=frame.contentDocument,box=d&&d.getElementById("jobCenterSummary");
+  if(box&&!box.dataset.vwHardObserver){
+   box.dataset.vwHardObserver="1";
+   new frame.contentWindow.MutationObserver(()=>apply()).observe(box,{childList:true,subtree:true});
+  }
+ }catch(e){}}
+ frame.addEventListener("load",()=>{let n=0;const t=setInterval(()=>{install();if(++n>40)clearInterval(t)},250);});
+ if(frame.contentDocument?.readyState==="complete")install();
+})();
+</script>
+
 </body>
    </html>
    `);
