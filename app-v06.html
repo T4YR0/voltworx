@@ -90,19 +90,18 @@ th{color:var(--cyan);background:#111a21}
 main{padding:15px}
 }
 
-/* Original VOLT WORX logo asset */
-.vwBrand{display:flex;align-items:center;min-width:0}
-.vwWordmark{font-size:28px;font-weight:900;letter-spacing:1.8px;white-space:nowrap;line-height:1}.vwWordmark span{color:var(--cyan)}
+/* VOLT WORX wordmark: final dimensions are present before the outer wrapper initializes. */
+.vwBrand{display:flex;align-items:center;min-width:0;flex:0 0 auto}
+.vwWordmark{display:inline-flex;align-items:center;white-space:nowrap;width:max-content;max-width:none;font-family:"Arial Black",Arial, sans-serif;font-size:44px;font-weight:950;letter-spacing:1.35px;line-height:1;flex:0 0 auto;text-shadow:0 2px 16px #0008}
+.vwWordmark span{display:inline-block;margin-left:1px;color:#39dce5;font-family:"Arial Black",Impact,sans-serif;font-weight:1000;font-size:1.14em;line-height:.85;transform:skewX(-13deg) scaleX(1.08);transform-origin:center;text-shadow:0 0 5px #39dce588,0 0 18px #39dce544;letter-spacing:-1px}
 .vwScooterLogo{display:block;width:145px;height:auto;max-width:100%;flex:0 0 auto;filter:drop-shadow(0 0 7px #00d5df35)}
 .vwHeroBrand{display:flex;align-items:center;margin:2px 0 13px}
 .vwHeroBrand .vwScooterLogo{width:205px}
-/* Keep the small legacy workshop label from colliding with the VOLT WORX wordmark. */
 #vwHeaderMeta{display:none!important}
-/* Sidebar brand is intentionally quieter than the main header brand. */
-.vwSidebarWordmark{font-size:17px!important;letter-spacing:1.4px!important}
-.vwWordmark span,.vwSidebarWordmark span,.vwBrand span,.logo span{color:#00d5d5!important;display:inline-block!important;transform:skewX(-12deg)!important;transform-origin:center}.vwWordmark span:after,.vwSidebarWordmark span:after,.vwBrand span:after,.logo span:after{content:none!important;display:none!important}
-@media(max-width:520px){.vwWordmark{font-size:25px;letter-spacing:1.3px}.vwSidebarWordmark{font-size:19px}.vwScooterLogo{width:120px}.vwHeroBrand .vwScooterLogo{width:175px}}
-
+.vwSidebarWordmark{display:flex;align-items:center;justify-content:center;padding:9px 5px 12px;margin:0 2px 10px;border-bottom:1px solid #263943;color:#eafcff;font-size:17px;font-weight:900;letter-spacing:1.05px;white-space:nowrap;line-height:1;text-shadow:0 0 10px #00d5df20}
+.vwSidebarWordmark span{display:inline-block;margin-left:1px;color:#39dce5;font-family:"Arial Black",Impact,sans-serif;font-weight:1000;font-size:1.14em;line-height:.85;transform:skewX(-13deg) scaleX(1.08);text-shadow:0 0 4px #39dce588,0 0 12px #39dce544;letter-spacing:-1px}
+.vwWordmark span:after,.vwSidebarWordmark span:after{content:none!important;display:none!important}
+@media(max-width:520px){.vwWordmark{font-size:36px;letter-spacing:.95px}.vwWordmark span{font-size:1.12em}.vwSidebarWordmark{font-size:16px}.vwScooterLogo{width:120px}.vwHeroBrand .vwScooterLogo{width:175px}}
 /* Workshop model catalog styled to match the public catalog. */
 .vwWorkshopModelGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:13px;margin:14px 0}
 .vwModelCard{min-width:0;padding:16px;border:1px solid var(--line);border-radius:13px;background:linear-gradient(145deg,#15212a,#10171d)}
