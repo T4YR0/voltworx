@@ -197,3 +197,5 @@ import { BleClient } from '@capacitor-community/bluetooth-le';
 // Trigger rebuilt APK after invoice script syntax fix.
 
 // Rebuild includes the v1.1 startup compatibility guard in app-v30-test.html.
+
+// Rebuild trigger: adaptive launcher XML now points to the supplied VOLT WORX artwork.
