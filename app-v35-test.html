@@ -3187,6 +3187,7 @@ appFrame.addEventListener("load",()=>{if(appFrame.dataset.vwReady!=="1")return;t
    if(typeof w.renderJobCenter==="function"&&!w.vwCompactJobsInstalled){
     const renderJobCenterOriginal=w.renderJobCenter;
     w.renderJobCenter=function(){
+     const d=w.document;
      renderJobCenterOriginal.apply(this,arguments);
      const homeSummary=d.getElementById("homeJobSummary");
      const centerSummary=d.getElementById("jobCenterSummary");
@@ -3227,44 +3228,6 @@ appFrame.addEventListener("load",()=>{if(appFrame.dataset.vwReady!=="1")return;t
        card.classList.add("vwJobStatusCard");
        card.replaceChildren(symbol,text);
       });
-     }
-     /* Eigene Auftragsübersicht: alle offenen Aufträge separat und einzeln öffnbar. */
-     let openPanel=d.getElementById("vwOpenJobsPanel");
-     if(centerSummary&&!openPanel){
-      openPanel=d.createElement("section");
-      openPanel.id="vwOpenJobsPanel";
-      openPanel.innerHTML='<div class="vwOpenJobsHead"><div><small>WERKSTATT</small><h2>Offene Aufträge</h2></div><span id="vwOpenJobsCount"></span></div><div id="vwOpenJobsList"></div>';
-      centerSummary.insertAdjacentElement("afterend",openPanel);
-     }
-     if(openPanel){
-      try{
-       const activeHtml=w.eval('db.jobs.filter(j=>!["Abgeschlossen","Abgeholt"].includes(j.status||"Neu")).map(j=>jobCard(j,false)).join("")');
-       const activeCount=w.eval('db.jobs.filter(j=>!["Abgeschlossen","Abgeholt"].includes(j.status||"Neu")).length');
-       const list=openPanel.querySelector("#vwOpenJobsList");
-       const count=openPanel.querySelector("#vwOpenJobsCount");
-       if(count)count.textContent=activeCount+" offen";
-       if(list){
-        list.innerHTML=activeHtml||'<p class="vwNoOpenJobs">Aktuell sind keine offenen Aufträge vorhanden.</p>';
-        list.querySelectorAll(".card").forEach(card=>{
-         card.classList.add("vwOpenJobCard");
-         card.setAttribute("role","button");
-         card.setAttribute("tabindex","0");
-         card.addEventListener("click",event=>{
-          if(event.target.closest("button,a,input,select,textarea"))return;
-          const details=card.querySelector('[id^="jobDetail_"]');
-          if(details)details.hidden=!details.hidden;
-         });
-         card.addEventListener("keydown",event=>{
-          if(event.key==="Enter"||event.key===" "){
-           if(event.target!==card)return;
-           event.preventDefault();
-           const details=card.querySelector('[id^="jobDetail_"]');
-           if(details)details.hidden=!details.hidden;
-          }
-         });
-        });
-       }
-      }catch(error){console.warn("VOLT WORX: offene Aufträge konnten nicht dargestellt werden.",error);}
      }
     };
     w.vwCompactJobsInstalled=true;
