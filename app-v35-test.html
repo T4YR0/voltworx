@@ -3097,17 +3097,29 @@ appFrame.addEventListener("load",()=>{if(appFrame.dataset.vwReady!=="1")return;t
     w.vwCompactJobsInstalled=true;
     w.renderJobCenter();
    }
-   /* Einheitliche Zurück-Navigation: Aus jedem Startseiten-Schnellzugriff,
-      Formular, Connect und Werkstattbereich geht es mit dem oberen Zurück-Button
-      direkt zur Startseite – statt nur das Seitenmenü zu öffnen. */
-   if(typeof w.page==="function"&&!w.vwGlobalHomeBackInstalled){
-    w.goBackPage=function(){
-     w.vwDashReturnHome=false;
-     if(Array.isArray(w.vwPageHistory))w.vwPageHistory.length=0;
-     w.page("home",null,true);
-     try{w.vwScrollToTop();}catch(error){}
+   /* Nur wenn ein Schnellzugriff DIREKT auf der Startseite geöffnet wurde,
+      führt der obere Zurück-Button wieder zur Startseite. Normale Navigation
+      behält ihr bisheriges Verhalten (Sidebar öffnen). */
+   if(typeof w.page==="function"&&!w.vwScopedHomeBackInstalled){
+    const pageOriginal=w.page;
+    w.page=function(id,btn,fromBack){
+     const current=d.querySelector(".page.active")?.id;
+     if(current==="home"&&!btn)w.vwDashReturnHome=true;
+     else if(btn)w.vwDashReturnHome=false;
+     return pageOriginal.apply(this,arguments);
     };
-    w.vwGlobalHomeBackInstalled=true;
+    const backOriginal=w.goBackPage;
+    w.goBackPage=function(){
+     if(w.vwDashReturnHome){
+      w.vwDashReturnHome=false;
+      if(Array.isArray(w.vwPageHistory))w.vwPageHistory.length=0;
+      w.page("home",null,true);
+      try{w.vwScrollToTop();}catch(error){}
+      return;
+     }
+     return backOriginal.apply(this,arguments);
+    };
+    w.vwScopedHomeBackInstalled=true;
    }
    done=true;
    w.renderCustomers();
