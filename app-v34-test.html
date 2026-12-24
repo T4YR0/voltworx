@@ -2939,7 +2939,51 @@ appFrame.addEventListener("load",()=>{if(appFrame.dataset.vwReady!=="1")return;t
         button.replaceChildren(symbol,text);
        }
       });
-      if(centerSummary)centerSummary.innerHTML=homeSummary.innerHTML;
+      if(centerSummary){
+       centerSummary.innerHTML=homeSummary.innerHTML;
+       centerSummary.querySelectorAll("button").forEach(button=>{
+        button.style.minWidth="0";
+        button.style.width="100%";
+       });
+      }
+     }
+     /* Eigene Auftragsübersicht: alle offenen Aufträge separat und einzeln öffnbar. */
+     let openPanel=d.getElementById("vwOpenJobsPanel");
+     if(centerSummary&&!openPanel){
+      openPanel=d.createElement("section");
+      openPanel.id="vwOpenJobsPanel";
+      openPanel.innerHTML='<div class="vwOpenJobsHead"><div><small>WERKSTATT</small><h2>Offene Aufträge</h2></div><span id="vwOpenJobsCount"></span></div><div id="vwOpenJobsList"></div>';
+      centerSummary.insertAdjacentElement("afterend",openPanel);
+     }
+     if(openPanel){
+      try{
+       const activeHtml=w.eval('db.jobs.filter(j=>!["Abgeschlossen","Abgeholt"].includes(j.status||"Neu")).map(j=>jobCard(j,false)).join("")');
+       const activeCount=w.eval('db.jobs.filter(j=>!["Abgeschlossen","Abgeholt"].includes(j.status||"Neu")).length');
+       const list=openPanel.querySelector("#vwOpenJobsList");
+       const count=openPanel.querySelector("#vwOpenJobsCount");
+       if(count)count.textContent=activeCount+" offen";
+       if(list){
+        list.innerHTML=activeHtml||'<p class="vwNoOpenJobs">Aktuell sind keine offenen Aufträge vorhanden.</p>';
+        list.querySelectorAll(".card").forEach(card=>{
+         card.classList.add("vwOpenJobCard");
+         card.setAttribute("role","button");
+         card.setAttribute("tabindex","0");
+         card.addEventListener("click",event=>{
+          if(event.target.closest("button,a,input,select,textarea"))return;
+          const details=card.querySelector('[id^="jobDetail_"]');
+          if(details)details.hidden=!details.hidden;
+         });
+         card.addEventListener("keydown",event=>{
+          if(event.key==="Enter"||event.key===" "){
+           if(event.target!==card)return;
+           event.preventDefault();
+           const details=card.querySelector('[id^="jobDetail_"]');
+           if(details)details.hidden=!details.hidden;
+          }
+         });
+        });
+       }
+      }catch(error){console.warn("VOLT WORX: offene Aufträge konnten nicht dargestellt werden.",error);}
      }
     };
     w.vwCompactJobsInstalled=true;
@@ -3132,6 +3176,23 @@ appFrame.addEventListener("load",()=>{if(appFrame.dataset.vwReady!=="1")return;t
     .vwJobStatusText small{overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important;color:var(--muted)!important;font-size:9px!important;font-weight:700!important;letter-spacing:.3px!important;line-height:1.15!important}
     .vwJobStatusText b{font-size:17px!important;font-weight:800!important;line-height:1.1!important}
     @media(max-width:700px){#jobCenterSummary,#homeJobSummary{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:7px!important}#jobCenterSummary .vwJobStatusCard,#homeJobSummary .vwJobStatusCard{min-height:50px!important;height:50px!important;padding:6px 8px!important}.vwJobStatusIcon{flex-basis:26px!important;width:26px!important;height:26px!important}}
+    /* Reparaturaufträge: fünf kompakte Statusfilter in genau einer Zeile */
+    #jobCenterSummary{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:5px!important;margin:8px 0 14px!important}
+    #jobCenterSummary .vwJobStatusCard{height:48px!important;min-height:48px!important;padding:4px 2px!important;gap:0!important;justify-content:center!important;align-items:center!important;flex-direction:column!important;border-radius:8px!important;box-shadow:none!important}
+    #jobCenterSummary .vwJobStatusIcon{display:none!important}
+    #jobCenterSummary .vwJobStatusText{align-items:center!important;gap:1px!important;width:100%!important}
+    #jobCenterSummary .vwJobStatusText small{font-size:7px!important;line-height:1.05!important;letter-spacing:0!important;white-space:normal!important;text-align:center!important;overflow-wrap:anywhere!important}
+    #jobCenterSummary .vwJobStatusText b{font-size:16px!important;line-height:1!important}
+    #vwOpenJobsPanel{margin:0 0 16px!important;padding:13px!important;border:1px solid var(--line)!important;border-radius:12px!important;background:var(--panel)!important}
+    .vwOpenJobsHead{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:10px!important;margin:0 0 10px!important}
+    .vwOpenJobsHead small{font-size:9px!important;letter-spacing:1px!important;color:var(--muted)!important;font-weight:800!important}
+    .vwOpenJobsHead h2{margin:2px 0 0!important;font-size:17px!important}
+    #vwOpenJobsCount{font-size:11px!important;color:var(--cyan)!important;font-weight:800!important;white-space:nowrap!important}
+    #vwOpenJobsList{display:grid!important;gap:8px!important}
+    #vwOpenJobsList .vwOpenJobCard{margin:0!important;cursor:pointer!important;transition:border-color .15s ease,transform .15s ease!important}
+    #vwOpenJobsList .vwOpenJobCard:active{transform:scale(.995)!important}
+    .vwNoOpenJobs{margin:4px 0!important;color:var(--muted)!important;font-size:13px!important}
+    @media(max-width:700px){#jobCenterSummary{grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:4px!important}#jobCenterSummary .vwJobStatusCard{height:46px!important;min-height:46px!important;padding:3px 1px!important}#jobCenterSummary .vwJobStatusText small{font-size:6.5px!important}#jobCenterSummary .vwJobStatusText b{font-size:15px!important}#vwOpenJobsPanel{padding:10px!important}}
     #vwConnectPage{padding-bottom:32px}
     #vwHomeConnect{max-width:560px;margin:15px auto 20px}
     #vwHomeConnect button{width:100%;display:flex;align-items:center;justify-content:flex-start;gap:12px;padding:13px 16px;border:1px solid #263943;border-radius:12px;background:linear-gradient(110deg,#111b23,#10171d);color:#eaf6f8;text-align:left;cursor:pointer}
