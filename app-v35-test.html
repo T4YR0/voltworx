@@ -1,0 +1,3311 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b0f13">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="VOLT WORX">
+<title>VOLT WORX – Geräteübergreifender Test</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase/config.js"></script>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#0b0f13}
+#app{display:block;width:100%;height:100%;border:0;background:#0b0f13;visibility:hidden}
+#vwLoading{position:fixed;inset:0;display:grid;place-items:center;padding:24px;background:#0b0f13;color:#eafcff;font:14px Arial,sans-serif;text-align:center;z-index:10}
+#vwLoading strong{display:block;font-size:23px;letter-spacing:1.5px;margin-bottom:12px}#vwLoading strong span{color:#39dce5}#vwLoading p{color:#9aadb4}
+#vwLoading .spin{width:24px;height:24px;border:2px solid #24434a;border-top-color:#39dce5;border-radius:50%;margin:18px auto 0;animation:vwspin .8s linear infinite}@keyframes vwspin{to{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+<div id="vw29bar" style="display:none"><select id="vw29lang"><option value="de">Deutsch</option><option value="en">English</option><option value="fr">Français</option><option value="es">Español</option><option value="pl">Polski</option><option value="nl">Nederlands</option><option value="ru">Русский</option></select></div>
+<div id="vwLoading"><div><strong>VOLT WOR<span style="color:#39dce5">X</span></strong><p>Werkstatt wird geladen …</p><div class="spin"></div></div></div>
+<iframe id="app" title="VOLT WORX"></iframe>
+<script>
+
+const inner=document.getElementById("app");
+
+inner.addEventListener("load",function(){
+
+ function start(){
+  const w=inner.contentWindow;
+  const d=w.document;
+
+  if(!w.eval("typeof db !== 'undefined'"))return;
+
+  d.title="VOLT WORX v0.8";
+
+  const homeCleanup=d.createElement("style");
+  homeCleanup.textContent=".vwRecentCard{display:none!important}.vwHomeLower{grid-template-columns:1fr!important}";
+  d.head.appendChild(homeCleanup);
+
+  const version=d.querySelector("header div:last-child");
+  if(version)version.textContent="WORKSHOP SYSTEM · v0.8";
+
+  function database(){return w.eval("db");}
+  const e=w.esc;
+
+  function dateValue(x){
+   if(x.createdAt)return Number(x.createdAt);
+   const p=(x.date||"").split(".");
+   if(p.length===3)return new Date(p[2],p[1]-1,p[0]).getTime()||0;
+   return 0;
+  }
+
+  function historyItems(id){
+   const data=database();
+
+   const items=[
+    ...data.history.filter(x=>x.vehicleId===id).map(x=>({
+     kind:"service",title:x.type||"Service",
+     detail:x.work||"",date:x.date||"",extra:x.parts||"",
+     km:x.km||"",time:dateValue(x)
+    })),
+    ...data.jobs.filter(x=>x.vehicleId===id).map(x=>({
+     kind:"repair",title:"Reparaturauftrag",
+     detail:x.problem||"",date:x.date||"",extra:x.status||"Neu",
+     time:dateValue(x)
+    })),
+    ...data.diagnostics.filter(x=>x.vehicleId===id).map(x=>({
+     kind:"diagnosis",title:"Diagnose",
+     detail:x.note||"",date:x.date||"",
+     extra:[x.code,x.extra].filter(Boolean).join(" · "),time:dateValue(x)
+    }))
+   ];
+
+   return items.sort((a,b)=>b.time-a.time);
+  }
+
+  function iconTile(icon,title,count,action){
+   return `
+   <button class="vwTile" onclick="${action}">
+    <span class="vwIcon">${icon}</span>
+    <b>${title}</b>
+    <small>${count} Einträge</small>
+   </button>`;
+  }
+
+  w.openVehicle=function(id){
+   const data=database();
+   const v=data.vehicles.find(x=>x.id===id);
+   if(!v)return;
+
+   const items=historyItems(id);
+   const label=w.vehicleLabel(v);
+
+   const service=data.history.filter(x=>x.vehicleId===id).length;
+   const repairs=data.jobs.filter(x=>x.vehicleId===id).length;
+   const diagnoses=data.diagnostics.filter(x=>x.vehicleId===id).length;
+
+   const html=`
+   <div class="vwTop">
+    <div>
+     <span class="vwTag">FAHRZEUGAKTE</span>
+     <h1>${e(label)}</h1>
+     <p>Besitzer: ${e(w.customerName(v.customer))}</p>
+    </div>
+   </div>
+
+   <div class="card vehicleCard">
+    <h2>Fahrzeugdaten</h2>
+    <div class="detailGrid">
+     <div class="detail">
+      <small>Seriennummer</small>
+      <b>${e(v.serial||"Unbekannt")}</b>
+     </div>
+     <div class="detail">
+      <small>Baujahr</small>
+      <b>${e(v.year||"Unbekannt")}</b>
+     </div>
+     <div class="detail">
+      <small>Kilometerstand</small>
+      <b>${e(v.km||"0")} km</b>
+     </div>
+    </div>
+    <p>${e(v.info||"Keine weiteren Angaben")}</p>
+   </div>
+
+   <div class="vwTiles">
+    ${iconTile("🔧","Service",service,`vw08OpenForm('${id}','service')`)}
+    ${iconTile("🧰","Reparaturen",repairs,`vw08OpenForm('${id}','repair')`)}
+    ${iconTile("⚡","Diagnose",diagnoses,`vw08OpenForm('${id}','diagnosis')`)}
+    ${iconTile("📸","Fotos",0,`vw08Photos()`)}
+   </div>
+
+   <div class="card vwNew">
+    <div>
+     <span class="vwTag">WERKSTATT</span>
+     <h2>Was möchtest du machen?</h2>
+     <p>Neuen Eintrag direkt für dieses Fahrzeug erstellen.</p>
+    </div>
+    <button class="primary vwMainButton"
+     onclick="vw08OpenForm('${id}','repair')">
+     ＋ Neuer Werkstattauftrag
+    </button>
+   </div>
+
+   <div id="vw08Form"></div>
+
+   <div class="card">
+    <div class="vwHistoryHead">
+     <h2>Werkstattverlauf</h2>
+     <span class="vwCount">${items.length}</span>
+    </div>
+
+    ${items.map(x=>`
+     <div class="vwEntry">
+      <div class="vwEntryIcon">
+       ${x.kind==="service"?"🔧":x.kind==="repair"?"🧰":"⚡"}
+      </div>
+      <div class="vwEntryText">
+       <b>${e(x.title)}</b>
+       <small>${e(x.date)}</small>
+       <p>${e(x.detail)}</p>
+       ${x.extra?`<small>${e(x.kind==="service"?"Ersatzteile: ":x.kind==="repair"?"Status: ":"Messwert / Fehlercode: ")}${e(x.extra)}</small>`:""}
+       ${x.km?`<small>Kilometerstand: ${e(x.km)} km</small>`:""}
+      </div>
+     </div>
+    `).join("")||'<div class="empty">Noch keine Werkstatteinträge vorhanden.</div>'}
+   </div>
+
+   <button onclick="page('vehicles')">← Zurück zu Fahrzeugakten</button>
+   `;
+
+   d.getElementById("vehicleList").innerHTML=html;
+  };
+
+  w.vw08OpenForm=function(id,type){
+   const box=d.getElementById("vw08Form");
+   if(!box)return;
+
+   const names={
+    service:"Serviceeintrag",
+    repair:"Reparaturauftrag",
+    diagnosis:"Diagnoseeintrag"
+   };
+
+   box.innerHTML=`
+   <div class="card vwForm">
+    <div class="vwHistoryHead">
+     <h2>${names[type]}</h2>
+     <button onclick="document.getElementById('vw08Form').innerHTML=''">✕</button>
+    </div>
+
+    <label>Art des Eintrags</label>
+    <select id="vw08type" onchange="vw08ChangeType()">
+     <option value="repair" ${type==="repair"?"selected":""}>Reparaturauftrag</option>
+     <option value="service" ${type==="service"?"selected":""}>Service / Wartung</option>
+     <option value="diagnosis" ${type==="diagnosis"?"selected":""}>Diagnose</option>
+    </select>
+
+    <div id="vw08Extra">
+     ${w.vw08ExtraFields(type)}
+    </div>
+
+    <label>Beschreibung / durchgeführte Arbeiten</label>
+    <textarea id="vw08work" placeholder="Was wurde gemacht oder was soll geprüft werden?"></textarea>
+
+    <label>Kilometerstand (optional)</label>
+    <input id="vw08km" type="number" placeholder="Aktueller Kilometerstand">
+
+    <label>Ersatzteile / Notizen (optional)</label>
+    <textarea id="vw08parts" placeholder="Ersatzteile, Artikelnummern oder weitere Hinweise"></textarea>
+
+    <button class="primary vwSave" onclick="vw08Save('${id}')">
+     Eintrag speichern
+    </button>
+   </div>`;
+  };
+
+  w.vw08ExtraFields=function(type){
+   if(type==="service"){
+    return `
+    <label>Serviceart</label>
+    <select id="vw08service">
+     <option>Inspektion</option>
+     <option>Reifenwechsel</option>
+     <option>Bremsenservice</option>
+     <option>Akku / Elektrik</option>
+     <option>Wartung</option>
+     <option>Sonstiges</option>
+    </select>`;
+   }
+
+   if(type==="diagnosis"){
+    return `
+    <label>Fehlercode / Messwert</label>
+    <input id="vw08code" placeholder="z. B. Fehlercode oder Spannung">`;
+   }
+
+   return `
+    <label>Auftragsstatus</label>
+    <select id="vw08status">
+     <option>Neu</option>
+     <option>In Bearbeitung</option>
+     <option>Wartet auf Ersatzteil</option>
+     <option>Abgeschlossen</option>
+    </select>`;
+  };
+
+  w.vw08ChangeType=function(){
+   const type=d.getElementById("vw08type").value;
+   d.getElementById("vw08Extra").innerHTML=w.vw08ExtraFields(type);
+  };
+
+  w.vw08Save=function(id){
+   const data=database();
+   const v=data.vehicles.find(x=>x.id===id);
+   if(!v)return;
+
+   const type=d.getElementById("vw08type").value;
+   const work=d.getElementById("vw08work").value.trim();
+   const km=d.getElementById("vw08km").value.trim();
+   const parts=d.getElementById("vw08parts").value.trim();
+
+   if(!work)return alert("Bitte eine Beschreibung eintragen.");
+
+   const date=new Date().toLocaleDateString("de-DE");
+   const createdAt=Date.now();
+   const common={
+    id:w.uid(),
+    vehicleId:id,
+    customer:v.customer,
+    vehicle:w.vehicleLabel(v),
+    date,
+    createdAt
+   };
+
+   if(type==="service"){
+    data.history.unshift({
+     ...common,
+     type:d.getElementById("vw08service").value,
+     km,work,parts,notes:""
+    });
+   }
+
+   if(type==="repair"){
+    data.jobs.unshift({
+     ...common,
+     problem:work,
+     status:d.getElementById("vw08status").value,
+     notes:parts
+    });
+   }
+
+   if(type==="diagnosis"){
+    const code=d.getElementById("vw08code").value.trim();
+    data.diagnostics.unshift({
+     ...common,
+     code:code||"Manuelle Diagnose",
+     note:work,
+     extra:parts
+    });
+   }
+
+   if(km)v.km=km;
+
+   w.saveDB();
+   w.renderStats();
+   w.renderRecent();
+   w.openVehicle(id);
+  };
+
+  w.vw08Photos=function(){
+   alert("Die Fotoverwaltung kommt in einem späteren VOLT WORX-Update. Die Kachel ist bereits vorbereitet.");
+  };
+
+  const style=d.createElement("style");
+  style.textContent=`
+   .vwTop{margin-bottom:15px}
+   .vwTop h1{margin:9px 0 4px;font-size:25px}
+   .vwTag{font-size:10px;letter-spacing:1.5px;color:#00d5d5;font-weight:bold}
+   .vwTiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:15px 0}
+   .vwTile{min-height:120px;background:#141b22;border:1px solid #293640;border-radius:13px;padding:14px 5px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px}
+   .vwTile:hover{border-color:#00d5d5;background:#17262c}
+   .vwIcon{font-size:27px}
+   .vwTile b{font-size:13px}
+   .vwTile small{font-size:11px;color:#91a2ad}
+   .vwNew{border-color:#28515a;background:linear-gradient(120deg,#14252b,#141b22)}
+   .vwMainButton{width:100%;padding:15px;font-size:15px;font-weight:bold;margin-top:8px}
+   .vwHistoryHead{display:flex;align-items:center;justify-content:space-between;gap:10px}
+   .vwHistoryHead h2{margin-bottom:10px}
+   .vwCount{background:#20323a;color:#00d5d5;border-radius:20px;padding:5px 11px;font-size:12px}
+   .vwEntry{display:flex;gap:12px;padding:14px 0;border-bottom:1px solid #293640}
+   .vwEntry:last-child{border-bottom:0}
+   .vwEntryIcon{width:38px;height:38px;flex-shrink:0;border-radius:10px;background:#0d141a;display:grid;place-items:center;font-size:19px}
+   .vwEntryText{min-width:0;flex:1}
+   .vwEntryText b{display:block}
+   .vwEntryText small{display:block;color:#91a2ad;margin-top:4px}
+   .vwEntryText p{margin:7px 0;white-space:pre-wrap;overflow-wrap:anywhere}
+   .vwForm{border-color:#00aeb5}
+   .vwSave{width:100%;padding:14px;margin-top:10px;font-weight:bold}
+   @media(max-width:520px){
+    .vwTiles{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .vwTile{min-height:105px}
+   }
+  `;
+  d.head.appendChild(style);
+
+  const originalOpen=w.openVehicle;
+  if(!originalOpen)return;
+
+  const oldList=d.getElementById("vehicleList");
+  if(oldList){
+   oldList.dataset.vw08="ready";
+  }
+ }
+ let attempts=0;
+
+ function waitForV071(){
+  try{
+   const w=inner.contentWindow;
+   const ready=w&&w.document&&w.document.readyState==="complete"
+&&typeof w.openVehicle==="function"
+&&w.openVehicle.toString().includes("vehicleCard")
+    &&w.eval("typeof db !== 'undefined'");
+
+   if(ready){
+    start();
+    return;
+   }
+    }catch(err){
+   alert("VOLT WORX Fehler: "+err.message);
+   return;
+  }
+
+  attempts++;
+
+  if(attempts<100){
+   setTimeout(waitForV071,100);
+    }else{
+   let info="Startdiagnose:";
+   try{
+    const x=inner&&inner.contentWindow;
+    info+=" Dokument: "+(x?.document?.readyState||"fehlt");
+    info+=" | History: "+typeof x?.saveV071History;
+    info+=" | Fahrzeug: "+typeof x?.openVehicle;
+    info+=" | Datenbank: "+(x?x.eval("typeof db"):"kein Fenster");
+   }catch(err){
+    info+=" | Fehler: "+err.message;
+   }
+   alert(info);
+  }
+ }
+
+ waitForV071();
+});
+
+</script>
+<script>
+(function(){
+ const frame=document.getElementById("app");
+ const box=document.getElementById("vwLoading");
+ function loadScript(src,timeout=12000){
+  return new Promise((resolve,reject)=>{
+   const script=document.createElement("script");let done=false;
+   const timer=setTimeout(()=>{if(done)return;done=true;script.remove();reject(new Error("Zeitüberschreitung beim Laden: "+src));},timeout);
+   script.src=src;script.async=true;
+   script.onload=()=>{if(done)return;done=true;clearTimeout(timer);resolve();};
+   script.onerror=()=>{if(done)return;done=true;clearTimeout(timer);script.remove();reject(new Error("Skript konnte nicht geladen werden: "+src));};
+   document.head.appendChild(script);
+  });
+ }
+ async function ensureServices(){
+  if(!window.VOLT_WORX_SUPABASE)await loadScript("supabase/config.js");
+  if(!window.supabase){
+   try{await loadScript("https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2");}
+   catch(first){await loadScript("https://unpkg.com/@supabase/supabase-js@2");}
+  }
+  const cfg=window.VOLT_WORX_SUPABASE;
+  if(!window.supabase||!cfg?.url||!cfg?.publishableKey)throw new Error("Anmeldedienst oder Konfiguration ist nicht erreichbar.");
+  return cfg;
+ }
+ function showError(message){
+  if(!box)return;
+  box.innerHTML='<div><strong>VOLT WOR<span style="color:#39dce5">X</span></strong><p>'+message+'</p><p>Prüfe bitte die Internetverbindung oder öffne den Werkstattzugang direkt.</p><p><a href="app-v35-access.html" style="color:#39dce5">Zum Werkstattzugang</a></p><button id="vwRetry" style="margin-top:12px;padding:12px 18px;background:#12343b;color:#eafcff;border:1px solid #39dce5;border-radius:9px">Erneut versuchen</button></div>';
+  const retry=document.getElementById("vwRetry");if(retry)retry.onclick=()=>location.reload();
+ }
+ (async function(){
+  try{
+   const cfg=await ensureServices();
+   const client=window.supabase.createClient(cfg.url,cfg.publishableKey,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+   const result=await Promise.race([client.auth.getSession(),new Promise((_,reject)=>setTimeout(()=>reject(new Error("Die Anmeldeprüfung hat zu lange gedauert.")),18000))]);
+   if(result.error)throw result.error;
+   if(!result.data.session){window.location.replace("app-v35-access.html");return;}
+   frame.dataset.vwReady="1";
+   frame.addEventListener("load",()=>{frame.style.visibility="visible";document.getElementById("vwLoading")?.remove();},{once:true});
+   frame.src="app-v06.html?home=27&build=20261222cataloglayout01&vwbuild=20261222topbutton01";
+  }catch(e){showError("Anmeldung konnte nicht geprüft werden: "+(e.message||"Unbekannter Fehler"));}
+ })();
+})();
+</script>
+<script>
+(function(){
+/* Integrated from app-v08.html; single app frame. */
+
+const inner=document.getElementById("app");
+
+inner.addEventListener("load",function(){
+ if(inner.dataset.vwReady!=="1")return;
+
+ function start(){
+  const w=inner.contentWindow;
+  const d=w.document;
+
+  if(!w.eval("typeof db !== 'undefined'"))return;
+
+  d.title="VOLT WORX v0.8";
+
+  const version=d.querySelector("header div:last-child");
+  if(version)version.textContent="WORKSHOP SYSTEM · v0.8";
+
+  function database(){return w.eval("db");}
+  const e=w.esc;
+
+  function dateValue(x){
+   if(x.createdAt)return Number(x.createdAt);
+   const p=(x.date||"").split(".");
+   if(p.length===3)return new Date(p[2],p[1]-1,p[0]).getTime()||0;
+   return 0;
+  }
+
+  function historyItems(id){
+   const data=database();
+
+   const items=[
+    ...data.history.filter(x=>x.vehicleId===id).map(x=>({
+     kind:"service",title:x.type||"Service",
+     detail:x.work||"",date:x.date||"",extra:x.parts||"",
+     km:x.km||"",time:dateValue(x)
+    })),
+    ...data.jobs.filter(x=>x.vehicleId===id).map(x=>({
+     kind:"repair",title:"Reparaturauftrag",
+     detail:x.problem||"",date:x.date||"",extra:x.status||"Neu",
+     time:dateValue(x)
+    })),
+    ...data.diagnostics.filter(x=>x.vehicleId===id).map(x=>({
+     kind:"diagnosis",title:"Diagnose",
+     detail:x.note||"",date:x.date||"",
+     extra:[x.code,x.extra].filter(Boolean).join(" · "),time:dateValue(x)
+    }))
+   ];
+
+   return items.sort((a,b)=>b.time-a.time);
+  }
+
+  function iconTile(icon,title,count,action){
+   return `
+   <button class="vwTile" onclick="${action}">
+    <span class="vwIcon">${icon}</span>
+    <b>${title}</b>
+    <small>${count} Einträge</small>
+   </button>`;
+  }
+
+  w.openVehicle=function(id){
+   const data=database();
+   const v=data.vehicles.find(x=>x.id===id);
+   if(!v)return;
+
+   const items=historyItems(id);
+   const label=w.vehicleLabel(v);
+
+   const service=data.history.filter(x=>x.vehicleId===id).length;
+   const repairs=data.jobs.filter(x=>x.vehicleId===id).length;
+   const diagnoses=data.diagnostics.filter(x=>x.vehicleId===id).length;
+
+   const html=`
+   <div class="vwTop">
+    <div>
+     <span class="vwTag">FAHRZEUGAKTE</span>
+     <h1>${e(label)}</h1>
+     <p>Besitzer: ${e(w.customerName(v.customer))}</p>
+    </div>
+   </div>
+
+   <div class="card vehicleCard">
+    <h2>Fahrzeugdaten</h2>
+    <div class="detailGrid">
+     <div class="detail">
+      <small>Seriennummer</small>
+      <b>${e(v.serial||"Unbekannt")}</b>
+     </div>
+     <div class="detail">
+      <small>Baujahr</small>
+      <b>${e(v.year||"Unbekannt")}</b>
+     </div>
+     <div class="detail">
+      <small>Kilometerstand</small>
+      <b>${e(v.km||"0")} km</b>
+     </div>
+    </div>
+    <p>${e(v.info||"Keine weiteren Angaben")}</p>
+   </div>
+
+   <div class="vwTiles">
+    ${iconTile("🔧","Service",service,`vw08OpenForm('${id}','service')`)}
+    ${iconTile("🧰","Reparaturen",repairs,`vw08OpenForm('${id}','repair')`)}
+    ${iconTile("⚡","Diagnose",diagnoses,`vw08OpenForm('${id}','diagnosis')`)}
+    ${iconTile("📸","Fotos",0,`vw08Photos()`)}
+   </div>
+
+   <div class="card vwNew">
+    <div>
+     <span class="vwTag">WERKSTATT</span>
+     <h2>Was möchtest du machen?</h2>
+     <p>Neuen Eintrag direkt für dieses Fahrzeug erstellen.</p>
+    </div>
+    <button class="primary vwMainButton"
+     onclick="vw08OpenForm('${id}','repair')">
+     ＋ Neuer Werkstattauftrag
+    </button>
+   </div>
+
+   <div id="vw08Form"></div>
+
+   <div class="card">
+    <div class="vwHistoryHead">
+     <h2>Werkstattverlauf</h2>
+     <span class="vwCount">${items.length}</span>
+    </div>
+
+    ${items.map(x=>`
+     <div class="vwEntry">
+      <div class="vwEntryIcon">
+       ${x.kind==="service"?"🔧":x.kind==="repair"?"🧰":"⚡"}
+      </div>
+      <div class="vwEntryText">
+       <b>${e(x.title)}</b>
+       <small>${e(x.date)}</small>
+       <p>${e(x.detail)}</p>
+       ${x.extra?`<small>${e(x.kind==="service"?"Ersatzteile: ":x.kind==="repair"?"Status: ":"Messwert / Fehlercode: ")}${e(x.extra)}</small>`:""}
+       ${x.km?`<small>Kilometerstand: ${e(x.km)} km</small>`:""}
+      </div>
+     </div>
+    `).join("")||'<div class="empty">Noch keine Werkstatteinträge vorhanden.</div>'}
+   </div>
+
+   <button onclick="page('vehicles')">← Zurück zu Fahrzeugakten</button>
+   `;
+
+   d.getElementById("vehicleList").innerHTML=html;
+  };
+
+  w.vw08OpenForm=function(id,type){
+   const box=d.getElementById("vw08Form");
+   if(!box)return;
+
+   const names={
+    service:"Serviceeintrag",
+    repair:"Reparaturauftrag",
+    diagnosis:"Diagnoseeintrag"
+   };
+
+   box.innerHTML=`
+   <div class="card vwForm">
+    <div class="vwHistoryHead">
+     <h2>${names[type]}</h2>
+     <button onclick="document.getElementById('vw08Form').innerHTML=''">✕</button>
+    </div>
+
+    <label>Art des Eintrags</label>
+    <select id="vw08type" onchange="vw08ChangeType()">
+     <option value="repair" ${type==="repair"?"selected":""}>Reparaturauftrag</option>
+     <option value="service" ${type==="service"?"selected":""}>Service / Wartung</option>
+     <option value="diagnosis" ${type==="diagnosis"?"selected":""}>Diagnose</option>
+    </select>
+
+    <div id="vw08Extra">
+     ${w.vw08ExtraFields(type)}
+    </div>
+
+    <label>Beschreibung / durchgeführte Arbeiten</label>
+    <textarea id="vw08work" placeholder="Was wurde gemacht oder was soll geprüft werden?"></textarea>
+
+    <label>Kilometerstand (optional)</label>
+    <input id="vw08km" type="number" placeholder="Aktueller Kilometerstand">
+
+    <label>Ersatzteile / Notizen (optional)</label>
+    <textarea id="vw08parts" placeholder="Ersatzteile, Artikelnummern oder weitere Hinweise"></textarea>
+
+    <button class="primary vwSave" onclick="vw08Save('${id}')">
+     Eintrag speichern
+    </button>
+   </div>`;
+  };
+
+  w.vw08ExtraFields=function(type){
+   if(type==="service"){
+    return `
+    <label>Serviceart</label>
+    <select id="vw08service">
+     <option>Inspektion</option>
+     <option>Reifenwechsel</option>
+     <option>Bremsenservice</option>
+     <option>Akku / Elektrik</option>
+     <option>Wartung</option>
+     <option>Sonstiges</option>
+    </select>`;
+   }
+
+   if(type==="diagnosis"){
+    return `
+    <label>Fehlercode / Messwert</label>
+    <input id="vw08code" placeholder="z. B. Fehlercode oder Spannung">`;
+   }
+
+   return `
+    <label>Auftragsstatus</label>
+    <select id="vw08status">
+     <option>Neu</option>
+     <option>In Bearbeitung</option>
+     <option>Wartet auf Ersatzteil</option>
+     <option>Abgeschlossen</option>
+    </select>`;
+  };
+
+  w.vw08ChangeType=function(){
+   const type=d.getElementById("vw08type").value;
+   d.getElementById("vw08Extra").innerHTML=w.vw08ExtraFields(type);
+  };
+
+  w.vw08Save=function(id){
+   const data=database();
+   const v=data.vehicles.find(x=>x.id===id);
+   if(!v)return;
+
+   const type=d.getElementById("vw08type").value;
+   const work=d.getElementById("vw08work").value.trim();
+   const km=d.getElementById("vw08km").value.trim();
+   const parts=d.getElementById("vw08parts").value.trim();
+
+   if(!work)return alert("Bitte eine Beschreibung eintragen.");
+
+   const date=new Date().toLocaleDateString("de-DE");
+   const createdAt=Date.now();
+   const common={
+    id:w.uid(),
+    vehicleId:id,
+    customer:v.customer,
+    vehicle:w.vehicleLabel(v),
+    date,
+    createdAt
+   };
+
+   if(type==="service"){
+    data.history.unshift({
+     ...common,
+     type:d.getElementById("vw08service").value,
+     km,work,parts,notes:""
+    });
+   }
+
+   if(type==="repair"){
+    data.jobs.unshift({
+     ...common,
+     problem:work,
+     status:d.getElementById("vw08status").value,
+     notes:parts
+    });
+   }
+
+   if(type==="diagnosis"){
+    const code=d.getElementById("vw08code").value.trim();
+    data.diagnostics.unshift({
+     ...common,
+     code:code||"Manuelle Diagnose",
+     note:work,
+     extra:parts
+    });
+   }
+
+   if(km)v.km=km;
+
+   w.saveDB();
+   w.renderStats();
+   w.renderRecent();
+   w.openVehicle(id);
+  };
+
+  w.vw08Photos=function(){
+   alert("Die Fotoverwaltung kommt in einem späteren VOLT WORX-Update. Die Kachel ist bereits vorbereitet.");
+  };
+
+  const style=d.createElement("style");
+  style.textContent=`
+   .vwTop{margin-bottom:15px}
+   .vwTop h1{margin:9px 0 4px;font-size:25px}
+   .vwTag{font-size:10px;letter-spacing:1.5px;color:#00d5d5;font-weight:bold}
+   .vwTiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:15px 0}
+   .vwTile{min-height:120px;background:#141b22;border:1px solid #293640;border-radius:13px;padding:14px 5px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px}
+   .vwTile:hover{border-color:#00d5d5;background:#17262c}
+   .vwIcon{font-size:27px}
+   .vwTile b{font-size:13px}
+   .vwTile small{font-size:11px;color:#91a2ad}
+   .vwNew{border-color:#28515a;background:linear-gradient(120deg,#14252b,#141b22)}
+   .vwMainButton{width:100%;padding:15px;font-size:15px;font-weight:bold;margin-top:8px}
+   .vwHistoryHead{display:flex;align-items:center;justify-content:space-between;gap:10px}
+   .vwHistoryHead h2{margin-bottom:10px}
+   .vwCount{background:#20323a;color:#00d5d5;border-radius:20px;padding:5px 11px;font-size:12px}
+   .vwEntry{display:flex;gap:12px;padding:14px 0;border-bottom:1px solid #293640}
+   .vwEntry:last-child{border-bottom:0}
+   .vwEntryIcon{width:38px;height:38px;flex-shrink:0;border-radius:10px;background:#0d141a;display:grid;place-items:center;font-size:19px}
+   .vwEntryText{min-width:0;flex:1}
+   .vwEntryText b{display:block}
+   .vwEntryText small{display:block;color:#91a2ad;margin-top:4px}
+   .vwEntryText p{margin:7px 0;white-space:pre-wrap;overflow-wrap:anywhere}
+   .vwForm{border-color:#00aeb5}
+   .vwSave{width:100%;padding:14px;margin-top:10px;font-weight:bold}
+   @media(max-width:520px){
+    .vwTiles{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .vwTile{min-height:105px}
+   }
+  `;
+  d.head.appendChild(style);
+
+  const originalOpen=w.openVehicle;
+  if(!originalOpen)return;
+
+  const oldList=d.getElementById("vehicleList");
+  if(oldList){
+   oldList.dataset.vw08="ready";
+  }
+  w.vw08Ready=true;
+ }
+ let attempts=0;
+
+ function waitForV071(){
+  try{
+   const w=inner.contentWindow;
+   const ready=w&&w.document&&w.document.readyState==="complete"
+&&typeof w.openVehicle==="function"
+&&w.openVehicle.toString().includes("vehicleCard")
+    &&w.eval("typeof db !== 'undefined'");
+
+   if(ready){
+    start();
+    return;
+   }
+    }catch(err){
+   alert("VOLT WORX Fehler: "+err.message);
+   return;
+  }
+
+  attempts++;
+
+  if(attempts<100){
+   setTimeout(waitForV071,100);
+    }else{
+   let info="Startdiagnose:";
+   try{
+    const x=inner&&inner.contentWindow;
+    info+=" Dokument: "+(x?.document?.readyState||"fehlt");
+    info+=" | History: "+typeof x?.saveV071History;
+    info+=" | Fahrzeug: "+typeof x?.openVehicle;
+    info+=" | Datenbank: "+(x?x.eval("typeof db"):"kein Fenster");
+   }catch(err){
+    info+=" | Fehler: "+err.message;
+   }
+   alert(info);
+  }
+ }
+
+ waitForV071();
+});
+
+})();
+</script>
+<script>
+(function(){
+/* Integrated from app-v09.html; single app frame. */
+
+const appFrame=document.getElementById("app");
+let attempts=0;
+
+function install(){
+ try{
+  const w=appFrame.contentWindow;
+  const d=w.document;
+  if(!w.vw08Ready)return retry();
+
+  if(!w.vw08ExtraFields||!w.vw08Save){
+   retry();
+   return;
+  }
+
+  if(w.vw09Installed)return;
+  w.vw09Installed=true;
+  w.vw09Ready=true;
+
+  d.title="VOLT WORX v0.9";
+
+  const version=d.querySelector("header div:last-child");
+  if(version)version.textContent="WORKSHOP SYSTEM · v0.9";
+
+  const originalFields=w.vw08ExtraFields;
+  const originalSave=w.vw08Save;
+
+  const checks=[
+   ["akku","Akku / BMS","Spannung, Zellwerte, Temperatur"],
+   ["motor","Motor","Geräusche, Sensoren, Funktion"],
+   ["controller","Controller","Fehlercodes, Zustand"],
+   ["elektrik","Elektrik","Kabel, Stecker, Beleuchtung"],
+   ["bremsen","Bremsen","Bremsfunktion, Sensoren"]
+  ];
+
+  w.vw08ExtraFields=function(type){
+   if(type!=="diagnosis")return originalFields(type);
+   return `
+   <input id="vw08code" type="hidden" value="">
+   <div class="vw09Intro">
+    <b>Automatisches Prüfprotokoll</b>
+    <p>Prüfe die einzelnen Bereiche und wähle den jeweiligen Status.</p>
+   </div>
+   ${checks.map(c=>`
+    <div class="vw09Check">
+     <label>${c[1]}</label>
+     <small>${c[2]}</small>
+     <select id="vw09_${c[0]}">
+      <option>Offen</option>
+      <option>Bestanden</option>
+      <option>Fehler festgestellt</option>
+     </select>
+     <input id="vw09_${c[0]}_note"
+      placeholder="Messwert / Bemerkung (optional)">
+    </div>
+   `).join("")}`;
+  };
+
+  w.vw08Save=function(id){
+   const type=d.getElementById("vw08type").value;
+
+   if(type!=="diagnosis"){
+    originalSave(id);
+    return;
+   }
+
+   const results=checks.map(c=>({
+    name:c[1],
+    status:d.getElementById("vw09_"+c[0]).value,
+    note:d.getElementById("vw09_"+c[0]+"_note").value.trim()
+   }));
+
+   const passed=results.filter(x=>x.status==="Bestanden").length;
+   const open=results.filter(x=>x.status==="Offen").length;
+   const failed=results.filter(x=>x.status==="Fehler festgestellt").length;
+
+   const overall=failed>0
+    ?"FEHLER FESTGESTELLT"
+    :open>0
+     ?"PRÜFUNG OFFEN"
+     :"BESTANDEN";
+
+   const report=
+    "DIAGNOSE-AUSWERTUNG\n"+
+    "Gesamtstatus: "+overall+"\n"+
+    "Bestanden: "+passed+"\n"+
+    "Offen: "+open+"\n"+
+    "Fehler festgestellt: "+failed+
+    "\n\nPRÜFPROTOKOLL\n"+
+    results.map(x=>
+     x.name+": "+x.status+
+     (x.note?" | "+x.note:"")
+    ).join("\n");
+
+   const parts=d.getElementById("vw08parts");
+   parts.value=(parts.value.trim()+"\n\n"+report).trim();
+
+   originalSave(id);
+  };
+
+  // VOLT WORX v0.9 – Diagnosebericht
+
+  const originalOpenForReport=w.openVehicle;
+
+  function reportDate(x){
+   if(x.createdAt)return Number(x.createdAt);
+   const p=(x.date||"").split(".");
+   if(p.length===3)return new Date(p[2],p[1]-1,p[0]).getTime()||0;
+   return 0;
+  }
+
+  w.vw09Report=function(diagnosticId){
+   const data=w.eval("db");
+   const x=data.diagnostics.find(a=>a.id===diagnosticId);
+   if(!x)return alert("Diagnose nicht gefunden.");
+
+   const v=data.vehicles.find(a=>a.id===x.vehicleId);
+   const c=data.customers.find(a=>a.id===x.customer);
+   if(!v)return alert("Fahrzeug nicht gefunden.");
+
+   const esc=w.esc;
+   const status=(x.extra||"").match(/Gesamtstatus:\s*(.*)/);
+   const overall=status?status[1]:"Nicht angegeben";
+   const failed=overall==="FEHLER FESTGESTELLT";
+
+   const popup=w.open("","_blank");
+   if(!popup)return alert("Bitte Pop-ups für VOLT WORX erlauben.");
+
+   popup.document.write(`
+   <!DOCTYPE html>
+   <html lang="de">
+   <head>
+   <meta charset="UTF-8">
+   <meta name="viewport" content="width=device-width,initial-scale=1">
+   <title>VOLT WORX Diagnosebericht</title>
+   <style>
+    *{box-sizing:border-box}
+    body{font-family:Arial,sans-serif;color:#17212a;margin:0;padding:30px;background:#fff}
+    header{border-bottom:3px solid #00aeb5;padding-bottom:18px;margin-bottom:25px}
+    .logo{font-size:27px;font-weight:900;letter-spacing:2px}
+    .logo span{color:#00aeb5}
+    .muted{color:#65727c;font-size:12px}
+    h1{font-size:23px;margin:25px 0 8px}
+    h2{font-size:16px;margin-top:25px;border-bottom:1px solid #dce2e6;padding-bottom:8px}
+    .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+    .field{background:#f2f5f6;padding:12px;border-radius:7px}
+    .field small{display:block;color:#65727c;margin-bottom:5px}
+    .status{padding:14px;border-radius:8px;font-weight:bold;margin:20px 0}
+    .bad{background:#fff0ed;color:#b52d1e}
+    .good{background:#e8f7ef;color:#187344}
+    .open{background:#fff7df;color:#8a6411}
+    pre{white-space:pre-wrap;overflow-wrap:anywhere;font:13px/1.6 Arial,sans-serif;background:#f2f5f6;padding:15px;border-radius:8px}
+    .notes{line-height:1.6}
+    footer{margin-top:40px;padding-top:12px;border-top:1px solid #ddd;font-size:11px;color:#65727c}
+    button{padding:12px 20px;background:#101b22;color:white;border:0;border-radius:7px;font-weight:bold;margin-bottom:20px}
+    @media print{
+     body{padding:0}
+     button{display:none}
+    }
+    @media(max-width:500px){body{padding:18px}.grid{grid-template-columns:1fr}}
+   </style>
+   </head>
+   <body>
+    <button onclick="window.print()">Bericht drucken / als PDF speichern</button>
+
+    <header>
+     <div class="logo">VOLT WOR<span>X</span></div>
+     <div class="muted">PROFESSIONELLES WERKSTATT- & DIAGNOSESYSTEM</div>
+    </header>
+
+    <div class="muted">DIAGNOSEBERICHT · ${esc(x.date||"")}</div>
+    <h1>Fahrzeugdiagnose</h1>
+    <div class="muted">Berichtsnummer: VW-DIAG-${esc(String(x.id).slice(-8).toUpperCase())}</div>
+
+    <h2>Kundendaten</h2>
+    <div class="grid">
+     <div class="field"><small>Kunde</small><b>${esc(c?.name||"Nicht hinterlegt")}</b></div>
+     <div class="field"><small>Kontakt</small><b>${esc(c?.contact||"Nicht hinterlegt")}</b></div>
+    </div>
+
+    <h2>Fahrzeugdaten</h2>
+    <div class="grid">
+     <div class="field"><small>Fahrzeug</small><b>${esc(w.vehicleLabel(v))}</b></div>
+     <div class="field"><small>Seriennummer</small><b>${esc(v.serial||"Nicht hinterlegt")}</b></div>
+     <div class="field"><small>Baujahr</small><b>${esc(v.year||"Nicht hinterlegt")}</b></div>
+     <div class="field"><small>Kilometerstand</small><b>${esc(v.km||"Nicht hinterlegt")} km</b></div>
+    </div>
+
+    <div class="status ${failed?"bad":overall==="BESTANDEN"?"good":"open"}">
+     GESAMTERGEBNIS: ${esc(overall)}
+    </div>
+
+    <h2>Prüfprotokoll</h2>
+    <pre>${esc(x.extra||"Kein Prüfprotokoll vorhanden.")}</pre>
+
+    <h2>Feststellungen und Arbeiten</h2>
+    <div class="notes">${esc(x.note||"Keine zusätzlichen Angaben.")}</div>
+
+    <footer>
+     VOLT WORX · Werkstattbericht · Erstellt am ${esc(new Date().toLocaleDateString("de-DE"))}
+     <br>Dieser Bericht dokumentiert die in VOLT WORX erfassten Prüfergebnisse.
+    </footer>
+   
+</body>
+   </html>
+   `);
+
+   popup.document.close();
+   popup.focus();
+  };
+
+  // Diagnosebericht-Button zuverlässig nach dem Öffnen einsetzen
+
+  let activeReportVehicleId=null;
+
+  function addReportButtons(){
+   if(!activeReportVehicleId)return;
+
+   const data=w.eval("db");
+   const diagnoses=data.diagnostics
+    .filter(x=>x.vehicleId===activeReportVehicleId)
+    .sort((a,b)=>reportDate(b)-reportDate(a));
+
+   const entries=[...d.querySelectorAll("#vehicleList .vwEntry")]
+    .filter(entry=>{
+     const title=entry.querySelector(".vwEntryText b")
+      ?.textContent.trim();
+     const icon=entry.querySelector(".vwEntryIcon")
+      ?.textContent.trim();
+     return title==="Diagnose"||icon==="⚡";
+    });
+
+   entries.forEach((entry,index)=>{
+    const diagnosis=diagnoses[index];
+    if(!diagnosis)return;
+    if(entry.querySelector(".vw09ReportButton"))return;
+
+    const button=d.createElement("button");
+    button.className="vw09ReportButton";
+    button.textContent="📄 Bericht erstellen";
+    button.style.cssText=
+     "display:block;margin-top:12px;padding:10px 14px;"+
+     "background:#00aeb5;color:#071115;border:0;"+
+     "border-radius:8px;font-weight:bold;";
+
+    button.onclick=()=>w.vw09Report(diagnosis.id);
+
+    entry.querySelector(".vwEntryText")
+     ?.appendChild(button);
+   });
+  }
+
+  const reportObserver=new w.MutationObserver(addReportButtons);
+
+  reportObserver.observe(d.body,{
+   childList:true,
+   subtree:true
+  });
+
+  w.openVehicle=function(id){
+   activeReportVehicleId=id;
+   originalOpenForReport(id);
+   w.setTimeout(addReportButtons,100);
+  };
+
+  const style=d.createElement("style");
+
+  style.textContent=`
+   .vw09Intro{
+    background:#12242a;
+    border:1px solid #28515a;
+    border-radius:10px;
+    padding:13px;
+    margin:12px 0;
+   }
+   .vw09Intro b{color:#00d5d5}
+   .vw09Intro p{font-size:12px;margin:6px 0 0;color:#aab8c0}
+   .vw09Check{
+    background:#111920;
+    border:1px solid #293640;
+    border-radius:10px;
+    padding:12px;
+    margin:10px 0;
+   }
+   .vw09Check label{
+    display:block;
+    font-weight:bold;
+    margin-bottom:4px;
+   }
+   .vw09Check small{
+    display:block;
+    color:#91a2ad;
+    margin-bottom:9px;
+   }
+   .vw09Check select,
+   .vw09Check input{
+    width:100%;
+    margin-top:5px;
+   }
+  `;
+
+  d.head.appendChild(style);
+
+ }catch(err){
+  retry();
+ }
+}
+
+function retry(){
+ attempts++;
+ if(attempts<250){
+  setTimeout(install,150);
+ }else{
+  alert("VOLT WORX v0.9: Startfehler. Bitte Seite neu laden.");
+ }
+}
+
+appFrame.addEventListener("load",()=>{if(appFrame.dataset.vwReady==="1")install();});
+
+})();
+</script>
+<script>
+(function(){
+/* Integrated from app-v10.html; single app frame. */
+
+const appFrame=document.getElementById("app");
+let attempts=0;
+let installed=false;
+
+function install(){
+ try{
+  const w=appFrame.contentWindow;
+  const d=w.document;
+  if(!w.vw09Ready)return retry();
+
+  if(
+   typeof w.openVehicle!=="function" ||
+   typeof w.vw08OpenForm!=="function" ||
+   typeof w.vw09Report!=="function"
+  )return retry();
+
+  if(installed)return;
+  installed=true;
+  w.vw10Ready=true;
+
+  d.title="VOLT WORX v1.0";
+
+  const version=d.querySelector("header div:last-child");
+  if(version)version.textContent="WORKSHOP SYSTEM · v1.0";
+
+  function simplify(id){
+   const list=d.getElementById("vehicleList");
+   if(!list)return;
+
+   const tiles=list.querySelector(".vwTiles");
+   const oldCard=list.querySelector(".vwNew");
+
+   if(tiles)tiles.style.display="none";
+   if(oldCard)oldCard.style.display="none";
+
+   const previous=list.querySelector(".vw10Actions");
+   if(previous)previous.remove();
+
+   const panel=d.createElement("div");
+   panel.className="card vw10Actions";
+
+   const heading=d.createElement("h2");
+   heading.textContent="Was möchtest du machen?";
+   panel.appendChild(heading);
+
+   function makeButton(label,action){
+    const button=d.createElement("button");
+    button.className="primary vw10Button";
+    button.textContent=label;
+    button.addEventListener("click",action);
+    panel.appendChild(button);
+   }
+
+   makeButton("🔧 Reparatur",()=>{
+    w.vw08OpenForm(id,"repair");
+   });
+
+   makeButton("⚡ Diagnose",()=>{
+    w.vw08OpenForm(id,"diagnosis");
+   });
+
+   makeButton("📄 Bericht erstellen",()=>{
+    const data=w.eval("db");
+    const diagnoses=data.diagnostics
+     .filter(x=>x.vehicleId===id)
+     .sort((a,b)=>(Number(b.createdAt)||0)-(Number(a.createdAt)||0));
+
+    if(!diagnoses.length){
+     alert("Für dieses Fahrzeug gibt es noch keine Diagnose.");
+     return;
+    }
+
+    w.vw09Report(diagnoses[0].id);
+   });
+
+   const form=list.querySelector("#vw08Form");
+   if(form)form.insertAdjacentElement("beforebegin",panel);
+   else list.appendChild(panel);
+
+   list.querySelectorAll(".vw09ReportButton")
+    .forEach(button=>button.style.display="none");
+  }
+
+  const originalOpen=w.openVehicle;
+
+  w.openVehicle=function(id){
+   originalOpen(id);
+   w.setTimeout(()=>simplify(id),150);
+  };
+
+  const style=d.createElement("style");
+  style.textContent=`
+   .vw10Actions{
+    border:1px solid #28515a;
+    margin:15px 0;
+   }
+   .vw10Actions h2{
+    margin:0 0 14px;
+   }
+   .vw10Button{
+    display:block;
+    width:100%;
+    padding:16px;
+    margin:10px 0;
+    border-radius:10px;
+    font-size:15px;
+    font-weight:bold;
+   }
+  `;
+  d.head.appendChild(style);
+
+  const current=d.getElementById("vehicleList");
+  if(current){
+   const match=current.querySelector(".vwTop h1");
+   if(match){
+    const data=w.eval("db");
+    const vehicle=data.vehicles.find(
+     x=>w.vehicleLabel(x)===match.textContent.trim()
+    );
+    if(vehicle)simplify(vehicle.id);
+   }
+  }
+
+ }catch(err){
+  retry();
+ }
+}
+
+function retry(){
+ attempts++;
+ if(attempts<200){
+  setTimeout(install,150);
+ }else{
+  alert("VOLT WORX v1.0 konnte nicht gestartet werden. Bitte Seite neu laden.");
+ }
+}
+
+appFrame.addEventListener("load",()=>{if(appFrame.dataset.vwReady==="1")install();});
+
+})();
+</script>
+<script>
+(function(){
+/* Integrated from app-v11.html; single app frame. */
+
+const appFrame=document.getElementById("app");
+let attempts=0;
+let installed=false;
+
+function install(){
+ try{
+  const w=appFrame.contentWindow;
+  const d=w.document;
+  if(!w.vw10Ready)return retry();
+
+  if(
+   typeof w.vw08ExtraFields!=="function" ||
+   typeof w.vw08Save!=="function"
+  )return retry();
+
+  if(installed)return;
+  installed=true;
+  w.vw11Ready=true;
+
+  d.title="VOLT WORX v1.1";
+
+  const version=d.querySelector("header div:last-child");
+  if(version)version.textContent="WORKSHOP SYSTEM · v1.1";
+
+  const originalFields=w.vw08ExtraFields;
+
+  const checks=[
+   ["akku","Akku / BMS"],
+   ["motor","Motor"],
+   ["controller","Controller"],
+   ["elektrik","Elektrik"],
+   ["bremsen","Bremsen"]
+  ];
+
+  w.vw08ExtraFields=function(type){
+   if(type!=="diagnosis")return originalFields(type);
+
+   return `
+    <div class="vw11Intro">
+     <b>Kurze Fahrzeugprüfung</b>
+     <p>Wähle für jeden Bereich das passende Ergebnis.</p>
+     <button type="button" class="vw11All"
+      onclick="vw11SetAllPassed()">
+      ✓ Alles in Ordnung
+     </button>
+    </div>
+
+    ${checks.map(c=>`
+     <div class="vw11Check">
+      <b>${c[1]}</b>
+      <select id="vw09_${c[0]}">
+       <option>Offen</option>
+       <option>Bestanden</option>
+       <option>Fehler festgestellt</option>
+      </select>
+      <input type="hidden" id="vw09_${c[0]}_note" value="">
+     </div>
+    `).join("")}
+   `;
+  };
+
+  w.vw11SetAllPassed=function(){
+   checks.forEach(c=>{
+    const field=d.getElementById("vw09_"+c[0]);
+    if(field)field.value="Bestanden";
+   });
+  };
+
+  const style=d.createElement("style");
+  style.textContent=`
+   .vw11Intro{
+    background:#12242a;
+    border:1px solid #28515a;
+    border-radius:12px;
+    padding:14px;
+    margin:12px 0;
+   }
+   .vw11Intro b{color:#00d5d5}
+   .vw11Intro p{
+    color:#aab8c0;
+    font-size:13px;
+    margin:6px 0 12px;
+   }
+   .vw11All{
+    width:100%;
+    padding:14px;
+    border:0;
+    border-radius:9px;
+    background:#00aeb5;
+    color:#071115;
+    font-weight:bold;
+    font-size:15px;
+   }
+   .vw11Check{
+    display:flex;
+    flex-direction:column;
+    gap:9px;
+    background:#111920;
+    border:1px solid #293640;
+    border-radius:10px;
+    padding:13px;
+    margin:9px 0;
+   }
+   .vw11Check b{font-size:14px}
+   .vw11Check select{
+    width:100%;
+    min-height:44px;
+    font-size:14px;
+   }
+  `;
+  d.head.appendChild(style);
+
+ }catch(err){
+  retry();
+ }
+}
+
+function retry(){
+ attempts++;
+ if(attempts<200){
+  setTimeout(install,150);
+ }else{
+  alert("VOLT WORX v1.1 konnte nicht gestartet werden. Bitte Seite neu laden.");
+ }
+}
+
+appFrame.addEventListener("load",()=>{if(appFrame.dataset.vwReady==="1")install();});
+
+})();
+</script>
+<script>
+(function(){
+/* Integrated from app-v12.html; single app frame. */
+
+const appFrame=document.getElementById("app");
+let attempts=0;
+let installed=false;
+
+function retry(){
+ attempts++;
+ if(attempts<200)setTimeout(install,150);
+ else alert("VOLT WORX v1.2 konnte nicht gestartet werden. Bitte Seite neu laden.");
+}
+
+function install(){
+ try{
+  const w=appFrame.contentWindow;
+  const d=w.document;
+  if(!w.vw11Ready)return retry();
+
+  if(typeof w.vw08ExtraFields!=="function")return retry();
+  if(installed)return;
+  installed=true;
+  w.vw12Ready=true;
+
+  const originalFields=w.vw08ExtraFields;
+
+  w.vw08ExtraFields=function(type){
+   const html=originalFields(type);
+
+   if(type!=="diagnosis")return html;
+
+   return `
+    <input type="hidden" id="vw08code" value="">
+    ${html}
+   `;
+  };
+
+  d.title="VOLT WORX v1.2";
+
+  const version=d.querySelector("header div:last-child");
+  if(version)version.textContent="WORKSHOP SYSTEM · v1.2";
+
+ }catch(err){
+  retry();
+ }
+}
+
+appFrame.addEventListener("load",()=>{if(appFrame.dataset.vwReady==="1")install();});
+
+})();
+</script>
+<script>
+(function(){
+/* Integrated from app-v13.html; single app frame. */
+
+const appFrame=document.getElementById("app");
+let attempts=0;
+let installed=false;
+
+function retry(){
+ attempts++;
+ if(attempts<200)setTimeout(install,150);
+ else alert("VOLT WORX v1.3 konnte nicht gestartet werden. Bitte Seite neu laden.");
+}
+
+function install(){
+ try{
+  const w=appFrame.contentWindow;
+  const d=w.document;
+  if(!w.vw12Ready)return retry();
+
+  if(typeof w.vw08Save!=="function")return retry();
+  if(installed)return;
+
+  installed=true;
+  w.vw13Ready=true;
+
+  const originalSave=w.vw08Save;
+
+  w.vw08Save=function(id){
+   const type=d.getElementById("vw08type");
+   const work=d.getElementById("vw08work");
+
+   if(
+    type &&
+    type.value==="diagnosis" &&
+    work &&
+    !work.value.trim()
+   ){
+    work.value="Diagnose – Prüfprotokoll";
+   }
+
+   originalSave(id);
+  };
+
+  d.title="VOLT WORX v1.3";
+
+  const version=d.querySelector("header div:last-child");
+  if(version)version.textContent="WORKSHOP SYSTEM · v1.3";
+
+ }catch(err){
+  retry();
+ }
+}
+
+appFrame.addEventListener("load",()=>{if(appFrame.dataset.vwReady==="1")install();});
+
+})();
+</script>
+<script>
+(function(){
+/* Integrated from app-v14.html; single app frame. */
+
+const appFrame=document.getElementById("app");
+let attempts=0;
+let installed=false;
+
+function retry(){
+ attempts++;
+ if(attempts<200)setTimeout(install,150);
+ else alert("VOLT WORX v1.4 konnte nicht gestartet werden. Bitte Seite neu laden.");
+}
+
+function install(){
+ try{
+  const w=appFrame.contentWindow;
+  const d=w.document;
+  if(!w.vw13Ready)return retry();
+
+  if(typeof w.vw08ExtraFields!=="function")return retry();
+  if(installed)return;
+  installed=true;
+  w.vw14Ready=true;
+
+  const checks=[
+   ["akku","Akku / BMS"],
+   ["motor","Motor"],
+   ["controller","Controller"],
+   ["elektrik","Elektrik"],
+   ["bremsen","Bremsen"]
+  ];
+
+  w.vw08ExtraFields=function(type){
+   if(type!=="diagnosis")return "";
+
+   return `
+    <input type="hidden" id="vw08code" value="">
+
+    <div class="vw14Intro">
+     <b>Kurze Fahrzeugprüfung</b>
+     <p>Tippe pro Bereich einfach das passende Ergebnis an.</p>
+     <button type="button" class="vw14All"
+      onclick="vw14SetAll('Bestanden')">
+      ✓ Alles in Ordnung
+     </button>
+    </div>
+
+    ${checks.map(c=>`
+     <div class="vw14Check">
+      <b>${c[1]}</b>
+      <input type="hidden" id="vw09_${c[0]}" value="Offen">
+      <div class="vw14Buttons" id="vw14_${c[0]}">
+       <button type="button" onclick="vw14Set('${c[0]}','Offen')">Offen</button>
+       <button type="button" onclick="vw14Set('${c[0]}','Bestanden')">Bestanden</button>
+       <button type="button" onclick="vw14Set('${c[0]}','Fehler festgestellt')">Fehler</button>
+      </div>
+     </div>
+    `).join("")}
+   `;
+  };
+
+  w.vw14Set=function(key,value){
+   const field=d.getElementById("vw09_"+key);
+   const group=d.getElementById("vw14_"+key);
+   if(!field||!group)return;
+
+   field.value=value;
+
+   [...group.querySelectorAll("button")].forEach(btn=>{
+    btn.classList.toggle(
+     "active",
+     btn.textContent.trim()===(value==="Fehler festgestellt"?"Fehler":value)
+    );
+   });
+  };
+
+  w.vw14SetAll=function(value){
+   checks.forEach(c=>w.vw14Set(c[0],value));
+  };
+
+  const style=d.createElement("style");
+  style.textContent=`
+   .vw14Intro{
+    background:#12242a;
+    border:1px solid #28515a;
+    border-radius:12px;
+    padding:14px;
+    margin:12px 0;
+   }
+   .vw14Intro b{color:#00d5d5}
+   .vw14Intro p{
+    color:#aab8c0;
+    font-size:13px;
+    margin:6px 0 12px;
+   }
+   .vw14All{
+    width:100%;
+    padding:14px;
+    border:0;
+    border-radius:9px;
+    background:#00aeb5;
+    color:#071115;
+    font-weight:bold;
+    font-size:15px;
+   }
+   .vw14Check{
+    background:#111920;
+    border:1px solid #293640;
+    border-radius:10px;
+    padding:13px;
+    margin:9px 0;
+   }
+   .vw14Check>b{
+    display:block;
+    font-size:14px;
+    margin-bottom:11px;
+   }
+   .vw14Buttons{
+    display:grid;
+    grid-template-columns:1fr 1fr 1fr;
+    gap:6px;
+   }
+   .vw14Buttons button{
+    min-height:43px;
+    padding:7px 3px;
+    border:1px solid #35434e;
+    border-radius:8px;
+    background:#1b252e;
+    color:#c6d0d7;
+    font-size:12px;
+    font-weight:600;
+   }
+   .vw14Buttons button.active{
+    background:#087e83;
+    border-color:#00d5d5;
+    color:#fff;
+   }
+  `;
+  d.head.appendChild(style);
+
+  d.title="VOLT WORX v1.4";
+  const version=d.querySelector("header div:last-child");
+  if(version)version.textContent="WORKSHOP SYSTEM · v1.4";
+
+ }catch(err){
+  retry();
+ }
+}
+
+appFrame.addEventListener("load",()=>{if(appFrame.dataset.vwReady==="1")install();});
+
+})();
+</script>
+<script>
+(function(){
+/* Integrated from app-v15.html; single app frame. */
+
+const appFrame=document.getElementById("app");
+let attempts=0,installed=false;
+
+function retry(){
+ attempts++;
+ if(attempts<200)setTimeout(install,150);
+ else alert("VOLT WORX v1.5 konnte nicht gestartet werden. Bitte Seite neu laden.");
+}
+
+function install(){
+ try{
+  const w=appFrame.contentWindow;
+  const d=w.document;
+  if(!w.vw14Ready)return retry();
+
+  if(typeof w.renderCustomers!=="function")return retry();
+  if(typeof w.renderVehicles!=="function")return retry();
+  if(installed)return;
+  installed=true;
+  w.vw15Ready=true;
+
+  /* Diagnose: Service- und Reparaturfelder erhalten */
+  w.vw08ExtraFields=function(type){
+
+   if(type==="diagnosis"){
+    return `
+     <input type="hidden" id="vw08code" value="">
+
+     <div class="vw14Intro">
+      <b>Kurze Fahrzeugprüfung</b>
+      <p>Tippe pro Bereich einfach das passende Ergebnis an.</p>
+      <button type="button" class="vw14All"
+       onclick="vw14SetAll('Bestanden')">
+       ✓ Alles in Ordnung
+      </button>
+     </div>
+
+     ${[
+      ["akku","Akku / BMS"],
+      ["motor","Motor"],
+      ["controller","Controller"],
+      ["elektrik","Elektrik"],
+      ["bremsen","Bremsen"]
+     ].map(c=>`
+      <div class="vw14Check">
+       <b>${c[1]}</b>
+       <input type="hidden" id="vw09_${c[0]}" value="Offen">
+       <div class="vw14Buttons" id="vw14_${c[0]}">
+        <button type="button"
+         onclick="vw14Set('${c[0]}','Offen')">Offen</button>
+        <button type="button"
+         onclick="vw14Set('${c[0]}','Bestanden')">Bestanden</button>
+        <button type="button"
+         onclick="vw14Set('${c[0]}','Fehler festgestellt')">Fehler</button>
+       </div>
+      </div>
+     `).join("")}
+    `;
+   }
+
+   if(type==="service"){
+    return `
+     <label>Serviceart</label>
+     <select id="vw08service">
+      <option>Inspektion</option>
+      <option>Reifenwechsel</option>
+      <option>Bremsenservice</option>
+      <option>Akku / Elektrik</option>
+      <option>Wartung</option>
+      <option>Sonstiges</option>
+     </select>`;
+   }
+
+   return `
+    <label>Auftragsstatus</label>
+    <select id="vw08status">
+     <option>Neu</option>
+     <option>In Bearbeitung</option>
+     <option>Wartet auf Ersatzteil</option>
+     <option>Abgeschlossen</option>
+    </select>`;
+  };
+
+  w.vw14Set=function(key,value){
+   const field=d.getElementById("vw09_"+key);
+   const group=d.getElementById("vw14_"+key);
+   if(!field||!group)return;
+
+   field.value=value;
+
+   [...group.querySelectorAll("button")].forEach(btn=>{
+    btn.classList.toggle(
+     "active",
+     btn.textContent.trim()===(value==="Fehler festgestellt"?"Fehler":value)
+    );
+   });
+  };
+
+  w.vw14SetAll=function(value){
+   ["akku","motor","controller","elektrik","bremsen"]
+    .forEach(key=>w.vw14Set(key,value));
+  };
+
+  /* Gestaltung */
+  const style=d.createElement("style");
+  style.textContent=`
+   .vw15Search{
+    width:100%;
+    margin:10px 0 14px;
+    padding:14px;
+    border:1px solid #35434e;
+    border-radius:9px;
+    background:#111920;
+    color:#fff;
+    font-size:15px;
+   }
+
+   .vw15Form details{
+    border:1px solid #293640;
+    border-radius:12px;
+    background:#111920;
+    margin:18px 0;
+    overflow:hidden;
+   }
+
+   .vw15Form summary{
+    padding:16px;
+    color:#00d5d5;
+    font-weight:700;
+    cursor:pointer;
+    list-style:none;
+   }
+
+   .vw15Form summary::-webkit-details-marker{
+    display:none;
+   }
+
+   .vw15Form summary:after{
+    content:"＋";
+    float:right;
+    color:#00d5d5;
+   }
+
+   .vw15Form details[open] summary:after{
+    content:"−";
+   }
+
+   .vw15Form .card{
+    margin:0;
+    border:0;
+    border-radius:0;
+   }
+
+   .vw15Title{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:8px;
+    margin:16px 0 8px;
+   }
+
+   .vw15Count{
+    color:#9eabb5;
+    font-size:12px;
+   }
+
+   .vw14Intro{
+    background:#12242a;
+    border:1px solid #28515a;
+    border-radius:12px;
+    padding:14px;
+    margin:12px 0;
+   }
+
+   .vw14Intro b{color:#00d5d5}
+
+   .vw14Intro p{
+    color:#aab8c0;
+    font-size:13px;
+    margin:6px 0 12px;
+   }
+
+   .vw14All{
+    width:100%;
+    padding:14px;
+    border:0;
+    border-radius:9px;
+    background:#00aeb5;
+    color:#071115;
+    font-weight:bold;
+    font-size:15px;
+   }
+
+   .vw14Check{
+    background:#111920;
+    border:1px solid #293640;
+    border-radius:10px;
+    padding:13px;
+    margin:9px 0;
+   }
+
+   .vw14Check>b{
+    display:block;
+    font-size:14px;
+    margin-bottom:11px;
+   }
+
+   .vw14Buttons{
+    display:grid;
+    grid-template-columns:1fr 1fr 1fr;
+    gap:6px;
+   }
+
+   .vw14Buttons button{
+    min-height:43px;
+    padding:7px 3px;
+    border:1px solid #35434e;
+    border-radius:8px;
+    background:#1b252e;
+    color:#c6d0d7;
+    font-size:12px;
+    font-weight:600;
+   }
+
+   .vw14Buttons button.active{
+    background:#087e83;
+    border-color:#00d5d5;
+    color:#fff;
+   }
+  `;
+  d.head.appendChild(style);
+
+  /* Kunden- und Fahrzeugansicht umbauen */
+  function setupLayout(){
+
+   const customers=d.getElementById("customers");
+   const vehicles=d.getElementById("vehicles");
+
+   if(!customers||!vehicles)return false;
+
+   const customerCard=customers.querySelector(":scope > .card");
+   const customerList=d.getElementById("customerList");
+
+   if(customerCard&&customerList&&
+      !d.getElementById("vw15CustomerForm")){
+
+    const search=d.createElement("input");
+    search.id="vw15CustomerSearch";
+    search.className="vw15Search";
+    search.placeholder="Kunden suchen: Name, Telefon oder E-Mail …";
+    search.addEventListener("input",filterCustomers);
+
+    const wrap=d.createElement("div");
+    wrap.className="vw15Form";
+    wrap.id="vw15CustomerForm";
+
+    const details=d.createElement("details");
+    details.innerHTML=
+     "<summary>＋ Neuen Kunden anlegen</summary>";
+
+    customerList.parentNode.insertBefore(search,customerList);
+    customerList.parentNode.insertBefore(wrap,customerList);
+    wrap.appendChild(details);
+    details.appendChild(customerCard);
+   }
+
+   const vehicleCard=vehicles.querySelector(":scope > .card");
+   const vehicleList=d.getElementById("vehicleList");
+   const toolbar=vehicles.querySelector(".toolbar");
+
+   if(vehicleCard&&vehicleList&&toolbar&&
+      !d.getElementById("vw15VehicleForm")){
+
+    const search=d.createElement("input");
+    search.id="vw15VehicleSearch";
+    search.className="vw15Search";
+    search.placeholder="Fahrzeug, Kunde oder Seriennummer suchen …";
+
+    search.value=d.getElementById("vehicleSearch")?.value||"";
+
+    search.addEventListener("input",()=>{
+     const original=d.getElementById("vehicleSearch");
+     if(original){
+      original.value=search.value;
+      w.renderVehicles();
+     }
+    });
+
+    const wrap=d.createElement("div");
+    wrap.className="vw15Form";
+    wrap.id="vw15VehicleForm";
+
+    const details=d.createElement("details");
+    details.innerHTML=
+     "<summary>＋ Neues Fahrzeug aufnehmen</summary>";
+
+    vehicles.insertBefore(search,vehicleList);
+    vehicles.insertBefore(wrap,vehicleList);
+    wrap.appendChild(details);
+    details.appendChild(vehicleCard);
+
+    toolbar.style.display="none";
+   }
+
+   return true;
+  }
+
+  function filterCustomers(){
+   const q=(
+    d.getElementById("vw15CustomerSearch")?.value||""
+   ).toLowerCase().trim();
+
+   const list=d.getElementById("customerList");
+   if(!list)return;
+
+   [...list.children].forEach(card=>{
+    card.style.display=
+     card.textContent.toLowerCase().includes(q)?"":"none";
+   });
+  }
+
+  const oldCustomers=w.renderCustomers;
+  w.renderCustomers=function(){
+   oldCustomers();
+   setupLayout();
+   filterCustomers();
+  };
+
+  const oldVehicles=w.renderVehicles;
+  w.renderVehicles=function(){
+   oldVehicles();
+   setupLayout();
+  };
+
+  setupLayout();
+  filterCustomers();
+
+  const version=d.querySelector("header div:last-child");
+  if(version)version.textContent="WORKSHOP SYSTEM · v1.5";
+
+  d.title="VOLT WORX v1.5";
+
+ }catch(err){
+  retry();
+ }
+}
+
+appFrame.addEventListener("load",()=>{if(appFrame.dataset.vwReady==="1")install();});
+
+})();
+</script>
+<script>
+(function(){
+/* Integrated from app-v16.html; single app frame. */
+
+const appFrame=document.getElementById("app");
+let attempts=0,installed=false;
+
+function retry(){
+ attempts++;
+ if(attempts<200)setTimeout(install,150);
+ else alert("VOLT WORX v1.6 konnte nicht gestartet werden. Bitte Seite neu laden.");
+}
+
+function install(){
+ try{
+  const w=appFrame.contentWindow;
+  const d=w.document;
+  if(!w.vw15Ready)return retry();
+
+  if(typeof w.openVehicle!=="function")return retry();
+  if(installed)return;
+  installed=true;
+  w.vw16Ready=true;
+
+  const style=d.createElement("style");
+  style.textContent=`
+   .vw16Tabs{
+    display:grid;
+    grid-template-columns:repeat(4,minmax(0,1fr));
+    gap:6px;
+    margin:14px 0;
+   }
+   .vw16Tab{
+    min-height:43px;
+    padding:8px 3px;
+    border:1px solid #35434e;
+    border-radius:9px;
+    background:#141d25;
+    color:#aebdc6;
+    font-size:12px;
+    font-weight:700;
+   }
+   .vw16Tab.active{
+    background:#087e83;
+    border-color:#00d5d5;
+    color:#fff;
+   }
+   .vw16Summary{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:8px;
+    margin:18px 0 8px;
+   }
+   .vw16Summary b{font-size:15px}
+   .vw16Summary small{color:#91a2ad}
+   .vw16Empty{
+    padding:18px 10px;
+    color:#91a2ad;
+    text-align:center;
+    border:1px dashed #35434e;
+    border-radius:10px;
+    margin:10px 0;
+   }
+   @media(max-width:380px){
+    .vw16Tab{font-size:11px}
+   }
+  `;
+  d.head.appendChild(style);
+
+  function setupHistory(){
+   const list=d.getElementById("vehicleList");
+   if(!list)return;
+
+   const historyHead=list.querySelector(".vwHistoryHead");
+   if(!historyHead)return;
+
+   const historyCard=historyHead.closest(".card");
+   if(!historyCard)return;
+
+   if(historyCard.querySelector(".vw16Tabs"))return;
+
+   const entries=[...historyCard.querySelectorAll(".vwEntry")];
+
+   const counts={
+    all:entries.length,
+    diagnosis:0,
+    repair:0,
+    service:0
+   };
+
+   entries.forEach(entry=>{
+    const icon=entry.querySelector(".vwEntryIcon")?.textContent.trim();
+    let kind="service";
+    if(icon==="⚡")kind="diagnosis";
+    else if(icon==="🧰")kind="repair";
+    entry.dataset.vw16Kind=kind;
+    counts[kind]++;
+   });
+
+   const tabs=d.createElement("div");
+   tabs.className="vw16Tabs";
+
+   const options=[
+    ["all","Alles",counts.all],
+    ["diagnosis","Diagnose",counts.diagnosis],
+    ["repair","Reparaturen",counts.repair],
+    ["service","Service",counts.service]
+   ];
+
+   const empty=d.createElement("div");
+   empty.className="vw16Empty";
+   empty.textContent="Für diesen Bereich gibt es noch keine Einträge.";
+   empty.style.display="none";
+
+   function filter(kind){
+    let visible=0;
+
+    entries.forEach(entry=>{
+     const show=kind==="all"||entry.dataset.vw16Kind===kind;
+     entry.style.display=show?"":"none";
+     if(show)visible++;
+    });
+
+    [...tabs.querySelectorAll("button")].forEach(button=>{
+     button.classList.toggle(
+      "active",
+      button.dataset.kind===kind
+     );
+    });
+
+    empty.style.display=visible?"none":"block";
+   }
+
+   options.forEach(([kind,label,count])=>{
+    const button=d.createElement("button");
+    button.type="button";
+    button.className="vw16Tab";
+    button.dataset.kind=kind;
+    button.textContent=label+" ("+count+")";
+    button.addEventListener("click",()=>filter(kind));
+    tabs.appendChild(button);
+   });
+
+   historyHead.insertAdjacentElement("afterend",tabs);
+   historyCard.appendChild(empty);
+   filter("all");
+  }
+
+  const originalOpen=w.openVehicle;
+  w.openVehicle=function(id){
+   originalOpen(id);
+   w.setTimeout(setupHistory,100);
+  };
+
+  const version=d.querySelector("header div:last-child");
+  if(version)version.textContent="WORKSHOP SYSTEM · v1.6";
+  d.title="VOLT WORX v1.6";
+
+  const current=d.getElementById("vehicleList");
+  if(current&&current.querySelector(".vwHistoryHead")){
+   setupHistory();
+  }
+
+ }catch(err){
+  retry();
+ }
+}
+
+appFrame.addEventListener("load",()=>{if(appFrame.dataset.vwReady==="1")install();});
+
+})();
+</script>
+<script>
+(function(){
+/* Integrated from app-v17.html; single app frame. */
+
+const appFrame=document.getElementById("app");
+let attempts=0,installed=false;
+
+function retry(){
+ attempts++;
+ if(attempts<200)setTimeout(install,150);
+ else alert("VOLT WORX v1.7 konnte nicht gestartet werden. Bitte Seite neu laden.");
+}
+
+function install(){
+ try{
+  const w=appFrame.contentWindow;
+  const d=w.document;
+  if(!w.vw16Ready)return retry();
+
+  if(typeof w.openVehicle!=="function")return retry();
+  if(installed)return;
+  installed=true;
+  w.vw17Ready=true;
+
+  const style=d.createElement("style");
+  style.textContent=`
+   .vw17Tabs{
+    display:grid;
+    grid-template-columns:repeat(3,minmax(0,1fr));
+    gap:7px;
+    margin:15px 0;
+   }
+   .vw17Tab{
+    min-height:46px;
+    padding:9px 5px;
+    border:1px solid #35434e;
+    border-radius:9px;
+    background:#141d25;
+    color:#aebdc6;
+    font-size:12px;
+    font-weight:700;
+   }
+   .vw17Tab.active{
+    background:#087e83;
+    border-color:#00d5d5;
+    color:#fff;
+   }
+   .vw17Tab small{
+    display:block;
+    margin-top:3px;
+    font-size:10px;
+    font-weight:500;
+    opacity:.8;
+   }
+   .vw17Empty{
+    padding:20px 12px;
+    color:#91a2ad;
+    text-align:center;
+    border:1px dashed #35434e;
+    border-radius:10px;
+    margin:12px 0;
+   }
+   .vw17SectionTitle{
+    color:#00d5d5;
+    font-size:11px;
+    letter-spacing:1.2px;
+    font-weight:700;
+    margin:18px 0 10px;
+   }
+   @media(max-width:380px){
+    .vw17Tab{font-size:11px}
+   }
+  `;
+  d.head.appendChild(style);
+
+  function setupSections(){
+   const list=d.getElementById("vehicleList");
+   if(!list)return;
+
+   const top=list.querySelector(".vwTop");
+   const vehicleCard=list.querySelector(".vehicleCard");
+   const historyHead=list.querySelector(".vwHistoryHead");
+   const historyCard=historyHead?.closest(".card");
+
+   if(!top||!vehicleCard||!historyCard)return;
+   if(list.querySelector(".vw17Tabs"))return;
+
+   const entries=[...historyCard.querySelectorAll(".vwEntry")];
+
+   const counts={
+    diagnosis:0,
+    repair:0,
+    service:0
+   };
+
+   entries.forEach(entry=>{
+    let kind=entry.dataset.vw16Kind;
+
+    if(!kind){
+     const icon=entry.querySelector(".vwEntryIcon")?.textContent.trim();
+     kind=icon==="⚡"?"diagnosis":icon==="🧰"?"repair":"service";
+     entry.dataset.vw16Kind=kind;
+    }
+
+    if(counts[kind]!==undefined)counts[kind]++;
+   });
+
+   const tabs=d.createElement("div");
+   tabs.className="vw17Tabs";
+
+   const options=[
+    ["data","Fahrzeugdaten","Fahrzeug"],
+    ["diagnosis","Diagnose",counts.diagnosis+" Einträge"],
+    ["repair","Reparaturen",counts.repair+" Einträge"],
+    ["service","Service",counts.service+" Einträge"],
+    ["all","Gesamter Verlauf",entries.length+" Einträge"]
+   ];
+
+   const empty=d.createElement("div");
+   empty.className="vw17Empty";
+   empty.textContent="In diesem Bereich sind noch keine Einträge vorhanden.";
+
+   function showSection(section){
+    const isData=section==="data";
+
+    vehicleCard.style.display=isData?"":"none";
+    historyCard.style.display=isData?"none":"";
+
+    let visible=0;
+
+    entries.forEach(entry=>{
+     const show=section==="all"||entry.dataset.vw16Kind===section;
+     entry.style.display=show?"":"none";
+     if(show)visible++;
+    });
+
+    empty.style.display=!isData&&visible===0?"block":"none";
+
+    tabs.querySelectorAll("button").forEach(button=>{
+     button.classList.toggle(
+      "active",
+      button.dataset.section===section
+     );
+    });
+   }
+
+   options.forEach(([section,label,sub])=>{
+    const button=d.createElement("button");
+    button.type="button";
+    button.className="vw17Tab";
+    button.dataset.section=section;
+    button.innerHTML=label+"<small>"+sub+"</small>";
+    button.addEventListener("click",()=>showSection(section));
+    tabs.appendChild(button);
+   });
+
+   top.insertAdjacentElement("afterend",tabs);
+   historyCard.appendChild(empty);
+
+   const oldTabs=historyCard.querySelector(".vw16Tabs");
+   if(oldTabs)oldTabs.style.display="none";
+
+   showSection("data");
+  }
+
+  const originalOpen=w.openVehicle;
+
+  w.openVehicle=function(id){
+   originalOpen(id);
+   w.setTimeout(setupSections,180);
+  };
+
+  const version=d.querySelector("header div:last-child");
+  if(version)version.textContent="WORKSHOP SYSTEM · v1.7";
+
+  d.title="VOLT WORX v1.7";
+
+  setupSections();
+
+ }catch(err){
+  retry();
+ }
+}
+
+appFrame.addEventListener("load",()=>{if(appFrame.dataset.vwReady==="1")install();});
+
+})();
+</script>
+<script>
+(function(){
+/* Integrated from app-v18-1.html; single app frame. */
+
+const appFrame=document.getElementById("app");
+let attempts=0,installed=false;
+
+function retry(){
+ attempts++;
+ if(attempts<200)setTimeout(install,150);
+ else alert("VOLT WORX v1.8.1 konnte nicht gestartet werden. Bitte Seite neu laden.");
+}
+
+function install(){
+ try{
+  const w=appFrame.contentWindow;
+  const d=w.document;
+  if(!w.vw17Ready)return retry();
+  if(typeof w.openVehicle!=="function")return retry();
+  if(installed)return;
+  installed=true;
+  w.vw18Ready=true;
+
+  const style=d.createElement("style");
+  style.textContent=`
+   .vw18Heading{
+    display:flex;align-items:center;justify-content:space-between;
+    gap:10px;margin:20px 0 12px;padding:13px 14px;
+    background:#111b23;border:1px solid #263945;
+    border-left:3px solid #00d5d5;border-radius:9px;
+   }
+   .vw18Heading strong{display:block;color:#e7f2f6;font-size:13px;letter-spacing:.8px}
+   .vw18Heading span{color:#8da3af;font-size:11px;white-space:nowrap}
+   .vw18Heading small{display:block;color:#8498a3;font-size:11px;margin-top:4px;letter-spacing:0;font-weight:400}
+   .vw18Empty{
+    padding:25px 15px;text-align:center;color:#91a2ad;
+    background:#101820;border:1px dashed #35434e;
+    border-radius:10px;margin:12px 0;font-size:13px;
+   }
+   .vw17Tabs{margin-bottom:18px}
+   .vwEntry{margin-bottom:10px}
+  `;
+  d.head.appendChild(style);
+
+  function setup(){
+   const list=d.getElementById("vehicleList");
+   if(!list)return;
+
+   const tabs=list.querySelector(".vw17Tabs");
+   const historyHead=list.querySelector(".vwHistoryHead");
+   const historyCard=historyHead?.closest(".card");
+   if(!tabs||!historyHead||!historyCard)return;
+
+   const entries=[...historyCard.querySelectorAll(".vwEntry")];
+   const counts={diagnosis:0,repair:0,service:0};
+
+   entries.forEach(entry=>{
+    let kind=entry.dataset.vw16Kind;
+    if(!kind){
+     const icon=entry.querySelector(".vwEntryIcon")?.textContent.trim();
+     kind=icon==="⚡"?"diagnosis":icon==="🧰"?"repair":"service";
+     entry.dataset.vw16Kind=kind;
+    }
+    if(counts[kind]!==undefined)counts[kind]++;
+   });
+
+   historyHead.style.display="none";
+   historyCard.querySelectorAll(".vw17Empty").forEach(el=>el.remove());
+
+   let heading=historyCard.querySelector(".vw18Heading");
+   if(!heading){
+    heading=d.createElement("div");
+    heading.className="vw18Heading";
+    historyCard.insertBefore(heading,historyCard.firstChild);
+   }
+
+   let empty=historyCard.querySelector(".vw18Empty");
+   if(!empty){
+    empty=d.createElement("div");
+    empty.className="vw18Empty";
+    historyCard.appendChild(empty);
+   }
+
+   const details={
+    data:["FAHRZEUGDATEN","Stammdaten und Informationen zum Fahrzeug"],
+    diagnosis:["DIAGNOSE","Alle dokumentierten Diagnoseeinträge"],
+    repair:["REPARATUREN","Alle durchgeführten Reparaturen"],
+    service:["SERVICE","Wartungen und Servicearbeiten"],
+    all:["GESAMTER VERLAUF","Alle Werkstattaktivitäten in zeitlicher Reihenfolge"]
+   };
+
+   function update(){
+    const active=tabs.querySelector(".vw17Tab.active");
+    if(!active)return;
+    const section=active.dataset.section;
+    const info=details[section];
+    if(!info)return;
+
+    let visible=0;
+    entries.forEach(entry=>{
+     const show=section==="all"||entry.dataset.vw16Kind===section;
+     entry.style.display=show?"":"none";
+     if(show)visible++;
+    });
+
+    const count=section==="diagnosis"?counts.diagnosis:
+     section==="repair"?counts.repair:
+     section==="service"?counts.service:entries.length;
+
+    heading.innerHTML="<div><strong>"+info[0]+"</strong><small>"+info[1]+"</small></div>"+
+     (section==="data"?"":"<span>"+count+" "+(count===1?"Eintrag":"Einträge")+"</span>");
+
+    empty.style.display=section!=="data"&&visible===0?"block":"none";
+    empty.textContent="Noch keine Einträge in diesem Bereich vorhanden.";
+   }
+
+   if(!tabs.dataset.vw181){
+    tabs.dataset.vw181="1";
+    tabs.addEventListener("click",()=>setTimeout(update,30));
+   }
+   update();
+  }
+
+  const originalOpen=w.openVehicle;
+  w.openVehicle=function(id){
+   originalOpen(id);
+   w.setTimeout(setup,220);
+   w.setTimeout(setup,500);
+  };
+
+  d.title="VOLT WORX v1.8.1";
+  const version=d.querySelector("header div:last-child");
+  if(version)version.textContent="WORKSHOP SYSTEM · v1.8.1";
+  setup();
+ }catch(err){retry();}
+}
+appFrame.addEventListener("load",()=>{if(appFrame.dataset.vwReady==="1")install();});
+
+})();
+</script>
+<script>
+(function(){
+/* Integrated from app-v28.html; diagnosis save safeguards and vehicle actions. */
+
+const appFrame=document.getElementById("app");
+let attempts=0,installed=false,lastError="";
+
+function findAppFrame(win,depth=0){
+ if(!win||depth>40)return null;
+ try{
+  const doc=win.document;
+  const app=doc.getElementById("app");
+  if(app&&app.contentWindow)return app;
+  for(const frame of doc.querySelectorAll("iframe")){
+   try{
+    const found=findAppFrame(frame.contentWindow,depth+1);
+    if(found)return found;
+   }catch(e){}
+  }
+ }catch(e){}
+ return null;
+}
+
+function retry(){
+ attempts++;
+ if(attempts<250)setTimeout(install,200);
+ else alert("VOLT WORX v2.8 konnte nicht gestartet werden.\n"+
+  (lastError?"Ursache: "+lastError:"App-Oberfläche wurde nicht gefunden."));
+}
+
+function install(){
+ if(installed)return;
+ try{
+  const app={contentWindow:appFrame.contentWindow};
+  if(!app)return retry();
+
+  const w=app.contentWindow;
+  const d=w.document;
+  if(!w.vw18Ready)return retry();
+
+  if(typeof w.openVehicle!=="function")return retry();
+  if(typeof w.vw08Save!=="function")return retry();
+  if(typeof w.saveDB!=="function")return retry();
+
+  installed=true;
+  w.vw28Ready=true;
+
+  function updateVehicleView(id,entry){
+   const list=d.getElementById("vehicleList");
+   if(!list)return;
+
+   const historyHead=list.querySelector(".vwHistoryHead");
+   const historyCard=historyHead?.closest(".card");
+   if(!historyCard)return;
+
+   const e=w.esc;
+   const node=d.createElement("div");
+   node.className="vwEntry";
+   node.dataset.vw16Kind="diagnosis";
+
+   const detail=[
+    entry.note,
+    entry.extra
+   ].filter(Boolean).join("\n\n");
+
+   node.innerHTML=`
+    <div class="vwEntryIcon">⚡</div>
+    <div class="vwEntryText">
+     <b>Diagnose</b>
+     <small>${e(entry.date)}</small>
+     <p>${e(detail)}</p>
+     ${entry.code?`<small>Messwert / Fehlercode: ${e(entry.code)}</small>`:""}
+    </div>
+   `;
+
+   const first=historyCard.querySelector(".vwEntry");
+   if(first)first.insertAdjacentElement("beforebegin",node);
+   else{
+    const empty=historyCard.querySelector(".empty");
+    if(empty)empty.remove();
+    historyCard.appendChild(node);
+   }
+
+   const entries=[...historyCard.querySelectorAll(".vwEntry")];
+   const counts={diagnosis:0,repair:0,service:0};
+   entries.forEach(item=>{
+    const kind=item.dataset.vw16Kind;
+    if(counts[kind]!==undefined)counts[kind]++;
+   });
+
+   const total=entries.length;
+   const count=historyHead.querySelector(".vwCount");
+   if(count)count.textContent=total;
+
+   const tabs=list.querySelector(".vw17Tabs");
+   if(tabs){
+    tabs.querySelectorAll(".vw17Tab").forEach(button=>{
+     const section=button.dataset.section;
+     const small=button.querySelector("small");
+     if(!small)return;
+     if(section==="diagnosis")small.textContent=counts.diagnosis+" Einträge";
+     if(section==="repair")small.textContent=counts.repair+" Einträge";
+     if(section==="service")small.textContent=counts.service+" Einträge";
+     if(section==="all")small.textContent=total+" Einträge";
+    });
+
+    function applyFilter(){
+     const active=tabs.querySelector(".vw17Tab.active");
+     const section=active?.dataset.section||"all";
+     entries.forEach(item=>{
+      const kind=item.dataset.vw16Kind;
+      item.style.display=
+       section==="all"||section===kind?"":"none";
+     });
+    }
+
+    tabs.addEventListener("click",()=>{
+     w.setTimeout(applyFilter,0);
+    });
+
+    applyFilter();
+   }
+
+   // Kilometerstand aktualisieren, ohne die Fahrzeugansicht neu aufzubauen.
+   if(entry.km){
+    list.querySelectorAll(".detail").forEach(detail=>{
+     const label=detail.querySelector("small");
+     const value=detail.querySelector("b");
+     if(label&&value&&label.textContent.includes("Kilometerstand")){
+      value.textContent=entry.km+" km";
+     }
+    });
+   }
+
+   // Nur das Formular schließen. Fahrzeugansicht und Reiter bleiben stehen.
+   const form=d.getElementById("vw08Form");
+   if(form)form.innerHTML="";
+  }
+
+  // Diagnose-Speicherung
+  const originalSave=w.vw08Save;
+  w.vw08Save=function(id){
+   try{
+    const type=d.getElementById("vw08type");
+    if(!type||type.value!=="diagnosis"){
+     return originalSave.call(this,id);
+    }
+
+    const data=w.eval("db");
+    if(!data||!Array.isArray(data.diagnostics)){
+     throw new Error("Diagnosedatenbank nicht verfügbar.");
+    }
+
+    const vehicle=data.vehicles.find(x=>x.id===id);
+    if(!vehicle)throw new Error("Fahrzeug nicht gefunden.");
+
+    const getValue=field=>{
+     const el=d.getElementById(field);
+     return el?el.value.trim():"";
+    };
+
+    let work=getValue("vw08work");
+    const km=getValue("vw08km");
+    let parts=getValue("vw08parts");
+    const code=getValue("vw08code");
+
+    if(!work)work="Diagnose – Prüfprotokoll";
+
+    const checks=[
+     ["akku","Akku / BMS"],
+     ["motor","Motor"],
+     ["controller","Controller"],
+     ["elektrik","Elektrik"],
+     ["bremsen","Bremsen"]
+    ];
+
+    const results=checks.map(([key,name])=>{
+     const status=d.getElementById("vw09_"+key);
+     const note=d.getElementById("vw09_"+key+"_note");
+     return status?{
+      name,
+      status:status.value,
+      note:note?note.value.trim():""
+     }:null;
+    }).filter(Boolean);
+
+    if(results.length){
+     const passed=results.filter(x=>x.status==="Bestanden").length;
+     const open=results.filter(x=>x.status==="Offen").length;
+     const failed=results.filter(x=>x.status==="Fehler festgestellt").length;
+     const overall=failed>0?"FEHLER FESTGESTELLT":
+      open>0?"PRÜFUNG OFFEN":"BESTANDEN";
+
+     const report="DIAGNOSE-AUSWERTUNG\n"+
+      "Gesamtstatus: "+overall+
+      "\nBestanden: "+passed+
+      "\nOffen: "+open+
+      "\nFehler festgestellt: "+failed+
+      "\n\nPRÜFPROTOKOLL\n"+
+      results.map(x=>x.name+": "+x.status+
+       (x.note?" | "+x.note:"")).join("\n");
+
+     parts=(parts+"\n\n"+report).trim();
+    }
+
+    const entry={
+     id:w.uid(),
+     vehicleId:id,
+     customer:vehicle.customer,
+     vehicle:w.vehicleLabel(vehicle),
+     date:new Date().toLocaleDateString("de-DE"),
+     createdAt:Date.now(),
+     code:code||"Manuelle Diagnose",
+     note:work,
+     extra:parts,
+     km:km
+    };
+
+    data.diagnostics.unshift(entry);
+    if(km)vehicle.km=km;
+
+    // Speichern und direkt überprüfen.
+    w.saveDB();
+
+    const saved=w.eval("db").diagnostics.some(
+     x=>x.id===entry.id
+    );
+
+    if(!saved)throw new Error("Eintrag wurde nicht gespeichert.");
+
+    // KEIN renderAll() und KEIN openVehicle() mehr!
+    updateVehicleView(id,entry);
+
+    // Nur Dashboard-Statistiken aktualisieren.
+    if(typeof w.renderStats==="function")w.renderStats();
+    if(typeof w.renderRecent==="function")w.renderRecent();
+
+   }catch(err){
+    alert("Diagnose konnte nicht gespeichert werden:\n"+err.message);
+   }
+  };
+
+  // Schnellauswahl
+  const style=d.createElement("style");
+  style.textContent=`
+   .vw28Action{
+    display:flex;align-items:center;justify-content:center;gap:8px;
+    width:100%;min-height:46px;margin-top:13px;padding:12px;
+    border:1px solid #00bfc5;border-radius:9px;
+    background:#087e83;color:#fff;
+    font-size:14px;font-weight:700;cursor:pointer;
+   }
+   .vw28Action:active{transform:scale(.99)}
+   .vw28Action span{font-size:18px}
+   .vw18Heading{flex-wrap:wrap}
+   .vw18Heading .vw28Action{flex-basis:100%}
+  `;
+  d.head.appendChild(style);
+
+  let currentVehicleId=null;
+
+  const actions={
+   diagnosis:["Neue Diagnose","diagnosis"],
+   repair:["Reparatur erfassen","repair"],
+   service:["Serviceeintrag erstellen","service"],
+   all:["Neuer Werkstattauftrag","repair"]
+  };
+
+  function updateAction(){
+   const heading=d.querySelector(".vw18Heading");
+   const tabs=d.querySelector(".vw17Tabs");
+   if(!heading||!tabs)return;
+
+   const active=tabs.querySelector(".vw17Tab.active");
+   if(!active)return;
+
+   const section=active.dataset.section;
+   let button=heading.querySelector(".vw28Action");
+
+   if(!actions[section]){
+    if(button)button.remove();
+    return;
+   }
+
+   const [label,kind]=actions[section];
+
+   if(!button){
+    button=d.createElement("button");
+    button.type="button";
+    button.className="vw28Action";
+    heading.appendChild(button);
+   }
+
+   if(button.dataset.action!==section){
+    button.innerHTML="<span>＋</span>"+label;
+    button.dataset.action=section;
+   }
+
+   button.onclick=function(){
+    if(!currentVehicleId)return;
+    w.vw08OpenForm(currentVehicleId,kind);
+    const form=d.getElementById("vw08Form");
+    if(form)form.scrollIntoView({behavior:"smooth",block:"start"});
+   };
+  }
+
+  function watchTabs(){
+   const tabs=d.querySelector(".vw17Tabs");
+   if(!tabs)return;
+
+   if(tabs.dataset.vw28!=="1"){
+    tabs.dataset.vw28="1";
+    tabs.addEventListener("click",()=>{
+     w.setTimeout(updateAction,80);
+    });
+   }
+   updateAction();
+  }
+
+  const originalOpen=w.openVehicle;
+  w.openVehicle=function(id){
+   currentVehicleId=id;
+   const result=originalOpen.call(this,id);
+   w.setTimeout(watchTabs,650);
+   return result;
+  };
+
+  d.title="VOLT WORX v2.8";
+  const version=d.querySelector("header div:last-child");
+  if(version)version.textContent="WORKSHOP SYSTEM · v2.8";
+
+  w.setTimeout(watchTabs,700);
+
+ }catch(err){
+  lastError=err&&err.message?err.message:String(err);
+  retry();
+ }
+}
+
+appFrame.addEventListener("load",()=>{if(appFrame.dataset.vwReady==="1")install();});
+
+})();
+</script>
+<script>
+(function(){
+/* Integrated from app-v29.html; language and account controls use the direct app frame. */
+
+const appFrame=document.getElementById("app"),selector=document.getElementById("vw29lang");if(new URLSearchParams(location.search).has("demo"))base.src="app-v28.html?home=27&demo=1&vwbuild=20261222topbutton01";const D={"de":{"Übersicht":"Übersicht","Start":"Start","Fahrzeuge":"Fahrzeuge","Fahrzeug":"Fahrzeug","Fahrzeugakten":"Fahrzeugakten","Modellkatalog":"Modellkatalog","Modellvergleich":"Modellvergleich","Hersteller":"Hersteller","Modell melden":"Modell melden","Werkstatt":"Werkstatt","Kunden":"Kunden","Kundenverwaltung":"Kundenverwaltung","Reparaturaufträge":"Reparaturaufträge","Servicehistorie":"Servicehistorie","Diagnoseprotokoll":"Diagnoseprotokoll","Diagnose":"Diagnose","Datensicherung":"Datensicherung","Modelle":"Modelle","Aufträge":"Aufträge","Werkstattstatus":"Werkstattstatus","Zuletzt bearbeitete Fahrzeuge":"Zuletzt bearbeitete Fahrzeuge","Die zentrale Plattform für E-Scooter-Service, Fahrzeugdaten und Werkstattdiagnose.":"Die zentrale Plattform für E-Scooter-Service, Fahrzeugdaten und Werkstattdiagnose.","Herstellerübergreifend. Übersichtlich. Schritt für Schritt erweitert.":"Herstellerübergreifend. Übersichtlich. Schritt für Schritt erweitert.","Technische Modellinformationen und Varianten verwalten.":"Technische Modellinformationen und Varianten verwalten.","Modell oder Hersteller suchen…":"Modell oder Hersteller suchen…","Alle Hersteller":"Alle Hersteller","+ Modell hinzufügen":"+ Modell hinzufügen","Hersteller / Modell":"Hersteller / Modell","Akku":"Akku","Motor":"Motor","Aktionen":"Aktionen","Bearbeiten":"Bearbeiten","Löschen":"Löschen","Keine Modelle gefunden.":"Keine Modelle gefunden.","Bis zu drei Modelle gegenüberstellen.":"Bis zu drei Modelle gegenüberstellen.","Bitte auswählen":"Bitte auswählen","Technische Daten":"Technische Daten","Modelljahr":"Modelljahr","Baujahr":"Baujahr","Region / Zulassung":"Region / Zulassung","Spannung":"Spannung","Kapazität":"Kapazität","Motor Nennleistung":"Motor Nennleistung","Motor Peak":"Motor Peak","Reichweite":"Reichweite","Gewicht":"Gewicht","Reifen":"Reifen","Bremsen":"Bremsen","Federung":"Federung","Datenstatus":"Datenstatus","Quelle":"Quelle","Name":"Name","Telefon / Kontakt":"Telefon / Kontakt","E-Mail":"E-Mail","Notizen":"Notizen","Interne Kundenhinweise":"Interne Kundenhinweise","Kunde speichern":"Kunde speichern","Noch keine Kunden angelegt.":"Noch keine Kunden angelegt.","Fahrzeug aufnehmen":"Fahrzeug aufnehmen","Besitzer / Kunde":"Besitzer / Kunde","Individuelle Bezeichnung":"Individuelle Bezeichnung","Seriennummer":"Seriennummer","Kilometerstand":"Kilometerstand","Farbe / Besonderheiten":"Farbe / Besonderheiten","Fahrzeugakte anlegen":"Fahrzeugakte anlegen","Fahrzeug, Kunde oder Seriennummer suchen…":"Fahrzeug, Kunde oder Seriennummer suchen…","Noch keine Fahrzeugakten vorhanden.":"Noch keine Fahrzeugakten vorhanden.","Fahrzeugakte öffnen":"Fahrzeugakte öffnen","Daten ändern":"Daten ändern","Besitzer:":"Besitzer:","Unbekannt":"Unbekannt","Keine weiteren Angaben":"Keine weiteren Angaben","Serviceeinträge":"Serviceeinträge","Reparaturauftrag erstellen":"Reparaturauftrag erstellen","Fehlerbeschreibung / Auftrag":"Fehlerbeschreibung / Auftrag","Fehlerbeschreibung und gewünschte Arbeiten":"Fehlerbeschreibung und gewünschte Arbeiten","Status":"Status","Neu":"Neu","In Bearbeitung":"In Bearbeitung","Wartet auf Ersatzteil":"Wartet auf Ersatzteil","Abgeschlossen":"Abgeschlossen","Auftrag anlegen":"Auftrag anlegen","Keine Aufträge vorhanden.":"Keine Aufträge vorhanden.","Arbeiten, Wartungen und Reparaturen direkt einer Fahrzeugakte zuordnen.":"Arbeiten, Wartungen und Reparaturen direkt einer Fahrzeugakte zuordnen.","Art der Arbeit":"Art der Arbeit","Inspektion":"Inspektion","Reifenwechsel":"Reifenwechsel","Bremsenservice":"Bremsenservice","Akku / Elektrik":"Akku / Elektrik","Sonstiges":"Sonstiges","Durchgeführte Arbeiten":"Durchgeführte Arbeiten","Was wurde gemacht?":"Was wurde gemacht?","Verwendete Ersatzteile":"Verwendete Ersatzteile","Teile, Artikelnummern, Mengen…":"Teile, Artikelnummern, Mengen…","Weitere Notizen":"Weitere Notizen","Messwerte, Hinweise, Empfehlungen…":"Messwerte, Hinweise, Empfehlungen…","Serviceeintrag speichern":"Serviceeintrag speichern","Diagnose hinzufügen":"Diagnose hinzufügen","Fehlercode / Messwert":"Fehlercode / Messwert","Ergebnis / Notiz":"Ergebnis / Notiz","Beobachtung, Messung, Prüfung…":"Beobachtung, Messung, Prüfung…","Eintrag speichern":"Eintrag speichern","Keine Diagnoseeinträge.":"Keine Diagnoseeinträge.","Bitte Hersteller und Modell angeben.":"Bitte Hersteller und Modell angeben.","Bitte Namen eingeben.":"Bitte Namen eingeben.","Bitte Kunde und Modell auswählen.":"Bitte Kunde und Modell auswählen.","Bitte Fahrzeug auswählen und Auftrag beschreiben.":"Bitte Fahrzeug auswählen und Auftrag beschreiben.","Bitte Fahrzeug auswählen und Arbeiten beschreiben.":"Bitte Fahrzeug auswählen und Arbeiten beschreiben.","Bitte Fahrzeug auswählen und Fehlercode/Messwert eingeben.":"Bitte Fahrzeug auswählen und Fehlercode/Messwert eingeben.","Backup importieren":"Backup importieren","JSON exportieren":"JSON exportieren","Modellmeldung gespeichert.":"Modellmeldung gespeichert.","Bitte die durchgeführten Arbeiten eintragen.":"Bitte die durchgeführten Arbeiten eintragen.","Bitte den Auftrag beschreiben.":"Bitte den Auftrag beschreiben.","Bitte Fehlercode oder Messwert eingeben.":"Bitte Fehlercode oder Messwert eingeben.","Noch keine Serviceeinträge.":"Noch keine Serviceeinträge.","Keine Reparaturaufträge.":"Keine Reparaturaufträge.","Fahrzeugakte angelegt.":"Fahrzeugakte angelegt.","Reparaturauftrag angelegt.":"Reparaturauftrag angelegt.","Serviceeintrag gespeichert.":"Serviceeintrag gespeichert.","Modellmeldung":"Modellmeldung","Bekannte Informationen":"Bekannte Informationen","Modell / Variante":"Modell / Variante","Technische Daten, Baujahr, Besonderheiten…":"Technische Daten, Baujahr, Besonderheiten…","Zurück zu Fahrzeugakten":"Zurück zu Fahrzeugakten","Fahrzeug auswählen":"Fahrzeug auswählen","Kunde auswählen":"Kunde auswählen","Modell auswählen":"Modell auswählen","Status ändern":"Status ändern","Fahrzeugdaten":"Fahrzeugdaten","Reparaturen":"Reparaturen","Gesamter Verlauf":"Gesamter Verlauf","Alle dokumentierten Diagnoseeinträge":"Alle dokumentierten Diagnoseeinträge","Alle durchgeführten Reparaturen":"Alle durchgeführten Reparaturen","Wartungen und Servicearbeiten":"Wartungen und Servicearbeiten","Noch keine Einträge in diesem Bereich vorhanden.":"Noch keine Einträge in diesem Bereich vorhanden.","Vehicles anzeigen":"Fahrzeuge anzeigen","anzeigen":"Anzeigen","Delete":"Löschen","View vehicles":"Fahrzeuge anzeigen","Vehicle anzeigen":"Fahrzeug anzeigen","Anmelden":"Anmelden","Abmelden":"Abmelden","Besucher-Demo":"Besucher-Demo","Cloud Demo Modus":"Cloud Demo Modus","Cloud verbunden":"Cloud verbunden","Nicht verbunden":"Nicht verbunden","Speichern":"Speichern","Abbrechen":"Abbrechen","Schließen":"Schließen","Zurück":"Zurück","Weiter":"Weiter","Neu anlegen":"Neu anlegen","Eintrag bearbeiten":"Eintrag bearbeiten","Eintrag löschen":"Eintrag löschen","Suche":"Suche","Suchergebnisse":"Suchergebnisse","Keine Ergebnisse gefunden.":"Keine Ergebnisse gefunden.","Alle anzeigen":"Alle anzeigen","Filter zurücksetzen":"Filter zurücksetzen","Pflichtfeld":"Pflichtfeld","Bitte auswählen.":"Bitte auswählen.","Änderungen gespeichert.":"Änderungen gespeichert.","Änderungen konnten nicht gespeichert werden.":"Änderungen konnten nicht gespeichert werden.","Verbindung wird hergestellt…":"Verbindung wird hergestellt…","Offline – lokale Daten":"Offline – lokale Daten","Synchronisieren":"Synchronisieren","Synchronisierung fehlgeschlagen.":"Synchronisierung fehlgeschlagen.","Letzte Aktualisierung":"Letzte Aktualisierung","Hersteller auswählen":"Hersteller auswählen","Modell auswählen…":"Modell auswählen…","Fahrzeug auswählen…":"Fahrzeug auswählen…","Kunde auswählen…":"Kunde auswählen…","Alle Fahrzeuge":"Alle Fahrzeuge","Alle Kunden":"Alle Kunden","Offen":"Offen","Bestanden":"Bestanden","Fehler festgestellt":"Fehler festgestellt","Prüfung offen":"Prüfung offen","Gesamtstatus":"Gesamtstatus","Prüfprotokoll":"Prüfprotokoll","Akku / BMS":"Akku / BMS","Controller":"Controller","Elektrik":"Elektrik","Messwert / Fehlercode":"Messwert / Fehlercode","Kilometerstand aktualisieren":"Kilometerstand aktualisieren","Kontakt aufnehmen":"Kontakt aufnehmen","Telefonnummer":"Telefonnummer","Adresse":"Adresse","Datum":"Datum","Uhrzeit":"Uhrzeit","Beschreibung":"Beschreibung","Zusätzliche Informationen":"Zusätzliche Informationen","Interne Notiz":"Interne Notiz","Keine Daten vorhanden.":"Keine Daten vorhanden.","Fahrzeug erfolgreich gespeichert.":"Fahrzeug erfolgreich gespeichert.","Kunde erfolgreich gespeichert.":"Kunde erfolgreich gespeichert.","Bitte Eingaben prüfen.":"Bitte Eingaben prüfen.","Ungültige Eingabe.":"Ungültige Eingabe.","Zugriff verweigert.":"Zugriff verweigert.","Bitte erneut anmelden.":"Bitte erneut anmelden.","Öffentlicher Katalog":"Öffentlicher Katalog","Öffentlicher, herstellerübergreifender Modellkatalog":"Öffentlicher, herstellerübergreifender Modellkatalog"},"en":{"Übersicht":"Overview","Start":"Start","Fahrzeuge":"Vehicles","Fahrzeug":"Vehicle","Fahrzeugakten":"Vehicle records","Modellkatalog":"Model catalog","Modellvergleich":"Model comparison","Hersteller":"Manufacturers","Modell melden":"Report a model","Werkstatt":"Workshop","Kunden":"Customers","Kundenverwaltung":"Customer management","Reparaturaufträge":"Repair orders","Servicehistorie":"Service history","Diagnoseprotokoll":"Diagnostic log","Diagnose":"Diagnostics","Datensicherung":"Backup","Modelle":"Models","Aufträge":"Orders","Werkstattstatus":"Workshop status","Zuletzt bearbeitete Fahrzeuge":"Recently updated vehicles","Die zentrale Plattform für E-Scooter-Service, Fahrzeugdaten und Werkstattdiagnose.":"The central platform for e-scooter service, vehicle data and workshop diagnostics.","Herstellerübergreifend. Übersichtlich. Schritt für Schritt erweitert.":"Multi-brand. Clear. Continuously expanding.","Technische Modellinformationen und Varianten verwalten.":"Manage technical model information and variants.","Modell oder Hersteller suchen…":"Search model or manufacturer…","Alle Hersteller":"All manufacturers","+ Modell hinzufügen":"+ Add model","Hersteller / Modell":"Manufacturer / model","Akku":"Battery","Motor":"Motor","Aktionen":"Actions","Bearbeiten":"Edit","Löschen":"Delete","Keine Modelle gefunden.":"No models found.","Bis zu drei Modelle gegenüberstellen.":"Compare up to three models.","Bitte auswählen":"Please select","Technische Daten":"Technical data","Modelljahr":"Model year","Baujahr":"Year of manufacture","Region / Zulassung":"Region / approval","Spannung":"Voltage","Kapazität":"Capacity","Motor Nennleistung":"Rated motor power","Motor Peak":"Peak motor power","Reichweite":"Range","Gewicht":"Weight","Reifen":"Tyres","Bremsen":"Brakes","Federung":"Suspension","Datenstatus":"Data status","Quelle":"Source","Name":"Name","Telefon / Kontakt":"Phone / contact","E-Mail":"Email","Notizen":"Notes","Interne Kundenhinweise":"Internal customer notes","Kunde speichern":"Save customer","Noch keine Kunden angelegt.":"No customers added yet.","Fahrzeug aufnehmen":"Add vehicle","Besitzer / Kunde":"Owner / customer","Individuelle Bezeichnung":"Custom name","Seriennummer":"Serial number","Kilometerstand":"Mileage","Farbe / Besonderheiten":"Color / details","Fahrzeugakte anlegen":"Create vehicle record","Fahrzeug, Kunde oder Seriennummer suchen…":"Search vehicle, customer or serial number…","Noch keine Fahrzeugakten vorhanden.":"No vehicle records yet.","Fahrzeugakte öffnen":"Open vehicle record","Daten ändern":"Edit details","Besitzer:":"Owner:","Unbekannt":"Unknown","Keine weiteren Angaben":"No further details","Serviceeinträge":"Service entries","Reparaturauftrag erstellen":"Create repair order","Fehlerbeschreibung / Auftrag":"Problem description / job","Fehlerbeschreibung und gewünschte Arbeiten":"Problem description and requested work","Status":"Status","Neu":"New","In Bearbeitung":"In progress","Wartet auf Ersatzteil":"Waiting for spare part","Abgeschlossen":"Completed","Auftrag anlegen":"Create order","Keine Aufträge vorhanden.":"No orders available.","Arbeiten, Wartungen und Reparaturen direkt einer Fahrzeugakte zuordnen.":"Assign work, maintenance and repairs directly to a vehicle record.","Art der Arbeit":"Type of work","Inspektion":"Inspection","Reifenwechsel":"Tyre change","Bremsenservice":"Brake service","Akku / Elektrik":"Battery / electrical","Sonstiges":"Other","Durchgeführte Arbeiten":"Work performed","Was wurde gemacht?":"What was done?","Verwendete Ersatzteile":"Spare parts used","Teile, Artikelnummern, Mengen…":"Parts, item numbers, quantities…","Weitere Notizen":"Additional notes","Messwerte, Hinweise, Empfehlungen…":"Measurements, notes, recommendations…","Serviceeintrag speichern":"Save service entry","Diagnose hinzufügen":"Add diagnostics","Fehlercode / Messwert":"Error code / reading","Ergebnis / Notiz":"Result / note","Beobachtung, Messung, Prüfung…":"Observation, measurement, test…","Eintrag speichern":"Save entry","Keine Diagnoseeinträge.":"No diagnostic entries.","Bitte Hersteller und Modell angeben.":"Please enter manufacturer and model.","Bitte Namen eingeben.":"Please enter a name.","Bitte Kunde und Modell auswählen.":"Please select a customer and model.","Bitte Fahrzeug auswählen und Auftrag beschreiben.":"Please select a vehicle and describe the job.","Bitte Fahrzeug auswählen und Arbeiten beschreiben.":"Please select a vehicle and describe the work.","Bitte Fahrzeug auswählen und Fehlercode/Messwert eingeben.":"Please select a vehicle and enter an error code/reading.","Backup importieren":"Import backup","JSON exportieren":"Export JSON","Modellmeldung gespeichert.":"Model report saved.","Bitte die durchgeführten Arbeiten eintragen.":"Please enter the work performed.","Bitte den Auftrag beschreiben.":"Please describe the job.","Bitte Fehlercode oder Messwert eingeben.":"Please enter an error code or reading.","Noch keine Serviceeinträge.":"No service entries yet.","Keine Reparaturaufträge.":"No repair orders.","Fahrzeugakte angelegt.":"Vehicle record created.","Reparaturauftrag angelegt.":"Repair order created.","Serviceeintrag gespeichert.":"Service entry saved.","Modellmeldung":"Model report","Bekannte Informationen":"Known information","Modell / Variante":"Model / variant","Technische Daten, Baujahr, Besonderheiten…":"Technical data, year, details…","Zurück zu Fahrzeugakten":"Back to vehicle records","Fahrzeug auswählen":"Select vehicle","Kunde auswählen":"Select customer","Modell auswählen":"Select model","Status ändern":"Change status","Fahrzeugdaten":"Vehicle data","Reparaturen":"Repairs","Gesamter Verlauf":"Full history","Alle dokumentierten Diagnoseeinträge":"All documented diagnostic entries","Alle durchgeführten Reparaturen":"All repairs performed","Wartungen und Servicearbeiten":"Maintenance and service work","Noch keine Einträge in diesem Bereich vorhanden.":"No entries in this section yet.","Vehicles anzeigen":"View vehicles","anzeigen":"View","Delete":"Delete","View vehicles":"View vehicles","Vehicle anzeigen":"View vehicle","Anmelden":"Sign in","Abmelden":"Sign out","Besucher-Demo":"Visitor demo","Cloud Demo Modus":"Cloud demo mode","Cloud verbunden":"Cloud connected","Nicht verbunden":"Not connected","Speichern":"Save","Abbrechen":"Cancel","Schließen":"Close","Zurück":"Back","Weiter":"Next","Neu anlegen":"Create new","Eintrag bearbeiten":"Edit entry","Eintrag löschen":"Delete entry","Suche":"Search","Suchergebnisse":"Search results","Keine Ergebnisse gefunden.":"No results found.","Alle anzeigen":"Show all","Filter zurücksetzen":"Reset filters","Pflichtfeld":"Required field","Bitte auswählen.":"Please select.","Änderungen gespeichert.":"Changes saved.","Änderungen konnten nicht gespeichert werden.":"Could not save changes.","Verbindung wird hergestellt…":"Connecting…","Offline – lokale Daten":"Offline – local data","Synchronisieren":"Sync","Synchronisierung fehlgeschlagen.":"Sync failed.","Letzte Aktualisierung":"Last updated","Hersteller auswählen":"Select manufacturer","Modell auswählen…":"Select model…","Fahrzeug auswählen…":"Select vehicle…","Kunde auswählen…":"Select customer…","Alle Fahrzeuge":"All vehicles","Alle Kunden":"All customers","Offen":"Open","Bestanden":"Passed","Fehler festgestellt":"Fault detected","Prüfung offen":"Test pending","Gesamtstatus":"Overall status","Prüfprotokoll":"Test report","Akku / BMS":"Battery / BMS","Controller":"Controller","Elektrik":"Electrical system","Messwert / Fehlercode":"Reading / error code","Kilometerstand aktualisieren":"Update mileage","Kontakt aufnehmen":"Contact","Telefonnummer":"Phone number","Adresse":"Address","Datum":"Date","Uhrzeit":"Time","Beschreibung":"Description","Zusätzliche Informationen":"Additional information","Interne Notiz":"Internal note","Keine Daten vorhanden.":"No data available.","Fahrzeug erfolgreich gespeichert.":"Vehicle saved successfully.","Kunde erfolgreich gespeichert.":"Customer saved successfully.","Bitte Eingaben prüfen.":"Please check your entries.","Ungültige Eingabe.":"Invalid input.","Zugriff verweigert.":"Access denied.","Bitte erneut anmelden.":"Please sign in again.","Öffentlicher Katalog":"Public catalog","Öffentlicher, herstellerübergreifender Modellkatalog":"Public multi-brand model catalog"},"fr":{"Übersicht":"Vue d’ensemble","Start":"Début","Fahrzeuge":"Véhicules","Fahrzeug":"Véhicule","Fahrzeugakten":"Dossiers véhicules","Modellkatalog":"Catalogue de modèles","Modellvergleich":"Comparaison des modèles","Hersteller":"Fabricants","Modell melden":"Signaler un modèle","Werkstatt":"Atelier","Kunden":"Clients","Kundenverwaltung":"Gestion des clients","Reparaturaufträge":"Ordres de réparation","Servicehistorie":"Historique d’entretien","Diagnoseprotokoll":"Journal de diagnostic","Diagnose":"Diagnostic","Datensicherung":"Sauvegarde","Modelle":"Modèles","Aufträge":"Ordres","Werkstattstatus":"État de l’atelier","Zuletzt bearbeitete Fahrzeuge":"Véhicules récemment modifiés","Die zentrale Plattform für E-Scooter-Service, Fahrzeugdaten und Werkstattdiagnose.":"La plateforme centrale pour l’entretien des trottinettes, les données des véhicules et le diagnostic d’atelier.","Herstellerübergreifend. Übersichtlich. Schritt für Schritt erweitert.":"Multi-marque. Clair. En constante évolution.","Technische Modellinformationen und Varianten verwalten.":"Gérer les informations techniques et les variantes des modèles.","Modell oder Hersteller suchen…":"Rechercher un modèle ou fabricant…","Alle Hersteller":"Tous les fabricants","+ Modell hinzufügen":"+ Ajouter un modèle","Hersteller / Modell":"Fabricant / modèle","Akku":"Batterie","Motor":"Moteur","Aktionen":"Actions","Bearbeiten":"Modifier","Löschen":"Supprimer","Keine Modelle gefunden.":"Aucun modèle trouvé.","Bis zu drei Modelle gegenüberstellen.":"Comparer jusqu’à trois modèles.","Bitte auswählen":"Veuillez sélectionner","Technische Daten":"Données techniques","Modelljahr":"Année du modèle","Baujahr":"Année de fabrication","Region / Zulassung":"Région / homologation","Spannung":"Tension","Kapazität":"Capacité","Motor Nennleistung":"Puissance nominale du moteur","Motor Peak":"Puissance maximale du moteur","Reichweite":"Autonomie","Gewicht":"Poids","Reifen":"Pneus","Bremsen":"Freins","Federung":"Suspension","Datenstatus":"État des données","Quelle":"Source","Name":"Nom","Telefon / Kontakt":"Téléphone / contact","E-Mail":"E-mail","Notizen":"Notes","Interne Kundenhinweise":"Notes internes client","Kunde speichern":"Enregistrer le client","Noch keine Kunden angelegt.":"Aucun client ajouté pour le moment.","Fahrzeug aufnehmen":"Ajouter un véhicule","Besitzer / Kunde":"Propriétaire / client","Individuelle Bezeichnung":"Nom personnalisé","Seriennummer":"Numéro de série","Kilometerstand":"Kilométrage","Farbe / Besonderheiten":"Couleur / particularités","Fahrzeugakte anlegen":"Créer le dossier du véhicule","Fahrzeug, Kunde oder Seriennummer suchen…":"Rechercher un véhicule, client ou numéro de série…","Noch keine Fahrzeugakten vorhanden.":"Aucun dossier véhicule pour le moment.","Fahrzeugakte öffnen":"Ouvrir le dossier du véhicule","Daten ändern":"Modifier les données","Besitzer:":"Propriétaire :","Unbekannt":"Inconnu","Keine weiteren Angaben":"Aucune autre information","Serviceeinträge":"Entrées d’entretien","Reparaturauftrag erstellen":"Créer un ordre de réparation","Fehlerbeschreibung / Auftrag":"Description du problème / intervention","Fehlerbeschreibung und gewünschte Arbeiten":"Description du problème et travaux souhaités","Status":"Statut","Neu":"Nouveau","In Bearbeitung":"En cours","Wartet auf Ersatzteil":"En attente de pièce","Abgeschlossen":"Terminé","Auftrag anlegen":"Créer l’ordre","Keine Aufträge vorhanden.":"Aucun ordre disponible.","Arbeiten, Wartungen und Reparaturen direkt einer Fahrzeugakte zuordnen.":"Associer directement les travaux, entretiens et réparations à un dossier véhicule.","Art der Arbeit":"Type d’intervention","Inspektion":"Inspection","Reifenwechsel":"Changement de pneus","Bremsenservice":"Entretien des freins","Akku / Elektrik":"Batterie / électricité","Sonstiges":"Autre","Durchgeführte Arbeiten":"Travaux effectués","Was wurde gemacht?":"Qu’est-ce qui a été fait ?","Verwendete Ersatzteile":"Pièces utilisées","Teile, Artikelnummern, Mengen…":"Pièces, références, quantités…","Weitere Notizen":"Autres notes","Messwerte, Hinweise, Empfehlungen…":"Mesures, remarques, recommandations…","Serviceeintrag speichern":"Enregistrer l’entrée d’entretien","Diagnose hinzufügen":"Ajouter un diagnostic","Fehlercode / Messwert":"Code d’erreur / mesure","Ergebnis / Notiz":"Résultat / note","Beobachtung, Messung, Prüfung…":"Observation, mesure, contrôle…","Eintrag speichern":"Enregistrer l’entrée","Keine Diagnoseeinträge.":"Aucune entrée de diagnostic.","Bitte Hersteller und Modell angeben.":"Veuillez indiquer le fabricant et le modèle.","Bitte Namen eingeben.":"Veuillez saisir un nom.","Bitte Kunde und Modell auswählen.":"Veuillez sélectionner un client et un modèle.","Bitte Fahrzeug auswählen und Auftrag beschreiben.":"Veuillez sélectionner un véhicule et décrire l’intervention.","Bitte Fahrzeug auswählen und Arbeiten beschreiben.":"Veuillez sélectionner un véhicule et décrire les travaux.","Bitte Fahrzeug auswählen und Fehlercode/Messwert eingeben.":"Veuillez sélectionner un véhicule et saisir un code d’erreur/une mesure.","Backup importieren":"Importer la sauvegarde","JSON exportieren":"Exporter JSON","Modellmeldung gespeichert.":"Signalement de modèle enregistré.","Bitte die durchgeführten Arbeiten eintragen.":"Veuillez saisir les travaux effectués.","Bitte den Auftrag beschreiben.":"Veuillez décrire l’intervention.","Bitte Fehlercode oder Messwert eingeben.":"Veuillez saisir un code d’erreur ou une mesure.","Noch keine Serviceeinträge.":"Aucune entrée d’entretien pour le moment.","Keine Reparaturaufträge.":"Aucun ordre de réparation.","Fahrzeugakte angelegt.":"Dossier véhicule créé.","Reparaturauftrag angelegt.":"Ordre de réparation créé.","Serviceeintrag gespeichert.":"Entrée d’entretien enregistrée.","Modellmeldung":"Signalement de modèle","Bekannte Informationen":"Informations connues","Modell / Variante":"Modèle / variante","Technische Daten, Baujahr, Besonderheiten…":"Données techniques, année, particularités…","Zurück zu Fahrzeugakten":"Retour aux dossiers véhicules","Fahrzeug auswählen":"Sélectionner un véhicule","Kunde auswählen":"Sélectionner un client","Modell auswählen":"Sélectionner un modèle","Status ändern":"Modifier le statut","Fahrzeugdaten":"Données du véhicule","Reparaturen":"Réparations","Gesamter Verlauf":"Historique complet","Alle dokumentierten Diagnoseeinträge":"Toutes les entrées de diagnostic documentées","Alle durchgeführten Reparaturen":"Toutes les réparations effectuées","Wartungen und Servicearbeiten":"Entretiens et travaux de service","Noch keine Einträge in diesem Bereich vorhanden.":"Aucune entrée dans cette section pour le moment.","Vehicles anzeigen":"Afficher les véhicules","anzeigen":"Afficher","Delete":"Supprimer","View vehicles":"Afficher les véhicules","Vehicle anzeigen":"Afficher le véhicule","Anmelden":"Se connecter","Abmelden":"Se déconnecter","Besucher-Demo":"Démo visiteurs","Cloud Demo Modus":"Mode démo cloud","Cloud verbunden":"Cloud connecté","Nicht verbunden":"Non connecté","Speichern":"Enregistrer","Abbrechen":"Annuler","Schließen":"Fermer","Zurück":"Retour","Weiter":"Suivant","Neu anlegen":"Créer","Eintrag bearbeiten":"Modifier l’entrée","Eintrag löschen":"Supprimer l’entrée","Suche":"Rechercher","Suchergebnisse":"Résultats de recherche","Keine Ergebnisse gefunden.":"Aucun résultat trouvé.","Alle anzeigen":"Tout afficher","Filter zurücksetzen":"Réinitialiser les filtres","Pflichtfeld":"Champ obligatoire","Bitte auswählen.":"Veuillez sélectionner.","Änderungen gespeichert.":"Modifications enregistrées.","Änderungen konnten nicht gespeichert werden.":"Impossible d’enregistrer les modifications.","Verbindung wird hergestellt…":"Connexion en cours…","Offline – lokale Daten":"Hors ligne – données locales","Synchronisieren":"Synchroniser","Synchronisierung fehlgeschlagen.":"Échec de la synchronisation.","Letzte Aktualisierung":"Dernière mise à jour","Hersteller auswählen":"Sélectionner un fabricant","Modell auswählen…":"Sélectionner un modèle…","Fahrzeug auswählen…":"Sélectionner un véhicule…","Kunde auswählen…":"Sélectionner un client…","Alle Fahrzeuge":"Tous les véhicules","Alle Kunden":"Tous les clients","Offen":"Ouvert","Bestanden":"Réussi","Fehler festgestellt":"Défaut détecté","Prüfung offen":"Contrôle en attente","Gesamtstatus":"État général","Prüfprotokoll":"Rapport de contrôle","Akku / BMS":"Batterie / BMS","Controller":"Contrôleur","Elektrik":"Système électrique","Messwert / Fehlercode":"Mesure / code défaut","Kilometerstand aktualisieren":"Mettre à jour le kilométrage","Kontakt aufnehmen":"Contacter","Telefonnummer":"Numéro de téléphone","Adresse":"Adresse","Datum":"Date","Uhrzeit":"Heure","Beschreibung":"Description","Zusätzliche Informationen":"Informations complémentaires","Interne Notiz":"Note interne","Keine Daten vorhanden.":"Aucune donnée disponible.","Fahrzeug erfolgreich gespeichert.":"Véhicule enregistré.","Kunde erfolgreich gespeichert.":"Client enregistré.","Bitte Eingaben prüfen.":"Veuillez vérifier vos saisies.","Ungültige Eingabe.":"Saisie invalide.","Zugriff verweigert.":"Accès refusé.","Bitte erneut anmelden.":"Veuillez vous reconnecter.","Öffentlicher Katalog":"Catalogue public","Öffentlicher, herstellerübergreifender Modellkatalog":"Catalogue public multimarque"},"es":{"Übersicht":"Resumen","Start":"Inicio","Fahrzeuge":"Vehículos","Fahrzeug":"Vehículo","Fahrzeugakten":"Fichas de vehículos","Modellkatalog":"Catálogo de modelos","Modellvergleich":"Comparación de modelos","Hersteller":"Fabricantes","Modell melden":"Informar de un modelo","Werkstatt":"Taller","Kunden":"Clientes","Kundenverwaltung":"Gestión de clientes","Reparaturaufträge":"Órdenes de reparación","Servicehistorie":"Historial de servicio","Diagnoseprotokoll":"Registro de diagnóstico","Diagnose":"Diagnóstico","Datensicherung":"Copia de seguridad","Modelle":"Modelos","Aufträge":"Órdenes","Werkstattstatus":"Estado del taller","Zuletzt bearbeitete Fahrzeuge":"Vehículos modificados recientemente","Die zentrale Plattform für E-Scooter-Service, Fahrzeugdaten und Werkstattdiagnose.":"La plataforma central para el servicio de patinetes, datos de vehículos y diagnóstico de taller.","Herstellerübergreifend. Übersichtlich. Schritt für Schritt erweitert.":"Multimarca. Claro. En constante evolución.","Technische Modellinformationen und Varianten verwalten.":"Gestionar información técnica y variantes de modelos.","Modell oder Hersteller suchen…":"Buscar modelo o fabricante…","Alle Hersteller":"Todos los fabricantes","+ Modell hinzufügen":"+ Añadir modelo","Hersteller / Modell":"Fabricante / modelo","Akku":"Batería","Motor":"Motor","Aktionen":"Acciones","Bearbeiten":"Editar","Löschen":"Eliminar","Keine Modelle gefunden.":"No se encontraron modelos.","Bis zu drei Modelle gegenüberstellen.":"Comparar hasta tres modelos.","Bitte auswählen":"Seleccionar","Technische Daten":"Datos técnicos","Modelljahr":"Año del modelo","Baujahr":"Año de fabricación","Region / Zulassung":"Región / homologación","Spannung":"Voltaje","Kapazität":"Capacidad","Motor Nennleistung":"Potencia nominal del motor","Motor Peak":"Potencia máxima del motor","Reichweite":"Autonomía","Gewicht":"Peso","Reifen":"Neumáticos","Bremsen":"Frenos","Federung":"Suspensión","Datenstatus":"Estado de los datos","Quelle":"Fuente","Name":"Nombre","Telefon / Kontakt":"Teléfono / contacto","E-Mail":"Correo electrónico","Notizen":"Notas","Interne Kundenhinweise":"Notas internas del cliente","Kunde speichern":"Guardar cliente","Noch keine Kunden angelegt.":"Aún no hay clientes.","Fahrzeug aufnehmen":"Añadir vehículo","Besitzer / Kunde":"Propietario / cliente","Individuelle Bezeichnung":"Nombre personalizado","Seriennummer":"Número de serie","Kilometerstand":"Kilometraje","Farbe / Besonderheiten":"Color / características","Fahrzeugakte anlegen":"Crear ficha del vehículo","Fahrzeug, Kunde oder Seriennummer suchen…":"Buscar vehículo, cliente o número de serie…","Noch keine Fahrzeugakten vorhanden.":"Aún no hay fichas de vehículos.","Fahrzeugakte öffnen":"Abrir ficha del vehículo","Daten ändern":"Editar datos","Besitzer:":"Propietario:","Unbekannt":"Desconocido","Keine weiteren Angaben":"Sin más información","Serviceeinträge":"Entradas de servicio","Reparaturauftrag erstellen":"Crear orden de reparación","Fehlerbeschreibung / Auftrag":"Descripción del problema / trabajo","Fehlerbeschreibung und gewünschte Arbeiten":"Descripción del problema y trabajos solicitados","Status":"Estado","Neu":"Nuevo","In Bearbeitung":"En curso","Wartet auf Ersatzteil":"En espera de repuesto","Abgeschlossen":"Completado","Auftrag anlegen":"Crear orden","Keine Aufträge vorhanden.":"No hay órdenes.","Arbeiten, Wartungen und Reparaturen direkt einer Fahrzeugakte zuordnen.":"Asocia trabajos, mantenimiento y reparaciones directamente a una ficha.","Art der Arbeit":"Tipo de trabajo","Inspektion":"Inspección","Reifenwechsel":"Cambio de neumáticos","Bremsenservice":"Servicio de frenos","Akku / Elektrik":"Batería / electricidad","Sonstiges":"Otros","Durchgeführte Arbeiten":"Trabajos realizados","Was wurde gemacht?":"¿Qué se ha hecho?","Verwendete Ersatzteile":"Repuestos utilizados","Teile, Artikelnummern, Mengen…":"Piezas, referencias, cantidades…","Weitere Notizen":"Otras notas","Messwerte, Hinweise, Empfehlungen…":"Mediciones, notas, recomendaciones…","Serviceeintrag speichern":"Guardar entrada de servicio","Diagnose hinzufügen":"Añadir diagnóstico","Fehlercode / Messwert":"Código de error / medición","Ergebnis / Notiz":"Resultado / nota","Beobachtung, Messung, Prüfung…":"Observación, medición, prueba…","Eintrag speichern":"Guardar entrada","Keine Diagnoseeinträge.":"No hay entradas de diagnóstico.","Bitte Hersteller und Modell angeben.":"Indica el fabricante y el modelo.","Bitte Namen eingeben.":"Introduce un nombre.","Bitte Kunde und Modell auswählen.":"Selecciona un cliente y un modelo.","Bitte Fahrzeug auswählen und Auftrag beschreiben.":"Selecciona un vehículo y describe el trabajo.","Bitte Fahrzeug auswählen und Arbeiten beschreiben.":"Selecciona un vehículo y describe el trabajo.","Bitte Fahrzeug auswählen und Fehlercode/Messwert eingeben.":"Selecciona un vehículo e introduce un código de error/medición.","Backup importieren":"Importar copia de seguridad","JSON exportieren":"Exportar JSON","Modellmeldung gespeichert.":"Informe de modelo guardado.","Bitte die durchgeführten Arbeiten eintragen.":"Introduce los trabajos realizados.","Bitte den Auftrag beschreiben.":"Describe el trabajo.","Bitte Fehlercode oder Messwert eingeben.":"Introduce un código de error o una medición.","Noch keine Serviceeinträge.":"Aún no hay entradas de servicio.","Keine Reparaturaufträge.":"No hay órdenes de reparación.","Fahrzeugakte angelegt.":"Ficha del vehículo creada.","Reparaturauftrag angelegt.":"Orden de reparación creada.","Serviceeintrag gespeichert.":"Entrada de servicio guardada.","Modellmeldung":"Informe de modelo","Bekannte Informationen":"Información conocida","Modell / Variante":"Modelo / variante","Technische Daten, Baujahr, Besonderheiten…":"Datos técnicos, año, características…","Zurück zu Fahrzeugakten":"Volver a fichas de vehículos","Fahrzeug auswählen":"Seleccionar vehículo","Kunde auswählen":"Seleccionar cliente","Modell auswählen":"Seleccionar modelo","Status ändern":"Cambiar estado","Fahrzeugdaten":"Datos del vehículo","Reparaturen":"Reparaciones","Gesamter Verlauf":"Historial completo","Alle dokumentierten Diagnoseeinträge":"Todas las entradas de diagnóstico documentadas","Alle durchgeführten Reparaturen":"Todas las reparaciones realizadas","Wartungen und Servicearbeiten":"Mantenimiento y trabajos de servicio","Noch keine Einträge in diesem Bereich vorhanden.":"Aún no hay entradas en esta sección.","Vehicles anzeigen":"Ver vehículos","anzeigen":"Ver","Delete":"Eliminar","View vehicles":"Ver vehículos","Vehicle anzeigen":"Ver vehículo","Anmelden":"Iniciar sesión","Abmelden":"Cerrar sesión","Besucher-Demo":"Demo para visitantes","Cloud Demo Modus":"Modo demo en la nube","Cloud verbunden":"Nube conectada","Nicht verbunden":"No conectado","Speichern":"Guardar","Abbrechen":"Cancelar","Schließen":"Cerrar","Zurück":"Volver","Weiter":"Siguiente","Neu anlegen":"Crear nuevo","Eintrag bearbeiten":"Editar entrada","Eintrag löschen":"Eliminar entrada","Suche":"Buscar","Suchergebnisse":"Resultados de búsqueda","Keine Ergebnisse gefunden.":"No se encontraron resultados.","Alle anzeigen":"Mostrar todo","Filter zurücksetzen":"Restablecer filtros","Pflichtfeld":"Campo obligatorio","Bitte auswählen.":"Seleccione una opción.","Änderungen gespeichert.":"Cambios guardados.","Änderungen konnten nicht gespeichert werden.":"No se pudieron guardar los cambios.","Verbindung wird hergestellt…":"Conectando…","Offline – lokale Daten":"Sin conexión – datos locales","Synchronisieren":"Sincronizar","Synchronisierung fehlgeschlagen.":"Error de sincronización.","Letzte Aktualisierung":"Última actualización","Hersteller auswählen":"Seleccionar fabricante","Modell auswählen…":"Seleccionar modelo…","Fahrzeug auswählen…":"Seleccionar vehículo…","Kunde auswählen…":"Seleccionar cliente…","Alle Fahrzeuge":"Todos los vehículos","Alle Kunden":"Todos los clientes","Offen":"Abierto","Bestanden":"Correcto","Fehler festgestellt":"Fallo detectado","Prüfung offen":"Prueba pendiente","Gesamtstatus":"Estado general","Prüfprotokoll":"Informe de prueba","Akku / BMS":"Batería / BMS","Controller":"Controlador","Elektrik":"Sistema eléctrico","Messwert / Fehlercode":"Medición / código de error","Kilometerstand aktualisieren":"Actualizar kilometraje","Kontakt aufnehmen":"Contactar","Telefonnummer":"Número de teléfono","Adresse":"Dirección","Datum":"Fecha","Uhrzeit":"Hora","Beschreibung":"Descripción","Zusätzliche Informationen":"Información adicional","Interne Notiz":"Nota interna","Keine Daten vorhanden.":"No hay datos disponibles.","Fahrzeug erfolgreich gespeichert.":"Vehículo guardado correctamente.","Kunde erfolgreich gespeichert.":"Cliente guardado correctamente.","Bitte Eingaben prüfen.":"Compruebe los datos introducidos.","Ungültige Eingabe.":"Entrada no válida.","Zugriff verweigert.":"Acceso denegado.","Bitte erneut anmelden.":"Vuelva a iniciar sesión.","Öffentlicher Katalog":"Catálogo público","Öffentlicher, herstellerübergreifender Modellkatalog":"Catálogo público multimarca"},"pl":{"Übersicht":"Przegląd","Start":"Start","Fahrzeuge":"Pojazdy","Fahrzeug":"Pojazd","Fahrzeugakten":"Akta pojazdów","Modellkatalog":"Katalog modeli","Modellvergleich":"Porównanie modeli","Hersteller":"Producenci","Modell melden":"Zgłoś model","Werkstatt":"Warsztat","Kunden":"Klienci","Kundenverwaltung":"Zarządzanie klientami","Reparaturaufträge":"Zlecenia naprawy","Servicehistorie":"Historia serwisowa","Diagnoseprotokoll":"Dziennik diagnostyki","Diagnose":"Diagnostyka","Datensicherung":"Kopia zapasowa","Modelle":"Modele","Aufträge":"Zlecenia","Werkstattstatus":"Status warsztatu","Zuletzt bearbeitete Fahrzeuge":"Ostatnio edytowane pojazdy","Die zentrale Plattform für E-Scooter-Service, Fahrzeugdaten und Werkstattdiagnose.":"Centralna platforma serwisu hulajnóg, danych pojazdów i diagnostyki warsztatowej.","Herstellerübergreifend. Übersichtlich. Schritt für Schritt erweitert.":"Wielomarkowa. Przejrzysta. Stale rozwijana.","Technische Modellinformationen und Varianten verwalten.":"Zarządzaj danymi technicznymi modeli i wariantami.","Modell oder Hersteller suchen…":"Szukaj modelu lub producenta…","Alle Hersteller":"Wszyscy producenci","+ Modell hinzufügen":"+ Dodaj model","Hersteller / Modell":"Producent / model","Akku":"Akumulator","Motor":"Silnik","Aktionen":"Działania","Bearbeiten":"Edytuj","Löschen":"Usuń","Keine Modelle gefunden.":"Nie znaleziono modeli.","Bis zu drei Modelle gegenüberstellen.":"Porównaj maksymalnie trzy modele.","Bitte auswählen":"Wybierz","Technische Daten":"Dane techniczne","Modelljahr":"Rok modelu","Baujahr":"Rok produkcji","Region / Zulassung":"Region / homologacja","Spannung":"Napięcie","Kapazität":"Pojemność","Motor Nennleistung":"Moc znamionowa silnika","Motor Peak":"Moc szczytowa silnika","Reichweite":"Zasięg","Gewicht":"Waga","Reifen":"Opony","Bremsen":"Hamulce","Federung":"Zawieszenie","Datenstatus":"Status danych","Quelle":"Źródło","Name":"Imię i nazwisko","Telefon / Kontakt":"Telefon / kontakt","E-Mail":"E-mail","Notizen":"Notatki","Interne Kundenhinweise":"Notatki wewnętrzne klienta","Kunde speichern":"Zapisz klienta","Noch keine Kunden angelegt.":"Nie dodano jeszcze klientów.","Fahrzeug aufnehmen":"Dodaj pojazd","Besitzer / Kunde":"Właściciel / klient","Individuelle Bezeichnung":"Własna nazwa","Seriennummer":"Numer seryjny","Kilometerstand":"Przebieg","Farbe / Besonderheiten":"Kolor / cechy szczególne","Fahrzeugakte anlegen":"Utwórz akta pojazdu","Fahrzeug, Kunde oder Seriennummer suchen…":"Szukaj pojazdu, klienta lub numeru seryjnego…","Noch keine Fahrzeugakten vorhanden.":"Brak akt pojazdów.","Fahrzeugakte öffnen":"Otwórz akta pojazdu","Daten ändern":"Zmień dane","Besitzer:":"Właściciel:","Unbekannt":"Nieznany","Keine weiteren Angaben":"Brak dodatkowych informacji","Serviceeinträge":"Wpisy serwisowe","Reparaturauftrag erstellen":"Utwórz zlecenie naprawy","Fehlerbeschreibung / Auftrag":"Opis usterki / zlecenie","Fehlerbeschreibung und gewünschte Arbeiten":"Opis usterki i wymagane prace","Status":"Status","Neu":"Nowy","In Bearbeitung":"W trakcie","Wartet auf Ersatzteil":"Oczekiwanie na część","Abgeschlossen":"Zakończono","Auftrag anlegen":"Utwórz zlecenie","Keine Aufträge vorhanden.":"Brak zleceń.","Arbeiten, Wartungen und Reparaturen direkt einer Fahrzeugakte zuordnen.":"Przypisuj prace, przeglądy i naprawy bezpośrednio do akt pojazdu.","Art der Arbeit":"Rodzaj pracy","Inspektion":"Przegląd","Reifenwechsel":"Wymiana opon","Bremsenservice":"Serwis hamulców","Akku / Elektrik":"Akumulator / elektryka","Sonstiges":"Inne","Durchgeführte Arbeiten":"Wykonane prace","Was wurde gemacht?":"Co zostało wykonane?","Verwendete Ersatzteile":"Użyte części zamienne","Teile, Artikelnummern, Mengen…":"Części, numery katalogowe, ilości…","Weitere Notizen":"Dodatkowe notatki","Messwerte, Hinweise, Empfehlungen…":"Pomiary, uwagi, zalecenia…","Serviceeintrag speichern":"Zapisz wpis serwisowy","Diagnose hinzufügen":"Dodaj diagnostykę","Fehlercode / Messwert":"Kod błędu / pomiar","Ergebnis / Notiz":"Wynik / notatka","Beobachtung, Messung, Prüfung…":"Obserwacja, pomiar, test…","Eintrag speichern":"Zapisz wpis","Keine Diagnoseeinträge.":"Brak wpisów diagnostycznych.","Bitte Hersteller und Modell angeben.":"Podaj producenta i model.","Bitte Namen eingeben.":"Wpisz nazwę.","Bitte Kunde und Modell auswählen.":"Wybierz klienta i model.","Bitte Fahrzeug auswählen und Auftrag beschreiben.":"Wybierz pojazd i opisz zlecenie.","Bitte Fahrzeug auswählen und Arbeiten beschreiben.":"Wybierz pojazd i opisz prace.","Bitte Fahrzeug auswählen und Fehlercode/Messwert eingeben.":"Wybierz pojazd i wpisz kod błędu/pomiar.","Backup importieren":"Importuj kopię zapasową","JSON exportieren":"Eksportuj JSON","Modellmeldung gespeichert.":"Zgłoszenie modelu zapisane.","Bitte die durchgeführten Arbeiten eintragen.":"Wpisz wykonane prace.","Bitte den Auftrag beschreiben.":"Opisz zlecenie.","Bitte Fehlercode oder Messwert eingeben.":"Wpisz kod błędu lub pomiar.","Noch keine Serviceeinträge.":"Brak wpisów serwisowych.","Keine Reparaturaufträge.":"Brak zleceń naprawy.","Fahrzeugakte angelegt.":"Utworzono akta pojazdu.","Reparaturauftrag angelegt.":"Utworzono zlecenie naprawy.","Serviceeintrag gespeichert.":"Zapisano wpis serwisowy.","Modellmeldung":"Zgłoszenie modelu","Bekannte Informationen":"Znane informacje","Modell / Variante":"Model / wariant","Technische Daten, Baujahr, Besonderheiten…":"Dane techniczne, rok, szczegóły…","Zurück zu Fahrzeugakten":"Wróć do akt pojazdów","Fahrzeug auswählen":"Wybierz pojazd","Kunde auswählen":"Wybierz klienta","Modell auswählen":"Wybierz model","Status ändern":"Zmień status","Fahrzeugdaten":"Dane pojazdu","Reparaturen":"Naprawy","Gesamter Verlauf":"Pełna historia","Alle dokumentierten Diagnoseeinträge":"Wszystkie zapisane wpisy diagnostyczne","Alle durchgeführten Reparaturen":"Wszystkie wykonane naprawy","Wartungen und Servicearbeiten":"Przeglądy i prace serwisowe","Noch keine Einträge in diesem Bereich vorhanden.":"Brak wpisów w tej sekcji.","Vehicles anzeigen":"Pokaż pojazdy","anzeigen":"Pokaż","Delete":"Usuń","View vehicles":"Pokaż pojazdy","Vehicle anzeigen":"Pokaż pojazd","Anmelden":"Zaloguj się","Abmelden":"Wyloguj się","Besucher-Demo":"Demo dla gości","Cloud Demo Modus":"Tryb demonstracyjny w chmurze","Cloud verbunden":"Połączono z chmurą","Nicht verbunden":"Nie połączono","Speichern":"Zapisz","Abbrechen":"Anuluj","Schließen":"Zamknij","Zurück":"Wstecz","Weiter":"Dalej","Neu anlegen":"Utwórz nowy","Eintrag bearbeiten":"Edytuj wpis","Eintrag löschen":"Usuń wpis","Suche":"Szukaj","Suchergebnisse":"Wyniki wyszukiwania","Keine Ergebnisse gefunden.":"Nie znaleziono wyników.","Alle anzeigen":"Pokaż wszystko","Filter zurücksetzen":"Wyczyść filtry","Pflichtfeld":"Pole wymagane","Bitte auswählen.":"Wybierz opcję.","Änderungen gespeichert.":"Zmiany zapisane.","Änderungen konnten nicht gespeichert werden.":"Nie udało się zapisać zmian.","Verbindung wird hergestellt…":"Łączenie…","Offline – lokale Daten":"Offline – dane lokalne","Synchronisieren":"Synchronizuj","Synchronisierung fehlgeschlagen.":"Synchronizacja nie powiodła się.","Letzte Aktualisierung":"Ostatnia aktualizacja","Hersteller auswählen":"Wybierz producenta","Modell auswählen…":"Wybierz model…","Fahrzeug auswählen…":"Wybierz pojazd…","Kunde auswählen…":"Wybierz klienta…","Alle Fahrzeuge":"Wszystkie pojazdy","Alle Kunden":"Wszyscy klienci","Offen":"Otwarte","Bestanden":"Zaliczono","Fehler festgestellt":"Wykryto błąd","Prüfung offen":"Kontrola oczekuje","Gesamtstatus":"Stan ogólny","Prüfprotokoll":"Protokół kontroli","Akku / BMS":"Akumulator / BMS","Controller":"Sterownik","Elektrik":"Układ elektryczny","Messwert / Fehlercode":"Pomiar / kod błędu","Kilometerstand aktualisieren":"Zaktualizuj przebieg","Kontakt aufnehmen":"Skontaktuj się","Telefonnummer":"Numer telefonu","Adresse":"Adres","Datum":"Data","Uhrzeit":"Godzina","Beschreibung":"Opis","Zusätzliche Informationen":"Dodatkowe informacje","Interne Notiz":"Notatka wewnętrzna","Keine Daten vorhanden.":"Brak dostępnych danych.","Fahrzeug erfolgreich gespeichert.":"Pojazd został zapisany.","Kunde erfolgreich gespeichert.":"Klient został zapisany.","Bitte Eingaben prüfen.":"Sprawdź wprowadzone dane.","Ungültige Eingabe.":"Nieprawidłowe dane.","Zugriff verweigert.":"Odmowa dostępu.","Bitte erneut anmelden.":"Zaloguj się ponownie.","Öffentlicher Katalog":"Katalog publiczny","Öffentlicher, herstellerübergreifender Modellkatalog":"Publiczny katalog wielu marek"},"nl":{"Übersicht":"Overzicht","Start":"Start","Fahrzeuge":"Voertuigen","Fahrzeug":"Voertuig","Fahrzeugakten":"Voertuigdossiers","Modellkatalog":"Modelcatalogus","Modellvergleich":"Modelvergelijking","Hersteller":"Fabrikanten","Modell melden":"Model melden","Werkstatt":"Werkplaats","Kunden":"Klanten","Kundenverwaltung":"Klantenbeheer","Reparaturaufträge":"Reparatieopdrachten","Servicehistorie":"Servicegeschiedenis","Diagnoseprotokoll":"Diagnoselogboek","Diagnose":"Diagnose","Datensicherung":"Back-up","Modelle":"Modellen","Aufträge":"Opdrachten","Werkstattstatus":"Werkplaatsstatus","Zuletzt bearbeitete Fahrzeuge":"Recent bijgewerkte voertuigen","Die zentrale Plattform für E-Scooter-Service, Fahrzeugdaten und Werkstattdiagnose.":"Het centrale platform voor e-scooterservice, voertuiggegevens en werkplaatsdiagnose.","Herstellerübergreifend. Übersichtlich. Schritt für Schritt erweitert.":"Merkenoverstijgend. Overzichtelijk. Wordt uitgebreid.","Technische Modellinformationen und Varianten verwalten.":"Technische modelinformatie en varianten beheren.","Modell oder Hersteller suchen…":"Zoek model of fabrikant…","Alle Hersteller":"Alle fabrikanten","+ Modell hinzufügen":"+ Model toevoegen","Hersteller / Modell":"Fabrikant / model","Akku":"Accu","Motor":"Motor","Aktionen":"Acties","Bearbeiten":"Bewerken","Löschen":"Verwijderen","Keine Modelle gefunden.":"Geen modellen gevonden.","Bis zu drei Modelle gegenüberstellen.":"Vergelijk maximaal drie modellen.","Bitte auswählen":"Selecteer","Technische Daten":"Technische gegevens","Modelljahr":"Modeljaar","Baujahr":"Bouwjaar","Region / Zulassung":"Regio / goedkeuring","Spannung":"Spanning","Kapazität":"Capaciteit","Motor Nennleistung":"Nominaal motorvermogen","Motor Peak":"Piekvermogen motor","Reichweite":"Actieradius","Gewicht":"Gewicht","Reifen":"Banden","Bremsen":"Remmen","Federung":"Vering","Datenstatus":"Gegevensstatus","Quelle":"Bron","Name":"Naam","Telefon / Kontakt":"Telefoon / contact","E-Mail":"E-mail","Notizen":"Notities","Interne Kundenhinweise":"Interne klantnotities","Kunde speichern":"Klant opslaan","Noch keine Kunden angelegt.":"Nog geen klanten toegevoegd.","Fahrzeug aufnehmen":"Voertuig toevoegen","Besitzer / Kunde":"Eigenaar / klant","Individuelle Bezeichnung":"Eigen naam","Seriennummer":"Serienummer","Kilometerstand":"Kilometerstand","Farbe / Besonderheiten":"Kleur / bijzonderheden","Fahrzeugakte anlegen":"Voertuigdossier aanmaken","Fahrzeug, Kunde oder Seriennummer suchen…":"Zoek voertuig, klant of serienummer…","Noch keine Fahrzeugakten vorhanden.":"Nog geen voertuigdossiers.","Fahrzeugakte öffnen":"Voertuigdossier openen","Daten ändern":"Gegevens wijzigen","Besitzer:":"Eigenaar:","Unbekannt":"Onbekend","Keine weiteren Angaben":"Geen verdere gegevens","Serviceeinträge":"Service-items","Reparaturauftrag erstellen":"Reparatieopdracht aanmaken","Fehlerbeschreibung / Auftrag":"Probleemomschrijving / opdracht","Fehlerbeschreibung und gewünschte Arbeiten":"Probleemomschrijving en gewenste werkzaamheden","Status":"Status","Neu":"Nieuw","In Bearbeitung":"In behandeling","Wartet auf Ersatzteil":"Wacht op onderdeel","Abgeschlossen":"Afgerond","Auftrag anlegen":"Opdracht aanmaken","Keine Aufträge vorhanden.":"Geen opdrachten beschikbaar.","Arbeiten, Wartungen und Reparaturen direkt einer Fahrzeugakte zuordnen.":"Koppel werkzaamheden, onderhoud en reparaties direct aan een voertuigdossier.","Art der Arbeit":"Type werkzaamheden","Inspektion":"Inspectie","Reifenwechsel":"Bandenwissel","Bremsenservice":"Remservice","Akku / Elektrik":"Accu / elektra","Sonstiges":"Overig","Durchgeführte Arbeiten":"Uitgevoerde werkzaamheden","Was wurde gemacht?":"Wat is er gedaan?","Verwendete Ersatzteile":"Gebruikte onderdelen","Teile, Artikelnummern, Mengen…":"Onderdelen, artikelnummers, aantallen…","Weitere Notizen":"Overige notities","Messwerte, Hinweise, Empfehlungen…":"Metingen, opmerkingen, aanbevelingen…","Serviceeintrag speichern":"Service-item opslaan","Diagnose hinzufügen":"Diagnose toevoegen","Fehlercode / Messwert":"Foutcode / meetwaarde","Ergebnis / Notiz":"Resultaat / notitie","Beobachtung, Messung, Prüfung…":"Observatie, meting, test…","Eintrag speichern":"Item opslaan","Keine Diagnoseeinträge.":"Geen diagnose-items.","Bitte Hersteller und Modell angeben.":"Vul fabrikant en model in.","Bitte Namen eingeben.":"Voer een naam in.","Bitte Kunde und Modell auswählen.":"Selecteer een klant en model.","Bitte Fahrzeug auswählen und Auftrag beschreiben.":"Selecteer een voertuig en beschrijf de opdracht.","Bitte Fahrzeug auswählen und Arbeiten beschreiben.":"Selecteer een voertuig en beschrijf het werk.","Bitte Fahrzeug auswählen und Fehlercode/Messwert eingeben.":"Selecteer een voertuig en voer een foutcode/meetwaarde in.","Backup importieren":"Back-up importeren","JSON exportieren":"JSON exporteren","Modellmeldung gespeichert.":"Modelmelding opgeslagen.","Bitte die durchgeführten Arbeiten eintragen.":"Voer de uitgevoerde werkzaamheden in.","Bitte den Auftrag beschreiben.":"Beschrijf de opdracht.","Bitte Fehlercode oder Messwert eingeben.":"Voer een foutcode of meetwaarde in.","Noch keine Serviceeinträge.":"Nog geen service-items.","Keine Reparaturaufträge.":"Geen reparatieopdrachten.","Fahrzeugakte angelegt.":"Voertuigdossier aangemaakt.","Reparaturauftrag angelegt.":"Reparatieopdracht aangemaakt.","Serviceeintrag gespeichert.":"Service-item opgeslagen.","Modellmeldung":"Modelmelding","Bekannte Informationen":"Bekende informatie","Modell / Variante":"Model / variant","Technische Daten, Baujahr, Besonderheiten…":"Technische gegevens, bouwjaar, bijzonderheden…","Zurück zu Fahrzeugakten":"Terug naar voertuigdossiers","Fahrzeug auswählen":"Voertuig selecteren","Kunde auswählen":"Klant selecteren","Modell auswählen":"Model selecteren","Status ändern":"Status wijzigen","Fahrzeugdaten":"Voertuiggegevens","Reparaturen":"Reparaties","Gesamter Verlauf":"Volledige geschiedenis","Alle dokumentierten Diagnoseeinträge":"Alle vastgelegde diagnose-items","Alle durchgeführten Reparaturen":"Alle uitgevoerde reparaties","Wartungen und Servicearbeiten":"Onderhoud en servicewerkzaamheden","Noch keine Einträge in diesem Bereich vorhanden.":"Nog geen items in deze sectie.","Vehicles anzeigen":"Voertuigen bekijken","anzeigen":"Bekijken","Delete":"Verwijderen","View vehicles":"Voertuigen bekijken","Vehicle anzeigen":"Voertuig bekijken","Anmelden":"Inloggen","Abmelden":"Uitloggen","Besucher-Demo":"Bezoekersdemo","Cloud Demo Modus":"Cloud-demomodus","Cloud verbunden":"Cloud verbonden","Nicht verbunden":"Niet verbonden","Speichern":"Opslaan","Abbrechen":"Annuleren","Schließen":"Sluiten","Zurück":"Terug","Weiter":"Volgende","Neu anlegen":"Nieuw aanmaken","Eintrag bearbeiten":"Item bewerken","Eintrag löschen":"Item verwijderen","Suche":"Zoeken","Suchergebnisse":"Zoekresultaten","Keine Ergebnisse gefunden.":"Geen resultaten gevonden.","Alle anzeigen":"Alles tonen","Filter zurücksetzen":"Filters resetten","Pflichtfeld":"Verplicht veld","Bitte auswählen.":"Selecteer een optie.","Änderungen gespeichert.":"Wijzigingen opgeslagen.","Änderungen konnten nicht gespeichert werden.":"Wijzigingen konden niet worden opgeslagen.","Verbindung wird hergestellt…":"Verbinding maken…","Offline – lokale Daten":"Offline – lokale gegevens","Synchronisieren":"Synchroniseren","Synchronisierung fehlgeschlagen.":"Synchronisatie mislukt.","Letzte Aktualisierung":"Laatst bijgewerkt","Hersteller auswählen":"Fabrikant selecteren","Modell auswählen…":"Model selecteren…","Fahrzeug auswählen…":"Voertuig selecteren…","Kunde auswählen…":"Klant selecteren…","Alle Fahrzeuge":"Alle voertuigen","Alle Kunden":"Alle klanten","Offen":"Open","Bestanden":"Geslaagd","Fehler festgestellt":"Fout vastgesteld","Prüfung offen":"Controle open","Gesamtstatus":"Algemene status","Prüfprotokoll":"Testrapport","Akku / BMS":"Accu / BMS","Controller":"Controller","Elektrik":"Elektrisch systeem","Messwert / Fehlercode":"Meetwaarde / foutcode","Kilometerstand aktualisieren":"Kilometerstand bijwerken","Kontakt aufnehmen":"Contact opnemen","Telefonnummer":"Telefoonnummer","Adresse":"Adres","Datum":"Datum","Uhrzeit":"Tijd","Beschreibung":"Beschrijving","Zusätzliche Informationen":"Aanvullende informatie","Interne Notiz":"Interne notitie","Keine Daten vorhanden.":"Geen gegevens beschikbaar.","Fahrzeug erfolgreich gespeichert.":"Voertuig succesvol opgeslagen.","Kunde erfolgreich gespeichert.":"Klant succesvol opgeslagen.","Bitte Eingaben prüfen.":"Controleer uw invoer.","Ungültige Eingabe.":"Ongeldige invoer.","Zugriff verweigert.":"Toegang geweigerd.","Bitte erneut anmelden.":"Log opnieuw in.","Öffentlicher Katalog":"Openbare catalogus","Öffentlicher, herstellerübergreifender Modellkatalog":"Openbare catalogus voor meerdere merken"},"ru":{"Übersicht":"Обзор","Start":"Главная","Fahrzeuge":"Транспорт","Fahrzeug":"Транспорт","Fahrzeugakten":"Карточки транспорта","Modellkatalog":"Каталог моделей","Modellvergleich":"Сравнение моделей","Hersteller":"Производители","Modell melden":"Сообщить о модели","Werkstatt":"Мастерская","Kunden":"Клиенты","Kundenverwaltung":"Управление клиентами","Reparaturaufträge":"Заказы на ремонт","Servicehistorie":"История обслуживания","Diagnoseprotokoll":"Журнал диагностики","Diagnose":"Диагностика","Datensicherung":"Резервное копирование","Modelle":"Модели","Aufträge":"Заказы","Werkstattstatus":"Состояние мастерской","Zuletzt bearbeitete Fahrzeuge":"Недавно обновлённые транспортные средства","Die zentrale Plattform für E-Scooter-Service, Fahrzeugdaten und Werkstattdiagnose.":"Центральная платформа для обслуживания электросамокатов, данных и диагностики.","Herstellerübergreifend. Übersichtlich. Schritt für Schritt erweitert.":"Для разных брендов. Удобно. Постоянно развивается.","Technische Modellinformationen und Varianten verwalten.":"Управление техническими данными и вариантами моделей.","Modell oder Hersteller suchen…":"Поиск модели или производителя…","Alle Hersteller":"Все производители","+ Modell hinzufügen":"+ Добавить модель","Hersteller / Modell":"Производитель / модель","Akku":"Аккумулятор","Motor":"Двигатель","Aktionen":"Действия","Bearbeiten":"Изменить","Löschen":"Удалить","Keine Modelle gefunden.":"Модели не найдены.","Bis zu drei Modelle gegenüberstellen.":"Сравните до трёх моделей.","Bitte auswählen":"Выберите","Technische Daten":"Технические данные","Modelljahr":"Год модели","Baujahr":"Год выпуска","Region / Zulassung":"Регион / допуск","Spannung":"Напряжение","Kapazität":"Ёмкость","Motor Nennleistung":"Номинальная мощность двигателя","Motor Peak":"Пиковая мощность двигателя","Reichweite":"Запас хода","Gewicht":"Вес","Reifen":"Шины","Bremsen":"Тормоза","Federung":"Подвеска","Datenstatus":"Статус данных","Quelle":"Источник","Name":"Имя","Telefon / Kontakt":"Телефон / контакт","E-Mail":"Электронная почта","Notizen":"Заметки","Interne Kundenhinweise":"Внутренние заметки о клиенте","Kunde speichern":"Сохранить клиента","Noch keine Kunden angelegt.":"Клиенты ещё не добавлены.","Fahrzeug aufnehmen":"Добавить транспорт","Besitzer / Kunde":"Владелец / клиент","Individuelle Bezeichnung":"Пользовательское название","Seriennummer":"Серийный номер","Kilometerstand":"Пробег","Farbe / Besonderheiten":"Цвет / особенности","Fahrzeugakte anlegen":"Создать карточку транспорта","Fahrzeug, Kunde oder Seriennummer suchen…":"Поиск транспорта, клиента или серийного номера…","Noch keine Fahrzeugakten vorhanden.":"Карточек транспорта пока нет.","Fahrzeugakte öffnen":"Открыть карточку транспорта","Daten ändern":"Изменить данные","Besitzer:":"Владелец:","Unbekannt":"Неизвестно","Keine weiteren Angaben":"Дополнительных данных нет","Serviceeinträge":"Записи обслуживания","Reparaturauftrag erstellen":"Создать заказ на ремонт","Fehlerbeschreibung / Auftrag":"Описание неисправности / заказ","Fehlerbeschreibung und gewünschte Arbeiten":"Описание проблемы и необходимых работ","Status":"Статус","Neu":"Новый","In Bearbeitung":"В работе","Wartet auf Ersatzteil":"Ожидание запчасти","Abgeschlossen":"Завершено","Auftrag anlegen":"Создать заказ","Keine Aufträge vorhanden.":"Заказов нет.","Arbeiten, Wartungen und Reparaturen direkt einer Fahrzeugakte zuordnen.":"Привязывайте работы, обслуживание и ремонт к карточке транспорта.","Art der Arbeit":"Вид работы","Inspektion":"Осмотр","Reifenwechsel":"Замена шин","Bremsenservice":"Обслуживание тормозов","Akku / Elektrik":"Аккумулятор / электрика","Sonstiges":"Другое","Durchgeführte Arbeiten":"Выполненные работы","Was wurde gemacht?":"Что было сделано?","Verwendete Ersatzteile":"Использованные запчасти","Teile, Artikelnummern, Mengen…":"Детали, артикулы, количество…","Weitere Notizen":"Дополнительные заметки","Messwerte, Hinweise, Empfehlungen…":"Измерения, замечания, рекомендации…","Serviceeintrag speichern":"Сохранить запись обслуживания","Diagnose hinzufügen":"Добавить диагностику","Fehlercode / Messwert":"Код ошибки / измерение","Ergebnis / Notiz":"Результат / заметка","Beobachtung, Messung, Prüfung…":"Наблюдение, измерение, проверка…","Eintrag speichern":"Сохранить запись","Keine Diagnoseeinträge.":"Записей диагностики нет.","Bitte Hersteller und Modell angeben.":"Укажите производителя и модель.","Bitte Namen eingeben.":"Введите имя.","Bitte Kunde und Modell auswählen.":"Выберите клиента и модель.","Bitte Fahrzeug auswählen und Auftrag beschreiben.":"Выберите транспорт и опишите заказ.","Bitte Fahrzeug auswählen und Arbeiten beschreiben.":"Выберите транспорт и опишите работу.","Bitte Fahrzeug auswählen und Fehlercode/Messwert eingeben.":"Выберите транспорт и введите код ошибки/измерение.","Backup importieren":"Импортировать резервную копию","JSON exportieren":"Экспорт JSON","Modellmeldung gespeichert.":"Сообщение о модели сохранено.","Bitte die durchgeführten Arbeiten eintragen.":"Укажите выполненные работы.","Bitte den Auftrag beschreiben.":"Опишите заказ.","Bitte Fehlercode oder Messwert eingeben.":"Введите код ошибки или измерение.","Noch keine Serviceeinträge.":"Записей обслуживания пока нет.","Keine Reparaturaufträge.":"Заказов на ремонт нет.","Fahrzeugakte angelegt.":"Карточка транспорта создана.","Reparaturauftrag angelegt.":"Заказ на ремонт создан.","Serviceeintrag gespeichert.":"Запись обслуживания сохранена.","Modellmeldung":"Сообщение о модели","Bekannte Informationen":"Известная информация","Modell / Variante":"Модель / вариант","Technische Daten, Baujahr, Besonderheiten…":"Технические данные, год выпуска, особенности…","Zurück zu Fahrzeugakten":"Назад к карточкам транспорта","Fahrzeug auswählen":"Выберите транспорт","Kunde auswählen":"Выберите клиента","Modell auswählen":"Выберите модель","Status ändern":"Изменить статус","Fahrzeugdaten":"Данные транспорта","Reparaturen":"Ремонты","Gesamter Verlauf":"Полная история","Alle dokumentierten Diagnoseeinträge":"Все документированные записи диагностики","Alle durchgeführten Reparaturen":"Все выполненные ремонты","Wartungen und Servicearbeiten":"Обслуживание и сервисные работы","Noch keine Einträge in diesem Bereich vorhanden.":"В этом разделе пока нет записей.","Vehicles anzeigen":"Показать транспорт","anzeigen":"Показать","Delete":"Удалить","View vehicles":"Показать транспорт","Vehicle anzeigen":"Показать транспорт","Anmelden":"Войти","Abmelden":"Выйти","Besucher-Demo":"Демо для посетителей","Cloud Demo Modus":"Демо-режим облака","Cloud verbunden":"Облако подключено","Nicht verbunden":"Не подключено","Speichern":"Сохранить","Abbrechen":"Отмена","Schließen":"Закрыть","Zurück":"Назад","Weiter":"Далее","Neu anlegen":"Создать","Eintrag bearbeiten":"Изменить запись","Eintrag löschen":"Удалить запись","Suche":"Поиск","Suchergebnisse":"Результаты поиска","Keine Ergebnisse gefunden.":"Ничего не найдено.","Alle anzeigen":"Показать всё","Filter zurücksetzen":"Сбросить фильтры","Pflichtfeld":"Обязательное поле","Bitte auswählen.":"Выберите вариант.","Änderungen gespeichert.":"Изменения сохранены.","Änderungen konnten nicht gespeichert werden.":"Не удалось сохранить изменения.","Verbindung wird hergestellt…":"Подключение…","Offline – lokale Daten":"Офлайн — локальные данные","Synchronisieren":"Синхронизировать","Synchronisierung fehlgeschlagen.":"Сбой синхронизации.","Letzte Aktualisierung":"Последнее обновление","Hersteller auswählen":"Выберите производителя","Modell auswählen…":"Выберите модель…","Fahrzeug auswählen…":"Выберите транспорт…","Kunde auswählen…":"Выберите клиента…","Alle Fahrzeuge":"Все транспортные средства","Alle Kunden":"Все клиенты","Offen":"Открыто","Bestanden":"Пройдено","Fehler festgestellt":"Обнаружена ошибка","Prüfung offen":"Проверка не завершена","Gesamtstatus":"Общий статус","Prüfprotokoll":"Протокол проверки","Akku / BMS":"Аккумулятор / BMS","Controller":"Контроллер","Elektrik":"Электрика","Messwert / Fehlercode":"Показание / код ошибки","Kilometerstand aktualisieren":"Обновить пробег","Kontakt aufnehmen":"Связаться","Telefonnummer":"Номер телефона","Adresse":"Адрес","Datum":"Дата","Uhrzeit":"Время","Beschreibung":"Описание","Zusätzliche Informationen":"Дополнительная информация","Interne Notiz":"Внутренняя заметка","Keine Daten vorhanden.":"Нет данных.","Fahrzeug erfolgreich gespeichert.":"Транспорт сохранён.","Kunde erfolgreich gespeichert.":"Клиент сохранён.","Bitte Eingaben prüfen.":"Проверьте введённые данные.","Ungültige Eingabe.":"Некорректный ввод.","Zugriff verweigert.":"Доступ запрещён.","Bitte erneut anmelden.":"Войдите снова.","Öffentlicher Katalog":"Публичный каталог","Öffentlicher, herstellerübergreifender Modellkatalog":"Публичный каталог разных брендов"}};
+let target=null,targetSelector=null,languageMenu=null,tries=0,observer=null,applying=false,lang="de",repairAttempts=0;try{const saved=localStorage.getItem("vw-language");if(D[saved])lang=saved;}catch(e){}
+const originals=new WeakMap(),attrOriginals=new WeakMap();
+function findAppFrame(win,depth=0){if(!win||depth>45)return null;try{const d=win.document;if(d.getElementById("sidebar")&&d.querySelector("header"))return win;const app=d.getElementById("app");if(app&&app.contentWindow){try{if(typeof app.contentWindow.openVehicle==="function")return app.contentWindow;}catch(e){return app.contentWindow;}}for(const frame of d.querySelectorAll("iframe")){const found=findAppFrame(frame.contentWindow,depth+1);if(found)return found;}}catch(e){}return null;}
+const compiledTranslations={};
+function translate(source){
+ if(lang==="de")return source;
+ let compiled=compiledTranslations[lang];
+ if(!compiled){
+  const words=D[lang]||{};
+  const keys=Object.keys(words).filter(k=>k.length>1).sort((a,b)=>b.length-a.length);
+  const special=".*+?^"+String.fromCharCode(36)+"{}()|[]\\";
+  const escapeRe=value=>value.split("").map(ch=>special.includes(ch)?"\\"+ch:ch).join("");
+  const alternation=keys.map(escapeRe).join("|");
+  compiled={words,re:alternation?new RegExp("(^|[^\\p{L}\\p{N}])("+alternation+")(?=$|[^\\p{L}\\p{N}])","gu"):null};
+  compiledTranslations[lang]=compiled;
+ }
+ if(!compiled.re)return source;
+ return source.replace(compiled.re,(match,prefix,key)=>prefix+compiled.words[key]);
+}
+function textNode(node){const cur=node.nodeValue;let s=originals.get(node);if(!s||cur!==s.out)s={src:cur,out:cur};const next=translate(s.src);s.out=next;originals.set(node,s);if(cur!==next)node.nodeValue=next;}
+function attrs(el){let s=attrOriginals.get(el);if(!s){s={};attrOriginals.set(el,s);}for(const a of ["placeholder","title","aria-label"]){if(!el.hasAttribute(a))continue;const cur=el.getAttribute(a);if(s[a]===undefined||cur!==s[a+"Out"])s[a]=cur;const next=translate(s[a]);s[a+"Out"]=next;if(cur!==next)el.setAttribute(a,next);}}
+function walk(root){const d=target.document,w=d.createTreeWalker(root,NodeFilter.SHOW_TEXT),list=[];while(w.nextNode())list.push(w.currentNode);list.forEach(textNode);if(root.nodeType===1){attrs(root);root.querySelectorAll?.("input,textarea,button,select,[title],[aria-label]").forEach(attrs);}}
+function observe(){if(observer&&target&&lang!=="de")observer.observe(target.document.body,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:["placeholder","title","aria-label"]});}
+function apply(){if(!target||applying)return;applying=true;try{observer?.disconnect();walk(target.document.body);target.document.documentElement.lang=lang;}catch(e){}finally{applying=false;observe();}}
+function install(){if(target)return;if(appFrame.dataset.vwReady!=="1"||!appFrame.contentWindow.vw28Ready){if(++tries<400)setTimeout(install,250);return;}try{target=appFrame.contentWindow;if(!target?.document.body){target=null;if(++tries<400)setTimeout(install,250);return;}try{target.localStorage.removeItem("vw-last-page-v1");if(typeof target.page==="function")target.page("home");}catch(e){}const appHeader=target.document.querySelector("header");if(appHeader){const headerStyle=target.document.createElement("style");headerStyle.textContent="html,body{max-width:100%!important;overflow-x:hidden!important}body{width:100%!important}header .vw29Version{display:none!important}#vw29bar{display:flex!important;position:relative;z-index:99999;pointer-events:auto!important;flex:0 0 auto;margin-left:auto!important;margin-right:0!important;align-items:center;width:auto!important}#vw29lang{display:block;position:relative;z-index:100000;pointer-events:auto!important;touch-action:manipulation;cursor:pointer;width:auto;max-width:120px;min-height:30px;max-height:30px;padding:4px 7px;border:1px solid #31515b;border-radius:8px;background:#101a21;color:#eafcff;font-size:12px;font-weight:700}@media(max-width:800px){#vw29bar{margin-left:auto!important;margin-right:0!important;width:auto!important}#vw29lang{width:auto;max-width:120px}}#vw29HeaderBrand{display:inline-flex!important;align-items:center!important;white-space:nowrap!important;width:max-content!important;max-width:none!important;font-family:Arial Black,Inter, sans-serif!important;font-size:44px!important;font-weight:950!important;letter-spacing:1.35px!important;line-height:1!important;flex:0 0 auto!important;text-shadow:0 2px 16px #0008!important}#vw29HeaderBrand span{display:inline-block!important;margin-left:1px!important;color:#39dce5!important;font-family:Arial Black,Impact,sans-serif!important;font-weight:1000!important;font-size:1.14em!important;line-height:.85!important;transform:skewX(-13deg) scaleX(1.08)!important;text-shadow:0 0 5px #39dce588,0 0 18px #39dce544!important;letter-spacing:-1px!important} #vwHeaderMeta{display:none!important}#vw29SidebarBrand{display:flex;align-items:center;justify-content:center;padding:9px 5px 12px;margin:0 2px 10px;border-bottom:1px solid #263943;color:#eafcff;font-size:17px!important;font-weight:900;letter-spacing:1.05px!important;white-space:nowrap;line-height:1;text-shadow:0 0 10px #00d5df20}#vw29SidebarBrand span{display:inline-block!important;margin-left:1px!important;color:#39dce5!important;font-family:Arial Black,Impact,sans-serif!important;font-weight:1000!important;font-size:1.14em!important;line-height:.85!important;transform:skewX(-13deg) scaleX(1.08)!important;text-shadow:0 0 4px #39dce588,0 0 12px #39dce544!important;letter-spacing:-1px!important}@media(max-width:520px){#vw29HeaderBrand{font-size:36px!important;letter-spacing:0.95px!important;white-space:nowrap!important;display:inline-flex!important;width:max-content!important}#vw29HeaderBrand span{font-size:1.12em!important}#vw29SidebarBrand{font-size:16px!important}#vw29bar{margin-left:auto!important;margin-right:0!important;width:auto!important}#vw29lang{width:auto;max-width:120px}#vw29AuthButton{width:max-content!important;max-width:100%!important;align-self:flex-start!important;margin:5px 8px!important;padding:8px 13px!important;font-size:11px!important}}";target.document.head.appendChild(headerStyle);const hideWorkspaceBadge=()=>{appHeader.querySelectorAll("#vwHeaderMeta,.vw29Version,div,span").forEach(el=>{const label=(el.textContent||"").replace(/\s+/g," ").trim();if(el.id==="vwHeaderMeta"||/^(workspace|workspace[- ]version|workspace version)$/i.test(label)||/^WORKSHOP SYSTEM(?:\s*[·|—-].*)?$/i.test(label)){el.remove();}});};hideWorkspaceBadge();const langBar=target.document.importNode(document.getElementById("vw29bar"),true);targetSelector=langBar.querySelector("#vw29lang");const languageButton=target.document.createElement("button");languageButton.type="button";languageButton.id="vw29langButton";languageButton.textContent=lang.toUpperCase()+" ▾";languageButton.setAttribute("aria-label","Sprache auswählen");languageButton.style.cssText="min-height:30px;max-height:30px;padding:4px 8px;border:1px solid #31515b;border-radius:8px;background:#101a21;color:#eafcff;font-size:12px;font-weight:700;white-space:nowrap;cursor:pointer;touch-action:manipulation;pointer-events:auto";targetSelector.replaceWith(languageButton);languageMenu=target.document.createElement("div");languageMenu.id="vw29LanguageMenu";languageMenu.style.cssText="display:none;position:fixed;z-index:2147483647;min-width:64px;padding:4px;background:#101a21;border:1px solid #31515b;border-radius:10px;box-shadow:0 8px 24px #0009;";const languageOptions=[["de","DE"],["en","EN"],["fr","FR"],["es","ES"],["pl","PL"],["nl","NL"],["ru","RU"]];languageOptions.forEach(([code,label])=>{const option=target.document.createElement("button");option.type="button";option.textContent=label;option.style.cssText="display:block;width:100%;padding:7px 10px;border:0;border-radius:6px;background:transparent;color:#eafcff;text-align:center;font-size:12px;font-weight:800;cursor:pointer;touch-action:manipulation";option.style.pointerEvents="auto";option.addEventListener("click",event=>{event.preventDefault();event.stopPropagation();lang=code;try{localStorage.setItem("vw-language",code);}catch(e){}languageButton.textContent=code.toUpperCase()+" ▾";languageMenu.style.display="none";apply();});languageMenu.appendChild(option);});target.document.body.appendChild(languageMenu);languageButton.style.pointerEvents="auto";languageMenu.style.pointerEvents="auto";languageButton.addEventListener("click",event=>{event.preventDefault();event.stopPropagation();const rect=languageButton.getBoundingClientRect();languageMenu.style.left=Math.max(8,Math.min(rect.left,target.document.documentElement.clientWidth-72))+"px";languageMenu.style.top=Math.max(8,Math.min(rect.bottom+5,target.document.documentElement.clientHeight-270))+"px";languageMenu.style.display=languageMenu.style.display==="block"?"none":"block";});target.document.addEventListener("click",event=>{if(languageMenu&&!languageMenu.contains(event.target)&&event.target!==languageButton)languageMenu.style.display="none";});const sidebar=target.document.getElementById("sidebar");const headerBrand=appHeader.querySelector(".vwWordmark");if(headerBrand){headerBrand.id="vw29HeaderBrand";}if(sidebar&&!sidebar.querySelector("#vw29SidebarBrand")){const existingBrand=sidebar.querySelector(".vwSidebarWordmark");if(existingBrand){existingBrand.id="vw29SidebarBrand";}else{const sideBrand=target.document.createElement("div");sideBrand.id="vw29SidebarBrand";sideBrand.innerHTML='VOLT WOR<span>X</span>';const firstSection=sidebar.querySelector(".sideTitle,.navbtn");if(firstSection)sidebar.insertBefore(sideBrand,firstSection);else sidebar.prepend(sideBrand);}}const cloudStatus=target.document.getElementById("vwCloudStatus");const authButton=target.document.createElement("button");authButton.id="vw29AuthButton";authButton.className="navbtn vw29AuthButton";authButton.type="button";authButton.innerHTML='<span id="vw29AuthLabel">Anmelden</span>';authButton.style.cssText="display:inline-flex!important;align-items:center!important;align-self:flex-start!important;width:max-content!important;max-width:100%!important;box-sizing:border-box!important;margin:5px 8px!important;padding:8px 13px!important;border:1px solid rgba(0,213,213,.55)!important;border-radius:9px!important;background:rgba(0,213,213,.10)!important;color:#00d5d5!important;font:400 13.3333px Arial,sans-serif!important;text-align:left!important;white-space:nowrap!important;cursor:pointer!important;min-height:34px!important;box-shadow:0 0 0 1px rgba(0,213,213,.06)!important";if(sidebar){sidebar.querySelectorAll("#vw29AuthButton,#vwLoginNav,#vwLogoutNav").forEach(el=>el.remove());sidebar.appendChild(authButton);}appHeader.querySelectorAll("#vw29AuthButton").forEach(el=>el.remove());appHeader.querySelectorAll("button,a").forEach(el=>{if(/^(Anmelden|Abmelden)$/.test((el.textContent||"").trim()))el.remove();});appHeader.querySelectorAll("#vw29bar").forEach(el=>el.remove());langBar.style.cssText="display:flex!important;visibility:visible!important;opacity:1!important;position:relative!important;z-index:2147483002!important;pointer-events:auto!important;flex:0 0 auto!important;margin-left:auto!important;width:auto!important;min-width:42px!important;";languageButton.style.cssText+=";display:block!important;visibility:visible!important;opacity:1!important;";appHeader.style.overflow="visible";appHeader.appendChild(langBar);const headerObserver=new MutationObserver(()=>{hideWorkspaceBadge();if(langBar.parentElement!==appHeader)appHeader.appendChild(langBar);});headerObserver.observe(appHeader,{childList:true,subtree:true,characterData:true});const authClient=window.supabase.createClient(window.VOLT_WORX_SUPABASE.url,window.VOLT_WORX_SUPABASE.publishableKey);const authLabel=authButton.querySelector("#vw29AuthLabel");const setAuthButton=session=>{const loggedIn=!!session;if(authLabel)authLabel.textContent=loggedIn?"Abmelden":"Anmelden";authButton.style.setProperty("color","#00d5d5","important");authButton.onclick=async()=>{authButton.disabled=true;try{if(loggedIn){const {error}=await authClient.auth.signOut();if(error)throw error;}target.top.location.replace("app-v31.html");}catch(e){alert((loggedIn?"Abmelden":"Anmelden")+" fehlgeschlagen: "+e.message);authButton.disabled=false;}};};authClient.auth.getSession().then(({data})=>setAuthButton(data.session));authClient.auth.onAuthStateChange((_event,session)=>setAuthButton(session));}observer=new MutationObserver(records=>{if(applying||lang==="de")return;applying=true;observer.disconnect();try{for(const rec of records){if(rec.type==="characterData")textNode(rec.target);else if(rec.type==="attributes")attrs(rec.target);else rec.addedNodes.forEach(n=>{if(n.nodeType===3)textNode(n);else if(n.nodeType===1)walk(n);});}}finally{applying=false;observe();}});apply();observe();}catch(e){target=null;if(++tries<400)setTimeout(install,250);}}
+
+/* Navigation bleibt im Original-DOM; keine nachträgliche Sidebar-Reparatur. */
+appFrame.addEventListener("load",()=>{if(appFrame.dataset.vwReady!=="1")return;target=null;tries=0;setTimeout(install,100);});setTimeout(install,300);
+
+
+})();
+</script>
+
+<script>
+(function(){
+ const frame=document.getElementById("app");
+ let tries=0,done=false;
+ function install(){
+  if(done)return;
+  try{
+   const w=frame.contentWindow;
+   if(!w||typeof w.renderCustomers!=="function"||typeof w.renderJobs!=="function"){
+    if(++tries<200)setTimeout(install,150);
+    return;
+   }
+   const oldCustomers=w.renderCustomers;
+   w.renderCustomers=function(){
+    const db=w.eval("db");
+    if(Array.isArray(db.customers)) db.customers.sort((a,b)=>String(a.name||"").localeCompare(String(b.name||""),"de",{sensitivity:"base"}));
+    return oldCustomers.apply(this,arguments);
+   };
+   const oldJobs=w.renderJobs;
+   w.renderJobs=function(){
+    const db=w.eval("db");
+    if(Array.isArray(db.jobs)){
+     const stamp=j=>Date.parse(String(j.receivedDate||j.date||j.createdAt||""))||0;
+     db.jobs.sort((a,b)=>stamp(b)-stamp(a));
+    }
+    return oldJobs.apply(this,arguments);
+   };
+   /* Statusfelder in der Auftragszentrale vereinheitlichen und kompakt darstellen. */
+   if(typeof w.renderJobCenter==="function"&&!w.vwCompactJobsInstalled){
+    const renderJobCenterOriginal=w.renderJobCenter;
+    w.renderJobCenter=function(){
+     renderJobCenterOriginal.apply(this,arguments);
+     const homeSummary=d.getElementById("homeJobSummary");
+     const centerSummary=d.getElementById("jobCenterSummary");
+     if(homeSummary){
+      homeSummary.querySelectorAll("button").forEach((button,index)=>{
+       button.classList.add("vwJobStatusCard");
+       const parts=button.querySelectorAll("div,b,small");
+       if(parts.length>=3){
+        const icon=parts[0],count=parts[1],label=parts[2];
+        icon.classList.add("vwJobStatusIcon");
+        const text=d.createElement("span");text.className="vwJobStatusText";
+        label.classList.add("vwJobStatusLabel");
+        text.append(label,count);
+        const symbol=d.createElement("span");symbol.className="vwJobStatusIcon";symbol.textContent=icon.textContent;
+        icon.replaceWith(symbol);
+        button.replaceChildren(symbol,text);
+       }
+      });
+      if(centerSummary){
+       centerSummary.innerHTML=homeSummary.innerHTML;
+       centerSummary.querySelectorAll("button").forEach(button=>{
+        button.style.minWidth="0";
+        button.style.width="100%";
+       });
+      }
+     }
+     /* Eigene Auftragsübersicht: alle offenen Aufträge separat und einzeln öffnbar. */
+     let openPanel=d.getElementById("vwOpenJobsPanel");
+     if(centerSummary&&!openPanel){
+      openPanel=d.createElement("section");
+      openPanel.id="vwOpenJobsPanel";
+      openPanel.innerHTML='<div class="vwOpenJobsHead"><div><small>WERKSTATT</small><h2>Offene Aufträge</h2></div><span id="vwOpenJobsCount"></span></div><div id="vwOpenJobsList"></div>';
+      centerSummary.insertAdjacentElement("afterend",openPanel);
+     }
+     if(openPanel){
+      try{
+       const activeHtml=w.eval('db.jobs.filter(j=>!["Abgeschlossen","Abgeholt"].includes(j.status||"Neu")).map(j=>jobCard(j,false)).join("")');
+       const activeCount=w.eval('db.jobs.filter(j=>!["Abgeschlossen","Abgeholt"].includes(j.status||"Neu")).length');
+       const list=openPanel.querySelector("#vwOpenJobsList");
+       const count=openPanel.querySelector("#vwOpenJobsCount");
+       if(count)count.textContent=activeCount+" offen";
+       if(list){
+        list.innerHTML=activeHtml||'<p class="vwNoOpenJobs">Aktuell sind keine offenen Aufträge vorhanden.</p>';
+        list.querySelectorAll(".card").forEach(card=>{
+         card.classList.add("vwOpenJobCard");
+         card.setAttribute("role","button");
+         card.setAttribute("tabindex","0");
+         card.addEventListener("click",event=>{
+          if(event.target.closest("button,a,input,select,textarea"))return;
+          const details=card.querySelector('[id^="jobDetail_"]');
+          if(details)details.hidden=!details.hidden;
+         });
+         card.addEventListener("keydown",event=>{
+          if(event.key==="Enter"||event.key===" "){
+           if(event.target!==card)return;
+           event.preventDefault();
+           const details=card.querySelector('[id^="jobDetail_"]');
+           if(details)details.hidden=!details.hidden;
+          }
+         });
+        });
+       }
+      }catch(error){console.warn("VOLT WORX: offene Aufträge konnten nicht dargestellt werden.",error);}
+     }
+    };
+    w.vwCompactJobsInstalled=true;
+    w.renderJobCenter();
+   }
+   /* Direktzugriffe auf der Startseite: Zurück führt wieder zur Startseite,
+      statt versehentlich nur die Navigationsleiste zu öffnen. */
+   if(typeof w.vwDashGo==="function"&&!w.vwDashHomeBackInstalled){
+    const dashGoOriginal=w.vwDashGo;
+    w.vwDashGo=function(id,field){
+     w.vwDashReturnHome=true;
+     return dashGoOriginal.apply(this,arguments);
+    };
+    const backOriginal=w.goBackPage;
+    w.goBackPage=function(){
+     if(w.vwDashReturnHome){
+      w.vwDashReturnHome=false;
+      w.page("home");
+      return;
+     }
+     return backOriginal.apply(this,arguments);
+    };
+    w.vwDashHomeBackInstalled=true;
+   }
+   done=true;
+   w.renderCustomers();
+   w.renderJobs();
+  }catch(e){if(++tries<200)setTimeout(install,150);}
+ }
+ frame.addEventListener("load",install);
+ if(frame.contentDocument&&frame.contentDocument.readyState==="complete")install();
+})();
+</script>
+
+<script>
+(function(){
+ const frame=document.getElementById("app");let tries=0,done=false;
+ function install(){
+  if(done)return;
+  try{
+   const w=frame.contentWindow,d=w.document;
+   if(!w.eval("typeof db !== 'undefined'")||typeof w.page!=="function"||typeof w.renderJobs!=="function"){
+    if(++tries<200)setTimeout(install,150);return;
+   }
+   const db=()=>w.eval("db");
+   const home=d.getElementById("home");if(!home)return;
+   const esc=w.esc||((x)=>String(x??""));
+   const css=d.createElement("style");
+   css.textContent=`
+    #home.vwDashboard{padding-bottom:30px}
+    .vwDashHero{position:relative;overflow:hidden;padding:20px 18px 17px;border:1px solid #24434b;border-radius:17px;background:linear-gradient(125deg,#14272e,#10171e 70%);margin-bottom:13px}
+    .vwDashHero:after{content:"";position:absolute;width:170px;height:170px;right:-75px;top:-85px;border-radius:50%;background:#20cbd31a;filter:blur(4px)}
+    .vwDashTop{display:flex;justify-content:space-between;align-items:center;gap:8px;position:relative;z-index:1}
+    .vwDashEyebrow{font-size:9px;letter-spacing:1.6px;color:#8daab2;font-weight:700}
+    .vwDashOnline{font-size:9px;color:#64ded9;border:1px solid #28565c;border-radius:30px;padding:5px 8px;white-space:nowrap}
+    .vwDashHero h1{font-size:25px;margin:17px 0 5px;line-height:1.12;position:relative;z-index:1}
+    .vwDashHero p{margin:0;color:#9eb2ba;font-size:12px;position:relative;z-index:1}
+    .vwDashSearch{position:relative;margin:0 0 15px}
+    .vwDashSearch input{width:100%;height:46px;padding:0 14px 0 42px;border:1px solid #31515b;border-radius:12px;background:#111b22;color:#eefcff;font-size:13px;outline:none}
+    .vwDashSearch input:focus{border-color:#39dce5;box-shadow:0 0 0 2px #39dce51c}
+    .vwDashSearchIcon{position:absolute;left:15px;top:13px;color:#39dce5;font-size:17px;pointer-events:none}
+    .vwDashResults{display:none;position:absolute;z-index:20;top:51px;left:0;right:0;max-height:300px;overflow:auto;background:#111b22;border:1px solid #31515b;border-radius:12px;box-shadow:0 14px 30px #0009}
+    .vwDashResult{display:block;width:100%;text-align:left;padding:11px 13px;border:0;border-bottom:1px solid #253943;background:transparent;color:#eaf7fa;border-radius:0}
+    .vwDashResult:last-child{border-bottom:0}.vwDashResult small{display:block;color:#8ea5ad;margin-top:3px;font-size:10px}
+    .vwDashSection{display:flex;align-items:center;justify-content:space-between;margin:17px 1px 9px}
+    .vwDashSection small{display:block;color:#8ea5ad;font-size:9px;letter-spacing:1.3px;font-weight:700}
+    .vwDashSection h2{font-size:16px;margin:3px 0 0}
+    .vwDashMetrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+    .vwDashMetric{min-width:0;padding:12px 10px;border:1px solid #293d47;border-radius:12px;background:#121c23}
+    .vwDashMetric b{display:block;font-size:25px;line-height:1.1;color:#39dce5;font-weight:700}
+    .vwDashMetric span{display:block;color:#a6b8bf;font-size:10px;margin-top:6px;line-height:1.25}
+    .vwDashQuick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+    .vwDashAction{display:flex;align-items:center;gap:11px;min-width:0;text-align:left;padding:13px 11px;border:1px solid #293d47;border-radius:12px;background:#121c23;color:#edf9fb}
+    .vwDashAction:active{border-color:#39dce5;background:#172a31}
+    .vwDashAction i{display:grid;place-items:center;flex:0 0 35px;height:35px;border-radius:10px;background:#17363d;color:#39dce5;font-style:normal;font-size:18px}
+    .vwDashAction b{display:block;font-size:12px}.vwDashAction small{display:block;color:#8ea5ad;font-size:9px;margin-top:3px}
+    .vwDashJobs{display:grid;gap:8px}
+    .vwDashJob{display:block;width:100%;text-align:left;padding:12px;border:1px solid #293d47;border-radius:12px;background:#121c23;color:#edf9fb}
+    .vwDashJobTop{display:flex;justify-content:space-between;align-items:center;gap:8px}
+    .vwDashJob strong{font-size:12px}.vwDashJob p{font-size:11px;color:#b1c2c8;margin:6px 0 4px}.vwDashJob small{font-size:10px;color:#8199a2}
+    .vwDashStatus{font-size:9px;border-radius:20px;padding:4px 7px;background:#20343b;color:#b5e9e9;white-space:nowrap}
+    .vwDashEmpty{padding:15px;border:1px dashed #31444d;border-radius:12px;color:#91a5ad;font-size:11px;text-align:center}
+    @media(max-width:390px){.vwDashHero h1{font-size:22px}.vwDashMetric{padding:10px 8px}.vwDashMetric b{font-size:22px}.vwDashAction{padding:11px 9px;gap:8px}}
+   `;
+   d.head.appendChild(css);
+   home.classList.add("vwDashboard");
+   home.innerHTML=`
+    <div class="vwDashHero">
+     <div class="vwDashTop"><span class="vwDashEyebrow">VOLT WORX · WORKSHOP</span><span class="vwDashOnline">● SYSTEM BEREIT</span></div>
+     <h1>Werkstatt-Cockpit</h1><p>Alles im Blick. Jeder Auftrag im Griff.</p>
+    </div>
+    <div class="vwDashSearch"><span class="vwDashSearchIcon">⌕</span><input id="vwDashSearchInput" type="search" placeholder="Kunde, Fahrzeug, Seriennummer oder Auftrag suchen …" autocomplete="off" oninput="vwDashSearch(this.value)" onkeydown="if(event.key==='Escape'){this.value='';vwDashSearch('')}"><div id="vwDashResults" class="vwDashResults"></div></div>
+    <div class="vwDashSection"><div><small>WERKSTATTSTATUS</small><h2>Aktueller Überblick</h2></div></div>
+    <div class="vwDashMetrics">
+     <div class="vwDashMetric"><b id="vwDashOpen">0</b><span>Offene Aufträge</span></div>
+     <div class="vwDashMetric"><b id="vwDashWorking">0</b><span>In Bearbeitung</span></div>
+     <div class="vwDashMetric"><b id="vwDashErrors">0</b><span>Offene Fehler</span></div>
+    </div>
+    <div class="vwDashSection"><div><small>DIREKTZUGRIFF</small><h2>Schnell loslegen</h2></div></div>
+    <div class="vwDashQuick">
+     <button class="vwDashAction" onclick="vwDashGo('customers','customerName')"><i>＋</i><span><b>Neuer Kunde</b><small>Kundenstamm erweitern</small></span></button>
+     <button class="vwDashAction" onclick="vwDashGo('jobs','jobVehicle')"><i>⚒</i><span><b>Neuer Auftrag</b><small>Reparatur starten</small></span></button>
+     <button class="vwDashAction" onclick="vwDashGo('diagnostics','diagVehicle')"><i>⌁</i><span><b>Diagnose</b><small>Fehler erfassen</small></span></button>
+     <button class="vwDashAction" onclick="vwDashGo('vehicles','vehicleCustomer')"><i>▱</i><span><b>Fahrzeug aufnehmen</b><small>Fahrzeugakte anlegen</small></span></button>
+    </div>
+    <div class="vwDashSection"><div><small>WERKSTATT</small><h2>Offene Aufträge</h2></div><button onclick="page('jobs')">Alle anzeigen ↗</button></div>
+    <div id="vwDashJobList" class="vwDashJobs"></div>
+    <div style="display:none"><div id="statModels"></div><div id="statCustomers"></div><div id="statVehicles"></div><div id="statJobs"></div><div id="workshopStatus"></div><div id="recentVehicles"></div></div>
+   `;
+   w.vwDashGo=function(id,field){w.page(id);setTimeout(()=>{const el=d.getElementById(field);if(el){el.scrollIntoView({behavior:"smooth",block:"center"});el.focus();}},250);};
+   w.vwDashOpenJob=function(id){
+    const job=db().jobs.find(x=>String(x.id)===String(id));if(!job)return;
+    w.page("jobs");
+    setTimeout(()=>{
+     const input=d.getElementById("jobSearch");if(input)input.value=job.number||"";
+     w.renderJobs();
+     const detailsId="jobDetail_"+String(job.id).replace(/[^a-zA-Z0-9_-]/g,"");
+     const details=d.getElementById(detailsId);
+     if(details){details.hidden=false;const card=details.closest(".card");if(card){card.scrollIntoView({behavior:"smooth",block:"center"});card.style.outline="2px solid var(--cyan)";setTimeout(()=>{card.style.outline="";},1800);}}
+    },180);
+   };
+   w.vwDashOpenResult=function(type,id){
+    const box=d.getElementById("vwDashResults");if(box)box.style.display="none";
+    const q=d.getElementById("vwDashSearchInput");if(q)q.value="";
+    if(type==="vehicle")w.openVehicle(id);
+    else if(type==="customer")w.showCustomerVehicles(id);
+    else if(type==="job")w.vwDashOpenJob(id);
+   };
+   w.vwDashSearch=function(query){
+    const box=d.getElementById("vwDashResults");if(!box)return;
+    const q=String(query||"").trim().toLocaleLowerCase("de");
+    if(!q){box.style.display="none";box.innerHTML="";return;}
+    const norm=x=>String(x||"").toLocaleLowerCase("de");
+    const rows=[];
+    db().vehicles.filter(v=>[w.vehicleLabel(v),w.customerName(v.customer),v.serial].some(x=>norm(x).includes(q))).slice(0,4).forEach(v=>rows.push({type:"vehicle",id:v.id,title:w.vehicleLabel(v),meta:"Fahrzeug · "+w.customerName(v.customer)}));
+    db().customers.filter(c=>[c.name,c.contact,c.email].some(x=>norm(x).includes(q))).slice(0,3).forEach(c=>rows.push({type:"customer",id:c.id,title:c.name,meta:"Kunde · "+(c.contact||c.email||"Kundenakte")}));
+    db().jobs.filter(j=>[j.number,j.problem,j.status].some(x=>norm(x).includes(q))).slice(0,3).forEach(j=>{const info=w.jobVehicleInfo(j);rows.push({type:"job",id:j.id,title:(j.number||"Auftrag")+" · "+info.vehicle,meta:"Auftrag · "+(j.status||"Neu")});});
+    box.innerHTML=rows.length?rows.map(r=>'<button class="vwDashResult" onclick="vwDashOpenResult(\''+r.type+'\',\''+String(r.id).replace(/'/g,"&#39;")+'\')">'+esc(r.title)+'<small>'+esc(r.meta)+'</small></button>').join(""):'<div class="vwDashEmpty">Keine passenden Einträge gefunden.</div>';
+    box.style.display="block";
+   };
+   w.vwDashRender=function(){
+    const data=db()||{};
+    const open=(data.jobs||[]).filter(j=>!["Abgeschlossen","Abgeholt"].includes(j.status||"Neu"));
+    const working=open.filter(j=>(j.status||"Neu")==="In Bearbeitung");
+    const errors=(data.diagnostics||[]).filter(x=>/offen|fehler|error/i.test([x.status,x.result,x.state,x.note].join(" ")));
+    const set=(id,val)=>{const el=d.getElementById(id);if(el)el.textContent=val;};
+    set("vwDashOpen",open.length);set("vwDashWorking",working.length);set("vwDashErrors",errors.length);
+    const list=d.getElementById("vwDashJobList");if(!list)return;
+    const sorted=open.slice().sort((a,b)=>(Date.parse(b.receivedDate||b.date||"")||Number(b.createdAt)||0)-(Date.parse(a.receivedDate||a.date||"")||Number(a.createdAt)||0)).slice(0,4);
+    list.innerHTML=sorted.length?sorted.map(j=>{const info=w.jobVehicleInfo(j);return '<button class="vwDashJob" data-id="'+esc(j.id)+'" onclick="vwDashOpenJob(this.dataset.id)"><div class="vwDashJobTop"><strong>'+esc(j.number||"Werkstattauftrag")+' · '+esc(info.vehicle)+'</strong><span class="vwDashStatus">'+esc(j.status||"Neu")+'</span></div><p>'+esc(j.problem||"Keine Auftragsbeschreibung")+'</p><small>'+esc(info.customer||"")+(j.receivedDate?" · Eingang: "+esc(j.receivedDate):"")+'</small></button>';}).join(""):'<div class="vwDashEmpty">Aktuell keine offenen Aufträge.</div>';
+   };
+   const oldStats=w.renderStats;w.renderStats=function(){const result=oldStats.apply(this,arguments);w.vwDashRender();return result;};
+   const oldJobs=w.renderJobs;w.renderJobs=function(){const result=oldJobs.apply(this,arguments);w.vwDashRender();return result;};
+   w.vwDashRender();done=true;
+  }catch(e){if(++tries<200)setTimeout(install,150);else console.error("VOLT WORX Cockpit:",e);}
+ }
+ frame.addEventListener("load",()=>{if(frame.dataset.vwReady==="1")setTimeout(install,250);});
+ if(frame.dataset.vwReady==="1"&&frame.contentDocument?.readyState==="complete")setTimeout(install,250);
+})();
+</script>
+
+<script>
+/* Stable entry: one application iframe, iOS-friendly controls and integrated Connect. */
+(function(){
+ const frame=document.getElementById("app");let tries=0,done=false;
+ function install(){
+  if(done)return;
+  try{
+   const w=frame.contentWindow,d=w.document;
+   if(!w||!d||d.readyState!=="complete"||typeof w.page!=="function"||!d.getElementById("sidebar")){
+    if(++tries<160)setTimeout(install,150);return;
+   }
+   /* iPhone Home-Bildschirm / Standalone: eigenen Viewport und sichere Bildschirmränder setzen. */
+   let viewport=d.querySelector('meta[name="viewport"]');
+   if(!viewport){viewport=d.createElement("meta");viewport.name="viewport";d.head.appendChild(viewport);}
+   viewport.content="width=device-width,initial-scale=1,viewport-fit=cover";
+   const isIOSStandalone=!!(w.navigator.standalone||w.matchMedia("(display-mode: standalone)").matches);
+   d.documentElement.classList.toggle("vwStandalone",isIOSStandalone);
+   d.documentElement.style.setProperty("--vw-safe-top","env(safe-area-inset-top, 0px)");
+   d.documentElement.style.setProperty("--vw-safe-bottom","env(safe-area-inset-bottom, 0px)");
+   const style=d.createElement("style");
+   style.textContent=`
+    html,body{max-width:100%;overflow-x:hidden;-webkit-text-size-adjust:100%;overscroll-behavior-y:contain}
+    html.vwStandalone,html.vwStandalone body{min-height:100%;height:100%;height:100dvh}
+    html.vwStandalone body{padding-bottom:var(--vw-safe-bottom)}
+    html.vwStandalone header{padding-top:var(--vw-safe-top);height:calc(65px + var(--vw-safe-top));min-height:calc(65px + var(--vw-safe-top))}
+    html.vwStandalone .sidebar{top:calc(65px + var(--vw-safe-top));bottom:var(--vw-safe-bottom);height:auto;max-height:none}
+    html.vwStandalone .overlay.show{top:calc(65px + var(--vw-safe-top));bottom:var(--vw-safe-bottom)}
+    html.vwStandalone main{padding-bottom:calc(24px + var(--vw-safe-bottom));-webkit-overflow-scrolling:touch}
+    html.vwStandalone button,html.vwStandalone input,html.vwStandalone select,html.vwStandalone textarea{font-size:16px}
+    html.vwStandalone button,.navbtn,.menuBtn{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+    html.vwStandalone *{-webkit-overflow-scrolling:touch}
+   `;
+    button,.navbtn,.menuBtn,.vwDashAction,.vwQuick{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+    .vwBrand{display:flex;align-items:center;min-width:0;flex:0 0 auto}
+    .vwWordmark{display:inline-flex;align-items:center;white-space:nowrap;width:max-content;max-width:none;font-family:"Arial Black",Arial,sans-serif;font-size:44px;font-weight:950;letter-spacing:1.35px;line-height:1;flex:0 0 auto;text-shadow:0 2px 16px #0008}
+    .vwWordmark span{display:inline-block;margin-left:1px;color:#39dce5;font-family:"Arial Black",Impact,sans-serif;font-weight:1000;font-size:1.14em;line-height:.85;transform:skewX(-13deg) scaleX(1.08);transform-origin:center;text-shadow:0 0 5px #39dce588,0 0 18px #39dce544;letter-spacing:-1px}
+    .vwSidebarWordmark{display:flex;align-items:center;justify-content:center;padding:9px 5px 12px;margin:0 2px 10px;border-bottom:1px solid #263943;color:#eafcff;font-size:17px;font-weight:900;letter-spacing:1.05px;white-space:nowrap;line-height:1;text-shadow:0 0 10px #00d5df20}
+    .vwSidebarWordmark span{display:inline-block;margin-left:1px;color:#39dce5;font-family:"Arial Black",Impact,sans-serif;font-weight:1000;font-size:1.14em;line-height:.85;transform:skewX(-13deg) scaleX(1.08);text-shadow:0 0 4px #39dce588,0 0 12px #39dce544;letter-spacing:-1px}
+    @media(max-width:520px){.vwWordmark{font-size:36px;letter-spacing:.95px}.vwWordmark span{font-size:1.12em}.vwSidebarWordmark{font-size:16px}}
+    #vwConnectNav .navicon{color:#39dce5!important}
+    /* Kompakte Statusfelder in der Auftragsübersicht */
+    #jobCenterSummary,#homeJobSummary{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:8px!important;margin:10px 0 14px!important}
+    #jobCenterSummary .vwJobStatusCard,#homeJobSummary .vwJobStatusCard{display:flex!important;align-items:center!important;justify-content:flex-start!important;gap:9px!important;min-width:0!important;min-height:54px!important;height:54px!important;padding:7px 9px!important;text-align:left!important;border:1px solid var(--line)!important;border-radius:10px!important;background:linear-gradient(145deg,var(--panel),rgba(0,199,199,.045))!important;color:var(--text)!important;cursor:pointer!important;box-shadow:0 2px 8px #0002!important}
+    #jobCenterSummary .vwJobStatusCard:active,#homeJobSummary .vwJobStatusCard:active{transform:translateY(1px)!important}
+    .vwJobStatusIcon{display:flex!important;align-items:center!important;justify-content:center!important;flex:0 0 28px!important;width:28px!important;height:28px!important;border-radius:8px!important;background:rgba(0,199,199,.11)!important;color:var(--cyan)!important;font-size:15px!important;line-height:1!important}
+    .vwJobStatusText{display:flex!important;flex-direction:column!important;gap:2px!important;min-width:0!important}
+    .vwJobStatusText small{overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important;color:var(--muted)!important;font-size:9px!important;font-weight:700!important;letter-spacing:.3px!important;line-height:1.15!important}
+    .vwJobStatusText b{font-size:17px!important;font-weight:800!important;line-height:1.1!important}
+    @media(max-width:700px){#jobCenterSummary,#homeJobSummary{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:7px!important}#jobCenterSummary .vwJobStatusCard,#homeJobSummary .vwJobStatusCard{min-height:50px!important;height:50px!important;padding:6px 8px!important}.vwJobStatusIcon{flex-basis:26px!important;width:26px!important;height:26px!important}}
+    /* Reparaturaufträge: fünf kompakte Statusfilter in genau einer Zeile */
+    #jobCenterSummary{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:5px!important;margin:8px 0 14px!important}
+    #jobCenterSummary .vwJobStatusCard{height:48px!important;min-height:48px!important;padding:4px 2px!important;gap:0!important;justify-content:center!important;align-items:center!important;flex-direction:column!important;border-radius:8px!important;box-shadow:none!important}
+    #jobCenterSummary .vwJobStatusIcon{display:none!important}
+    #jobCenterSummary .vwJobStatusText{align-items:center!important;gap:1px!important;width:100%!important}
+    #jobCenterSummary .vwJobStatusText small{font-size:7px!important;line-height:1.05!important;letter-spacing:0!important;white-space:normal!important;text-align:center!important;overflow-wrap:anywhere!important}
+    #jobCenterSummary .vwJobStatusText b{font-size:16px!important;line-height:1!important}
+    #vwOpenJobsPanel{margin:0 0 16px!important;padding:13px!important;border:1px solid var(--line)!important;border-radius:12px!important;background:var(--panel)!important}
+    .vwOpenJobsHead{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:10px!important;margin:0 0 10px!important}
+    .vwOpenJobsHead small{font-size:9px!important;letter-spacing:1px!important;color:var(--muted)!important;font-weight:800!important}
+    .vwOpenJobsHead h2{margin:2px 0 0!important;font-size:17px!important}
+    #vwOpenJobsCount{font-size:11px!important;color:var(--cyan)!important;font-weight:800!important;white-space:nowrap!important}
+    #vwOpenJobsList{display:grid!important;gap:8px!important}
+    #vwOpenJobsList .vwOpenJobCard{margin:0!important;cursor:pointer!important;transition:border-color .15s ease,transform .15s ease!important}
+    #vwOpenJobsList .vwOpenJobCard:active{transform:scale(.995)!important}
+    .vwNoOpenJobs{margin:4px 0!important;color:var(--muted)!important;font-size:13px!important}
+    @media(max-width:700px){#jobCenterSummary{grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:4px!important}#jobCenterSummary .vwJobStatusCard{height:46px!important;min-height:46px!important;padding:3px 1px!important}#jobCenterSummary .vwJobStatusText small{font-size:6.5px!important}#jobCenterSummary .vwJobStatusText b{font-size:15px!important}#vwOpenJobsPanel{padding:10px!important}}
+    #vwConnectPage{padding-bottom:32px}
+    #vwHomeConnect{max-width:560px;margin:15px auto 20px}
+    #vwHomeConnect button{width:100%;display:flex;align-items:center;justify-content:flex-start;gap:12px;padding:13px 16px;border:1px solid #263943;border-radius:12px;background:linear-gradient(110deg,#111b23,#10171d);color:#eaf6f8;text-align:left;cursor:pointer}
+    #vwHomeConnect .bolt{color:#39dce5;font-size:23px;flex:0 0 23px}
+    #vwHomeConnect b{display:block;font-size:13px;letter-spacing:.5px}
+    #vwHomeConnect small{display:block;margin-top:3px;color:#91a5ad;font-size:11px}
+    #vwConnectPage .vwConnectCard{background:linear-gradient(145deg,#14232b,#10171d);border:1px solid #29424b;border-radius:16px;padding:20px;margin:12px 0 18px}
+    #vwConnectPage .vwConnectEyebrow{color:#39dce5;font-size:11px;font-weight:800;letter-spacing:1.4px}
+    #vwConnectPage h2{color:#edf7f8;margin:8px 0;font-size:24px}
+    #vwConnectPage p{color:#a9bdc4;line-height:1.55}
+    #vwConnectPage .vwConnectAction{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:12px 18px;border:1px solid #35d5df;border-radius:10px;background:#0b343a;color:#dffeff;font-weight:800;font-size:14px;cursor:pointer;touch-action:manipulation}
+    #vwConnectPage .vwConnectStatus{margin-top:15px;padding:13px;border:1px solid #29424b;border-radius:10px;background:#0b141a;color:#d9eef0;font-size:13px;line-height:1.5;overflow-wrap:anywhere}
+    @media(max-width:520px){#vwConnectPage .vwConnectCard{padding:16px}#vwConnectPage h2{font-size:21px}}
+   `;
+   d.head.appendChild(style);
+   const crossDeviceStyle=d.createElement("style");
+   crossDeviceStyle.textContent=`
+    html{min-height:100%!important;height:auto!important;overflow-x:hidden!important;overflow-y:auto!important}
+    body{min-height:100%!important;height:auto!important;overflow-x:hidden!important;overflow-y:visible!important;-webkit-overflow-scrolling:touch;overscroll-behavior-y:auto}
+    .layout{min-height:calc(100vh - 65px)!important;min-height:calc(100dvh - 65px)!important}
+    main{min-width:0!important;min-height:calc(100vh - 65px)!important;min-height:calc(100dvh - 65px)!important;overflow:visible!important;padding-bottom:32px!important}
+    button,.navbtn,.menuBtn,input,select,textarea,a{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+    input,select,textarea{font-size:16px!important;max-width:100%}
+    #jobCenterSummary{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:4px!important}
+    #jobCenterSummary .vwJobStatusCard{height:48px!important;min-height:48px!important;padding:3px 1px!important;min-width:0!important;gap:0!important;justify-content:center!important;align-items:center!important;flex-direction:column!important}
+    #jobCenterSummary .vwJobStatusIcon,#jobCenterSummary .vwJobStatusCard .vwJobStatusIcon{display:none!important;width:0!important;height:0!important;font-size:0!important}
+    #jobCenterSummary .vwJobStatusText{align-items:center!important;min-width:0!important;width:100%!important}
+    #jobCenterSummary .vwJobStatusText small{font-size:7px!important;line-height:1.05!important;white-space:normal!important;text-align:center!important;overflow-wrap:anywhere!important}
+    #jobCenterSummary .vwJobStatusText b{font-size:15px!important;line-height:1!important}
+    @media(max-width:800px){.sidebar{max-height:calc(100dvh - 65px);overflow-y:auto!important;-webkit-overflow-scrolling:touch}main{width:100%;padding:14px 12px 34px!important}.page.active{max-width:100%;overflow-wrap:anywhere}}
+    @media(max-width:420px){#jobCenterSummary{gap:3px!important}#jobCenterSummary .vwJobStatusText small{font-size:6.5px!important}.vwJobStatusCard{border-radius:7px!important}}
+    html.vwStandalone{height:100%!important;min-height:100%!important;overflow-y:auto!important}
+    html.vwStandalone body{height:auto!important;min-height:100dvh!important;overflow-y:visible!important}
+   `;
+   d.head.appendChild(crossDeviceStyle);
+   const sidebar=d.getElementById("sidebar"),main=d.querySelector("main");
+   if(sidebar&&!d.getElementById("vwConnectNav")){
+    const group=d.createElement("div");group.id="vwConnectNavGroup";
+    group.innerHTML='<div class="sideTitle">CONNECT</div><button type="button" class="navbtn" id="vwConnectNav"><span class="navicon" aria-hidden="true">ϟ</span>Connect</button>';
+    const workshop=[...sidebar.querySelectorAll(".sideTitle")].find(el=>(el.textContent||"").trim().toUpperCase()==="WERKSTATT");
+    if(workshop)sidebar.insertBefore(group,workshop);else sidebar.appendChild(group);
+    const nav=group.querySelector("button");nav.addEventListener("click",()=>w.page("connect",nav));
+   }
+   if(main&&!d.getElementById("connect")){
+    const section=d.createElement("section");section.id="connect";section.className="page";
+    section.innerHTML='<div id="vwConnectPage"><div class="vwConnectEyebrow">VOLT WORX · BLUETOOTH</div><h1>Connect</h1><p>Die zentrale Verbindung zu deinem E-Scooter – markenübergreifend.</p><div class="vwConnectCard"><div class="vwConnectEyebrow">GERÄTEVERBINDUNG</div><h2>Roller verbinden</h2><p>Öffne die Bluetooth-Geräteauswahl und wähle deinen E-Scooter. Die Geräteauswahl wird vom Browser bereitgestellt.</p><button type="button" class="vwConnectAction" id="vwConnectScan">Bluetooth-Geräte suchen</button><button type="button" class="vwConnectAction" id="vwConnectBack" style="display:none;margin-left:8px">← Zurück zur Geräteliste</button><div class="vwConnectStatus" id="vwConnectStatus" role="status" aria-live="polite">Bereit. Tippe auf „Bluetooth-Geräte suchen“.</div><div id="vwConnectDeviceInfo"></div><p style="font-size:12px;color:#8da5ad">Bluefy muss Web Bluetooth unterstützen. Eine BLE-Verbindung allein bedeutet noch nicht, dass alle Rollerwerte ausgelesen werden können.</p></div></div>';
+    const back=d.getElementById("vwBackBar");main.insertBefore(section,back?back.nextSibling:main.firstChild);
+    section.querySelector("#vwConnectScan").addEventListener("click",()=>{if(typeof w.vwConnectScan==="function")w.vwConnectScan();else section.querySelector("#vwConnectStatus").textContent="Bluetooth-Schnittstelle wird geladen. Bitte erneut versuchen.";});
+    section.querySelector("#vwConnectBack").addEventListener("click",()=>{if(typeof w.vwConnectBack==="function")w.vwConnectBack();});
+   }
+   const home=d.getElementById("home"),quick=home?.querySelector(".vwDashQuick,.vwQuickGrid");
+   if(quick&&!d.getElementById("vwHomeConnect")){
+    const card=d.createElement("div");card.id="vwHomeConnect";
+    card.innerHTML='<button type="button"><span class="bolt" aria-hidden="true">ϟ</span><span><b>CONNECT</b><small>Roller verbinden und Fahrzeugdaten auslesen</small></span></button>';
+    card.querySelector("button").addEventListener("click",()=>w.page("connect",d.getElementById("vwConnectNav")));
+    quick.insertAdjacentElement("afterend",card);
+   }
+   done=true;
+  }catch(e){if(++tries<160)setTimeout(install,150);else console.error("VOLT WORX stable entry:",e);}
+ }
+ frame.addEventListener("load",()=>{if(frame.dataset.vwReady==="1")setTimeout(install,80);});
+ if(frame.dataset.vwReady==="1"&&frame.contentDocument?.readyState==="complete")setTimeout(install,80);
+})();
+</script>
+</body>
+</html>
