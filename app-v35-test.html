@@ -1207,6 +1207,7 @@ function install(){
      original.apply(this,arguments);
      const box=d.getElementById("jobCenterSummary");if(!box)return;
      const data=w.eval("db"),jobs=Array.isArray(data.jobs)?data.jobs:[];
+     /* Fahrzeugakten und Auftragszentrale verwenden dieselbe db.jobs-Quelle. */
      const active=jobs.filter(j=>!["Abgeschlossen","Abgeholt"].includes(j.status||"Neu"));
      const buckets=[
       {label:"OFFEN",filter:"Offen",count:active.length},
@@ -3162,8 +3163,8 @@ appFrame.addEventListener("load",()=>{if(appFrame.dataset.vwReady!=="1")return;t
  function install(){
   if(done)return;
   try{
-   const w=frame.contentWindow;
-   if(!w||typeof w.renderCustomers!=="function"||typeof w.renderJobs!=="function"){
+   const w=frame.contentWindow,d=w&&w.document;
+   if(!w||!d||typeof w.renderCustomers!=="function"||typeof w.renderJobs!=="function"){
     if(++tries<200)setTimeout(install,150);
     return;
    }
