@@ -837,8 +837,6 @@ function install(){
   }
 
   if(w.vw09Installed)return;
-  w.vw09Installed=true;
-  w.vw09Ready=true;
 
   d.title="VOLT WORX v0.9";
 
@@ -1122,12 +1120,19 @@ function install(){
    });
   }
 
-  const reportObserver=new w.MutationObserver(addReportButtons);
-
-  reportObserver.observe(d.body,{
-   childList:true,
-   subtree:true
-  });
+  // MutationObserver ist optional: bei älteren Safari-Versionen
+  // werden Berichtsschaltflächen ersatzweise regelmäßig ergänzt.
+  if(typeof w.MutationObserver==="function"){
+   const reportObserver=new w.MutationObserver(addReportButtons);
+   reportObserver.observe(d.body,{childList:true,subtree:true});
+  }else{
+   let reportChecks=0;
+   const reportTimer=w.setInterval(function(){
+    addReportButtons();
+    reportChecks++;
+    if(reportChecks>=60)w.clearInterval(reportTimer);
+   },500);
+  }
 
   w.openVehicle=function(id){
    activeReportVehicleId=id;
@@ -1173,6 +1178,10 @@ function install(){
 
   d.head.appendChild(style);
 
+  // Erst nach vollständig erfolgreicher Installation als bereit melden.
+  w.vw09Installed=true;
+  w.vw09Ready=true;
+
  }catch(err){
   retry();
  }
@@ -1183,7 +1192,9 @@ function retry(){
  if(attempts<250){
   setTimeout(install,150);
  }else{
-  alert("VOLT WORX v0.9: Startfehler. Bitte Seite neu laden.");
+  let detail="Unbekannter Installationsfehler";
+  try{detail=String(err && err.message || detail);}catch(ignore){}
+  alert("VOLT WORX v0.9 konnte nicht gestartet werden. Bitte Seite neu laden.");
  }
 }
 
