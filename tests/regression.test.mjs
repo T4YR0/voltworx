@@ -34,8 +34,8 @@ test("Connect page exposes the bridge IDs expected by connect.js", async () => {
   for (const id of ["vwConnectScan", "vwConnectBack", "vwConnectDeviceInfo"]) {
     assert.ok(shell.includes(id), `app-v33.html is missing #${id}`);
   }
-  assert.match(shell, /vwConnectScan\\s*\\(/);
-  assert.match(bridge, /getElementById\\(["']vwConnectScan["']\\)/);
+  assert.match(shell, /vwConnectScan\s*\(/);
+  assert.match(bridge, /getElementById\(["']vwConnectScan["']\)/);
   assert.match(bridge, /vwConnectBack/);
 });
 
