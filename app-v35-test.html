@@ -3097,24 +3097,17 @@ appFrame.addEventListener("load",()=>{if(appFrame.dataset.vwReady!=="1")return;t
     w.vwCompactJobsInstalled=true;
     w.renderJobCenter();
    }
-   /* Direktzugriffe auf der Startseite: Zurück führt wieder zur Startseite,
-      statt versehentlich nur die Navigationsleiste zu öffnen. */
-   if(typeof w.vwDashGo==="function"&&!w.vwDashHomeBackInstalled){
-    const dashGoOriginal=w.vwDashGo;
-    w.vwDashGo=function(id,field){
-     w.vwDashReturnHome=true;
-     return dashGoOriginal.apply(this,arguments);
-    };
-    const backOriginal=w.goBackPage;
+   /* Einheitliche Zurück-Navigation: Aus jedem Startseiten-Schnellzugriff,
+      Formular, Connect und Werkstattbereich geht es mit dem oberen Zurück-Button
+      direkt zur Startseite – statt nur das Seitenmenü zu öffnen. */
+   if(typeof w.page==="function"&&!w.vwGlobalHomeBackInstalled){
     w.goBackPage=function(){
-     if(w.vwDashReturnHome){
-      w.vwDashReturnHome=false;
-      w.page("home");
-      return;
-     }
-     return backOriginal.apply(this,arguments);
+     w.vwDashReturnHome=false;
+     if(Array.isArray(w.vwPageHistory))w.vwPageHistory.length=0;
+     w.page("home",null,true);
+     try{w.vwScrollToTop();}catch(error){}
     };
-    w.vwDashHomeBackInstalled=true;
+    w.vwGlobalHomeBackInstalled=true;
    }
    done=true;
    w.renderCustomers();
