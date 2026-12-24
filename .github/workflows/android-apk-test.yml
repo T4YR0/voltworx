@@ -149,7 +149,7 @@ jobs:
               # Keep the complete wordmark inside the launcher safe zone.
               canvas = Image.new("RGBA", (size, size), (7, 13, 16, 255))
               logo = image.copy()
-              logo.thumbnail((int(size * 0.78), int(size * 0.78)), Image.Resampling.LANCZOS)
+              logo.thumbnail((int(size * 0.88), int(size * 0.88)), Image.Resampling.LANCZOS)
               x = (size - logo.width) // 2
               y = (size - logo.height) // 2
               canvas.alpha_composite(logo, (x, y))
@@ -159,12 +159,27 @@ jobs:
               foreground = Image.new("RGBA", (size, size), (0, 0, 0, 0))
               foreground.alpha_composite(logo, (x, y))
               foreground.save(folder / "ic_launcher_foreground.png", optimize=True)
-          print(f"Centered complete VOLT WORX logo ({image.width}x{image.height}) with 78% safe-area fit.")
+          print(f"Centered complete VOLT WORX logo ({image.width}x{image.height}) with 88% image fit; adaptive foreground uses a dedicated mask-safe resource.")
           PY
 
       - name: Sync Android project
         working-directory: android-test
         run: npx cap sync android
+
+      - name: Point adaptive Android icons to the VOLT WORX artwork
+        working-directory: android-test
+        run: |
+          mkdir -p android/app/src/main/res/mipmap-anydpi-v26
+          for name in ic_launcher ic_launcher_round; do
+            cat > "android/app/src/main/res/mipmap-anydpi-v26/${name}.xml" <<'EOF'
+          <?xml version="1.0" encoding="utf-8"?>
+          <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+            <background android:drawable="@drawable/ic_launcher_background" />
+            <foreground android:drawable="@mipmap/ic_launcher_foreground" />
+          </adaptive-icon>
+          EOF
+          done
+          echo "Adaptive launcher icons now reference the generated VOLT WORX foreground PNG."
 
       - name: Build debug APK
         working-directory: android-test/android
