@@ -129,32 +129,31 @@ jobs:
           print("Manifest networking flags added:", "usesCleartextTraffic=\"true\"" in s)
           PY
 
-      - name: Apply original VOLT WORX launcher icon
+      - name: Apply exact VOLT WORX logo as Android launcher icon
         working-directory: android-test
         run: |
-          python3 -m pip install --quiet cairosvg
-          mkdir -p android/app/src/main/res
-          cat > /tmp/voltworx-icon.svg <<'EOF'
-          <svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
-            <rect width="512" height="512" rx="88" fill="#0b1015"/>
-            <text x="256" y="238" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="112" font-weight="900" letter-spacing="-5" fill="#edf5f8">VOLT</text>
-            <text x="256" y="366" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="108" font-weight="900" letter-spacing="-5" fill="#edf5f8">WOR<tspan fill="#39dce5" font-style="italic">X</tspan></text>
-          </svg>
-          EOF
+          python3 -m pip install --quiet Pillow
           python3 - <<'PY'
           from pathlib import Path
-          import cairosvg
-          svg = Path("/tmp/voltworx-icon.svg").read_bytes()
+          from PIL import Image, ImageOps
+          source = Path("www/assets/voltworx-logo.webp")
+          if not source.exists():
+              raise SystemExit(f"Official logo asset missing: {source}")
+          image = Image.open(source).convert("RGBA")
+          # Keep the original artwork intact; fit it into square launcher canvases.
+          side = max(image.size)
+          canvas = Image.new("RGBA", (side, side), (11, 16, 21, 255))
+          canvas.alpha_composite(image, ((side-image.width)//2, (side-image.height)//2))
           root = Path("android/app/src/main/res")
           sizes = {"mdpi":48,"hdpi":72,"xhdpi":96,"xxhdpi":144,"xxxhdpi":192}
-          for density,size in sizes.items():
-              folder=root/f"mipmap-{density}"
-              folder.mkdir(parents=True,exist_ok=True)
-              png=cairosvg.svg2png(bytestring=svg,output_width=size,output_height=size)
-              (folder/"ic_launcher.png").write_bytes(png)
-              (folder/"ic_launcher_round.png").write_bytes(png)
-              (folder/"ic_launcher_foreground.png").write_bytes(png)
-          print("Original simple VOLT WORX icon generated for all Android densities.")
+          for density, size in sizes.items():
+              folder = root / f"mipmap-{density}"
+              folder.mkdir(parents=True, exist_ok=True)
+              icon = canvas.resize((size, size), Image.Resampling.LANCZOS)
+              icon.save(folder / "ic_launcher.png", optimize=True)
+              icon.save(folder / "ic_launcher_round.png", optimize=True)
+              icon.save(folder / "ic_launcher_foreground.png", optimize=True)
+          print(f"Installed exact repository logo ({image.width}x{image.height}) into all launcher densities.")
           PY
 
       - name: Sync Android project
