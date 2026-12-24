@@ -34,6 +34,7 @@ jobs:
         run: |
           mkdir -p android-test/www
           cp ./*.html android-test/www/
+          cp connect.js android-test/www/connect.js
           cp -R assets data supabase android-test/www/
           cat > android-test/www/index.html <<'EOF'
           <!doctype html>
