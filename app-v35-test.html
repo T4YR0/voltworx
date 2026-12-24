@@ -3183,7 +3183,29 @@ appFrame.addEventListener("load",()=>{if(appFrame.dataset.vwReady!=="1")return;t
     <div id="vwDashJobList" class="vwDashJobs"></div>
     <div style="display:none"><div id="statModels"></div><div id="statCustomers"></div><div id="statVehicles"></div><div id="statJobs"></div><div id="workshopStatus"></div><div id="recentVehicles"></div></div>
    `;
-   w.vwDashGo=function(id,field){w.page(id);setTimeout(()=>{const el=d.getElementById(field);if(el){el.scrollIntoView({behavior:"smooth",block:"center"});el.focus();}},250);};
+   w.vwDashGo=function(id,field){
+    w.vwDashBackToHome=true;
+    w.page(id);
+    setTimeout(()=>{const el=d.getElementById(field);if(el){el.scrollIntoView({behavior:"smooth",block:"center"});el.focus();}},250);
+   };
+   /* Zurück unterscheidet nur den Einstieg: Direktzugriff führt zum Cockpit,
+      Navigationseinträge öffnen wie gewohnt die Seitenleiste. */
+   if(!w.vwDashBackBehaviorInstalled){
+    const originalGoBackPage=w.goBackPage;
+    w.goBackPage=function(){
+     if(w.vwDashBackToHome){
+      w.vwDashBackToHome=false;
+      w.page("home",null,true);
+      try{w.vwScrollToTop();}catch(error){}
+      return;
+     }
+     if(typeof originalGoBackPage==="function")originalGoBackPage.apply(this,arguments);
+    };
+    d.addEventListener("click",function(event){
+     if(event.target&&event.target.closest&&event.target.closest(".navbtn"))w.vwDashBackToHome=false;
+    },true);
+    w.vwDashBackBehaviorInstalled=true;
+   }
    w.vwDashOpenJob=function(id){
     const job=db().jobs.find(x=>String(x.id)===String(id));if(!job)return;
     w.page("jobs");
