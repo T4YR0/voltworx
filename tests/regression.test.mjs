@@ -8,7 +8,7 @@ const read = (file) => readFile(resolve(root, file), "utf8");
 
 test("production entry point still opens the current app shell", async () => {
   const html = await read("index.html");
-  assert.match(html, /app-v33\\.html/);
+  assert.match(html, /app-v33\.html/);
 });
 
 test("wrapper chain keeps all referenced app layers available", async () => {
@@ -32,8 +32,8 @@ test("Connect page exposes the bridge IDs expected by connect.js", async () => {
   for (const id of ["vwConnectScan", "vwConnectBack", "vwConnectDeviceInfo"]) {
     assert.ok(shell.includes(id), `app-v33.html is missing #${id}`);
   }
-  assert.match(shell, /vwConnectScan\\s*\\(/);
-  assert.match(bridge, /getElementById\\(["']vwConnectScan["']\\)/);
+  assert.match(shell, /vwConnectScan\s*\(/);
+  assert.match(bridge, /getElementById\(["']vwConnectScan["']\)/);
   assert.match(bridge, /vwConnectBack/);
 });
 
@@ -52,8 +52,8 @@ test("Android build workflow remains separate from web regression workflow", asy
 test("repair-order status cards stay compact and retain all five status filters", async () => {
   const html = await read("app-v06.html");
   assert.match(html, /class="vwJobStatusCard"/);
-  assert.match(html, /#jobCenterSummary,#homeJobSummary\\{display:grid/);
-  assert.match(html, /grid-template-columns:repeat\\(5,minmax\\(0,1fr\\)\\)/);
+  assert.match(html, /#jobCenterSummary,#homeJobSummary\{display:grid/);
+  assert.match(html, /grid-template-columns:repeat\(5,minmax\(0,1fr\)\)/);
   for (const label of ["OFFEN", "NEU", "IN ARBEIT", "ERSATZTEILE", "ABHOLBEREIT"]) {
     assert.ok(html.includes(`"${label}"`), `Missing repair status: ${label}`);
   }
