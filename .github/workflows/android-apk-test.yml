@@ -87,6 +87,21 @@ jobs:
         working-directory: android-test
         run: npx esbuild src/connect.js --bundle --format=iife --outfile=www/connect.js
 
+      - name: Attach BLE interface to the Android app page
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("android-test/www/app-v06.html")
+          s = p.read_text()
+          tag = '<script src="connect.js"></script>'
+          if tag not in s:
+              if "</body>" not in s:
+                  raise SystemExit("Could not find </body> in the Android app copy")
+              s = s.replace("</body>", tag + "</body>", 1)
+              p.write_text(s)
+          print("BLE interface attached:", tag in p.read_text())
+          PY
+
       - name: Generate Android project
         working-directory: android-test
         run: npx cap add android
