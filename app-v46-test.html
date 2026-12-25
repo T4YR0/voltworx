@@ -3225,8 +3225,8 @@ appFrame.addEventListener("load",()=>{if(appFrame.dataset.vwReady!=="1")return;t
     const renderJobCenterOriginal=w.renderJobCenter;
     w.renderJobCenter=function(){
      renderJobCenterOriginal.apply(this,arguments);
-     const homeSummary=d.getElementById("homeJobSummary");
-     const centerSummary=d.getElementById("jobCenterSummary");
+     const homeSummary=w.document.getElementById("homeJobSummary");
+     const centerSummary=w.document.getElementById("jobCenterSummary");
      if(homeSummary){
       homeSummary.querySelectorAll("button").forEach((button,index)=>{
        button.classList.add("vwJobStatusCard");
@@ -3234,10 +3234,10 @@ appFrame.addEventListener("load",()=>{if(appFrame.dataset.vwReady!=="1")return;t
        if(parts.length>=3){
         const icon=parts[0],count=parts[1],label=parts[2];
         icon.classList.add("vwJobStatusIcon");
-        const text=d.createElement("span");text.className="vwJobStatusText";
+        const text=w.document.createElement("span");text.className="vwJobStatusText";
         label.classList.add("vwJobStatusLabel");
         text.append(label,count);
-        const symbol=d.createElement("span");symbol.className="vwJobStatusIcon";symbol.textContent=icon.textContent;
+        const symbol=w.document.createElement("span");symbol.className="vwJobStatusIcon";symbol.textContent=icon.textContent;
         icon.replaceWith(symbol);
         button.replaceChildren(symbol,text);
        }
@@ -3251,9 +3251,9 @@ appFrame.addEventListener("load",()=>{if(appFrame.dataset.vwReady!=="1")return;t
       }
      }
      /* Eigene Auftragsübersicht: alle offenen Aufträge separat und einzeln öffnbar. */
-     let openPanel=d.getElementById("vwOpenJobsPanel");
+     let openPanel=w.document.getElementById("vwOpenJobsPanel");
      if(centerSummary&&!openPanel){
-      openPanel=d.createElement("section");
+      openPanel=w.document.createElement("section");
       openPanel.id="vwOpenJobsPanel";
       openPanel.innerHTML='<div class="vwOpenJobsHead"><div><small>WERKSTATT</small><h2>Offene Aufträge</h2></div><span id="vwOpenJobsCount"></span></div><div id="vwOpenJobsList"></div>';
       centerSummary.insertAdjacentElement("afterend",openPanel);
@@ -3355,14 +3355,14 @@ appFrame.addEventListener("load",()=>{if(appFrame.dataset.vwReady!=="1")return;t
       w.renderModels=function(){
        originalRenderModels();
        const label={wh:"Akku (Wh)",volt:"Spannung",rated:"Nennleistung",peak:"Peak-Leistung",weight:"Gewicht",range:"Reichweite"};
-       d.querySelectorAll("#modelRows .vwModelCard").forEach(card=>{
+       w.document.querySelectorAll("#modelRows .vwModelCard").forEach(card=>{
         const brand=card.querySelector(".vwModelMaker")?.textContent?.trim()||"";
         const name=card.querySelector("h2")?.textContent?.trim()||"";
         const variant=card.querySelector(".vwModelVariant")?.textContent?.trim()||"";
         const record=catalog.models.find(m=>m.brand===brand&&m.name===name&&(m.variant||"")===variant);
         const missing=record?.missingFields||[];
         if(missing.length){
-         const note=d.createElement("div");
+         const note=w.document.createElement("div");
          note.className="vwCatalogAuditNote";
          note.textContent="Datenlücken: "+missing.map(k=>label[k]||k).join(" · ");
          note.style.cssText="margin-top:9px;padding:7px 9px;border:1px solid #53616a55;border-radius:8px;color:#aab8bf;background:#17232a;font-size:10px;line-height:1.35";
@@ -3382,7 +3382,7 @@ appFrame.addEventListener("load",()=>{if(appFrame.dataset.vwReady!=="1")return;t
         const key=norm(model.brand);
         counts[key]=(counts[key]||0)+1;
        }
-       const cards=d.getElementById("brandCards");
+       const cards=w.document.getElementById("brandCards");
        if(cards){
         const rawOptions=w.eval("brandOptions()");
         const canonical=w.eval("knownBrands");
@@ -3395,7 +3395,7 @@ appFrame.addEventListener("load",()=>{if(appFrame.dataset.vwReady!=="1")return;t
      }
      w.eval("saveDB();renderAll();");
      console.info("VOLT WORX Katalogabgleich:",{records:records.length,added,updated,total:catalog.models.length});
-     const status=d.getElementById("workshopStatus");
+     const status=w.document.getElementById("workshopStatus");
      if(status)status.textContent+=" · Modellkatalog abgeglichen: "+records.length+" öffentliche Datensätze, "+added+" ergänzt.";
     }catch(error){console.warn("VOLT WORX Katalogabgleich nicht abgeschlossen:",error);}
    })();
