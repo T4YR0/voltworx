@@ -3844,13 +3844,9 @@ appFrame.addEventListener("load",()=>{if(appFrame.dataset.vwReady!=="1")return;t
       event.preventDefault();
       event.stopPropagation();
       const card=field.closest(".card")||field;
-      if(cfg.page==="vehicles"){
-       /* Fahrzeugakte: Abschnitt von ganz oben zeigen, damit Kartenüberschrift
-          und der komplette Formularanfang sichtbar bleiben. */
-       page.scrollIntoView({behavior:"smooth",block:"start"});
-      }else{
-       card.scrollIntoView({behavior:"smooth",block:"start"});
-      }
+      /* Immer nur das jeweilige Eingabeformular ansteuern – bei Fahrzeugen
+         also die Karte „Fahrzeug aufnehmen“, nicht die ganze Fahrzeugseite. */
+      card.scrollIntoView({behavior:"smooth",block:"start"});
      });
      bar.appendChild(b);
     }
