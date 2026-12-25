@@ -142,7 +142,7 @@
           }
         }
       }
-      render(list);button('vwConnectBack',true);
+      render(list);button('vwConnectBack',true);if(window.VWG3Probe?.mount)window.VWG3Probe.mount({device,server,doc:targetDoc});
       status('Bluetooth-Verbindung steht. '+(device.name||'Roller')+' ist verbunden.','#7fe0a2');
       device.addEventListener('gattserverdisconnected',()=>{status('Verbindung getrennt. Du kannst erneut suchen oder zur Geräteliste zurückkehren.','#f0d18a');button('vwConnectBack',true);});
     }catch(e){
