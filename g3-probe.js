@@ -100,5 +100,6 @@
     }catch(e){status.textContent='Protokollprüfung fehlgeschlagen.';result.textContent=e?.message||String(e);}
     finally{btn.disabled=false;}
   }
-  function mount(args){const p=panel(args.doc);if(!p)return;const b=p.querySelector('[data-g3-run]');if(b&&!b.dataset.bound){b.dataset.bound='1';b.addEventListener('click',()=>run(args));}}\n  window.VWG3Probe={run,mount};
+  function mount(args){const p=panel(args.doc);if(!p)return;const b=p.querySelector('[data-g3-run]');if(b&&!b.dataset.bound){b.dataset.bound='1';b.addEventListener('click',()=>run(args));}}
+  window.VWG3Probe={run,mount};
 })();
