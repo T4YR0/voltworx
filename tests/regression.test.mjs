@@ -47,6 +47,7 @@ test("Connect page exposes the bridge IDs expected by connect.js", async () => {
   }
   assert.match(shell, /vwConnectScan\s*\(/);
   assert.match(bridge, /getElementById\(["']vwConnectScan["']\)/);
+  assert.ok(bridge.indexOf("window.navigator?.bluetooth") < bridge.indexOf("targetWin?.navigator?.bluetooth"), "native picker should prefer top-level context");
   assert.match(bridge, /vwConnectBack/);
 });
 
