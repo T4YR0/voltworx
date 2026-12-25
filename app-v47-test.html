@@ -445,7 +445,7 @@ inner.addEventListener("load",function(){
    setStage("Anmeldung erfolgreich – lade Werkstatt …");
    frame.dataset.vwReady="1";
    frame.addEventListener("load",()=>{frame.style.visibility="visible";if(document.getElementById("vwLoading"))document.getElementById("vwLoading").remove();},{once:true});
-   frame.src="app-v06.html?home=27&build=20261222cataloglayout01&vwbuild=20261225invoice-meta-center01";
+   frame.src="app-v06.html?home=27&build=20261225connect-home-feature01&vwbuild=20261225connect-home-feature01";
    setTimeout(()=>{if(document.getElementById("vwLoading"))showError("Die Werkstattseite wurde nicht rechtzeitig geladen. Bitte Browser-Kompatibilität prüfen.");},20000);
   }catch(e){showError("Anmeldung konnte nicht geprüft werden: "+(e.message||"Unbekannter Fehler"));}
  })();
