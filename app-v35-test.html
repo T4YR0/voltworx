@@ -1319,6 +1319,53 @@ function install(){
  if(frame.contentDocument&&frame.contentDocument.readyState==="complete")install();
 })();
 </script>
+
+<script>
+/* Robuster Neuer-Auftrag-Schnellzugriff – unabhängig vom Status-Navigator. */
+(function(){
+ const frame=document.getElementById("app");if(!frame)return;
+ function attach(){
+  try{
+   const d=frame.contentDocument,w=frame.contentWindow;
+   const page=d&&d.getElementById("jobs");
+   const field=d&&d.getElementById("jobVehicle");
+   if(!page||!field)return false;
+   let bar=d.getElementById("vwNewJobTopBar");
+   if(!bar){
+    bar=d.createElement("div");bar.id="vwNewJobTopBar";
+    bar.style.cssText="display:flex!important;align-items:center!important;justify-content:space-between!important;gap:10px!important;width:100%!important;margin:0 0 12px!important;flex-wrap:nowrap!important";
+    const h=page.querySelector("h1");
+    if(h){h.parentNode.insertBefore(bar,h);bar.appendChild(h);h.style.cssText+=";margin:0!important;flex:1 1 auto!important;min-width:0!important";}
+    else page.insertBefore(bar,page.firstChild);
+   }
+   if(!bar.querySelector("#vwNewJobTop")){
+    const b=d.createElement("button");b.id="vwNewJobTop";b.type="button";b.textContent="+ Neuer Auftrag";
+    b.style.cssText="display:block!important;visibility:visible!important;opacity:1!important;flex:0 0 auto!important;background:#39dce5!important;color:#071216!important;border:0!important;border-radius:10px!important;padding:11px 13px!important;font-size:13px!important;font-weight:800!important;white-space:nowrap!important;cursor:pointer!important;position:relative!important;z-index:5!important";
+    b.addEventListener("click",function(){
+     const card=field.closest(".card")||field;
+     card.scrollIntoView({behavior:"smooth",block:"start"});
+     setTimeout(()=>{try{field.focus({preventScroll:true});}catch(e){field.focus();}},400);
+    });
+    bar.appendChild(b);
+   }
+   return true;
+  }catch(e){return false;}
+ }
+ function start(){
+  let n=0;const timer=setInterval(()=>{n++;attach();if(n>80)clearInterval(timer);},250);
+  try{
+   const d=frame.contentDocument;
+   if(d&&d.documentElement&&!d.documentElement.__vwJobObserver){
+    const ob=new MutationObserver(()=>attach());
+    ob.observe(d.documentElement,{childList:true,subtree:true});
+    d.documentElement.__vwJobObserver=ob;
+   }
+  }catch(e){}
+ }
+ frame.addEventListener("load",start);
+ start();
+})();
+</script>
 </body>
    </html>
    `);
