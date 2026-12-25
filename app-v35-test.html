@@ -3844,7 +3844,13 @@ appFrame.addEventListener("load",()=>{if(appFrame.dataset.vwReady!=="1")return;t
       event.preventDefault();
       event.stopPropagation();
       const card=field.closest(".card")||field;
-      card.scrollIntoView({behavior:"smooth",block:"start"});
+      if(cfg.page==="vehicles"){
+       /* Fahrzeugakte: Abschnitt von ganz oben zeigen, damit Kartenüberschrift
+          und der komplette Formularanfang sichtbar bleiben. */
+       page.scrollIntoView({behavior:"smooth",block:"start"});
+      }else{
+       card.scrollIntoView({behavior:"smooth",block:"start"});
+      }
      });
      bar.appendChild(b);
     }
