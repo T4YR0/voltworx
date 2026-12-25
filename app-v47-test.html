@@ -3464,7 +3464,7 @@ appFrame.addEventListener("load",()=>{if(appFrame.dataset.vwReady!=="1")return;t
     .vwDashMetric b{display:block;font-size:25px;line-height:1.1;color:#39dce5;font-weight:700}
     .vwDashMetric span{display:block;color:#a6b8bf;font-size:10px;margin-top:6px;line-height:1.25}
     .vwDashQuick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
-    .vwDashConnect{position:relative;display:flex;align-items:center;gap:14px;width:100%;min-height:100px;margin:0 0 15px;padding:16px 18px;overflow:hidden;text-align:left;border:1px solid #26949b;border-radius:15px;background:radial-gradient(ellipse at 16% 50%,#0b6268 0,transparent 48%),linear-gradient(112deg,#123b43 0%,#142a34 58%,#101b23 100%);box-shadow:0 8px 26px #00d5d51c,inset 0 0 0 1px #00d5d510;color:#efffff}
+    .vwDashConnect{position:relative;display:flex;align-items:center;gap:14px;width:100%;min-height:100px;margin:12px 0 15px;padding:16px 18px;overflow:hidden;text-align:left;border:1px solid #26949b;border-radius:15px;background:radial-gradient(ellipse at 16% 50%,#0b6268 0,transparent 48%),linear-gradient(112deg,#123b43 0%,#142a34 58%,#101b23 100%);box-shadow:0 8px 26px #00d5d51c,inset 0 0 0 1px #00d5d510;color:#efffff}
     .vwDashConnect:active{border-color:#52e8e8;background:linear-gradient(112deg,#164951,#142a34)}
     .vwDashConnectIcon{display:grid;place-items:center;flex:0 0 52px;height:52px;border:1px solid #3aaeb4;border-radius:13px;background:linear-gradient(145deg,#07535a,#12343d);color:#55f2ee;box-shadow:0 0 22px #00d5d52b}
     .vwDashConnectIcon svg{display:block;filter:drop-shadow(0 0 7px #39dce5aa)}
@@ -3494,12 +3494,12 @@ appFrame.addEventListener("load",()=>{if(appFrame.dataset.vwReady!=="1")return;t
      <div class="vwDashTop"><span class="vwDashEyebrow">VOLT WORX · WORKSHOP</span><span class="vwDashOnline">● SYSTEM BEREIT</span></div>
      <h1>Werkstatt-Cockpit</h1><p>Alles im Blick. Jeder Auftrag im Griff.</p>
     </div>
+    <div class="vwDashSearch"><span class="vwDashSearchIcon">⌕</span><input id="vwDashSearchInput" type="search" placeholder="Kunde, Fahrzeug, Seriennummer oder Auftrag suchen …" autocomplete="off" oninput="vwDashSearch(this.value)" onkeydown="if(event.key==='Escape'){this.value='';vwDashSearch('')}"><div id="vwDashResults" class="vwDashResults"></div></div>
     <button type="button" class="vwDashConnect" id="vwHomeConnect" onclick="page('connect',document.getElementById('vwConnectNav'))">
      <span class="vwDashConnectIcon" aria-hidden="true"><svg viewBox="0 0 24 24" width="29" height="29"><path d="M13.2 1.8 4.7 13h5.7l-.8 9.2L19.5 10h-6z" fill="currentColor"/></svg></span>
      <span class="vwDashConnectCopy"><small>NEU · DIREKTVERBINDUNG</small><b>VOLT WORX CONNECT</b><span>Verbinde deinen E-Scooter und lies Fahrzeugdaten direkt in der Werkstatt aus.</span></span>
      <span class="vwDashConnectAction">CONNECT ÖFFNEN <strong>›</strong></span>
     </button>
-    <div class="vwDashSearch"><span class="vwDashSearchIcon">⌕</span><input id="vwDashSearchInput" type="search" placeholder="Kunde, Fahrzeug, Seriennummer oder Auftrag suchen …" autocomplete="off" oninput="vwDashSearch(this.value)" onkeydown="if(event.key==='Escape'){this.value='';vwDashSearch('')}"><div id="vwDashResults" class="vwDashResults"></div></div>
     <div class="vwDashSection"><div><small>WERKSTATTSTATUS</small><h2>Aktueller Überblick</h2></div></div>
     <div class="vwDashMetrics">
      <div class="vwDashMetric"><b id="vwDashOpen">0</b><span>Offene Aufträge</span></div>
