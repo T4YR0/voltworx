@@ -193,6 +193,22 @@ main{padding:15px}
 .vwHomeConnectTile .vwBoltTile svg{display:block;filter:drop-shadow(0 0 5px #39dce577)}
 .vwHomeConnectTile b{text-transform:none}
 @media(max-width:700px){.vwHomeConnectTile{min-height:76px}}
+
+/* Connect als zentrale Startseiten-Funktion: prominent direkt unter dem Hero. */
+#home #vwHomeConnect.vwHomeConnectFeature{position:relative;display:flex;align-items:center;gap:17px;width:100%;min-height:112px;margin:0 0 20px!important;padding:19px 22px;overflow:hidden;text-align:left;border:1px solid #26949b;border-radius:16px;background:radial-gradient(ellipse at 18% 50%,#0b6268 0,transparent 48%),linear-gradient(112deg,#123b43 0%,#142a34 58%,#101b23 100%);box-shadow:0 8px 26px #00d5d51c,inset 0 0 0 1px #00d5d510;color:#efffff;isolation:isolate}
+#home #vwHomeConnect.vwHomeConnectFeature:before{content:"";position:absolute;inset:0;background:linear-gradient(100deg,#00d5d510,transparent 62%);pointer-events:none;z-index:-1}
+#home #vwHomeConnect.vwHomeConnectFeature:hover{border-color:#52e8e8;box-shadow:0 10px 30px #00d5d52b;transform:translateY(-1px)}
+.vwHomeConnectFeature .vwHomeConnectGlow{position:absolute;width:170px;height:170px;left:2%;top:50%;transform:translateY(-50%);border-radius:50%;background:#00d5d5;filter:blur(75px);opacity:.16;pointer-events:none}
+.vwHomeConnectFeature .vwHomeConnectIcon{position:relative;z-index:1;display:grid;place-items:center;flex:0 0 58px;height:58px;border:1px solid #3aaeb4;border-radius:14px;background:linear-gradient(145deg,#07535a,#12343d);color:#55f2ee;box-shadow:0 0 22px #00d5d52b}
+.vwHomeConnectFeature .vwHomeConnectIcon svg{display:block;filter:drop-shadow(0 0 7px #39dce5aa)}
+.vwHomeConnectFeature .vwHomeConnectCopy{position:relative;z-index:1;display:flex;flex:1;min-width:0;flex-direction:column;gap:4px}
+.vwHomeConnectFeature .vwHomeConnectCopy small{color:#69e4e0;font-size:9px;font-weight:900;letter-spacing:1.6px}
+.vwHomeConnectFeature .vwHomeConnectCopy b{color:#f2ffff;font-size:18px;font-weight:900;letter-spacing:1.1px}
+.vwHomeConnectFeature .vwHomeConnectCopy>span{color:#b0c9ce;font-size:12px;line-height:1.4}
+.vwHomeConnectFeature .vwHomeConnectAction{position:relative;z-index:1;display:flex;align-items:center;gap:12px;flex:0 0 auto;padding:10px 13px;border:1px solid #36bfc4;border-radius:9px;background:#06383e;color:#bfffff;font-size:10px;font-weight:900;letter-spacing:.7px;white-space:nowrap}
+.vwHomeConnectFeature .vwHomeConnectAction strong{font-size:21px;line-height:1;color:#61eeea}
+@media(max-width:600px){#home #vwHomeConnect.vwHomeConnectFeature{gap:11px;min-height:104px;padding:14px 12px;border-radius:13px}.vwHomeConnectFeature .vwHomeConnectIcon{flex-basis:45px;height:45px;border-radius:11px}.vwHomeConnectFeature .vwHomeConnectIcon svg{width:26px;height:26px}.vwHomeConnectFeature .vwHomeConnectCopy b{font-size:14px;letter-spacing:.5px}.vwHomeConnectFeature .vwHomeConnectCopy>span{font-size:10px}.vwHomeConnectFeature .vwHomeConnectCopy small{font-size:8px}.vwHomeConnectFeature .vwHomeConnectAction{gap:4px;padding:8px 7px;font-size:8px}.vwHomeConnectFeature .vwHomeConnectAction strong{font-size:17px}}
+
 </style>
 </head>
 <body>
@@ -249,6 +265,12 @@ main{padding:15px}
  <div class="vwHeroBottom"><span>HERSTELLERÜBERGREIFEND</span><span>·</span><span>KLAR STRUKTURIERT</span><span>·</span><span>STETIG ERWEITERT</span></div>
 </div>
 
+<button type="button" id="vwHomeConnect" class="vwHomeConnectFeature" onclick="page('connect',document.getElementById('vwConnectNav'))">
+ <span class="vwHomeConnectGlow" aria-hidden="true"></span>
+ <span class="vwHomeConnectIcon" aria-hidden="true"><svg viewBox="0 0 24 24" width="31" height="31"><path d="M13.2 1.8 4.7 13h5.7l-.8 9.2L19.5 10h-6z" fill="currentColor"/></svg></span>
+ <span class="vwHomeConnectCopy"><small>NEU · DIREKTVERBINDUNG</small><b>VOLT WORX CONNECT</b><span>Verbinde deinen E-Scooter und lies Fahrzeugdaten direkt in der Werkstatt aus.</span></span>
+ <span class="vwHomeConnectAction">CONNECT ÖFFNEN <strong>›</strong></span>
+</button>
 <div class="vwJobCenter" style="margin:14px 0 18px">
  <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:9px"><div><small style="color:var(--muted);letter-spacing:1px">WERKSTATT</small><b style="display:block;margin-top:3px">Auftragszentrale</b></div><button id="homeJobToggle" onclick="toggleHomeJobCenter()" aria-expanded="false">Details anzeigen⌄</button></div>
  <div id="homeJobSummary" style="display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px"></div>
@@ -263,7 +285,7 @@ main{padding:15px}
  <button class="vwQuick" onclick="page('customers')"><span class="vwQuickIcon">♙</span><span><b>Kunden verwalten</b><small>Kundenstamm öffnen</small></span><strong>›</strong></button>
  <button class="vwQuick" onclick="page('jobs')"><span class="vwQuickIcon">▤</span><span><b>Auftrag erstellen</b><small>Reparatur dokumentieren</small></span><strong>›</strong></button>
  <button class="vwQuick" onclick="page('diagnostics')"><span class="vwQuickIcon">⌁</span><span><b>Diagnose öffnen</b><small>Prüfung und Messwerte</small></span><strong>›</strong></button>
-<button type="button" class="vwQuick vwHomeConnectTile" id="vwHomeConnect" onclick="page('connect',document.getElementById('vwConnectNav'))"><span class="vwQuickIcon vwBoltTile" aria-hidden="true"><svg viewBox="0 0 24 24" width="23" height="23"><path d="M13.2 1.8 4.7 13h5.7l-.8 9.2L19.5 10h-6z" fill="currentColor"/></svg></span><span><b>Connect</b><small>Roller verbinden und Fahrzeugdaten auslesen</small></span><strong>›</strong></button>
+
 </div>
 <div class="vwSectionHead"><div><small>LIVE-ÜBERSICHT</small><h2>Werkstatt auf einen Blick</h2></div></div>
 <div class="vwStats">
