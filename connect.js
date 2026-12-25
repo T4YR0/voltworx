@@ -50,8 +50,10 @@
     if(busy)return;busy=true;
     const b=el('vwConnectScan');if(b){b.disabled=true;b.textContent='Bluetooth-Auswahl wird geöffnet …';}
     try{
-      const bt=targetWin?.navigator?.bluetooth;
-      if(!bt?.requestDevice)throw new Error('Bluefy stellt Web Bluetooth in diesem Fenster nicht bereit. Bitte Connect direkt in Bluefy öffnen.');
+      // Request the device from the top-level Bluefy document. The Connect button lives
+      // in the same-origin app iframe, but the chooser/promise is handled by the top frame.
+      const bt=window.navigator?.bluetooth||targetWin?.navigator?.bluetooth;
+      if(!bt?.requestDevice)throw new Error('Bluefy stellt Web Bluetooth im Hauptfenster nicht bereit. Bitte die Testseite direkt in Bluefy öffnen.');
       const root=el('vwConnectDeviceInfo');if(root)root.innerHTML='';
       status('Bluetooth-Geräteauswahl wird geöffnet. Bitte einen Roller auswählen …');
       // Keep requestDevice directly in the click call chain (required by Web Bluetooth user activation).
