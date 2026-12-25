@@ -165,7 +165,10 @@
     try{
       // Give immediate feedback so a tap can never fail silently.
       status('Connect-Klick erkannt. Prüfe Bluetooth-Freigabe …');
-      const bt=targetWin?.navigator?.bluetooth||window.navigator?.bluetooth;
+      // Open the native chooser from the top-level browsing context first. Some mobile
+      // Web Bluetooth implementations expose the API in an iframe but do not present
+      // the chooser there, even when the iframe has allow="bluetooth".
+      const bt=window.navigator?.bluetooth||targetWin?.navigator?.bluetooth;
       if(!targetWin?.isSecureContext&&!window.isSecureContext)throw new Error('Keine sichere HTTPS-Verbindung erkannt. Bitte volt-worx.de direkt in Bluefy öffnen.');
       if(!bt?.requestDevice)throw new Error('Web Bluetooth ist in diesem Browserfenster nicht freigegeben. Bitte Bluefy verwenden und Bluetooth-Zugriff erlauben.');
       const root=infoRoot();if(root)root.innerHTML='';
