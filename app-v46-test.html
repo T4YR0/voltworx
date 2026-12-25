@@ -3294,7 +3294,7 @@ appFrame.addEventListener("load",()=>{if(appFrame.dataset.vwReady!=="1")return;t
    // Runs only in this test wrapper; app-v06.html and production index.html remain untouched.
    (async function vwCatalogEnrichment(){
     try{
-     const response=await fetch("data/model-catalog.json?v=20261225-wizzard-odys-v3",{cache:"no-store"});
+     const response=await fetch("data/model-catalog.json?v=20261225-missing-brands-v4",{cache:"no-store"});
      if(!response.ok)throw new Error("Katalogdaten HTTP "+response.status);
      const records=await response.json();
      if(!Array.isArray(records))throw new Error("Ungültiges Katalogformat");
