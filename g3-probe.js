@@ -66,7 +66,6 @@
         const w=available.get(a.write),n=available.get(a.notify);
         if(!w||!n)continue;
         status.textContent='Prüfe '+a.label+' …';
-        await n.startNotifications();
         const queue=[];let wake;
         const listener=e=>{queue.push(new Uint8Array(e.target.value.buffer.slice(e.target.value.byteOffset,e.target.value.byteOffset+e.target.value.byteLength)));if(wake){wake();wake=null;}};
         n.addEventListener('characteristicvaluechanged',listener);
@@ -84,7 +83,7 @@
             }
             if(found)break;
           }
-        }finally{n.removeEventListener('characteristicvaluechanged',listener);try{await n.stopNotifications();}catch(_){}}
+        }finally{n.removeEventListener('characteristicvaluechanged',listener);}
         if(found)break;
       }
       if(!found){
