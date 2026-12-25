@@ -1222,11 +1222,12 @@ function install(){
    const style=d.createElement("style");
    style.textContent=`
     #brandCards{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(145px,1fr))!important;gap:8px!important;align-items:stretch!important}
-    #brandCards>.card{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:8px!important;min-width:0!important;min-height:46px!important;padding:8px 9px!important;margin:0!important;border:1px solid var(--line)!important;border-radius:10px!important;background:var(--panel)!important;cursor:pointer!important;transition:border-color .15s,background .15s,transform .15s!important}
+    #brandCards>.card{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:8px!important;min-width:0!important;min-height:46px!important;padding:8px 9px 13px!important;margin:0!important;position:relative!important;border:1px solid var(--line)!important;border-radius:10px!important;background:var(--panel)!important;cursor:pointer!important;transition:border-color .15s,background .15s,transform .15s!important}
+    #brandCards>.card::after{top:auto!important;bottom:2px!important}
     #brandCards>.card:active{transform:scale(.985)!important}
     #brandCards>.card:hover{border-color:var(--cyan)!important;background:linear-gradient(120deg,var(--panel),rgba(0,210,210,.08))!important}
     #brandCards>.card>b{font-size:11px!important;line-height:1.2!important;overflow-wrap:anywhere!important}
-    #brandCards>.card>.stat{flex:0 0 auto!important;font-size:12px!important;font-weight:700!important;color:var(--cyan)!important;line-height:1!important;margin:0!important}
+    #brandCards>.card>.stat{flex:0 0 auto!important;font-size:12px!important;font-weight:700!important;color:var(--cyan)!important;line-height:1!important;margin:0 15px 0 0!important;position:relative!important;z-index:1!important}
     #brandCards>.card>small{display:none!important}
     @media(max-width:380px){#brandCards{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:6px!important}#brandCards>.card{min-height:43px!important;padding:7px!important}}
    `;
