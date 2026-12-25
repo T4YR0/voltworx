@@ -1275,6 +1275,27 @@ function install(){
  if(frame.dataset.vwReady==="1"&&frame.contentDocument?.readyState==="complete")setTimeout(install,100);
 })();
 </script>
+<script>
+/* Canonicalize SoFlow manufacturer spelling so catalog records and manufacturer tile share one entry. */
+(function(){
+ const frame=document.getElementById("app");
+ let tries=0,done=false;
+ function apply(){
+  if(done)return;
+  try{
+   const w=frame&&frame.contentWindow;
+   if(!w||!w.document||w.document.readyState!=="complete"||!w.eval('typeof renderAll==="function" && typeof knownBrands!=="undefined"')){
+    if(++tries<160)setTimeout(apply,150);
+    return;
+   }
+   w.eval('if(knownBrands.includes("SOFLOW"))knownBrands.splice(knownBrands.indexOf("SOFLOW"),1,"SoFlow");renderAll();');
+   done=true;
+  }catch(e){if(++tries<160)setTimeout(apply,150);}
+ }
+ frame.addEventListener("load",()=>{done=false;tries=0;apply();});
+ setTimeout(apply,200);
+})();
+</script>
 </body>
    </html>
    `);
