@@ -16,7 +16,11 @@
     "source": "https://support.segway.com/support_product.php?segcatid=18",
     "notes": "Globalversion; bis 60 km/h, nicht mit einer deutschen D-Version gleichsetzen.",
     "approval": "GLOBAL_CHECK",
-    "lastReviewed": "2026-12-25"
+    "lastReviewed": "2026-12-25",
+    "missingFields": [
+      "volt"
+    ],
+    "dataCompleteness": "Teilweise · offen: volt"
   },
   {
     "brand": "Segway / Ninebot",
@@ -35,7 +39,11 @@
     "source": "https://de-de.segway.com/ekickscooter/products/gt2p.html",
     "notes": "GT2P: bis 70 km/h, 90 km Reichweite, 2 Motoren bis 6000 W Peak, 1512 Wh, ca. 53 kg. Segway weist ausdrücklich auf Nutzung nur auf Rennstrecken und/oder Privatgrundstücken hin; keine deutsche eKFV-Zulassung.",
     "approval": "NO_ROAD",
-    "lastReviewed": "2026-12-25"
+    "lastReviewed": "2026-12-25",
+    "missingFields": [
+      "volt"
+    ],
+    "dataCompleteness": "Teilweise · offen: volt"
   },
   {
     "brand": "Segway / Ninebot",
@@ -54,7 +62,9 @@
     "source": "https://shop.segway.com/de-de/products/gt3-d-electric-scooter",
     "notes": "20 km/h; Herstellerreichweite bei 20 km/h.",
     "approval": "DE_VARIANT",
-    "lastReviewed": "2026-12-25"
+    "lastReviewed": "2026-12-25",
+    "missingFields": [],
+    "dataCompleteness": "Vollständig"
   },
   {
     "brand": "Segway / Ninebot",
@@ -73,7 +83,9 @@
     "source": "https://shop.segway.com/de-de/products/gt3-pro-electric-scooter",
     "notes": "GT3 Pro: 72 V / 2160 Wh, 2 × 1700 W Nenn- / 2 × 3500 W Peak, bis 80 km/h, 138 km theoretische Reichweite, 53,1 kg. Hersteller-Shop listet den Scooter als 80-km/h-Modell; keine deutsche eKFV-Zulassung.",
     "approval": "NO_ROAD",
-    "lastReviewed": "2026-12-25"
+    "lastReviewed": "2026-12-25",
+    "missingFields": [],
+    "dataCompleteness": "Vollständig"
   },
   {
     "brand": "Segway / Ninebot",
@@ -92,7 +104,9 @@
     "source": "https://shop.segway.com/de-de/products/max-g3-d-electric-scooter",
     "notes": "DE-Version 20km/h. Herstellerreichweite 75km bei 20km/h, bis 80km bei 15km/h.",
     "approval": "DE_VARIANT",
-    "lastReviewed": "2026-12-25"
+    "lastReviewed": "2026-12-25",
+    "missingFields": [],
+    "dataCompleteness": "Vollständig"
   },
   {
     "brand": "Segway / Ninebot",
@@ -111,7 +125,9 @@
     "source": "https://de-de.segway.com/ekickscooter/products/max-g3-pro-d.html",
     "notes": "Modell 052001D, 46,8V/899Wh, 500W Nenn- / 2300W Maximalleistung, 24,9kg, 100km bei 20km/h bzw. 120km bei 15km/h. Deutsche 20-km/h-Ausführung.",
     "approval": "DE_VARIANT",
-    "lastReviewed": "2026-12-25"
+    "lastReviewed": "2026-12-25",
+    "missingFields": [],
+    "dataCompleteness": "Vollständig"
   },
   {
     "brand": "Segway / Ninebot",
@@ -130,7 +146,9 @@
     "source": "https://de-de.segway.com/ekickscooter/products/f3-d.html",
     "notes": "D-Version: bis 70 km bei 15 km/h; ca. 60 km bei Höchstgeschwindigkeit. 46,8 V / 477 Wh.",
     "approval": "DE_VARIANT",
-    "lastReviewed": "2026-12-25"
+    "lastReviewed": "2026-12-25",
+    "missingFields": [],
+    "dataCompleteness": "Vollständig"
   },
   {
     "brand": "Segway / Ninebot",
@@ -149,7 +167,9 @@
     "source": "https://de-de.segway.com/ekickscooter/products/f3-pro-d.html",
     "notes": "DE-Version: bis 70km bei 15km/h; ca. 60km bei 20km/h.",
     "approval": "DE_VARIANT",
-    "lastReviewed": "2026-12-25"
+    "lastReviewed": "2026-12-25",
+    "missingFields": [],
+    "dataCompleteness": "Vollständig"
   },
   {
     "brand": "Segway / Ninebot",
@@ -168,7 +188,9 @@
     "source": "https://de-de.segway.com/ekickscooter/products/max-g30d.html",
     "notes": "Deutsche G30D-Erstausführung. Herstellerangaben: 551 Wh, 350 W Nennleistung, bis 65 km Reichweite, 20 km/h. Gewicht 19,5 kg laut Produktdatenblatt; vor Teilezuordnung Serien-/Baurevision prüfen.",
     "approval": "DE_VARIANT",
-    "lastReviewed": "2026-12-25"
+    "lastReviewed": "2026-12-25",
+    "missingFields": [],
+    "dataCompleteness": "Vollständig"
   },
   {
     "brand": "Segway / Ninebot",
@@ -187,7 +209,9 @@
     "source": "https://de-de.segway.com/ekickscooter/products/max-g30d-ii.html",
     "notes": "Deutsche D-II-Version: 36 V, 15,3 Ah / 551 Wh, 350 W Nennleistung, 700 W maximale Leistung, 19,9 kg, bis 65 km Herstellerreichweite und 20 km/h. Nicht mit G30D I gleichsetzen.",
     "approval": "DE_VARIANT",
-    "lastReviewed": "2026-12-25"
+    "lastReviewed": "2026-12-25",
+    "missingFields": [],
+    "dataCompleteness": "Vollständig"
   },
   {
     "brand": "Segway / Ninebot",
@@ -206,7 +230,9 @@
     "source": "https://de-de.segway.com/ekickscooter/products/max-g2-d.html",
     "notes": "DE-Version. Herstellerreichweite bis 55km im ECO-Modus.",
     "approval": "DE_VARIANT",
-    "lastReviewed": "2026-12-25"
+    "lastReviewed": "2026-12-25",
+    "missingFields": [],
+    "dataCompleteness": "Vollständig"
   },
   {
     "brand": "Segway / Ninebot",
@@ -225,7 +251,9 @@
     "source": "https://support.segway.com/support_product.php?segcatid=82",
     "notes": "Basisdaten F2: 36 V / 10,2 Ah = 367 Wh; 350 W Nenn- / 700 W Peak, 17,2 kg, bis 40 km (Hersteller-Theorieangabe; ca. 30 km bei Höchstgeschwindigkeit). Hersteller-Support führt die internationale Version mit 30 km/h; deutsche D-Variante und ABE separat am Typenschild prüfen.",
     "approval": "EU_CHECK",
-    "lastReviewed": "2026-12-25"
+    "lastReviewed": "2026-12-25",
+    "missingFields": [],
+    "dataCompleteness": "Vollständig"
   },
   {
     "brand": "Segway / Ninebot",
@@ -244,7 +272,9 @@
     "source": "https://de-de.segway.com/ekickscooter/products/f2-plus-d.html",
     "notes": "DE-Version F2 Plus D; bis 55km bei 15km/h, ca. 40km bei 20km/h.",
     "approval": "DE_VARIANT",
-    "lastReviewed": "2026-12-25"
+    "lastReviewed": "2026-12-25",
+    "missingFields": [],
+    "dataCompleteness": "Vollständig"
   },
   {
     "brand": "Segway / Ninebot",
@@ -263,7 +293,9 @@
     "source": "https://support.segway.com/support_product.php?segcatid=83",
     "notes": "Globale US-Spezifikation, nicht ungeprüft auf deutsche F2-Pro-D-Version übertragen; 20 mph / 32 km/h globale Version.",
     "approval": "GLOBAL_CHECK",
-    "lastReviewed": "2026-12-25"
+    "lastReviewed": "2026-12-25",
+    "missingFields": [],
+    "dataCompleteness": "Vollständig"
   },
   {
     "brand": "Xiaomi",
@@ -282,7 +314,9 @@
     "source": "https://www.mi.com/global/product/xiaomi-electric-scooter-4/specs/",
     "notes": "Herstellerdaten Globalversion.",
     "approval": "GLOBAL_CHECK",
-    "lastReviewed": "2026-12-25"
+    "lastReviewed": "2026-12-25",
+    "missingFields": [],
+    "dataCompleteness": "Vollständig"
   },
   {
     "brand": "Xiaomi",
@@ -301,7 +335,9 @@
     "source": "https://www.mi.com/de/product/xiaomi-electric-scooter-4-ultra/specs/",
     "notes": "Deutsche Version: 20 km/h.",
     "approval": "DE_VARIANT",
-    "lastReviewed": "2026-12-25"
+    "lastReviewed": "2026-12-25",
+    "missingFields": [],
+    "dataCompleteness": "Vollständig"
   },
   {
     "brand": "VMAX",
@@ -320,7 +356,9 @@
     "source": "https://www.vmax-escooter.de/products/vx2-pro-1",
     "notes": "LT-Akkuvariante. VMAX bietet diese Reichweiten-/Akkuvariante mit 20km/h und deutscher Straßenzulassung sowie alternativ mit 25km/h ohne deutsche Straßenzulassung an. Der Datensatz bildet die Akkuvariante ab; die Geschwindigkeitsausführung muss am Fahrzeug identifiziert werden.",
     "approval": "DE_VARIANT",
-    "lastReviewed": "2026-12-25"
+    "lastReviewed": "2026-12-25",
+    "missingFields": [],
+    "dataCompleteness": "Vollständig"
   },
   {
     "brand": "VMAX",
@@ -339,7 +377,9 @@
     "source": "https://www.vmax-escooter.de/products/vx2-pro-1",
     "notes": "ST-Akkuvariante. VMAX bietet diese Reichweiten-/Akkuvariante mit 20km/h und deutscher Straßenzulassung sowie alternativ mit 25km/h ohne deutsche Straßenzulassung an. Der Datensatz bildet die Akkuvariante ab; die Geschwindigkeitsausführung muss am Fahrzeug identifiziert werden.",
     "approval": "DE_VARIANT",
-    "lastReviewed": "2026-12-25"
+    "lastReviewed": "2026-12-25",
+    "missingFields": [],
+    "dataCompleteness": "Vollständig"
   },
   {
     "brand": "VMAX",
@@ -358,7 +398,9 @@
     "source": "https://www.vmax-escooter.de/products/vx2-pro-1",
     "notes": "GT-Akkuvariante. VMAX bietet diese Reichweiten-/Akkuvariante mit 20km/h und deutscher Straßenzulassung sowie alternativ mit 25km/h ohne deutsche Straßenzulassung an. Der Datensatz bildet die Akkuvariante ab; die Geschwindigkeitsausführung muss am Fahrzeug identifiziert werden.",
     "approval": "DE_VARIANT",
-    "lastReviewed": "2026-12-25"
+    "lastReviewed": "2026-12-25",
+    "missingFields": [],
+    "dataCompleteness": "Vollständig"
   },
   {
     "brand": "VMAX",
@@ -377,7 +419,9 @@
     "source": "https://www.vmax-escooter.de/products/vx4",
     "notes": "Ursprüngliche VX4-Serie LT: 48V/13Ah, 624Wh, 500W Nenn- und 1600W Peakleistung. Herstellerreichweite bis 55km. KBA-ABE P357; Typ VX4, Handelsvarianten LTB/STB/GTB.",
     "approval": "DE_ABE",
-    "lastReviewed": "2026-12-25"
+    "lastReviewed": "2026-12-25",
+    "missingFields": [],
+    "dataCompleteness": "Vollständig"
   },
   {
     "brand": "VMAX",
@@ -396,7 +440,9 @@
     "source": "https://www.vmax-escooter.de/products/vx4-v2",
     "notes": "NEW VX4 V2: 52V/20,3Ah (1055,6Wh), 500W Nenn- / 2800W Peakleistung, 31,7kg, bis 100km. 20km/h DE-Variante mit Straßenzulassung; 25km/h EU-Variante ohne deutsche Zulassung.",
     "approval": "DE_VARIANT",
-    "lastReviewed": "2026-12-25"
+    "lastReviewed": "2026-12-25",
+    "missingFields": [],
+    "dataCompleteness": "Vollständig"
   },
   {
     "brand": "VMAX",
@@ -415,7 +461,9 @@
     "source": "https://www.vmax-escooter.de/collections/die-vx5-serie",
     "notes": "ST-Akkuvariante. KBA-ABE P358; Typ VMAX VX5, Handelsvarianten ST/LT/GT.",
     "approval": "DE_ABE",
-    "lastReviewed": "2026-12-25"
+    "lastReviewed": "2026-12-25",
+    "missingFields": [],
+    "dataCompleteness": "Vollständig"
   },
   {
     "brand": "VMAX",
@@ -434,7 +482,9 @@
     "source": "https://www.vmax-escooter.de/products/vx5-vx5-pro",
     "notes": "GT-Akkuvariante mit 36 V / 10,4 Ah. Nicht mit VX5 PRO verwechseln; Herstellerdaten der genauen Generation ergänzen. KBA-ABE P358; Typ VMAX VX5, Handelsvarianten ST/LT/GT.",
     "approval": "DE_ABE",
-    "lastReviewed": "2026-12-25"
+    "lastReviewed": "2026-12-25",
+    "missingFields": [],
+    "dataCompleteness": "Vollständig"
   },
   {
     "brand": "Segway / Ninebot",
@@ -453,7 +503,9 @@
     "source": "https://de-de.segway.com/ekickscooter/products/e2-d.html",
     "notes": "DE-Version; 25 km theoretische Reichweite bei 15 km/h.",
     "approval": "DE_VARIANT",
-    "lastReviewed": "2026-12-25"
+    "lastReviewed": "2026-12-25",
+    "missingFields": [],
+    "dataCompleteness": "Vollständig"
   },
   {
     "brand": "Segway / Ninebot",
@@ -472,7 +524,9 @@
     "source": "https://de-de.segway.com/ekickscooter/products/f2-d.html",
     "notes": "DE-Version; Herstellerreichweite im ECO-Modus.",
     "approval": "DE_VARIANT",
-    "lastReviewed": "2026-12-25"
+    "lastReviewed": "2026-12-25",
+    "missingFields": [],
+    "dataCompleteness": "Vollständig"
   },
   {
     "brand": "SoFlow",
@@ -491,7 +545,9 @@
     "source": "https://www.soflow.com/de/produkt/so4-pro-core-2/",
     "notes": "Herstellerangaben; DE-Version / Höchstgeschwindigkeit regional prüfen.",
     "approval": "DE_VARIANT",
-    "lastReviewed": "2026-12-25"
+    "lastReviewed": "2026-12-25",
+    "missingFields": [],
+    "dataCompleteness": "Vollständig"
   },
   {
     "brand": "SoFlow",
@@ -510,7 +566,9 @@
     "source": "https://www.soflow.com/de/produkt/so4-pro-gt-2/",
     "notes": "Wechselakku; 70 Nm; Reichweite abhängig vom Fahrmodus. KBA-ABE P523; Typ SO4 PRO GT / MAX, Ausführung SGT.",
     "approval": "DE_ABE",
-    "lastReviewed": "2026-12-25"
+    "lastReviewed": "2026-12-25",
+    "missingFields": [],
+    "dataCompleteness": "Vollständig"
   },
   {
     "brand": "SoFlow",
@@ -530,7 +588,9 @@
     "notes": "Modelljahr 2026; Wechselakku. KBA-ABE P523; Typ SO4 PRO GT / MAX, Ausführung SMX.",
     "approval": "DE_ABE",
     "year": "2026",
-    "lastReviewed": "2026-12-25"
+    "lastReviewed": "2026-12-25",
+    "missingFields": [],
+    "dataCompleteness": "Vollständig"
   },
   {
     "brand": "NIU",
@@ -549,7 +609,9 @@
     "source": "https://shopde.niu.com/products/de-versionniu-kqi2-pro-electric-kick-scooter-for-adults",
     "notes": "EU/DE-Ausführung: 20 km/h; nicht mit globaler 25-km/h-Ausführung verwechseln. Deutsche NIU-Shopseite weist diese konkrete Ausführung ausdrücklich mit Straßenzulassung aus.",
     "approval": "DE_ABE",
-    "lastReviewed": "2026-12-25"
+    "lastReviewed": "2026-12-25",
+    "missingFields": [],
+    "dataCompleteness": "Vollständig"
   },
   {
     "brand": "NIU",
@@ -568,7 +630,9 @@
     "source": "https://shopde.niu.com/products/niu-kqi3-pro-elektroroller-fur-erwachsene",
     "notes": "Deutsche Version mit 20 km/h; 486 Wh, 48 V, 350 W nominal / 700 W max.",
     "approval": "DE_VARIANT",
-    "lastReviewed": "2026-12-25"
+    "lastReviewed": "2026-12-25",
+    "missingFields": [],
+    "dataCompleteness": "Vollständig"
   },
   {
     "brand": "NIU",
@@ -587,7 +651,9 @@
     "source": "https://shopde.niu.com/products/niu-kqi-300x-electric-scooter",
     "notes": "45 mm Federweg; DE-Version.",
     "approval": "DE_VARIANT",
-    "lastReviewed": "2026-12-25"
+    "lastReviewed": "2026-12-25",
+    "missingFields": [],
+    "dataCompleteness": "Vollständig"
   },
   {
     "brand": "Xiaomi",
@@ -606,7 +672,9 @@
     "source": "https://www.mi.com/global/product/xiaomi-electric-scooter-4-lite/specs/",
     "notes": "Globalversion; regionale Höchstgeschwindigkeit beachten.",
     "approval": "GLOBAL_CHECK",
-    "lastReviewed": "2026-12-25"
+    "lastReviewed": "2026-12-25",
+    "missingFields": [],
+    "dataCompleteness": "Vollständig"
   },
   {
     "brand": "Xiaomi",
@@ -625,7 +693,9 @@
     "source": "https://www.mi.com/global/product/xiaomi-electric-scooter-4-pro/specs/",
     "notes": "Globalversion; Reichweite abhängig von Firmware-/Testbedingungen.",
     "approval": "GLOBAL_CHECK",
-    "lastReviewed": "2026-12-25"
+    "lastReviewed": "2026-12-25",
+    "missingFields": [],
+    "dataCompleteness": "Vollständig"
   },
   {
     "brand": "Xiaomi",
@@ -644,7 +714,9 @@
     "source": "https://www.mi.com/global/product/xiaomi-electric-scooter-5/specs/",
     "notes": "Globalversion; EU/DE-Höchstgeschwindigkeit prüfen.",
     "approval": "EU_CHECK",
-    "lastReviewed": "2026-12-25"
+    "lastReviewed": "2026-12-25",
+    "missingFields": [],
+    "dataCompleteness": "Vollständig"
   },
   {
     "brand": "Xiaomi",
@@ -663,7 +735,9 @@
     "source": "https://www.mi.com/de/product/xiaomi-electric-scooter-5-pro/specs/",
     "notes": "Xiaomi Deutschland: 10,2 Ah / 477 Wh, 400 W nominal, 1000 W max., 22,4 kg, 60 km Reichweite.",
     "approval": "DE_VARIANT",
-    "lastReviewed": "2026-12-25"
+    "lastReviewed": "2026-12-25",
+    "missingFields": [],
+    "dataCompleteness": "Vollständig"
   },
   {
     "brand": "Xiaomi",
@@ -682,7 +756,9 @@
     "source": "https://www.mi.com/global/product/xiaomi-electric-scooter-5-max/specs/",
     "notes": "Globalversion; regionale Höchstgeschwindigkeit beachten.",
     "approval": "GLOBAL_CHECK",
-    "lastReviewed": "2026-12-25"
+    "lastReviewed": "2026-12-25",
+    "missingFields": [],
+    "dataCompleteness": "Vollständig"
   },
   {
     "brand": "KuKirin",
@@ -702,8 +778,11 @@
     "notes": "Daten aus Herstellerhandbuch; Revision und Firmware vor Teilezuordnung prüfen. KuKirin-Herstellerseite erklärt ausdrücklich: normaler G2 ist weder deutsche ABE- noch spanische VMP-Ausführung.",
     "approval": "NO_ROAD",
     "year": "2025",
-    "dataCompleteness": "Peak-Leistung nicht separat verifiziert",
-    "lastReviewed": "2026-12-25"
+    "dataCompleteness": "Teilweise · offen: peak",
+    "lastReviewed": "2026-12-25",
+    "missingFields": [
+      "peak"
+    ]
   },
   {
     "brand": "Xiaomi",
@@ -722,7 +801,9 @@
     "source": "https://www.mi.com/de/mi-electric-scooter-Pro2/specs/",
     "notes": "Deutsche Herstellerseite; Modellnummer DDHBC07NEB.",
     "approval": "DE_VARIANT",
-    "lastReviewed": "2026-12-25"
+    "lastReviewed": "2026-12-25",
+    "missingFields": [],
+    "dataCompleteness": "Vollständig"
   },
   {
     "brand": "Xiaomi",
@@ -741,7 +822,9 @@
     "source": "https://www.mi.com/de/product/xiaomi-electric-scooter-4-pro-2nd-gen/specs/",
     "notes": "Deutsche Version: 10 Ah / 468 Wh, 48-V-System, 400 W nominal / 1000 W max., 19 kg, 60 km Herstellerreichweite.",
     "approval": "DE_VARIANT",
-    "lastReviewed": "2026-12-25"
+    "lastReviewed": "2026-12-25",
+    "missingFields": [],
+    "dataCompleteness": "Vollständig"
   },
   {
     "brand": "NIU",
@@ -760,7 +843,9 @@
     "source": "https://shopde.niu.com/products/niu-kqi-100p-electric-scooter",
     "notes": "EU/DE-Herstellerseite; KQi 100P. Deutsche NIU-Shopseite weist diese konkrete Ausführung ausdrücklich mit Straßenzulassung aus.",
     "approval": "DE_ABE",
-    "lastReviewed": "2026-12-25"
+    "lastReviewed": "2026-12-25",
+    "missingFields": [],
+    "dataCompleteness": "Vollständig"
   },
   {
     "brand": "NIU",
@@ -779,7 +864,9 @@
     "source": "https://shopde.niu.com/products/niu-kqi-100f-elektroroller-mit-strassenzulassung",
     "notes": "EU/DE-Herstellerseite; klappbarer Lenker, KQi 100F. Deutsche NIU-Shopseite weist diese konkrete Ausführung ausdrücklich mit Straßenzulassung aus.",
     "approval": "DE_ABE",
-    "lastReviewed": "2026-12-25"
+    "lastReviewed": "2026-12-25",
+    "missingFields": [],
+    "dataCompleteness": "Vollständig"
   },
   {
     "brand": "NIU",
@@ -798,7 +885,9 @@
     "source": "https://shopeu.niu.com/de/products/niu-kqi-200p-electric-scooter",
     "notes": "KQi 200P: 48 V / 7,8 Ah, 365 Wh; 350 W nominal / 700 W max.; 19,7 kg inkl. Akku; bis 54 km. KQi 200F teilt Akku/Leistungsdaten, Gewicht und Federung je nach Ausführung prüfen. EU-Version 25 km/h; deutsche ABE nicht belegt.",
     "approval": "EU_CHECK",
-    "lastReviewed": "2026-12-25"
+    "lastReviewed": "2026-12-25",
+    "missingFields": [],
+    "dataCompleteness": "Vollständig"
   },
   {
     "brand": "NIU",
@@ -817,7 +906,9 @@
     "source": "https://shopde.niu.com/products/niu-kqi-air-leichtster-elektroroller-mit-strassenzulassung",
     "notes": "Deutsche NIU-Shopseite weist diese konkrete 20-km/h-Ausführung ausdrücklich mit Straßenzulassung aus. Nicht mit der internationalen 25-km/h-Version gleichsetzen.",
     "approval": "DE_ABE",
-    "lastReviewed": "2026-12-25"
+    "lastReviewed": "2026-12-25",
+    "missingFields": [],
+    "dataCompleteness": "Vollständig"
   },
   {
     "brand": "KuKirin",
@@ -836,8 +927,11 @@
     "source": "https://www.kukirin-mobility.com/pages/compare-e-scooters",
     "notes": "EU-Vergleichsseite; Peak-Leistung nicht angegeben.",
     "approval": "EU_CHECK",
-    "dataCompleteness": "Peak-Leistung nicht separat verifiziert",
-    "lastReviewed": "2026-12-25"
+    "dataCompleteness": "Teilweise · offen: peak",
+    "lastReviewed": "2026-12-25",
+    "missingFields": [
+      "peak"
+    ]
   },
   {
     "brand": "KuKirin",
@@ -856,8 +950,11 @@
     "source": "https://www.kukirin-mobility.com/pages/compare-e-scooters",
     "notes": "EU-Vergleichsseite; Peak-Leistung nicht angegeben.",
     "approval": "EU_CHECK",
-    "dataCompleteness": "Peak-Leistung nicht separat verifiziert",
-    "lastReviewed": "2026-12-25"
+    "dataCompleteness": "Teilweise · offen: peak",
+    "lastReviewed": "2026-12-25",
+    "missingFields": [
+      "peak"
+    ]
   },
   {
     "brand": "KuKirin",
@@ -876,8 +973,11 @@
     "source": "https://www.kukirin-mobility.com/pages/compare-e-scooters",
     "notes": "EU-Vergleichsseite; Dualmotor; Peak-Leistung nicht angegeben.",
     "approval": "EU_CHECK",
-    "dataCompleteness": "Peak-Leistung nicht separat verifiziert",
-    "lastReviewed": "2026-12-25"
+    "dataCompleteness": "Teilweise · offen: peak",
+    "lastReviewed": "2026-12-25",
+    "missingFields": [
+      "peak"
+    ]
   },
   {
     "brand": "KuKirin",
@@ -896,8 +996,11 @@
     "source": "https://kukirin-eu.com/de/collections/elektrische-scooter/products/elektro-roller-kukirin-g4",
     "notes": "EU-Herstellerangaben: 60V/20Ah (1200Wh), 2000W Nennleistung, 37kg, 11-Zoll-Tubeless, Scheibenbremsen v/h plus E-Bremse. Keine belastbare separate Peak-Angabe.",
     "approval": "EU_CHECK",
-    "dataCompleteness": "Peak-Leistung nicht separat verifiziert",
-    "lastReviewed": "2026-12-25"
+    "dataCompleteness": "Teilweise · offen: peak",
+    "lastReviewed": "2026-12-25",
+    "missingFields": [
+      "peak"
+    ]
   },
   {
     "brand": "KuKirin",
@@ -916,7 +1019,9 @@
     "source": "https://kukirin-escooter.eu/products/electric-scooter-kukirin-g4-max",
     "notes": "60V/35,2Ah; Dualmotor 2×1600W. KuKirin-Zertifizierungsübersicht führt für G4 Max CE-Unterlagen, aber keine deutsche ABE; internationale Hochgeschwindigkeitsausführung. Deutsche Zulassung nicht belegt.",
     "approval": "GLOBAL_CHECK",
-    "lastReviewed": "2026-12-25"
+    "lastReviewed": "2026-12-25",
+    "missingFields": [],
+    "dataCompleteness": "Vollständig"
   },
   {
     "brand": "SoFlow",
@@ -935,8 +1040,11 @@
     "source": "https://www.soflow.com/app/uploads/2020/12/Bedienungsanleitung-SO4-2nd-Gen_SO4-3rd-Gen_SO4-PRO_SO4-PRO-2nd-Gen_1.1.7_20220831.pdf",
     "notes": "SO4 PRO 2nd Gen: 48 V / 10,5 Ah = 504 Wh; 500 W max. Motorleistung, 17 kg, bis 40 km; DE-Version max. 20 km/h. Handbuch unterscheidet diese Generation ausdrücklich vom späteren CORE/GT/MAX 2.",
     "approval": "DE_ABE",
-    "dataCompleteness": "Peak-Leistung nicht separat verifiziert",
-    "lastReviewed": "2026-12-25"
+    "dataCompleteness": "Teilweise · offen: peak",
+    "lastReviewed": "2026-12-25",
+    "missingFields": [
+      "peak"
+    ]
   },
   {
     "brand": "SoFlow",
@@ -955,8 +1063,11 @@
     "source": "https://www.soflow.com/app/uploads/blogs/9/2020/12/Bedienungsanleitung-SO3_03.09.2020.2020_klein.pdf",
     "notes": "Erste SO3-Generation; EU-Version 20km/h. Spätere SO3-Generationen besitzen abweichende Ausstattung und dürfen nicht mit diesem Datensatz vermischt werden.",
     "approval": "EU_CHECK",
-    "dataCompleteness": "Peak-Leistung nicht separat verifiziert",
-    "lastReviewed": "2026-12-25"
+    "dataCompleteness": "Teilweise · offen: peak",
+    "lastReviewed": "2026-12-25",
+    "missingFields": [
+      "peak"
+    ]
   },
   {
     "brand": "NAMI",
@@ -975,7 +1086,9 @@
     "source": "https://nami-electric.com/produit/stellar/",
     "notes": "Herstellerangaben; reale Reichweite bei 25 km/h. Technische Daten nach Herstellerangaben; Reichweite ist ein Hersteller-/Testwert und abhängig von Bedingungen. NAMI-Herstellerhandbuch dokumentiert internationale Ausführungen mit 25 km/h; eine deutsche ABE ist in den geprüften Herstellerunterlagen nicht belegt. Exakte Typ-/ABE-Prüfung bleibt erforderlich.",
     "approval": "GLOBAL_CHECK",
-    "lastReviewed": "2026-12-25"
+    "lastReviewed": "2026-12-25",
+    "missingFields": [],
+    "dataCompleteness": "Vollständig"
   },
   {
     "brand": "NAMI",
@@ -994,7 +1107,9 @@
     "source": "https://nami-electric.com/produit/super-stellar/",
     "notes": "Herstellerangaben; reale Reichweite bei 25 km/h. Technische Daten nach Herstellerangaben; Reichweite ist ein Hersteller-/Testwert und abhängig von Bedingungen. NAMI-Herstellerhandbuch dokumentiert internationale Ausführungen mit 25 km/h; eine deutsche ABE ist in den geprüften Herstellerunterlagen nicht belegt. Exakte Typ-/ABE-Prüfung bleibt erforderlich.",
     "approval": "GLOBAL_CHECK",
-    "lastReviewed": "2026-12-25"
+    "lastReviewed": "2026-12-25",
+    "missingFields": [],
+    "dataCompleteness": "Vollständig"
   },
   {
     "brand": "NAMI",
@@ -1013,7 +1128,9 @@
     "source": "https://nami-electric.com/wp-content/uploads/2023/02/KLIMA-USER-MANUAL-2023-1.pdf",
     "notes": "Akku- und Fahrwerksdaten aus NAMI Bedienungsanleitung; weitere Leistungsdaten je Revision prüfen. NAMI-Herstellerhandbuch dokumentiert internationale Ausführungen mit 25 km/h; eine deutsche ABE ist in den geprüften Herstellerunterlagen nicht belegt. Exakte Typ-/ABE-Prüfung bleibt erforderlich.",
     "approval": "GLOBAL_CHECK",
-    "lastReviewed": "2026-12-25"
+    "lastReviewed": "2026-12-25",
+    "missingFields": [],
+    "dataCompleteness": "Vollständig"
   },
   {
     "brand": "NAMI",
@@ -1032,7 +1149,9 @@
     "source": "https://nami-electric.com/produit/klima-one/",
     "notes": "Herstellerangabe: 60V/25Ah, 1×1000W, max. 2688W. Reichweite 150km bei max. 25km/h laut Hersteller; aktuelle Produktseite. NAMI-Herstellerhandbuch dokumentiert internationale Ausführungen mit 25 km/h; eine deutsche ABE ist in den geprüften Herstellerunterlagen nicht belegt. Exakte Typ-/ABE-Prüfung bleibt erforderlich.",
     "approval": "GLOBAL_CHECK",
-    "lastReviewed": "2026-12-25"
+    "lastReviewed": "2026-12-25",
+    "missingFields": [],
+    "dataCompleteness": "Vollständig"
   },
   {
     "brand": "NAMI",
@@ -1051,7 +1170,9 @@
     "source": "https://nami-electric.com/produit/klima-max/",
     "notes": "Aktuelle Herstellerseite: 60V/30Ah, 2×1000W, max. 5375W; 120km Herstellerreichweite bei max. 25km/h. NAMI-Herstellerhandbuch dokumentiert internationale Ausführungen mit 25 km/h; eine deutsche ABE ist in den geprüften Herstellerunterlagen nicht belegt. Exakte Typ-/ABE-Prüfung bleibt erforderlich.",
     "approval": "GLOBAL_CHECK",
-    "lastReviewed": "2026-12-25"
+    "lastReviewed": "2026-12-25",
+    "missingFields": [],
+    "dataCompleteness": "Vollständig"
   },
   {
     "brand": "NAMI",
@@ -1070,7 +1191,9 @@
     "source": "https://nami-electric.com/produit/burn-e/",
     "notes": "Herstellerangaben; reale Reichweite bei 25 km/h. NAMI-Herstellerhandbuch dokumentiert internationale Ausführungen mit 25 km/h; eine deutsche ABE ist in den geprüften Herstellerunterlagen nicht belegt. Exakte Typ-/ABE-Prüfung bleibt erforderlich.",
     "approval": "GLOBAL_CHECK",
-    "lastReviewed": "2026-12-25"
+    "lastReviewed": "2026-12-25",
+    "missingFields": [],
+    "dataCompleteness": "Vollständig"
   },
   {
     "brand": "NAMI",
@@ -1089,7 +1212,9 @@
     "source": "https://nami-electric.com/produit/burn-e-max/",
     "notes": "Herstellerangaben; reale Reichweite bei 25 km/h. NAMI-Herstellerhandbuch dokumentiert internationale Ausführungen mit 25 km/h; eine deutsche ABE ist in den geprüften Herstellerunterlagen nicht belegt. Exakte Typ-/ABE-Prüfung bleibt erforderlich.",
     "approval": "GLOBAL_CHECK",
-    "lastReviewed": "2026-12-25"
+    "lastReviewed": "2026-12-25",
+    "missingFields": [],
+    "dataCompleteness": "Vollständig"
   },
   {
     "brand": "NAMI",
@@ -1108,7 +1233,9 @@
     "source": "https://nami-electric.com/produit/blast/",
     "notes": "Herstellerangaben; reale Reichweite bei 25 km/h. NAMI-Herstellerhandbuch dokumentiert internationale Ausführungen mit 25 km/h; eine deutsche ABE ist in den geprüften Herstellerunterlagen nicht belegt. Exakte Typ-/ABE-Prüfung bleibt erforderlich.",
     "approval": "GLOBAL_CHECK",
-    "lastReviewed": "2026-12-25"
+    "lastReviewed": "2026-12-25",
+    "missingFields": [],
+    "dataCompleteness": "Vollständig"
   },
   {
     "brand": "NAMI",
@@ -1127,7 +1254,9 @@
     "source": "https://nami-electric.com/produit/blast-max/",
     "notes": "Herstellerangaben; reale Reichweite bei 25 km/h. NAMI-Herstellerhandbuch dokumentiert internationale Ausführungen mit 25 km/h; eine deutsche ABE ist in den geprüften Herstellerunterlagen nicht belegt. Exakte Typ-/ABE-Prüfung bleibt erforderlich.",
     "approval": "GLOBAL_CHECK",
-    "lastReviewed": "2026-12-25"
+    "lastReviewed": "2026-12-25",
+    "missingFields": [],
+    "dataCompleteness": "Vollständig"
   },
   {
     "brand": "Teverun",
@@ -1146,8 +1275,11 @@
     "source": "https://teverun.com/wp-content/uploads/2024/04/4.TEVERUN-CATALOG-202404.pdf",
     "notes": "Basis-BLADE MINI 48 V / 10 Ah: 500 W Nennleistung, bis 40 km, 23,5 kg netto (Herstellerkatalog). Nicht mit der 48-V/15,6-Ah-Zweimotor-Ausführung verwechseln.",
     "approval": "EU_CHECK",
-    "dataCompleteness": "Peak-Leistung nicht separat verifiziert",
-    "lastReviewed": "2026-12-25"
+    "dataCompleteness": "Teilweise · offen: peak",
+    "lastReviewed": "2026-12-25",
+    "missingFields": [
+      "peak"
+    ]
   },
   {
     "brand": "Teverun",
@@ -1166,7 +1298,9 @@
     "source": "https://teverun-europe.com/product/blade-mini-pro-black-2/",
     "notes": "48V/27Ah DMEGC-Version; ältere 20,8Ah-Ausführung existiert ebenfalls. Deutsche Blade Mini Pro eKFV-Ausführung (52V 22,5Ah) ist homologiert; nicht mit internationaler Standardversion verwechseln.",
     "approval": "DE_VARIANT",
-    "lastReviewed": "2026-12-25"
+    "lastReviewed": "2026-12-25",
+    "missingFields": [],
+    "dataCompleteness": "Vollständig"
   },
   {
     "brand": "Teverun",
@@ -1185,7 +1319,9 @@
     "source": "https://teverun-official.de/produkt/teverun-blade-mini-pro-schwarz/",
     "notes": "Offizielle Händler-/Herstellerseite: 2×500W, 2400W Peak, 48V/27Ah, 1296Wh, 30kg, bis 80km. Als Privatgelände-Ausführung ohne Straßenzulassung gekennzeichnet; Urban-Label anhand Produktvariante prüfen.",
     "approval": "NO_ROAD",
-    "lastReviewed": "2026-12-25"
+    "lastReviewed": "2026-12-25",
+    "missingFields": [],
+    "dataCompleteness": "Vollständig"
   },
   {
     "brand": "Teverun",
@@ -1204,7 +1340,9 @@
     "source": "https://teverun-europe.com/product/blade-mini-ultra-black/",
     "notes": "60V/27Ah DMEGC, 2×1000W, 3360W Peak. Offizielle Produktseite; Varianten-/Gewichtsangaben der Produktseite können je Farb-/Charge variieren. Deutsche Blade Mini Ultra eKFV-Ausführung (52V 30Ah) ist homologiert; nicht mit internationaler Standardversion verwechseln.",
     "approval": "DE_VARIANT",
-    "lastReviewed": "2026-12-25"
+    "lastReviewed": "2026-12-25",
+    "missingFields": [],
+    "dataCompleteness": "Vollständig"
   },
   {
     "brand": "Teverun",
@@ -1223,7 +1361,9 @@
     "source": "https://teverun-europe.com/product/teverun-blade-gt-ii-60-v-26-ah-2x1500-w-5000-w/",
     "notes": "60V/26Ah DMEGC-Ausführung; Pro- und GT+ Varianten haben andere Akkus. Für die in Deutschland angebotenen Blade-GT-II-Ausführungen wird keine deutsche Straßenzulassung ausgewiesen; Fahrzeugpapiere/Importvariante prüfen. Teverun Deutschland weist die konkrete Blade-GT-II-Ausführung als nur für privaten Gebrauch außerhalb öffentlicher Verkehrsflächen aus.",
     "approval": "NO_ROAD",
-    "lastReviewed": "2026-12-25"
+    "lastReviewed": "2026-12-25",
+    "missingFields": [],
+    "dataCompleteness": "Vollständig"
   },
   {
     "brand": "Teverun",
@@ -1242,7 +1382,9 @@
     "source": "https://teverun-official.de/produkt/teverun-blade-gt-ii-pro/",
     "notes": "60 V / 30 Ah = 1.800 Wh; 2×1.600 W Nennleistung, 5.000 W Peak, 42 kg, bis 100 km. Hersteller-/Händlerseite weist ausdrücklich auf Privatgelände hin; keine deutsche eKFV-Zulassung belegt.",
     "approval": "NO_ROAD",
-    "lastReviewed": "2026-12-25"
+    "lastReviewed": "2026-12-25",
+    "missingFields": [],
+    "dataCompleteness": "Vollständig"
   },
   {
     "brand": "Teverun",
@@ -1261,7 +1403,9 @@
     "source": "https://teverun-europe.com/product/fighter-mini/",
     "notes": "52V/30Ah DMEGC-Ausführung. Teverun Deutschland erklärt die konkrete 52V-30Ah-Ausführung ausdrücklich als ohne Straßenzulassung; nur privates Gelände.",
     "approval": "NO_ROAD",
-    "lastReviewed": "2026-12-25"
+    "lastReviewed": "2026-12-25",
+    "missingFields": [],
+    "dataCompleteness": "Vollständig"
   },
   {
     "brand": "Teverun",
@@ -1280,7 +1424,9 @@
     "source": "https://teverun-europe.com/product/fighter-mini-pro-2/",
     "notes": "60V/31,8Ah Samsung-Ausführung; ältere 24,5Ah-Version ebenfalls erhältlich. Deutsche Fighter Mini Pro eKFV-Ausführung (52V 30,8Ah) ist homologiert; andere Versionen nicht automatisch zugelassen.",
     "approval": "DE_VARIANT",
-    "lastReviewed": "2026-12-25"
+    "lastReviewed": "2026-12-25",
+    "missingFields": [],
+    "dataCompleteness": "Vollständig"
   },
   {
     "brand": "Teverun",
@@ -1299,7 +1445,9 @@
     "source": "https://teverun-official.de/produkt/teverun-fighter-eleven-60-v-26-ah-2x-1-600-w-5-000-w/",
     "notes": "60 V / 26 Ah = 1.560 Wh; 2×1.600 W, 5.000 W Peak, bis 80 km. Gewichtsangaben der Händler-/Herstellerseiten widersprechen sich (ca. 35–44 kg); daher als Spannweite gekennzeichnet. Für Privatgelände, keine deutsche eKFV-Zulassung belegt.",
     "approval": "NO_ROAD",
-    "lastReviewed": "2026-12-25"
+    "lastReviewed": "2026-12-25",
+    "missingFields": [],
+    "dataCompleteness": "Vollständig"
   },
   {
     "brand": "Teverun",
@@ -1318,7 +1466,9 @@
     "source": "https://teverun-official.de/produkt/teverun-fighter-eleven/",
     "notes": "60 V / 35 Ah = 2.100 Wh (auch 37,1-Ah-Variante mit 2.226 Wh erhältlich); 2×1.600 W, 5.000 W Peak, 45 kg, bis 120 km. Varianten anhand Akku-Typenschild unterscheiden. Für Privatgelände, keine deutsche eKFV-Zulassung belegt.",
     "approval": "NO_ROAD",
-    "lastReviewed": "2026-12-25"
+    "lastReviewed": "2026-12-25",
+    "missingFields": [],
+    "dataCompleteness": "Vollständig"
   },
   {
     "brand": "Teverun",
@@ -1337,8 +1487,11 @@
     "source": "https://teverun.com/wp-content/uploads/2024/04/4.TEVERUN-CATALOG-202404.pdf",
     "notes": "Fighter Supreme (nicht Supreme+ / Ultra): 72 V / 60 Ah = 4.320 Wh, 2×1.600 W = 3.200 W Nennleistung, bis 220 km laut Herstellerkatalog. Gewicht dieser Standardausführung im ausgelesenen Katalog nicht eindeutig ausgewiesen; bleibt offen.",
     "approval": "NO_ROAD",
-    "dataCompleteness": "Peak-Leistung nicht separat verifiziert",
-    "lastReviewed": "2026-12-25"
+    "dataCompleteness": "Teilweise · offen: peak",
+    "lastReviewed": "2026-12-25",
+    "missingFields": [
+      "peak"
+    ]
   },
   {
     "brand": "Teverun",
@@ -1358,7 +1511,9 @@
     "notes": "2026 Fighter Supreme Ultra: 72V/60Ah SK, 2×2000W, 9200W Peak, 62,5kg, bis 200km, 105km/h. Keine deutsche Straßenzulassung belegt; Privatgelände.",
     "approval": "NO_ROAD",
     "year": "2026",
-    "lastReviewed": "2026-12-25"
+    "lastReviewed": "2026-12-25",
+    "missingFields": [],
+    "dataCompleteness": "Vollständig"
   },
   {
     "brand": "Teverun",
@@ -1377,7 +1532,9 @@
     "source": "https://teverun-europe.com/e-scooters/",
     "notes": "Technische Daten dieser Variante noch nicht vollständig verifiziert. Technische Daten nach Herstellerangaben; Reichweite ist ein Hersteller-/Testwert und abhängig von Bedingungen. Teverun Deutschland ordnet den Fighter Supreme 7260R der Hochleistungsserie ohne Straßenzulassung zu.",
     "approval": "NO_ROAD",
-    "lastReviewed": "2026-12-25"
+    "lastReviewed": "2026-12-25",
+    "missingFields": [],
+    "dataCompleteness": "Vollständig"
   },
   {
     "brand": "Teverun",
@@ -1396,7 +1553,9 @@
     "source": "https://teverun.com/wp-content/uploads/2024/04/4.TEVERUN-CATALOG-202404.pdf",
     "notes": "Herstellerkatalog: vier Motoren mit je 1.500 W Nennleistung = 6.000 W gesamt; 9.900 W Peak, 60 V / 60 Ah = 3.600 Wh, 83 kg netto, bis 200 km. Viermotoren-Konfiguration, 55 km/h.",
     "approval": "NO_ROAD",
-    "lastReviewed": "2026-12-25"
+    "lastReviewed": "2026-12-25",
+    "missingFields": [],
+    "dataCompleteness": "Vollständig"
   },
   {
     "brand": "Kaabo",
@@ -1415,8 +1574,11 @@
     "source": "https://www.kaaboeu.com/products/mantis-king-pro",
     "notes": "48V/18,2Ah; 2×500W. Kaabo EU nennt bis 74km Reichweite.",
     "approval": "EU_CHECK",
-    "dataCompleteness": "Peak-Leistung nicht separat verifiziert",
-    "lastReviewed": "2026-12-25"
+    "dataCompleteness": "Teilweise · offen: peak",
+    "lastReviewed": "2026-12-25",
+    "missingFields": [
+      "peak"
+    ]
   },
   {
     "brand": "Kaabo",
@@ -1435,8 +1597,11 @@
     "source": "https://www.kaaboeu.com/",
     "notes": "Technische Daten dieser Variante noch nicht vollständig verifiziert. Technische Daten nach Herstellerangaben; Reichweite ist ein Hersteller-/Testwert und abhängig von Bedingungen.",
     "approval": "EU_CHECK",
-    "dataCompleteness": "Peak-Leistung nicht separat verifiziert",
-    "lastReviewed": "2026-12-25"
+    "dataCompleteness": "Teilweise · offen: peak",
+    "lastReviewed": "2026-12-25",
+    "missingFields": [
+      "peak"
+    ]
   },
   {
     "brand": "Kaabo",
@@ -1455,8 +1620,11 @@
     "source": "https://www.kaaboeu.com/products/mantis-king-gt",
     "notes": "60V/24Ah, 2×1100W. Herstellerreichweite bis 90km; realistischer Bereich laut Kaabo ca. 60km.",
     "approval": "EU_CHECK",
-    "dataCompleteness": "Peak-Leistung nicht separat verifiziert",
-    "lastReviewed": "2026-12-25"
+    "dataCompleteness": "Teilweise · offen: peak",
+    "lastReviewed": "2026-12-25",
+    "missingFields": [
+      "peak"
+    ]
   },
   {
     "brand": "Kaabo",
@@ -1475,8 +1643,11 @@
     "source": "https://kaabostore.eu/product/kaabo-wolf-warrior-x-max",
     "notes": "60 V / 27 Ah, 2×1.100 W, 4.032 W Peak, 38 kg, bis 90 km laut Hersteller-/EU-Fachhändler. EU-Variante; keine deutsche ABE für diese genaue Konfiguration belegt.",
     "approval": "EU_CHECK",
-    "dataCompleteness": "Peak-Leistung nicht separat verifiziert",
-    "lastReviewed": "2026-12-25"
+    "dataCompleteness": "Teilweise · offen: peak",
+    "lastReviewed": "2026-12-25",
+    "missingFields": [
+      "peak"
+    ]
   },
   {
     "brand": "Kaabo",
@@ -1495,7 +1666,9 @@
     "source": "https://www.kaaboeu.com/products/wolf-warrior-11-max?variant=42878677549119",
     "notes": "60V/36Ah DMEGC, 2×1500W Nennleistung, 6720W Peak, 56kg, bis 150km unter Hersteller-Testbedingungen. EU-Shop nennt 25km/h; keine deutsche ABE daraus ableitbar.",
     "approval": "EU_CHECK",
-    "lastReviewed": "2026-12-25"
+    "lastReviewed": "2026-12-25",
+    "missingFields": [],
+    "dataCompleteness": "Vollständig"
   },
   {
     "brand": "Kaabo",
@@ -1514,7 +1687,9 @@
     "source": "https://www.kaaboeu.com/products/wolf-king-gtr-max",
     "notes": "72V/40Ah Samsung; Dualmotor 2×2000W.",
     "approval": "EU_CHECK",
-    "lastReviewed": "2026-12-25"
+    "lastReviewed": "2026-12-25",
+    "missingFields": [],
+    "dataCompleteness": "Vollständig"
   },
   {
     "brand": "Kaabo",
@@ -1533,8 +1708,11 @@
     "source": "https://www.kaaboeu.com/products/urban?variant=42878671323199",
     "notes": "48V/10,4Ah, 500W, 20kg, bis 40km; Hersteller-Shop führt 25km/h und DGT-Zertifizierung für Spanien. Das ist kein deutscher ABE-Nachweis.",
     "approval": "EU_CHECK",
-    "dataCompleteness": "Peak-Leistung nicht separat verifiziert",
-    "lastReviewed": "2026-12-25"
+    "dataCompleteness": "Teilweise · offen: peak",
+    "lastReviewed": "2026-12-25",
+    "missingFields": [
+      "peak"
+    ]
   },
   {
     "brand": "Dualtron",
@@ -1553,7 +1731,9 @@
     "source": "https://www.dualtronnordic.com/en/shop/electric-scooter-dualtron-920/dualtron-thunder-3-233",
     "notes": "72V/42,4Ah; Hersteller nennt 2×2500W Nennleistung und 2×5400W Maximalleistung. Herstellerwert 2880Wh übernommen; Kapazitäts-/Wh-Angabe bitte anhand Akkuetikett verifizieren. Deutscher Dualtron-Fachhändler weist die Dualtron-Modellpalette ausdrücklich ohne deutsche Straßenzulassung aus; keine eKFV-ABE für diese Modellreihe nachgewiesen. Nur abgesperrtes Privatgelände. Eine Drosselung auf 20/25 km/h ersetzt keine ABE. Vor Einzelfallbewertung Typenschild und Fahrzeugpapiere prüfen.",
     "approval": "NO_ROAD",
-    "lastReviewed": "2026-12-25"
+    "lastReviewed": "2026-12-25",
+    "missingFields": [],
+    "dataCompleteness": "Vollständig"
   },
   {
     "brand": "Dualtron",
@@ -1572,7 +1752,9 @@
     "source": "https://www.dualtronnordic.com/en/shop/electric-scooter-dualtron-920/dualtron-thunder-2-gen-2-129",
     "notes": "72V/40Ah; 2×2000W Nennleistung, bis 10080W Maximalleistung. Gen-2-Version. Deutscher Dualtron-Fachhändler weist die Dualtron-Modellpalette ausdrücklich ohne deutsche Straßenzulassung aus; keine eKFV-ABE für diese Modellreihe nachgewiesen. Nur abgesperrtes Privatgelände. Eine Drosselung auf 20/25 km/h ersetzt keine ABE. Vor Einzelfallbewertung Typenschild und Fahrzeugpapiere prüfen.",
     "approval": "NO_ROAD",
-    "lastReviewed": "2026-12-25"
+    "lastReviewed": "2026-12-25",
+    "missingFields": [],
+    "dataCompleteness": "Vollständig"
   },
   {
     "brand": "Dualtron",
@@ -1591,7 +1773,9 @@
     "source": "https://www.dualtronnordic.com/en/shop/dualtron-victor-limited-138",
     "notes": "60V/35Ah-Ausführung als Basis. Weitere dokumentierte Akkuvarianten: 28Ah, 33,6Ah und 37,1Ah; Gewicht und Reichweite variieren. Maximalleistung bis 4300W. Deutscher Dualtron-Fachhändler weist die Dualtron-Modellpalette ausdrücklich ohne deutsche Straßenzulassung aus; keine eKFV-ABE für diese Modellreihe nachgewiesen. Nur abgesperrtes Privatgelände. Eine Drosselung auf 20/25 km/h ersetzt keine ABE. Vor Einzelfallbewertung Typenschild und Fahrzeugpapiere prüfen.",
     "approval": "NO_ROAD",
-    "lastReviewed": "2026-12-25"
+    "lastReviewed": "2026-12-25",
+    "missingFields": [],
+    "dataCompleteness": "Vollständig"
   },
   {
     "brand": "Dualtron",
@@ -1610,8 +1794,11 @@
     "source": "https://minimotors.oss-eu-central-1.aliyuncs.com/upload/Victor%20luxury%20plus%28PRODUCT%20MANUAL_.pdf",
     "notes": "Herstellerhandbuch: 60V/28Ah CN oder 35Ah LG/Samsung, 2×1300W nominal, 37,4kg, 95/120km. Reifen, Bremsen und Federung aus dem Handbuch noch separat verifizieren. Deutscher Dualtron-Fachhändler weist die Dualtron-Modellpalette ausdrücklich ohne deutsche Straßenzulassung aus; keine eKFV-ABE für diese Modellreihe nachgewiesen. Nur abgesperrtes Privatgelände. Eine Drosselung auf 20/25 km/h ersetzt keine ABE. Vor Einzelfallbewertung Typenschild und Fahrzeugpapiere prüfen.",
     "approval": "NO_ROAD",
-    "dataCompleteness": "Peak-Leistung nicht separat verifiziert",
-    "lastReviewed": "2026-12-25"
+    "dataCompleteness": "Teilweise · offen: peak",
+    "lastReviewed": "2026-12-25",
+    "missingFields": [
+      "peak"
+    ]
   },
   {
     "brand": "Dualtron",
@@ -1630,7 +1817,9 @@
     "source": "https://www.dualtronnordic.com/en/shop/electric-scooter-dualtron-920/dualtron-achilleus-limited-104",
     "notes": "60V/35Ah LG/Samsung; 2×1400W Nennleistung, bis 4648W Maximalleistung. Reichweite je nach Akkuversion. Deutscher Dualtron-Fachhändler weist die Dualtron-Modellpalette ausdrücklich ohne deutsche Straßenzulassung aus; keine eKFV-ABE für diese Modellreihe nachgewiesen. Nur abgesperrtes Privatgelände. Eine Drosselung auf 20/25 km/h ersetzt keine ABE. Vor Einzelfallbewertung Typenschild und Fahrzeugpapiere prüfen.",
     "approval": "NO_ROAD",
-    "lastReviewed": "2026-12-25"
+    "lastReviewed": "2026-12-25",
+    "missingFields": [],
+    "dataCompleteness": "Vollständig"
   },
   {
     "brand": "Dualtron",
@@ -1649,7 +1838,9 @@
     "source": "https://www.dualtronnordic.com/en/shop/electric-scooter-dualtron-920/dualtron-storm-limited-gen-2-126",
     "notes": "84V/45Ah LG/Samsung 21700; 2×2500W Nennleistung, bis 11500W Maximalleistung. Deutscher Dualtron-Fachhändler weist die Dualtron-Modellpalette ausdrücklich ohne deutsche Straßenzulassung aus; keine eKFV-ABE für diese Modellreihe nachgewiesen. Nur abgesperrtes Privatgelände. Eine Drosselung auf 20/25 km/h ersetzt keine ABE. Vor Einzelfallbewertung Typenschild und Fahrzeugpapiere prüfen.",
     "approval": "NO_ROAD",
-    "lastReviewed": "2026-12-25"
+    "lastReviewed": "2026-12-25",
+    "missingFields": [],
+    "dataCompleteness": "Vollständig"
   },
   {
     "brand": "Dualtron",
@@ -1668,7 +1859,9 @@
     "source": "https://www.dualtronnordic.com/en/shop/electric-scooter-919/dualtron-storm-up-gen-2-124",
     "notes": "72V/35Ah, herausnehmbarer Akku; 2×2200W Nennleistung, bis 6400W Maximalleistung. Deutscher Dualtron-Fachhändler weist die Dualtron-Modellpalette ausdrücklich ohne deutsche Straßenzulassung aus; keine eKFV-ABE für diese Modellreihe nachgewiesen. Nur abgesperrtes Privatgelände. Eine Drosselung auf 20/25 km/h ersetzt keine ABE. Vor Einzelfallbewertung Typenschild und Fahrzeugpapiere prüfen.",
     "approval": "NO_ROAD",
-    "lastReviewed": "2026-12-25"
+    "lastReviewed": "2026-12-25",
+    "missingFields": [],
+    "dataCompleteness": "Vollständig"
   },
   {
     "brand": "Dualtron",
@@ -1687,7 +1880,9 @@
     "source": "https://www.dualtronnordic.com/en/shop/dualtron-x-limited-141",
     "notes": "84V/60Ah LG/Samsung; 2×2000W Nennleistung, bis 12000W Maximalleistung. Deutscher Dualtron-Fachhändler weist die Dualtron-Modellpalette ausdrücklich ohne deutsche Straßenzulassung aus; keine eKFV-ABE für diese Modellreihe nachgewiesen. Nur abgesperrtes Privatgelände. Eine Drosselung auf 20/25 km/h ersetzt keine ABE. Vor Einzelfallbewertung Typenschild und Fahrzeugpapiere prüfen.",
     "approval": "NO_ROAD",
-    "lastReviewed": "2026-12-25"
+    "lastReviewed": "2026-12-25",
+    "missingFields": [],
+    "dataCompleteness": "Vollständig"
   },
   {
     "brand": "Dualtron",
@@ -1706,7 +1901,11 @@
     "source": "https://www.dualtronnordic.com/en/shop/dualtron-x2-up-142",
     "notes": "X2: 72 V / 42 Ah = 3.024 Wh; X2 UP: 72 V / 45 Ah = 3.240 Wh. 8.300 W Peak, ca. 66 kg, bis 150 km. Hersteller-/Fachhändlerunterlagen weisen keine belastbare Nennleistung separat aus; Feld bleibt leer. Keine deutsche eKFV-ABE nachgewiesen.",
     "approval": "NO_ROAD",
-    "lastReviewed": "2026-12-25"
+    "lastReviewed": "2026-12-25",
+    "missingFields": [
+      "rated"
+    ],
+    "dataCompleteness": "Teilweise · offen: rated"
   },
   {
     "brand": "Dualtron",
@@ -1725,7 +1924,9 @@
     "source": "https://www.dualtronnordic.com/en/shop/electric-scooter-dualtron-920/dualtron-ultra-2-upgrade-135",
     "notes": "Ultra 2 Upgrade, 72V/40Ah LG/Samsung; 2×2000W Nennleistung, bis 6400W Maximalleistung. Herstellerseite nennt bis 130km in der technischen Tabelle. Deutscher Dualtron-Fachhändler weist die Dualtron-Modellpalette ausdrücklich ohne deutsche Straßenzulassung aus; keine eKFV-ABE für diese Modellreihe nachgewiesen. Nur abgesperrtes Privatgelände. Eine Drosselung auf 20/25 km/h ersetzt keine ABE. Vor Einzelfallbewertung Typenschild und Fahrzeugpapiere prüfen.",
     "approval": "NO_ROAD",
-    "lastReviewed": "2026-12-25"
+    "lastReviewed": "2026-12-25",
+    "missingFields": [],
+    "dataCompleteness": "Vollständig"
   },
   {
     "brand": "Dualtron",
@@ -1744,7 +1945,9 @@
     "source": "https://www.dualtronnordic.com/en/shop/dualtron-spider-max-123",
     "notes": "60V/30Ah LG/Samsung als Basis; zusätzlich 60V/27Ah-Version. 2×1200W Nennleistung, bis 4000W. Deutscher Dualtron-Fachhändler weist die Dualtron-Modellpalette ausdrücklich ohne deutsche Straßenzulassung aus; keine eKFV-ABE für diese Modellreihe nachgewiesen. Nur abgesperrtes Privatgelände. Eine Drosselung auf 20/25 km/h ersetzt keine ABE. Vor Einzelfallbewertung Typenschild und Fahrzeugpapiere prüfen.",
     "approval": "NO_ROAD",
-    "lastReviewed": "2026-12-25"
+    "lastReviewed": "2026-12-25",
+    "missingFields": [],
+    "dataCompleteness": "Vollständig"
   },
   {
     "brand": "Dualtron",
@@ -1763,7 +1966,9 @@
     "source": "https://www.dualtronnordic.com/en/shop/electric-scooter-dualtron-920/dualtron-city-gen-2-106",
     "notes": "City-Akkuvarianten 60 V / 20 Ah (1.200 Wh, bis 70 km) und 60 V / 25 Ah (1.500 Wh, bis 90 km). 2×1.200 W Nennleistung, 4.000 W max., ca. 41,2 kg. Keine deutsche eKFV-ABE für diese Modellreihe nachgewiesen; nicht für öffentliche Straßen in Deutschland freigeben. Drosselung allein ersetzt keine ABE.",
     "approval": "NO_ROAD",
-    "lastReviewed": "2026-12-25"
+    "lastReviewed": "2026-12-25",
+    "missingFields": [],
+    "dataCompleteness": "Vollständig"
   },
   {
     "brand": "Dualtron",
@@ -1782,8 +1987,11 @@
     "source": "https://minimotors.oss-eu-central-1.aliyuncs.com/upload/2023popular_PRODUCT%20MANUAL.pdf",
     "notes": "52 V Akkuvarianten 14 / 20 / 25 Ah = 728 / 1.040 / 1.300 Wh. Reichweite 30 / 45 / 60 km. 450 W Single bzw. 2×900 W Dual laut Herstellerhandbuch; Gewicht 29,6 kg Single / 32,5 kg Dual. Keine deutsche eKFV-ABE für diese Modellreihe nachgewiesen; nicht für öffentliche Straßen in Deutschland freigeben. Drosselung allein ersetzt keine ABE.",
     "approval": "NO_ROAD",
-    "dataCompleteness": "Peak-Leistung nicht separat verifiziert",
-    "lastReviewed": "2026-12-25"
+    "dataCompleteness": "Teilweise · offen: peak",
+    "lastReviewed": "2026-12-25",
+    "missingFields": [
+      "peak"
+    ]
   },
   {
     "brand": "Dualtron",
@@ -1802,8 +2010,11 @@
     "source": "https://www.dualtronnordic.com/en/shop/dualtron-togo-limited-133",
     "notes": "60 V / 12 Ah (720 Wh, bis 40 km) oder 15 Ah (900 Wh, bis 50 km); 900 W nominal, ca. 25 kg. Herstellerseite nennt bis 52 km/h; 25-km/h-Begrenzung allein belegt keine deutsche ABE. Keine deutsche eKFV-ABE für diese Modellreihe nachgewiesen; nicht für öffentliche Straßen in Deutschland freigeben. Drosselung allein ersetzt keine ABE.",
     "approval": "NO_ROAD",
-    "dataCompleteness": "Peak-Leistung nicht separat verifiziert",
-    "lastReviewed": "2026-12-25"
+    "dataCompleteness": "Teilweise · offen: peak",
+    "lastReviewed": "2026-12-25",
+    "missingFields": [
+      "peak"
+    ]
   },
   {
     "brand": "Dualtron",
@@ -1822,8 +2033,11 @@
     "source": "https://minimotors.oss-eu-central-1.aliyuncs.com/upload/TOGO%28PRODUCT%20MANUAL_.pdf",
     "notes": "Togo Plus laut Handbuch: 48 V / 13,5 Ah = 648 Wh, 650 W Nennleistung, ca. 24,3 kg, bis 42 km. Andere Märkte/Akkuvarianten können abweichen. Keine deutsche eKFV-ABE für diese Modellreihe nachgewiesen; nicht für öffentliche Straßen in Deutschland freigeben. Drosselung allein ersetzt keine ABE.",
     "approval": "NO_ROAD",
-    "dataCompleteness": "Peak-Leistung nicht separat verifiziert",
-    "lastReviewed": "2026-12-25"
+    "dataCompleteness": "Teilweise · offen: peak",
+    "lastReviewed": "2026-12-25",
+    "missingFields": [
+      "peak"
+    ]
   },
   {
     "brand": "Dualtron",
@@ -1842,8 +2056,11 @@
     "source": "https://minimotors.oss-eu-central-1.aliyuncs.com/upload/Dolphin%28PRODUCT%20MANUAL%29_%E5%AE%9A%E7%A8%BF.pdf",
     "notes": "36 V / 7,8 / 12 / 14,4 / 15 Ah; nominal rechnerisch 280,8–540 Wh. 450 W nominal, Reichweite 25 / 37 / 45 / 47 km, Gewicht ca. 19,5–21 kg je nach Akku. Hersteller-/Händlerseiten nennen teils abweichende Wh-Angaben; Typenschild maßgeblich. Keine deutsche eKFV-ABE für diese Modellreihe nachgewiesen; nicht für öffentliche Straßen in Deutschland freigeben. Drosselung allein ersetzt keine ABE.",
     "approval": "NO_ROAD",
-    "dataCompleteness": "Peak-Leistung nicht separat verifiziert",
-    "lastReviewed": "2026-12-25"
+    "dataCompleteness": "Teilweise · offen: peak",
+    "lastReviewed": "2026-12-25",
+    "missingFields": [
+      "peak"
+    ]
   },
   {
     "brand": "Trittbrett",
@@ -1862,8 +2079,11 @@
     "source": "https://trittbrett.eu/e-scooter-kaufen-mit-strassenzulassung/",
     "notes": "Herstellervergleich: 48V/20Ah Samsung INR21700, 2×1000W getunt (DE 2×250W), bis 65km, 40kg. Deutsche 20-km/h-Ausführung.",
     "approval": "DE_ABE",
-    "dataCompleteness": "Peak-Leistung nicht separat verifiziert",
-    "lastReviewed": "2026-12-25"
+    "dataCompleteness": "Teilweise · offen: peak",
+    "lastReviewed": "2026-12-25",
+    "missingFields": [
+      "peak"
+    ]
   },
   {
     "brand": "Trittbrett",
@@ -1882,8 +2102,11 @@
     "source": "https://trittbrett.eu/e-scooter-kaufen-mit-strassenzulassung/",
     "notes": "Herstellervergleich: 48V, 14,7Ah bzw. 19,6Ah (941Wh) je nach Akkuvariante; Reichweite bis 75/95km. Hier Standardakku 14,7Ah. Deutsche 20-km/h-Ausführung; 25/31-km/h-Varianten ohne deutsche ABE.",
     "approval": "DE_ABE",
-    "dataCompleteness": "Peak-Leistung nicht separat verifiziert",
-    "lastReviewed": "2026-12-25"
+    "dataCompleteness": "Teilweise · offen: peak",
+    "lastReviewed": "2026-12-25",
+    "missingFields": [
+      "peak"
+    ]
   },
   {
     "brand": "Trittbrett",
@@ -1902,8 +2125,11 @@
     "source": "https://trittbrett.eu/e-scooter-kaufen-mit-strassenzulassung/",
     "notes": "Herstellervergleich: 48V/18Ah, bis 80km, 27,4kg; 48V/500W Heckmotor. Deutsche 20-km/h-Ausführung; 25/31-km/h-Varianten ohne deutsche ABE.",
     "approval": "DE_ABE",
-    "dataCompleteness": "Peak-Leistung nicht separat verifiziert",
-    "lastReviewed": "2026-12-25"
+    "dataCompleteness": "Teilweise · offen: peak",
+    "lastReviewed": "2026-12-25",
+    "missingFields": [
+      "peak"
+    ]
   },
   {
     "brand": "Trittbrett",
@@ -1922,8 +2148,11 @@
     "source": "https://trittbrett.eu/e-scooter-kaufen-mit-strassenzulassung/",
     "notes": "Herstellervergleich: 36V/15Ah, bis 60km, 19kg; 500W Heckmotor. Deutsche 20-km/h-Ausführung; 25/31-km/h-Varianten ohne deutsche ABE.",
     "approval": "DE_ABE",
-    "dataCompleteness": "Peak-Leistung nicht separat verifiziert",
-    "lastReviewed": "2026-12-25"
+    "dataCompleteness": "Teilweise · offen: peak",
+    "lastReviewed": "2026-12-25",
+    "missingFields": [
+      "peak"
+    ]
   },
   {
     "brand": "Trittbrett",
@@ -1942,8 +2171,11 @@
     "source": "https://trittbrett.eu/e-scooter-kaufen-mit-strassenzulassung/",
     "notes": "Herstellervergleich: Bosch 36V/350W Frontmotor, 36V/7,8Ah, bis 35km, 14kg. Deutsche 20-km/h-Ausführung.",
     "approval": "DE_ABE",
-    "dataCompleteness": "Peak-Leistung nicht separat verifiziert",
-    "lastReviewed": "2026-12-25"
+    "dataCompleteness": "Teilweise · offen: peak",
+    "lastReviewed": "2026-12-25",
+    "missingFields": [
+      "peak"
+    ]
   },
   {
     "brand": "Trittbrett",
@@ -1962,8 +2194,11 @@
     "source": "https://trittbrett.eu/e-scooter-kaufen-mit-strassenzulassung/",
     "notes": "Herstellervergleich: Bosch 36V/350W Frontmotor, 36V/7,8Ah, bis 35km, 14kg. Deutsche 20-km/h-Ausführung.",
     "approval": "DE_ABE",
-    "dataCompleteness": "Peak-Leistung nicht separat verifiziert",
-    "lastReviewed": "2026-12-25"
+    "dataCompleteness": "Teilweise · offen: peak",
+    "lastReviewed": "2026-12-25",
+    "missingFields": [
+      "peak"
+    ]
   },
   {
     "brand": "IO HAWK",
@@ -1982,8 +2217,11 @@
     "source": "https://www.iohawk.de/exit-cross/",
     "notes": "Exit-Cross 10,4-Ah-Ausführung: 48 V / 10,4 Ah = 499,2 Wh, 500 W, 19,8 kg, bis 30 km. Deutsche eKFV-Version.",
     "approval": "DE_ABE",
-    "dataCompleteness": "Peak-Leistung nicht separat verifiziert",
-    "lastReviewed": "2026-12-25"
+    "dataCompleteness": "Teilweise · offen: peak",
+    "lastReviewed": "2026-12-25",
+    "missingFields": [
+      "peak"
+    ]
   },
   {
     "brand": "RCB",
@@ -2002,7 +2240,9 @@
     "source": "https://www.rcb-scooter.com/de/collections/all",
     "notes": "Technische Daten dieser Variante noch nicht vollständig verifiziert. Technische Daten nach Herstellerangaben; Reichweite ist ein Hersteller-/Testwert und abhängig von Bedingungen.",
     "approval": "DE_ABE",
-    "lastReviewed": "2026-12-25"
+    "lastReviewed": "2026-12-25",
+    "missingFields": [],
+    "dataCompleteness": "Vollständig"
   },
   {
     "brand": "RCB",
@@ -2021,7 +2261,9 @@
     "source": "https://www.rcb-scooter.com/de/collections/all",
     "notes": "Technische Daten dieser Variante noch nicht vollständig verifiziert. Technische Daten nach Herstellerangaben; Reichweite ist ein Hersteller-/Testwert und abhängig von Bedingungen.",
     "approval": "DE_ABE",
-    "lastReviewed": "2026-12-25"
+    "lastReviewed": "2026-12-25",
+    "missingFields": [],
+    "dataCompleteness": "Vollständig"
   },
   {
     "brand": "RCB",
@@ -2040,7 +2282,9 @@
     "source": "https://www.rcb-scooter.com/de/collections/elektroroller-fur-erwachsene/products/rcb-d7-erwachsenen-elektroroller",
     "notes": "Hersteller-/Shopangabe: 28,7 kg. Übrige technische Daten und DE-ABE-Version gemäß bestehender Datensatznotiz; konkretes Typenschild prüfen.",
     "approval": "DE_ABE",
-    "lastReviewed": "2026-12-25"
+    "lastReviewed": "2026-12-25",
+    "missingFields": [],
+    "dataCompleteness": "Vollständig"
   },
   {
     "brand": "RCB",
@@ -2059,7 +2303,9 @@
     "source": "https://www.rcb-scooter.com/de/collections/all",
     "notes": "Technische Daten dieser Variante noch nicht vollständig verifiziert. Technische Daten nach Herstellerangaben; Reichweite ist ein Hersteller-/Testwert und abhängig von Bedingungen.",
     "approval": "DE_ABE",
-    "lastReviewed": "2026-12-25"
+    "lastReviewed": "2026-12-25",
+    "missingFields": [],
+    "dataCompleteness": "Vollständig"
   },
   {
     "brand": "RCB",
@@ -2078,7 +2324,9 @@
     "source": "https://www.rcb-scooter.com/de/collections/all",
     "notes": "Technische Daten dieser Variante noch nicht vollständig verifiziert. Technische Daten nach Herstellerangaben; Reichweite ist ein Hersteller-/Testwert und abhängig von Bedingungen.",
     "approval": "DE_ABE",
-    "lastReviewed": "2026-12-25"
+    "lastReviewed": "2026-12-25",
+    "missingFields": [],
+    "dataCompleteness": "Vollständig"
   },
   {
     "brand": "RCB",
@@ -2097,7 +2345,9 @@
     "source": "https://rcb-scooter.eu/de/products/rcb-d7-max-abe-elektroroller-dual-motors-nfc-blinker",
     "notes": "D7 MAX ABE: 37 kg Nettogewicht (42 kg brutto); Hersteller nennt 54 V / 27 Ah, 500 W nominal, bis 1.800 W je Motor im Dualbetrieb, 80–100 km. Deutsche ABE laut Produktseite; genaue Version/Typenschild prüfen.",
     "approval": "DE_ABE",
-    "lastReviewed": "2026-12-25"
+    "lastReviewed": "2026-12-25",
+    "missingFields": [],
+    "dataCompleteness": "Vollständig"
   },
   {
     "brand": "Punk Electric",
@@ -2116,7 +2366,9 @@
     "source": "https://punkelectric.eu/de/products/punk-rider",
     "notes": "48V/15,6Ah (748,8Wh), 1×600W / 1200W Peak, bis 60km Eco, 25km/h; Herstellerseite. Deutsche ABE nicht belegt.",
     "approval": "EU_CHECK",
-    "lastReviewed": "2026-12-25"
+    "lastReviewed": "2026-12-25",
+    "missingFields": [],
+    "dataCompleteness": "Vollständig"
   },
   {
     "brand": "Punk Electric",
@@ -2135,7 +2387,9 @@
     "source": "https://punkelectric.eu/products/punk-rider-pro-new",
     "notes": "Herstellerseite: 52 V / 18 Ah = 936 Wh, 2×600 W Nennleistung, 2.600 W Peak, 30 kg, bis 70 km Eco. EU-Version 25 km/h, deutsche ABE nicht belegt.",
     "approval": "EU_CHECK",
-    "lastReviewed": "2026-12-25"
+    "lastReviewed": "2026-12-25",
+    "missingFields": [],
+    "dataCompleteness": "Vollständig"
   },
   {
     "brand": "Punk Electric",
@@ -2154,7 +2408,9 @@
     "source": "https://punkelectric.eu/de/products/punk-rider-pro-max",
     "notes": "Herstellerseite nennt 52 V / 20 Ah = 1.040 Wh und 27 kg Nettogewicht. 2×600 W Motoren, 2.400 W Peak, bis 80 km Eco. 25 km/h Hersteller-Länderversion; deutsche eKFV-ABE nicht belegt.",
     "approval": "EU_CHECK",
-    "lastReviewed": "2026-12-25"
+    "lastReviewed": "2026-12-25",
+    "missingFields": [],
+    "dataCompleteness": "Vollständig"
   },
   {
     "brand": "Punk Electric",
@@ -2173,7 +2429,9 @@
     "source": "https://punkelectric.eu/products/punk-rebel",
     "notes": "Basismodell Punk Rebel: 60 V / 23,4 Ah = 1.404 Wh, 2×1.000 W, 3.600 W Peak, 40 kg, bis 90 km Eco. 25 km/h EU, deutsche ABE nicht belegt.",
     "approval": "EU_CHECK",
-    "lastReviewed": "2026-12-25"
+    "lastReviewed": "2026-12-25",
+    "missingFields": [],
+    "dataCompleteness": "Vollständig"
   },
   {
     "brand": "Punk Electric",
@@ -2192,7 +2450,9 @@
     "source": "https://punkelectric.eu/de/products/punk-rebel-pro",
     "notes": "60 V / 31,2 Ah = 1.872 Wh; 2×1.000 W, 3.600 W Peak, 42 kg, bis 100 km Eco. 25 km/h regulär, bis 70 km/h Privatgelände; deutsche eKFV-ABE nicht belegt.",
     "approval": "EU_CHECK",
-    "lastReviewed": "2026-12-25"
+    "lastReviewed": "2026-12-25",
+    "missingFields": [],
+    "dataCompleteness": "Vollständig"
   },
   {
     "brand": "Punk Electric",
@@ -2211,7 +2471,9 @@
     "source": "https://punkelectric.eu/products/punk-rebel-pro-1",
     "notes": "60 V / 38,4 Ah = 2.304 Wh; 2×1.000 W, 3.600 W Peak, bis 120 km Eco. Herstellerseite nennt 42 kg für Rebel Pro und Pro Max; 25 km/h regulär, bis 70 km/h Privatgelände. Deutsche eKFV-ABE nicht belegt.",
     "approval": "EU_CHECK",
-    "lastReviewed": "2026-12-25"
+    "lastReviewed": "2026-12-25",
+    "missingFields": [],
+    "dataCompleteness": "Vollständig"
   },
   {
     "brand": "Punk Electric",
@@ -2230,7 +2492,12 @@
     "source": "https://punkelectric.eu/de/products/punk-roamer-new",
     "notes": "Herstellerseite: 1×500 W, 1.000 W Peak, 25 kg, bis 55 km; 25 km/h auf Straße/40 km/h Privatgelände. Akku-Spannung und Kapazität nicht ausgewiesen; Wh bleibt offen.",
     "approval": "EU_CHECK",
-    "lastReviewed": "2026-12-25"
+    "lastReviewed": "2026-12-25",
+    "missingFields": [
+      "wh",
+      "volt"
+    ],
+    "dataCompleteness": "Teilweise · offen: wh, volt"
   },
   {
     "brand": "Punk Electric",
@@ -2249,7 +2516,12 @@
     "source": "https://punkelectric.eu/de/products/punk-roamer-new",
     "notes": "Herstellerseite: 2×500 W, 2.000 W Peak, 28 kg, bis 65 km; 25 km/h auf Straße/45 km/h Privatgelände. Akku-Spannung und Kapazität nicht ausgewiesen; Wh bleibt offen.",
     "approval": "EU_CHECK",
-    "lastReviewed": "2026-12-25"
+    "lastReviewed": "2026-12-25",
+    "missingFields": [
+      "wh",
+      "volt"
+    ],
+    "dataCompleteness": "Teilweise · offen: wh, volt"
   },
   {
     "brand": "INMOTION",
@@ -2268,7 +2540,11 @@
     "source": "https://eu.inmotionworld.com/collections/electric-scooter/products/inmotion-c10",
     "notes": "EU-Shop: 374,4 Wh, zwei 350-W-Motoren (700 W gesamt), 1.400 W Peak, ca. 28,1 kg (62 lb), bis 40 km. Die Produktseite nennt keine Batteriespannung; daher nicht ergänzt. EU-Ausführung bis 35 km/h, deutsche eKFV-Zulassung nicht belegt.",
     "approval": "EU_CHECK",
-    "lastReviewed": "2026-12-25"
+    "lastReviewed": "2026-12-25",
+    "missingFields": [
+      "volt"
+    ],
+    "dataCompleteness": "Teilweise · offen: volt"
   },
   {
     "brand": "INMOTION",
@@ -2287,7 +2563,9 @@
     "source": "https://eu.inmotionworld.com/collections/electric-scooter/products/inmotion-rs-2",
     "notes": "INMOTION RS: 72 V / 40 Ah = 2.880 Wh, 2×2.000 W Nennleistung, 8.400 W Peak, 58 kg, 150 km laut EU-Produktdaten (andere Herstellerkommunikation nennt bis 161 km). Keine deutsche eKFV-Zulassung belegt.",
     "approval": "EU_CHECK",
-    "lastReviewed": "2026-12-25"
+    "lastReviewed": "2026-12-25",
+    "missingFields": [],
+    "dataCompleteness": "Vollständig"
   },
   {
     "brand": "INMOTION",
@@ -2306,7 +2584,9 @@
     "source": "https://eu.inmotionworld.com/products/inmotion-rs-lite-1",
     "notes": "72V/30Ah, 2160Wh, 2×1500W Nennleistung, 6000W Peak, ca. 52,9kg, 121km Herstellerreichweite. EU-Version; keine deutsche eKFV-Zulassung belegt.",
     "approval": "EU_CHECK",
-    "lastReviewed": "2026-12-25"
+    "lastReviewed": "2026-12-25",
+    "missingFields": [],
+    "dataCompleteness": "Vollständig"
   },
   {
     "brand": "INMOTION",
@@ -2325,7 +2605,9 @@
     "source": "https://scooter.inmotionworld.com/products/inmotion-rs-jet",
     "notes": "72V/1800Wh, 2×1200W Nenn- / 2×2300W Peak, 46,5kg, bis 100km; EU-Höchstgeschwindigkeit 25km/h. Keine deutsche ABE belegt.",
     "approval": "EU_CHECK",
-    "lastReviewed": "2026-12-25"
+    "lastReviewed": "2026-12-25",
+    "missingFields": [],
+    "dataCompleteness": "Vollständig"
   },
   {
     "brand": "ePowerFun",
@@ -2344,8 +2626,11 @@
     "source": "https://epowerfun.de/e-scooter-guide/",
     "notes": "Herstellerangaben; Reichweite bis 33 km unter Idealbedingungen. ePowerFun nennt ABE P0129 für den ePF-1.",
     "approval": "DE_ABE",
-    "dataCompleteness": "Peak-Leistung nicht separat verifiziert",
-    "lastReviewed": "2026-12-25"
+    "dataCompleteness": "Teilweise · offen: peak",
+    "lastReviewed": "2026-12-25",
+    "missingFields": [
+      "peak"
+    ]
   },
   {
     "brand": "ePowerFun",
@@ -2364,7 +2649,9 @@
     "source": "https://epowerfun.de/ePF-2-START/102001",
     "notes": "Herstellerangaben; Reichweite bis 58 km unter Idealbedingungen. Herstellerseite bestätigt ABE P345 und 20km/h-Ausführung.",
     "approval": "DE_ABE",
-    "lastReviewed": "2026-12-25"
+    "lastReviewed": "2026-12-25",
+    "missingFields": [],
+    "dataCompleteness": "Vollständig"
   },
   {
     "brand": "ePowerFun",
@@ -2383,7 +2670,9 @@
     "source": "https://epowerfun.de/eScooter/ePF-PULSE/",
     "notes": "Herstellerangaben; 140 kg Zuladung, Reichweite unter definierten Idealbedingungen. ePowerFun nennt für die PULSE-Reihe ABE P474; PULSE+ ist laut Hersteller ein ABE-konformes Power-Upgrade.",
     "approval": "DE_ABE",
-    "lastReviewed": "2026-12-25"
+    "lastReviewed": "2026-12-25",
+    "missingFields": [],
+    "dataCompleteness": "Vollständig"
   },
   {
     "brand": "ePowerFun",
@@ -2402,7 +2691,9 @@
     "source": "https://epowerfun.de/ePF-3/103000",
     "notes": "ABE P651. Herstellerreichweite bis 100 km unter Idealbedingungen.",
     "approval": "DE_ABE",
-    "lastReviewed": "2026-12-25"
+    "lastReviewed": "2026-12-25",
+    "missingFields": [],
+    "dataCompleteness": "Vollständig"
   },
   {
     "brand": "ePowerFun",
@@ -2421,7 +2712,9 @@
     "source": "https://epowerfun.de/ePF-SKATE/202001",
     "notes": "ABE P650; Reichweite bis 45 km unter Idealbedingungen.",
     "approval": "DE_ABE",
-    "lastReviewed": "2026-12-25"
+    "lastReviewed": "2026-12-25",
+    "missingFields": [],
+    "dataCompleteness": "Vollständig"
   },
   {
     "brand": "STREETBOOSTER",
@@ -2440,7 +2733,9 @@
     "source": "https://streetbooster.de/e-scooter/vega",
     "notes": "Herstellerreichweite 34 km normal / 42 km optimal; 400 W Dauerleistung, 760 W Spitze, 36 V / 9,6 Ah. Hersteller nennt Straßenzulassung ausdrücklich; ABE P044 führt One und Vega als Handelsbezeichnungen.",
     "approval": "DE_ABE",
-    "lastReviewed": "2026-12-25"
+    "lastReviewed": "2026-12-25",
+    "missingFields": [],
+    "dataCompleteness": "Vollständig"
   },
   {
     "brand": "STREETBOOSTER",
@@ -2459,7 +2754,9 @@
     "source": "https://streetbooster.de/e-scooter/mit-strassenzulassung/",
     "notes": "Herstellerreichweite 31km normal / 40km optimal; Wechselakku. Hersteller listet Sirius im Bereich E-Scooter mit Straßenzulassung.",
     "approval": "DE_ABE",
-    "lastReviewed": "2026-12-25"
+    "lastReviewed": "2026-12-25",
+    "missingFields": [],
+    "dataCompleteness": "Vollständig"
   },
   {
     "brand": "STREETBOOSTER",
@@ -2478,7 +2775,9 @@
     "source": "https://streetbooster.de/media/f9/93/c4/1711011098/Bedienungsanleitung%20STREETBOOSTER%20Two.pdf",
     "notes": "Handbuchausführung: 36V/12,8Ah, 461Wh, 450W Nenn- und 740W Maximalleistung; 48km Herstellerreichweite. KBA-ABE P225; Typ STREETBOOSTER Two. Hersteller-Bedienungsanleitung bestätigt die ABE.",
     "approval": "DE_ABE",
-    "lastReviewed": "2026-12-25"
+    "lastReviewed": "2026-12-25",
+    "missingFields": [],
+    "dataCompleteness": "Vollständig"
   },
   {
     "brand": "STREETBOOSTER",
@@ -2497,7 +2796,9 @@
     "source": "https://streetbooster.de/e-scooter",
     "notes": "Technische Daten aus Herstellerhandbuch; 350W Nenn- / ca. 650W Maximalleistung, 36V/9,4Ah. ABE P044: Hersteller führt STREETBOOSTER One ausdrücklich als genehmigte Handelsbezeichnung.",
     "approval": "DE_ABE",
-    "lastReviewed": "2026-12-25"
+    "lastReviewed": "2026-12-25",
+    "missingFields": [],
+    "dataCompleteness": "Vollständig"
   },
   {
     "brand": "STREETBOOSTER",
@@ -2516,7 +2817,16 @@
     "source": "https://streetbooster.de/e-scooter",
     "notes": "Modellbezeichnung aus dem Hersteller-Sortiment; genaue Generation/Variante prüfen.",
     "approval": "UNKNOWN",
-    "lastReviewed": "2026-12-25"
+    "lastReviewed": "2026-12-25",
+    "missingFields": [
+      "wh",
+      "volt",
+      "rated",
+      "peak",
+      "weight",
+      "range"
+    ],
+    "dataCompleteness": "Teilweise · offen: wh, volt, rated, peak, weight, range"
   },
   {
     "brand": "STREETBOOSTER",
@@ -2535,7 +2845,9 @@
     "source": "https://tech4fun-video.de/e-scooter-vergleich/streetbooster-pure/",
     "notes": "STREETBOOSTER Pure (nicht PURE AIR-Reihe): 36 V / 9,5 Ah = 342 Wh, 500 W Dauer- / 710 W Peak, 16,2 kg, bis 40 km. Als ABE-Version geführt.",
     "approval": "UNKNOWN",
-    "lastReviewed": "2026-12-25"
+    "lastReviewed": "2026-12-25",
+    "missingFields": [],
+    "dataCompleteness": "Vollständig"
   },
   {
     "brand": "STREETBOOSTER",
@@ -2554,7 +2866,9 @@
     "source": "https://streetbooster.de/e-scooter/castor-silber",
     "notes": "45km/h-Ausführung; Hersteller nennt ausdrücklich keine Straßenzulassung und keine Kennzeichenpflicht. Nur Privatgelände.",
     "approval": "NO_ROAD",
-    "lastReviewed": "2026-12-25"
+    "lastReviewed": "2026-12-25",
+    "missingFields": [],
+    "dataCompleteness": "Vollständig"
   },
   {
     "brand": "STREETBOOSTER",
@@ -2573,7 +2887,9 @@
     "source": "https://streetbooster.de/e-scooter/mit-strassenzulassung/",
     "notes": "Herstellerreichweite 38km normal / 50km optimal; Wechselakku. Hersteller listet Pollux im Bereich E-Scooter mit Straßenzulassung.",
     "approval": "DE_ABE",
-    "lastReviewed": "2026-12-25"
+    "lastReviewed": "2026-12-25",
+    "missingFields": [],
+    "dataCompleteness": "Vollständig"
   },
   {
     "brand": "STREETBOOSTER",
@@ -2592,7 +2908,15 @@
     "source": "https://streetbooster.de/e-scooter/erster-allrad-e-scooter-mit-sitz-und-strassenzulassung-26Ah",
     "notes": "Hersteller bestätigt 26-Ah-Wechselakku, 3.000 W Peak, 45 km/h, Sitzfahrzeug und Kennzeichenpflicht. Spannung, Wh, Nettogewicht und Reichweite sind auf der öffentlichen Produktseite nicht ausgewiesen und bleiben offen. Nicht als eKFV-Stehroller klassifizieren.",
     "approval": "DE_OTHER",
-    "lastReviewed": "2026-12-25"
+    "lastReviewed": "2026-12-25",
+    "missingFields": [
+      "wh",
+      "volt",
+      "rated",
+      "weight",
+      "range"
+    ],
+    "dataCompleteness": "Teilweise · offen: wh, volt, rated, weight, range"
   },
   {
     "brand": "STREETBOOSTER",
@@ -2611,8 +2935,13 @@
     "source": "https://streetbooster.de/STREETBOOSTER-Comfort",
     "notes": "Sitz-E-Roller, 45 km/h, 1.500 W Nabenmotor, bis 90 km, 55 kg (45 kg ohne Akku), 14-Zoll-Reifen. Herstellerseite nennt keine belastbare Akku-Spannung/Ah/Wh; bleibt offen. Nicht mit eKFV-Stehroller verwechseln; COC/Fahrzeugklasse prüfen.",
     "approval": "DE_OTHER",
-    "dataCompleteness": "Peak-Leistung nicht separat verifiziert",
-    "lastReviewed": "2026-12-25"
+    "dataCompleteness": "Teilweise · offen: wh, volt, peak",
+    "lastReviewed": "2026-12-25",
+    "missingFields": [
+      "wh",
+      "volt",
+      "peak"
+    ]
   },
   {
     "brand": "PURE",
@@ -2631,7 +2960,9 @@
     "source": "https://boulanger.scene7.com/is/content/Boulanger/5060937155094_f_0",
     "notes": "AIR³-Familie: Basis 37 V / 7,2 Ah = 266,4 Wh, 350 W nominal / 550 W Peak, 15,5 kg, 30 km. Pro 37 V / 9,6 Ah = 355,2 Wh, 500 W nominal / 710 W Peak, 16,5 kg, 40 km. Pro+ 37 V / 12 Ah = 444 Wh, 500 W nominal / 710 W Peak, 16,5 kg, 50 km. Exakte Ausführung über Modellplakette bestimmen.",
     "approval": "UNKNOWN",
-    "lastReviewed": "2026-12-25"
+    "lastReviewed": "2026-12-25",
+    "missingFields": [],
+    "dataCompleteness": "Vollständig"
   },
   {
     "brand": "PURE",
@@ -2650,8 +2981,11 @@
     "source": "https://comscoot.com/wp-content/uploads/2025/03/Pure_Air4_Bedienungsanleitung_de.pdf",
     "notes": "AIR⁴-Familie umfasst Standard (37 V / 7,2 Ah = 266,4 Wh, 16,2 kg, 30 km), Pro (37 V / 9,6 Ah = 355,2 Wh, 17,2 kg, 40 km) und Pro+ (36 V / 12 Ah = 432 Wh, 17,2 kg, 50 km). 500 W Dauerleistung; regionale Varianten beachten.",
     "approval": "UNKNOWN",
-    "dataCompleteness": "Peak-Leistung nicht separat verifiziert",
-    "lastReviewed": "2026-12-25"
+    "dataCompleteness": "Teilweise · offen: peak",
+    "lastReviewed": "2026-12-25",
+    "missingFields": [
+      "peak"
+    ]
   },
   {
     "brand": "PURE",
@@ -2670,7 +3004,9 @@
     "source": "https://www.pureelectric.com/collections/refurbished-electric-scooters/products/air-copy",
     "notes": "AIR⁵ Spezifikation aus Pure-Electric Herstellerseite; regionale Höchstgeschwindigkeit beachten.",
     "approval": "EU_CHECK",
-    "lastReviewed": "2026-12-25"
+    "lastReviewed": "2026-12-25",
+    "missingFields": [],
+    "dataCompleteness": "Vollständig"
   },
   {
     "brand": "PURE",
@@ -2689,7 +3025,9 @@
     "source": "https://www.pureelectric.com/products/air-6-suspension",
     "notes": "Herstellerangaben EU/UK; 25km/h-Ausführung, nicht ungeprüft als deutsche ABE-Version verwenden.",
     "approval": "EU_CHECK",
-    "lastReviewed": "2026-12-25"
+    "lastReviewed": "2026-12-25",
+    "missingFields": [],
+    "dataCompleteness": "Vollständig"
   },
   {
     "brand": "PURE",
@@ -2708,7 +3046,9 @@
     "source": "https://www.pureelectric.com/products/air-6-pro-plus-suspension",
     "notes": "46,8V/10Ah (468Wh), 350W Nenn- / 1200W Maximalleistung, 23kg, bis 75km, 25km/h EU/UK. Nicht mit deutscher 20-km/h-ABE-Ausführung verwechseln.",
     "approval": "EU_CHECK",
-    "lastReviewed": "2026-12-25"
+    "lastReviewed": "2026-12-25",
+    "missingFields": [],
+    "dataCompleteness": "Vollständig"
   },
   {
     "brand": "PURE",
@@ -2727,7 +3067,9 @@
     "source": "https://www.pureelectric.com/products/air-6-ultra-suspension",
     "notes": "Herstellerangaben EU/UK; 25km/h-Ausführung. 46,8V × 13,3Ah = 622,44Wh.",
     "approval": "EU_CHECK",
-    "lastReviewed": "2026-12-25"
+    "lastReviewed": "2026-12-25",
+    "missingFields": [],
+    "dataCompleteness": "Vollständig"
   },
   {
     "brand": "PURE",
@@ -2746,7 +3088,9 @@
     "source": "https://streetbooster.de/e-scooter/pure-flex-mercurygrey",
     "notes": "36 V / 9,5 Ah (342 Wh), 500 W Dauer- / 960 W Spitzenleistung, 16,2 kg, bis 40 km. STREETBOOSTER führt das Modell mit Straßenzulassung; konkrete ABE/Typenschildausführung prüfen.",
     "approval": "DE_ABE",
-    "lastReviewed": "2026-12-25"
+    "lastReviewed": "2026-12-25",
+    "missingFields": [],
+    "dataCompleteness": "Vollständig"
   },
   {
     "brand": "PURE",
@@ -2765,7 +3109,9 @@
     "source": "https://streetbooster.de/PURE-McLaren-Flex",
     "notes": "Technische Daten der McLaren-Flex-Ausführung entsprechen der PURE Flex: 36 V / 9,5 Ah = 342 Wh, 500 W Dauer- / 960 W Spitzenleistung, 16,2 kg, bis 40 km. Deutsche Straßenzulassung laut Vertriebspartner; konkrete ABE/Typenschildausführung prüfen.",
     "approval": "DE_ABE",
-    "lastReviewed": "2026-12-25"
+    "lastReviewed": "2026-12-25",
+    "missingFields": [],
+    "dataCompleteness": "Vollständig"
   },
   {
     "brand": "PURE",
@@ -2784,7 +3130,9 @@
     "source": "https://streetbooster.de/PURE-McLaren-Flex",
     "notes": "McLaren-Ausführung auf Basis PURE Flex: 36 V / 9,5 Ah = 342 Wh, 500 W Dauer- / 960 W Peak, 16,2 kg, bis 40 km. Deutsche Straßenzulassung laut Vertriebspartner; konkrete ABE/Typenschildausführung prüfen.",
     "approval": "UNKNOWN",
-    "lastReviewed": "2026-12-25"
+    "lastReviewed": "2026-12-25",
+    "missingFields": [],
+    "dataCompleteness": "Vollständig"
   },
   {
     "brand": "PURE",
@@ -2803,7 +3151,9 @@
     "source": "https://streetbooster.de/PURE-Advance-Light-Grey",
     "notes": "PURE Advance Grundausführung: 36 V / 9,6 Ah = 345,6 Wh, 500 W Dauer- / 960 W Spitze, 16,2 kg, bis 50 km. ABE P518, Ausführung A; Advance+ mit 12-Ah-Akku separat geführt.",
     "approval": "DE_ABE",
-    "lastReviewed": "2026-12-25"
+    "lastReviewed": "2026-12-25",
+    "missingFields": [],
+    "dataCompleteness": "Vollständig"
   },
   {
     "brand": "PURE",
@@ -2822,7 +3172,9 @@
     "source": "https://streetbooster.de/e-scooter/advanceplus",
     "notes": "Deutscher Vertrieb; 500W Dauer- / 960W Spitzenleistung, 36V/12Ah. KBA-ABE P518; Typ PURE ADVANCE, Ausführung B: PURE ADVANCE+.",
     "approval": "DE_ABE",
-    "lastReviewed": "2026-12-25"
+    "lastReviewed": "2026-12-25",
+    "missingFields": [],
+    "dataCompleteness": "Vollständig"
   },
   {
     "brand": "Egret",
@@ -2841,7 +3193,9 @@
     "source": "https://my-egret.com/de/e-scooter/egret-ey-1/",
     "notes": "46,8V/14,5Ah; bis 65km Herstellerreichweite. KBA-ABE P485; Typ WUEEY1.",
     "approval": "DE_ABE",
-    "lastReviewed": "2026-12-25"
+    "lastReviewed": "2026-12-25",
+    "missingFields": [],
+    "dataCompleteness": "Vollständig"
   },
   {
     "brand": "Egret",
@@ -2860,7 +3214,9 @@
     "source": "https://my-egret.com/de/e-modelle/egret-ey-2/",
     "notes": "47,45V/9,4Ah; bis 45km Herstellerreichweite. KBA-ABE P486; Typ WUEEY2.",
     "approval": "DE_ABE",
-    "lastReviewed": "2026-12-25"
+    "lastReviewed": "2026-12-25",
+    "missingFields": [],
+    "dataCompleteness": "Vollständig"
   },
   {
     "brand": "Egret",
@@ -2879,7 +3235,9 @@
     "source": "https://my-egret.com/de/e-modelle/egret-ey-6/",
     "notes": "Herstellerdaten: 36V/15,3Ah; 450W Nenndauerleistung, 902W Peak; bis 55km. Dreifach-Bremssystem. KBA-ABE P488; Typ WUEEY6.",
     "approval": "DE_ABE",
-    "lastReviewed": "2026-12-25"
+    "lastReviewed": "2026-12-25",
+    "missingFields": [],
+    "dataCompleteness": "Vollständig"
   },
   {
     "brand": "Egret",
@@ -2898,7 +3256,9 @@
     "source": "https://docs.my-egret.com/de/brochure/260305_Egret_Gesamtbroschure_CB_DEU_S.pdf",
     "notes": "36V/7,65Ah (275,4Wh), 350W Nenn- / 882W Peakleistung, 18,5kg, bis 30km. Egret nennt ABE/StVZO; ABE P577, Typ WUEEY7 für Ey! 7/S.",
     "approval": "DE_ABE",
-    "lastReviewed": "2026-12-25"
+    "lastReviewed": "2026-12-25",
+    "missingFields": [],
+    "dataCompleteness": "Vollständig"
   },
   {
     "brand": "Egret",
@@ -2917,7 +3277,9 @@
     "source": "https://docs.my-egret.com/de/brochure/260305_Egret_Gesamtbroschure_CB_DEU_S.pdf",
     "notes": "36V/7,65Ah (275,4Wh), 350W Nenn- / 882W Peakleistung, 18,5kg, bis 30km. Egret nennt ABE/StVZO; ABE P577, Typ WUEEY7 für Ey! 7/S.",
     "approval": "DE_ABE",
-    "lastReviewed": "2026-12-25"
+    "lastReviewed": "2026-12-25",
+    "missingFields": [],
+    "dataCompleteness": "Vollständig"
   },
   {
     "brand": "Egret",
@@ -2936,7 +3298,9 @@
     "source": "https://cdn.my-egret.com/production/media/58/fb/3d/1743597907/250304_Egret_Gesamtbroschure_CB_DEU_NEU_S.pdf",
     "notes": "X core: 37 V / 13,5 Ah = 499 Wh, 500 W Nenn- / 902 W Peak, ca. 22 kg, bis 55 km. KBA-ABE P559; Typ WUEXC360, Handelsbezeichnung Egret X core.",
     "approval": "DE_ABE",
-    "lastReviewed": "2026-12-25"
+    "lastReviewed": "2026-12-25",
+    "missingFields": [],
+    "dataCompleteness": "Vollständig"
   },
   {
     "brand": "Egret",
@@ -2955,7 +3319,9 @@
     "source": "https://cdn.my-egret.com/production/media/58/fb/3d/1743597907/250304_Egret_Gesamtbroschure_CB_DEU_NEU_S.pdf",
     "notes": "X prime: 48V/13,5Ah, 649Wh; bis 65km. KBA-ABE P558; Typ WUEXU480, Handelsbezeichnung Egret X prime.",
     "approval": "DE_ABE",
-    "lastReviewed": "2026-12-25"
+    "lastReviewed": "2026-12-25",
+    "missingFields": [],
+    "dataCompleteness": "Vollständig"
   },
   {
     "brand": "Egret",
@@ -2974,7 +3340,9 @@
     "source": "https://cdn.my-egret.com/production/media/58/fb/3d/1743597907/250304_Egret_Gesamtbroschure_CB_DEU_NEU_S.pdf",
     "notes": "X ultra: 48V/18Ah, 865Wh; bis 90km. KBA-ABE P558; Typ WUEXU480, Handelsbezeichnung Egret X ultra.",
     "approval": "DE_ABE",
-    "lastReviewed": "2026-12-25"
+    "lastReviewed": "2026-12-25",
+    "missingFields": [],
+    "dataCompleteness": "Vollständig"
   },
   {
     "brand": "Egret",
@@ -2993,7 +3361,9 @@
     "source": "https://cdn.my-egret.com/production/media/07/89/0f/1752239472/250711_Egret_Gesamtbroschure_CB_DEU_S.pdf",
     "notes": "47,45 V Akkuvarianten: 15 Ah = 711,75 Wh (75 km) oder 20 Ah = 949 Wh (100 km). 500 W Dauer- / 1.620 W Peak, 32–33 kg je nach Akku. ABE liegt laut Hersteller vor.",
     "approval": "DE_ABE",
-    "lastReviewed": "2026-12-25"
+    "lastReviewed": "2026-12-25",
+    "missingFields": [],
+    "dataCompleteness": "Vollständig"
   },
   {
     "brand": "Egret",
@@ -3012,7 +3382,9 @@
     "source": "https://my-egret.com/de/e-modelle/egret-gtc/",
     "notes": "L1e-B-Kleinkraftrad mit 20 km/h, nicht eKFV-Kleinstfahrzeug. 48 V / 20 Ah = 949 Wh; Gewicht 34,9 kg inkl. Akku (Herstellerseite). Führerscheinklasse AM/M/B bzw. entsprechende Berechtigung erforderlich.",
     "approval": "DE_OTHER",
-    "lastReviewed": "2026-12-25"
+    "lastReviewed": "2026-12-25",
+    "missingFields": [],
+    "dataCompleteness": "Vollständig"
   },
   {
     "brand": "Egret",
@@ -3031,7 +3403,9 @@
     "source": "https://my-egret.com/de/e-modelle/egret-gts",
     "notes": "L1e-B, 45km/h; 47,45V/20Ah Wechselakku. 65km Herstellerwert bei 25km/h; Reichweite abhängig von Fahrweise. L1e-B-Kleinkraftrad mit 45 km/h; COC-Papiere, Führerschein AM/M/B und Helm erforderlich. Keine eKFV-ABE-Klasse.",
     "approval": "DE_OTHER",
-    "lastReviewed": "2026-12-25"
+    "lastReviewed": "2026-12-25",
+    "missingFields": [],
+    "dataCompleteness": "Vollständig"
   },
   {
     "brand": "Egret",
@@ -3050,7 +3424,9 @@
     "source": "https://my-egret.com/de/e-modelle/egret-pro-fx/",
     "notes": "48V/17,5Ah; bis 80km Herstellerreichweite. ABE-Version.",
     "approval": "DE_ABE",
-    "lastReviewed": "2026-12-25"
+    "lastReviewed": "2026-12-25",
+    "missingFields": [],
+    "dataCompleteness": "Vollständig"
   },
   {
     "brand": "Egret",
@@ -3069,7 +3445,9 @@
     "source": "https://docs.my-egret.com/de/brochure/260305_Egret_Gesamtbroschure_CB_DEU_S.pdf",
     "notes": "Deutsche Ten-V4-Ausführung: 48 V / 11,6 Ah = 556,8 Wh, 500 W nominal / 800 W Peak, 17 kg, bis 40 km. Mit ABE; Modellgeneration am Typenschild prüfen.",
     "approval": "UNKNOWN",
-    "lastReviewed": "2026-12-25"
+    "lastReviewed": "2026-12-25",
+    "missingFields": [],
+    "dataCompleteness": "Vollständig"
   },
   {
     "brand": "Egret",
@@ -3088,7 +3466,9 @@
     "source": "https://www.sip-scootershop.com/de/product/e-scooter-egret-eight-v3_E100301B",
     "notes": "Eight V3 StVZO-Version: 36 V / 8,7 Ah = 313,2 Wh, 350 W nominal / 650 W max., 14 kg, bis 30 km. ABE nach eKFV ausgewiesen.",
     "approval": "UNKNOWN",
-    "lastReviewed": "2026-12-25"
+    "lastReviewed": "2026-12-25",
+    "missingFields": [],
+    "dataCompleteness": "Vollständig"
   },
   {
     "brand": "Egret",
@@ -3107,7 +3487,9 @@
     "source": "https://my-egret.com/e-models/egret-unit/",
     "notes": "46,8 V / 15,6 Ah = 730 Wh; 500 W Dauer- / 1.890 W Peak, 27,7 kg, bis 100 km Eco. 20 km/h eKFV, ABE laut Hersteller vorhanden.",
     "approval": "DE_ABE",
-    "lastReviewed": "2026-12-25"
+    "lastReviewed": "2026-12-25",
+    "missingFields": [],
+    "dataCompleteness": "Vollständig"
   },
   {
     "brand": "METZ",
@@ -3126,8 +3508,11 @@
     "source": "https://old.metz-mobility.de/bedienungsanleitungen/2023_MOOVER.pdf",
     "notes": "Metz-Handbuch nennt 36V / 216Wh, 500W, ca. 16kg und 20–25km Reichweite. Zusatzblatt dokumentiert ABE P011 für Produktionsjahr 2020; PLUS/PRO haben abweichendes Gewicht und zulässiges Gesamtgewicht.",
     "approval": "DE_ABE",
-    "dataCompleteness": "Peak-Leistung nicht separat verifiziert",
-    "lastReviewed": "2026-12-25"
+    "dataCompleteness": "Teilweise · offen: peak",
+    "lastReviewed": "2026-12-25",
+    "missingFields": [
+      "peak"
+    ]
   },
   {
     "brand": "MOOVI",
@@ -3146,8 +3531,11 @@
     "source": "https://moovi.de/wp-content/uploads/2025/02/Moovi-Bedienungsanleitung-2024.pdf",
     "notes": "Moovi Pro laut Handbuch: 36 V / 7,8 Ah = 280,8 Wh, 250 W, 12,5 kg, ca. 30 km. ABE P036; Daten für Grundmodell, spätere Varianten können abweichen.",
     "approval": "DE_ABE",
-    "dataCompleteness": "Peak-Leistung nicht separat verifiziert",
-    "lastReviewed": "2026-12-25"
+    "dataCompleteness": "Teilweise · offen: peak",
+    "lastReviewed": "2026-12-25",
+    "missingFields": [
+      "peak"
+    ]
   },
   {
     "brand": "MOOVI",
@@ -3166,8 +3554,11 @@
     "source": "https://moovi.de/shop/moovi-pro-s/",
     "notes": "Pro S Comfort Herstellerdaten: 36 V / 10,5 Ah = 378 Wh, 330 W, 13,5 kg, bis 40 km. Modell-/Revisionsbezeichnung am Typenschild abgleichen.",
     "approval": "DE_ABE",
-    "dataCompleteness": "Peak-Leistung nicht separat verifiziert",
-    "lastReviewed": "2026-12-25"
+    "dataCompleteness": "Teilweise · offen: peak",
+    "lastReviewed": "2026-12-25",
+    "missingFields": [
+      "peak"
+    ]
   },
   {
     "brand": "SXT",
@@ -3186,8 +3577,11 @@
     "source": "https://b2b.sxt-scooters.de/out/media/Anleitung_SXT_Light-Plus_V_eKFV_V2.pdf",
     "notes": "Herstellerhandbuch: 36 V / 10,5 Ah = 378 Wh, 500 W, 11,2 kg, bis 40 km. ABE P007 / Booster-V-eKFV.",
     "approval": "DE_ABE",
-    "dataCompleteness": "Peak-Leistung nicht separat verifiziert",
-    "lastReviewed": "2026-12-25"
+    "dataCompleteness": "Teilweise · offen: peak",
+    "lastReviewed": "2026-12-25",
+    "missingFields": [
+      "peak"
+    ]
   },
   {
     "brand": "SXT",
@@ -3206,7 +3600,9 @@
     "source": "https://www.nova-motors.de/sxt-buddy-v2",
     "notes": "eKFV-Ausführung: 36 V / 10,4 Ah = 374,4 Wh, 350 W, 13,7 kg, ca. 40 km. Frühere internationale 35-km/h-Ausführung nicht mit der deutschen eKFV-Version verwechseln.",
     "approval": "DE_ABE",
-    "lastReviewed": "2026-12-25"
+    "lastReviewed": "2026-12-25",
+    "missingFields": [],
+    "dataCompleteness": "Vollständig"
   },
   {
     "brand": "SXT",
@@ -3225,7 +3621,16 @@
     "source": "https://www.sxt-scooters.de/",
     "notes": "Für die genaue Modellbezeichnung SXT Madame konnte keine belastbare Herstellerquelle mit eindeutiger Typzuordnung gefunden werden. Nicht mit SXT Buddy PRO verwechseln; Typenschild oder Herstellerunterlagen erforderlich.",
     "approval": "UNKNOWN",
-    "lastReviewed": "2026-12-25"
+    "lastReviewed": "2026-12-25",
+    "missingFields": [
+      "wh",
+      "volt",
+      "rated",
+      "peak",
+      "weight",
+      "range"
+    ],
+    "dataCompleteness": "Teilweise · offen: wh, volt, rated, peak, weight, range"
   },
   {
     "brand": "SXT",
@@ -3244,7 +3649,9 @@
     "source": "https://e-roller.com/sxt/raptor-v3/",
     "notes": "Raptor V3: 72 V / 20 Ah Bleiakku (1440 Wh), 1500 W Nenn- / 2500 W max., 117 kg, bis 50 km, 45 km/h. Auf 25 km/h drosselbare Variante mit COC erwähnt; keine eKFV-ABE daraus ableiten.",
     "approval": "DE_OTHER",
-    "lastReviewed": "2026-12-25"
+    "lastReviewed": "2026-12-25",
+    "missingFields": [],
+    "dataCompleteness": "Vollständig"
   },
   {
     "brand": "NIU",
@@ -3263,7 +3670,9 @@
     "source": "https://shopde.niu.com/products/niu-kqi-100p-electric-scooter",
     "notes": "Deutsche Version mit Straßenzulassung; 48V/5Ah, 243Wh.",
     "approval": "DE_VARIANT",
-    "lastReviewed": "2026-12-25"
+    "lastReviewed": "2026-12-25",
+    "missingFields": [],
+    "dataCompleteness": "Vollständig"
   },
   {
     "brand": "NIU",
@@ -3282,7 +3691,9 @@
     "source": "https://shopde.niu.com/products/niu-kqi-100f-elektroroller-mit-strassenzulassung",
     "notes": "Deutsche NIU-Shopseite: 20km/h-Ausführung mit Straßenzulassung; 48V / 243Wh, 300W nominal / 600W max., 17,6kg, bis 29km.",
     "approval": "DE_ABE",
-    "lastReviewed": "2026-12-25"
+    "lastReviewed": "2026-12-25",
+    "missingFields": [],
+    "dataCompleteness": "Vollständig"
   },
   {
     "brand": "NIU",
@@ -3301,7 +3712,9 @@
     "source": "https://global.niu.com/de/product/kqi-200",
     "notes": "EU-/DE-Produktseite nennt 20km/h, 48V/7,8Ah (365Wh), 350W nominal / 700W max., bis 54km. Globale NIU-Seite führt für die internationale Ausführung 30km/h; deshalb konkrete regionale Version anhand Typenschild/Datenbestätigung unterscheiden. Deutsche ABE hier noch nicht separat nachgewiesen.",
     "approval": "EU_CHECK",
-    "lastReviewed": "2026-12-25"
+    "lastReviewed": "2026-12-25",
+    "missingFields": [],
+    "dataCompleteness": "Vollständig"
   },
   {
     "brand": "NIU",
@@ -3320,7 +3733,9 @@
     "source": "https://global.niu.com/de/product/kqi-200",
     "notes": "EU-/DE-Produktseite nennt 20km/h, 48V/7,8Ah (365Wh), 350W nominal / 700W max., bis 54km. Globale NIU-Seite führt für die internationale Ausführung 30km/h; deshalb konkrete regionale Version anhand Typenschild/Datenbestätigung unterscheiden. Deutsche ABE hier noch nicht separat nachgewiesen.",
     "approval": "EU_CHECK",
-    "lastReviewed": "2026-12-25"
+    "lastReviewed": "2026-12-25",
+    "missingFields": [],
+    "dataCompleteness": "Vollständig"
   },
   {
     "brand": "NIU",
@@ -3339,7 +3754,9 @@
     "source": "https://shopde.niu.com/products/niu-kqi-300p-electric-scooter",
     "notes": "EU-Version mit Straßenzulassung; 20 km/h, 48 km Herstellerreichweite. Deutsche NIU-Shopseite weist diese konkrete Ausführung ausdrücklich mit Straßenzulassung aus.",
     "approval": "DE_ABE",
-    "lastReviewed": "2026-12-25"
+    "lastReviewed": "2026-12-25",
+    "missingFields": [],
+    "dataCompleteness": "Vollständig"
   },
   {
     "brand": "NIU",
@@ -3358,7 +3775,9 @@
     "source": "https://shopde.niu.com/products/kqi3-max-elektrotretroller-mit-strassenzulassung",
     "notes": "EU-Version mit Straßenzulassung; 48V/13Ah, 20km/h, 65km Herstellerreichweite. Deutsche NIU-Shopseite weist diese konkrete Ausführung ausdrücklich mit Straßenzulassung aus.",
     "approval": "DE_ABE",
-    "lastReviewed": "2026-12-25"
+    "lastReviewed": "2026-12-25",
+    "missingFields": [],
+    "dataCompleteness": "Vollständig"
   },
   {
     "brand": "NAVEE",
@@ -3377,7 +3796,9 @@
     "source": "https://www.naveetechs.com/products/st5-max",
     "notes": "DE-Version max. 20km/h; bis 90km bei 15km/h, 70km bei 20km/h.",
     "approval": "DE_VARIANT",
-    "lastReviewed": "2026-12-25"
+    "lastReviewed": "2026-12-25",
+    "missingFields": [],
+    "dataCompleteness": "Vollständig"
   },
   {
     "brand": "NAVEE",
@@ -3396,7 +3817,9 @@
     "source": "https://www.naveetechs.com/de/products/st5-pro",
     "notes": "EU-Version max. 25km/h; bis 75km bei 15km/h, 60km bei 20km/h und 50km bei 25km/h.",
     "approval": "EU_CHECK",
-    "lastReviewed": "2026-12-25"
+    "lastReviewed": "2026-12-25",
+    "missingFields": [],
+    "dataCompleteness": "Vollständig"
   },
   {
     "brand": "NAVEE",
@@ -3415,7 +3838,9 @@
     "source": "https://www.naveetech.com/de/navee-st3-pro/",
     "notes": "Deutsche Version: 450W Nennleistung, 1350W max.; 65km bei 20km/h (Herstellerwert). Akku 48V/12,75Ah = 612Wh nominal; Hersteller nennt 596,7Wh.",
     "approval": "DE_VARIANT",
-    "lastReviewed": "2026-12-25"
+    "lastReviewed": "2026-12-25",
+    "missingFields": [],
+    "dataCompleteness": "Vollständig"
   },
   {
     "brand": "NAVEE",
@@ -3434,7 +3859,9 @@
     "source": "https://www.naveetech.com/de/navee-gt3-pro/",
     "notes": "Deutsche Version 20km/h; Herstellerreichweite 50km bei 20km/h. 48V/10,2Ah.",
     "approval": "DE_VARIANT",
-    "lastReviewed": "2026-12-25"
+    "lastReviewed": "2026-12-25",
+    "missingFields": [],
+    "dataCompleteness": "Vollständig"
   },
   {
     "brand": "NAVEE",
@@ -3453,7 +3880,9 @@
     "source": "https://www.naveetech.com/de/navee-n65i/",
     "notes": "Deutsche Version: 450W Nennleistung / 1000W max.; 60km bei 20km/h. 48V/12,5Ah.",
     "approval": "DE_VARIANT",
-    "lastReviewed": "2026-12-25"
+    "lastReviewed": "2026-12-25",
+    "missingFields": [],
+    "dataCompleteness": "Vollständig"
   },
   {
     "brand": "NAVEE",
@@ -3472,7 +3901,9 @@
     "source": "https://www.naveetech.com/wp-content/uploads/2025/07/UM-NAVEE-V25i-Pro-V25-Pro-DE.pdf",
     "notes": "V25i-D ist auf 20 km/h begrenzt, V25i-E auf 25 km/h. 36 V / 5,1 Ah / 183,6 Wh, 300 W Nennleistung, 17,1 kg. Handbuch nennt je nach Messbedingungen bis ca. 25–40 km. Deutsche ABE der D-Version separat am Typenschild prüfen.",
     "approval": "EU_CHECK",
-    "lastReviewed": "2026-12-25"
+    "lastReviewed": "2026-12-25",
+    "missingFields": [],
+    "dataCompleteness": "Vollständig"
   },
   {
     "brand": "HITWAY",
@@ -3491,8 +3922,11 @@
     "source": "https://hitway.eu/de/blogs/news/introducing-the-hitway-range-of-electric-scooters",
     "notes": "H5-Unterlagen unterscheiden Revisionen: Herstellerblog nennt 10-Ah-Akku; Handbücher weisen 48 V / 10 Ah bzw. 14 Ah (480 / 672 Wh), 500 bzw. 800 W, ca. 20–23,13 kg und je nach Version ca. 30–45 km aus. 45 km/h-Version ist keine deutsche eKFV-Ausführung. Typenschild/Handbuch des konkreten Geräts ist entscheidend.",
     "approval": "DE_ABE",
-    "dataCompleteness": "Peak-Leistung nicht separat verifiziert",
-    "lastReviewed": "2026-12-25"
+    "dataCompleteness": "Teilweise · offen: peak",
+    "lastReviewed": "2026-12-25",
+    "missingFields": [
+      "peak"
+    ]
   },
   {
     "brand": "IO HAWK",
@@ -3511,8 +3945,11 @@
     "source": "https://www.iohawk.de/io-hawk-sparrow-3/",
     "notes": "Sparrow-Legal: 36 V / 7,5 Ah = 270 Wh, 250 W, 12,5 kg, 25–28 km. Nicht mit älteren nicht zugelassenen Sparrow-Ausführungen verwechseln.",
     "approval": "DE_ABE",
-    "dataCompleteness": "Peak-Leistung nicht separat verifiziert",
-    "lastReviewed": "2026-12-25"
+    "dataCompleteness": "Teilweise · offen: peak",
+    "lastReviewed": "2026-12-25",
+    "missingFields": [
+      "peak"
+    ]
   },
   {
     "brand": "IO HAWK",
@@ -3531,8 +3968,11 @@
     "source": "https://www.iohawk.de/exit-cross/",
     "notes": "Akkuvarianten 48 V / 10,4 Ah = 499,2 Wh oder 15,6 Ah = 748,8 Wh. Gewicht 19,8 kg (10,4 Ah) bzw. 21,9 kg (15,6 Ah); Reichweite 30 bzw. 48 km; 500 W Motor. Varianten am Akkuetikett unterscheiden.",
     "approval": "DE_ABE",
-    "dataCompleteness": "Peak-Leistung nicht separat verifiziert",
-    "lastReviewed": "2026-12-25"
+    "dataCompleteness": "Teilweise · offen: peak",
+    "lastReviewed": "2026-12-25",
+    "missingFields": [
+      "peak"
+    ]
   },
   {
     "brand": "IO HAWK",
@@ -3551,8 +3991,11 @@
     "source": "https://www.iohawk.de/exit-cross/",
     "notes": "Exit-Cross 2.0 Premium/Exclusive teilen je nach Ausführung 48 V / 10,4 Ah (499,2 Wh) oder 15,6 Ah (748,8 Wh), 500 W, ca. 19,8–21,9 kg und 30–48 km. Ausstattung/ABE anhand Typenschild prüfen.",
     "approval": "DE_ABE",
-    "dataCompleteness": "Peak-Leistung nicht separat verifiziert",
-    "lastReviewed": "2026-12-25"
+    "dataCompleteness": "Teilweise · offen: peak",
+    "lastReviewed": "2026-12-25",
+    "missingFields": [
+      "peak"
+    ]
   },
   {
     "brand": "IO HAWK",
@@ -3571,8 +4014,11 @@
     "source": "https://www.iohawk.de/iohawk-colllide-escooter/",
     "notes": "48V/15Ah; 500W, 23kg, bis 67km Herstellerreichweite. Offroadbereifung vorne luftgefüllt, hinten Vollgummi. KBA-ABE P350; Typ Collide.",
     "approval": "DE_ABE",
-    "dataCompleteness": "Peak-Leistung nicht separat verifiziert",
-    "lastReviewed": "2026-12-25"
+    "dataCompleteness": "Teilweise · offen: peak",
+    "lastReviewed": "2026-12-25",
+    "missingFields": [
+      "peak"
+    ]
   },
   {
     "brand": "IO HAWK",
@@ -3591,8 +4037,11 @@
     "source": "https://www.iohawk.de/iohawklegacy-2-2/",
     "notes": "Legacy 2.0: 52 V / 25 Ah = 1.300 Wh, zwei 250-W-Motoren (500 W gesamt), 37 kg, bis 132 km laut Hersteller. Frühere Legacy-Versionen können abweichen; Revision/Typenschild prüfen.",
     "approval": "DE_ABE",
-    "dataCompleteness": "Peak-Leistung nicht separat verifiziert",
-    "lastReviewed": "2026-12-25"
+    "dataCompleteness": "Teilweise · offen: peak",
+    "lastReviewed": "2026-12-25",
+    "missingFields": [
+      "peak"
+    ]
   },
   {
     "brand": "IO HAWK",
@@ -3611,7 +4060,9 @@
     "source": "https://www.youtube.com/watch?v=8RPK7TPui0M",
     "notes": "IO HAWK Phoenix / Legend 2.0: 48 V Wechselakku, 15,6 Ah = 748,8 Wh oder 19,2 Ah = 921,6 Wh; 2×500 W, über 2.000 W Peak, ca. 33 kg; Reichweite bis 74 bzw. 116 km. Hersteller-Ankündigung nannte Straßenzulassung zunächst als beantragt; konkrete ABE am Fahrzeug prüfen.",
     "approval": "UNKNOWN",
-    "lastReviewed": "2026-12-25"
+    "lastReviewed": "2026-12-25",
+    "missingFields": [],
+    "dataCompleteness": "Vollständig"
   },
   {
     "brand": "ELEKTROPOWER",
@@ -3630,8 +4081,11 @@
     "source": "https://www.elektropower.cz/elektrickatrikolka/de-luxe-6-classic/",
     "notes": "60 V / 20 Ah = 1.200 Wh, 1.000 W, 110 kg inkl. Akku, bis 65 km. Gel-/Bleiakku, fest verbaut. L2e-P, CoC/Registrierung; kein eKFV-Tretroller.",
     "approval": "DE_OTHER",
-    "dataCompleteness": "Peak-Leistung nicht separat verifiziert",
-    "lastReviewed": "2026-12-25"
+    "dataCompleteness": "Teilweise · offen: peak",
+    "lastReviewed": "2026-12-25",
+    "missingFields": [
+      "peak"
+    ]
   },
   {
     "brand": "ELEKTROPOWER",
@@ -3650,8 +4104,11 @@
     "source": "https://www.elektropower.cz/elektrickatrikolka/de-luxe-6-plus/",
     "notes": "60 V / 20 Ah LiFePO4 = 1.200 Wh, 1.000 W, 92 kg inkl. Akku, bis 75 km. Herausnehmbarer Akku. L2e-P, CoC/Registrierung; kein eKFV-Tretroller.",
     "approval": "DE_OTHER",
-    "dataCompleteness": "Peak-Leistung nicht separat verifiziert",
-    "lastReviewed": "2026-12-25"
+    "dataCompleteness": "Teilweise · offen: peak",
+    "lastReviewed": "2026-12-25",
+    "missingFields": [
+      "peak"
+    ]
   },
   {
     "brand": "ELEKTROPOWER",
@@ -3670,8 +4127,11 @@
     "source": "https://www.elektropower.cz/elektrickatrikolka/de-luxe-7/",
     "notes": "60 V / 20 Ah = 1.200 Wh, 1.000 W, 110 kg inkl. Akku, bis 65 km. Gel-/Bleiakku, fest verbaut. L2e-P, CoC/Registrierung; kein eKFV-Tretroller.",
     "approval": "DE_OTHER",
-    "dataCompleteness": "Peak-Leistung nicht separat verifiziert",
-    "lastReviewed": "2026-12-25"
+    "dataCompleteness": "Teilweise · offen: peak",
+    "lastReviewed": "2026-12-25",
+    "missingFields": [
+      "peak"
+    ]
   },
   {
     "brand": "ELEKTROPOWER",
@@ -3690,8 +4150,11 @@
     "source": "https://www.elektropower.cz/elektrickatrikolka/de-luxe-7-plus/",
     "notes": "De Luxe 7+ Herstellerdaten: 60 V / 20 Ah LiFePO4 = 1.200 Wh, 1.000 W, 92 kg inkl. Akku, bis 75 km. L2e-P, CoC/Registrierung; kein eKFV-Tretroller. Modellbezeichnung Ultra am konkreten Typenschild abgleichen.",
     "approval": "DE_OTHER",
-    "dataCompleteness": "Peak-Leistung nicht separat verifiziert",
-    "lastReviewed": "2026-12-25"
+    "dataCompleteness": "Teilweise · offen: peak",
+    "lastReviewed": "2026-12-25",
+    "missingFields": [
+      "peak"
+    ]
   },
   {
     "brand": "ELEKTROPOWER",
@@ -3710,7 +4173,9 @@
     "source": "https://www.elektropower.cz/bez-ridickeho-prukazu/sunra-rio/",
     "notes": "48 V / 12 Ah = 576 Wh; 240 W nominal / 500 W max.; 35 kg ohne Akku; bis 50 km. L1e-A mit EEC/CoC, Kennzeichen und Helm erforderlich; kein eKFV-Tretroller.",
     "approval": "DE_OTHER",
-    "lastReviewed": "2026-12-25"
+    "lastReviewed": "2026-12-25",
+    "missingFields": [],
+    "dataCompleteness": "Vollständig"
   },
   {
     "brand": "ELEKTROPOWER",
@@ -3729,7 +4194,9 @@
     "source": "https://www.elektropower.cz/bez-ridickeho-prukazu/sunra-riva/",
     "notes": "48 V / 12 Ah = 576 Wh; 240 W nominal / bis 350 W; 29 kg ohne Akku; bis 40 km. L1e-A mit EEC/CoC, Kennzeichen und Helm erforderlich; kein eKFV-Tretroller.",
     "approval": "DE_OTHER",
-    "lastReviewed": "2026-12-25"
+    "lastReviewed": "2026-12-25",
+    "missingFields": [],
+    "dataCompleteness": "Vollständig"
   },
   {
     "brand": "ELEKTROPOWER",
@@ -3748,8 +4215,11 @@
     "source": "https://www.elektropower.cz/s-ridicskym-prukazem/nexus/",
     "notes": "60 V / 30 Ah = 1.800 Wh; 2.200 W, 62 kg ohne Akku, bis 60 km Sport / 80 km Eco. L1e-B bis 45 km/h, AM/B-Führerschein, Helm, Versicherung und CoC/Registrierung; kein eKFV-Tretroller.",
     "approval": "DE_OTHER",
-    "dataCompleteness": "Peak-Leistung nicht separat verifiziert",
-    "lastReviewed": "2026-12-25"
+    "dataCompleteness": "Teilweise · offen: peak",
+    "lastReviewed": "2026-12-25",
+    "missingFields": [
+      "peak"
+    ]
   },
   {
     "brand": "ELEKTROPOWER",
@@ -3768,7 +4238,9 @@
     "source": "https://www.elektropower.cz/zlevneno/onyx-2/",
     "notes": "Onyx 2: 48 V mit zwei herausnehmbaren Akkus 10,4 Ah + 15,6 Ah (zusammen rechnerisch 1.248 Wh), 250 W nominal / 500 W max., 56 kg, bis 75 km. Sitzfahrzeug mit 16-Zoll-Rädern und 25 km/h; Fahrzeugklasse/CoC prüfen, kein eKFV-Stehroller.",
     "approval": "UNKNOWN",
-    "lastReviewed": "2026-12-25"
+    "lastReviewed": "2026-12-25",
+    "missingFields": [],
+    "dataCompleteness": "Vollständig"
   },
   {
     "brand": "ELEKTROPOWER",
@@ -3787,7 +4259,9 @@
     "source": "https://www.elektropower.cz/elektrickatrikolka/excellent/",
     "notes": "Excellent Elektrodreirad: 48 V / 16 Ah = 768 Wh, 250 W nominal / 500 W max., 42 kg, bis 75 km. Hersteller gibt 25 km/h an; Fahrzeugklasse und Führerschein-/Zulassungsstatus anhand CoC prüfen. Kein eKFV-Stehroller.",
     "approval": "UNKNOWN",
-    "lastReviewed": "2026-12-25"
+    "lastReviewed": "2026-12-25",
+    "missingFields": [],
+    "dataCompleteness": "Vollständig"
   },
   {
     "brand": "ELEKTROPOWER",
@@ -3806,8 +4280,11 @@
     "source": "https://www.elektropower.cz/bez-ridickeho-prukazu/sparkie/",
     "notes": "Kinder-Elektromotorrad, keine km-Reichweite vom Hersteller angegeben. Hersteller nennt 30–60 Minuten Fahrzeit pro Ladung; 18 V / 5,2 Ah = 93,6 Wh, 160 W, 9,5 kg. Zeitangabe statt km-Reichweite im Feld.",
     "approval": "UNKNOWN",
-    "dataCompleteness": "Peak-Leistung nicht separat verifiziert",
-    "lastReviewed": "2026-12-25"
+    "dataCompleteness": "Teilweise · offen: peak",
+    "lastReviewed": "2026-12-25",
+    "missingFields": [
+      "peak"
+    ]
   },
   {
     "brand": "ePowerFun",
@@ -3826,7 +4303,9 @@
     "weight": "23.0",
     "range": "60",
     "approval": "DE_ABE",
-    "lastReviewed": "2026-12-25"
+    "lastReviewed": "2026-12-25",
+    "missingFields": [],
+    "dataCompleteness": "Vollständig"
   },
   {
     "brand": "ePowerFun",
@@ -3845,7 +4324,9 @@
     "weight": "22.2",
     "range": "60",
     "approval": "DE_ABE",
-    "lastReviewed": "2026-12-25"
+    "lastReviewed": "2026-12-25",
+    "missingFields": [],
+    "dataCompleteness": "Vollständig"
   },
   {
     "brand": "ePowerFun",
@@ -3864,7 +4345,9 @@
     "weight": "22.6",
     "range": "80",
     "approval": "DE_ABE",
-    "lastReviewed": "2026-12-25"
+    "lastReviewed": "2026-12-25",
+    "missingFields": [],
+    "dataCompleteness": "Vollständig"
   },
   {
     "brand": "ePowerFun",
@@ -3883,8 +4366,11 @@
     "source": "https://epowerfun.de/Informationen/Produktarchiv/",
     "notes": "Herstellerangaben; 440 W 30-Minuten-Dauerleistung, 21 Nm Drehmoment; Varianten/Farbversionen möglich. ePF-1 PRO existiert als ABE-Version (P233) und zusätzlich als 25km/h-Ausführung ohne ABE. Dieser Datensatz ist nicht eindeutig nach Firmware-/Ausführung getrennt; Typenschild und Datenbestätigung prüfen.",
     "approval": "DE_VARIANT",
-    "dataCompleteness": "Peak-Leistung nicht separat verifiziert",
-    "lastReviewed": "2026-12-25"
+    "dataCompleteness": "Teilweise · offen: peak",
+    "lastReviewed": "2026-12-25",
+    "missingFields": [
+      "peak"
+    ]
   },
   {
     "brand": "ePowerFun",
@@ -3903,7 +4389,9 @@
     "source": "https://epowerfun.de/media/60/f0/49/1778252594/ePowerFun_ePF-3_Manual_260226.pdf",
     "notes": "Herstellerangaben; Reichweite bis 140 km unter Idealbedingungen. Herstellerhandbuch bestätigt ausdrücklich eine ABE nach eKFV und Datenbestätigung im Lieferumfang.",
     "approval": "DE_ABE",
-    "lastReviewed": "2026-12-25"
+    "lastReviewed": "2026-12-25",
+    "missingFields": [],
+    "dataCompleteness": "Vollständig"
   },
   {
     "brand": "ePowerFun",
@@ -3922,7 +4410,9 @@
     "source": "https://epowerfun.de/eScooter/ePF-PULSE/",
     "notes": "Herstellerangaben; 140 kg Zuladung, Reichweite unter definierten Idealbedingungen. ePowerFun nennt für die PULSE-Reihe ABE P474; PULSE+ ist laut Hersteller ein ABE-konformes Power-Upgrade.",
     "approval": "DE_ABE",
-    "lastReviewed": "2026-12-25"
+    "lastReviewed": "2026-12-25",
+    "missingFields": [],
+    "dataCompleteness": "Vollständig"
   },
   {
     "brand": "Segway / Ninebot",
@@ -3941,7 +4431,9 @@
     "source": "https://de-de.segway.com/ekickscooter/products/f2-pro-d-ii.html",
     "notes": "D-II-Version: ca. 50 km bei 20 km/h, bis 65 km bei 15 km/h. Nicht mit F2 Pro global oder älteren D-Versionen verwechseln.",
     "approval": "DE_VARIANT",
-    "lastReviewed": "2026-12-25"
+    "lastReviewed": "2026-12-25",
+    "missingFields": [],
+    "dataCompleteness": "Vollständig"
   },
   {
     "brand": "KuKirin",
@@ -3960,8 +4452,11 @@
     "source": "https://kukirin-eu.com/products/kukirin-g2-vmp-eu-electric-scooter",
     "notes": "EU/VMP-Ausführung; 48V/15,6Ah. Nicht mit dem offenen G2 (800W) oder G2 Pro VMP verwechseln.",
     "approval": "EU_CHECK",
-    "dataCompleteness": "Peak-Leistung nicht separat verifiziert",
-    "lastReviewed": "2026-12-25"
+    "dataCompleteness": "Teilweise · offen: peak",
+    "lastReviewed": "2026-12-25",
+    "missingFields": [
+      "peak"
+    ]
   },
   {
     "brand": "KuKirin",
@@ -3980,8 +4475,11 @@
     "source": "https://kukirin-germany.com/en/products/kukirin-g2-pro-abe-electric-scooter",
     "notes": "Deutsche ABE-Version: 48V/15,6Ah, 500W, 20km/h. Nicht mit dem G2 Pro ohne ABE oder G2 Pro VMP gleichsetzen. KBA-ABE P605; Typ G2Pro. Diese deutsche 20-km/h-Ausführung ist ausdrücklich von G2 Pro Standard und G2 Pro VMP zu trennen.",
     "approval": "DE_ABE",
-    "dataCompleteness": "Peak-Leistung nicht separat verifiziert",
-    "lastReviewed": "2026-12-25"
+    "dataCompleteness": "Teilweise · offen: peak",
+    "lastReviewed": "2026-12-25",
+    "missingFields": [
+      "peak"
+    ]
   },
   {
     "brand": "Teverun",
@@ -4000,7 +4498,9 @@
     "source": "https://teverun-europe.com/product/blade-mini-pro-black/",
     "notes": "Ältere/alternative Pro-Ausführung mit 48V/20,8Ah (998,4Wh), 2×500W, 2400W Peak. Nicht mit 27Ah-Version vermischen.",
     "approval": "UNKNOWN",
-    "lastReviewed": "2026-12-25"
+    "lastReviewed": "2026-12-25",
+    "missingFields": [],
+    "dataCompleteness": "Vollständig"
   },
   {
     "brand": "Teverun",
@@ -4019,7 +4519,9 @@
     "source": "https://teverun-europe.com/product/blade-gt-ii/",
     "notes": "60 V / 37,1 Ah Samsung = 2.226 Wh, 2×1.600 W, 5.000 W Peak, 44 kg, bis 120 km Herstellerangabe. Seitenangaben nennen je nach Revision 100–120 km; konkrete Ausführung anhand Typenschild prüfen. EU 25-km/h-Begrenzer ist keine deutsche ABE.",
     "approval": "NO_ROAD",
-    "lastReviewed": "2026-12-25"
+    "lastReviewed": "2026-12-25",
+    "missingFields": [],
+    "dataCompleteness": "Vollständig"
   },
   {
     "brand": "Dualtron",
@@ -4038,7 +4540,9 @@
     "source": "https://www.dualtronnordic.com/en/shop/electric-scooter-919/dualtron-victor-gen-2-136",
     "notes": "Zusätzliche 60V/24Ah-Version mit 1440Wh und bis 80km Reichweite. Gen-2-Ausführung. Deutscher Dualtron-Fachhändler weist die Dualtron-Modellpalette ausdrücklich ohne deutsche Straßenzulassung aus; keine eKFV-ABE für diese Modellreihe nachgewiesen. Nur abgesperrtes Privatgelände. Eine Drosselung auf 20/25 km/h ersetzt keine ABE. Vor Einzelfallbewertung Typenschild und Fahrzeugpapiere prüfen.",
     "approval": "NO_ROAD",
-    "lastReviewed": "2026-12-25"
+    "lastReviewed": "2026-12-25",
+    "missingFields": [],
+    "dataCompleteness": "Vollständig"
   },
   {
     "brand": "Dualtron",
@@ -4057,7 +4561,9 @@
     "source": "https://www.dualtronnordic.com/en/shop/electric-scooter-dualtron-920/dualtron-achilleus-limited-104",
     "notes": "Neuere Achilleus-Limited-Ausführung; bitte nicht mit älteren Achilleus-Revisionen vermischen. Deutscher Dualtron-Fachhändler weist die Dualtron-Modellpalette ausdrücklich ohne deutsche Straßenzulassung aus; keine eKFV-ABE für diese Modellreihe nachgewiesen. Nur abgesperrtes Privatgelände. Eine Drosselung auf 20/25 km/h ersetzt keine ABE. Vor Einzelfallbewertung Typenschild und Fahrzeugpapiere prüfen.",
     "approval": "NO_ROAD",
-    "lastReviewed": "2026-12-25"
+    "lastReviewed": "2026-12-25",
+    "missingFields": [],
+    "dataCompleteness": "Vollständig"
   },
   {
     "brand": "VMAX",
@@ -4076,7 +4582,9 @@
     "source": "https://www.vmax-escooter.de/products/vx4",
     "notes": "Ursprüngliche VX4-Serie ST: 48V/18,2Ah, 873,6Wh. Herstellerreichweite bis 75km. KBA-ABE P357; Typ VX4, Handelsvarianten LTB/STB/GTB.",
     "approval": "DE_ABE",
-    "lastReviewed": "2026-12-25"
+    "lastReviewed": "2026-12-25",
+    "missingFields": [],
+    "dataCompleteness": "Vollständig"
   },
   {
     "brand": "VMAX",
@@ -4095,7 +4603,9 @@
     "source": "https://www.vmax-escooter.de/products/vx4",
     "notes": "Ursprüngliche VX4-Serie GT: 48V/23,2Ah, 1113,6Wh. Herstellerreichweite bis 100km. KBA-ABE P357; Typ VX4, Handelsvarianten LTB/STB/GTB.",
     "approval": "DE_ABE",
-    "lastReviewed": "2026-12-25"
+    "lastReviewed": "2026-12-25",
+    "missingFields": [],
+    "dataCompleteness": "Vollständig"
   },
   {
     "brand": "SoFlow",
@@ -4114,8 +4624,11 @@
     "source": "https://www.soflow.com/app/uploads/2020/12/Bedienungsanleitung-SO1_EU_03.08.2020_alle-Sprachen_klein.pdf",
     "notes": "Deutsche eKFV-Version; Herstellerhandbuch nennt 4Ah/144Wh und 12km Reichweite. Nennleistung 300W laut Herstellerhandbuch; Peak nicht ausgewiesen. Herstellerhandbuch/Datenbestätigung für deutsche Straßenzulassung; konkrete Akkuvariante 4Ah.",
     "approval": "DE_ABE",
-    "dataCompleteness": "Peak-Leistung nicht separat verifiziert",
-    "lastReviewed": "2026-12-25"
+    "dataCompleteness": "Teilweise · offen: peak",
+    "lastReviewed": "2026-12-25",
+    "missingFields": [
+      "peak"
+    ]
   },
   {
     "brand": "SoFlow",
@@ -4134,8 +4647,11 @@
     "source": "https://www.soflow.com/app/uploads/2020/12/Bedienungsanleitung-SO1_EU_03.08.2020_alle-Sprachen_klein.pdf",
     "notes": "Deutsche eKFV-Version; Herstellerhandbuch nennt 7Ah/252Wh und bis 21km. Nennleistung 300W laut Herstellerhandbuch; Peak nicht ausgewiesen. Herstellerhandbuch/Datenbestätigung für deutsche Straßenzulassung; konkrete Akkuvariante 7Ah.",
     "approval": "DE_ABE",
-    "dataCompleteness": "Peak-Leistung nicht separat verifiziert",
-    "lastReviewed": "2026-12-25"
+    "dataCompleteness": "Teilweise · offen: peak",
+    "lastReviewed": "2026-12-25",
+    "missingFields": [
+      "peak"
+    ]
   },
   {
     "brand": "SoFlow",
@@ -4154,8 +4670,11 @@
     "source": "https://www.soflow.com/app/uploads/2020/12/Bedienungsanleitung-SO1_Pro_DE_EN_23.04.2021_klein.pdf",
     "notes": "Herstellerhandbuch: 36V/5,2Ah, 300W Motorleistung, bis 15km. Handbuch nennt ausdrücklich deutsche Straßenzulassung und Datenbestätigungsblatt.",
     "approval": "DE_ABE",
-    "dataCompleteness": "Peak-Leistung nicht separat verifiziert",
-    "lastReviewed": "2026-12-25"
+    "dataCompleteness": "Teilweise · offen: peak",
+    "lastReviewed": "2026-12-25",
+    "missingFields": [
+      "peak"
+    ]
   },
   {
     "brand": "SoFlow",
@@ -4174,8 +4693,11 @@
     "source": "https://www.soflow.com/app/uploads/2023/08/SO2-ZERO-Manual_all-languages.pdf",
     "notes": "Herstellerhandbuch: 36V/5Ah, 300W Nennleistung, bis 20km. Handbuch führt Datenbestätigung für deutsche Straßenzulassung im Lieferumfang auf.",
     "approval": "DE_ABE",
-    "dataCompleteness": "Peak-Leistung nicht separat verifiziert",
-    "lastReviewed": "2026-12-25"
+    "dataCompleteness": "Teilweise · offen: peak",
+    "lastReviewed": "2026-12-25",
+    "missingFields": [
+      "peak"
+    ]
   },
   {
     "brand": "SoFlow",
@@ -4194,7 +4716,9 @@
     "source": "https://www.soflow.com/app/uploads/2024/04/20240422_Bedienungsanleitung-SO2-AIR-MAX_DE_EN_IT_FR_BG.pdf",
     "notes": "Herstellerhandbuch: 36V/630Wh, 500W Nenn-/1000W Maximalleistung, bis 80km. Brems-/Federungsdetails für diese Revision noch abgleichen. KBA-ABE P439; Typ SO2 AIR MAX.",
     "approval": "DE_ABE",
-    "lastReviewed": "2026-12-25"
+    "lastReviewed": "2026-12-25",
+    "missingFields": [],
+    "dataCompleteness": "Vollständig"
   },
   {
     "brand": "SoFlow",
@@ -4213,7 +4737,9 @@
     "source": "https://www.soflow.com/de/produkt/soflow-so-one-black/",
     "notes": "SO ONE Basisversion; 48V/5,2Ah, 350W nominal, 720W max. Herstellerseite nennt für SO ONE ausdrücklich „Street legal: Yes“.",
     "approval": "DE_ABE",
-    "lastReviewed": "2026-12-25"
+    "lastReviewed": "2026-12-25",
+    "missingFields": [],
+    "dataCompleteness": "Vollständig"
   },
   {
     "brand": "SoFlow",
@@ -4232,7 +4758,9 @@
     "source": "https://www.soflow.com/de/produkt/soflow-so-one-black-2/",
     "notes": "SO ONE+; 48V/7,8Ah, 500W nominal, 1000W max. Herstellerseite der SO-ONE-Reihe nennt für SO ONE+ ausdrücklich „Street legal: Yes“.",
     "approval": "DE_ABE",
-    "lastReviewed": "2026-12-25"
+    "lastReviewed": "2026-12-25",
+    "missingFields": [],
+    "dataCompleteness": "Vollständig"
   },
   {
     "brand": "SoFlow",
@@ -4251,7 +4779,9 @@
     "source": "https://www.soflow.com/produkt/so-one-lite/",
     "notes": "36V/7,8Ah; 350W nominal, 600W max. KBA-ABE P522; Typ SO ONE LITE (SOL).",
     "approval": "DE_ABE",
-    "lastReviewed": "2026-12-25"
+    "lastReviewed": "2026-12-25",
+    "missingFields": [],
+    "dataCompleteness": "Vollständig"
   },
   {
     "brand": "SoFlow",
@@ -4270,7 +4800,9 @@
     "source": "https://www.soflow.com/de/produkt/so-one-lite-pro/",
     "notes": "36V/10,4Ah; 500W nominal, 1000W max; bis 40km. KBA-ABE P522; Typ SO ONE LITE PRO (SLP).",
     "approval": "DE_ABE",
-    "lastReviewed": "2026-12-25"
+    "lastReviewed": "2026-12-25",
+    "missingFields": [],
+    "dataCompleteness": "Vollständig"
   },
   {
     "brand": "SoFlow",
@@ -4289,7 +4821,9 @@
     "source": "https://www.soflow.com/de/produkt/so-one-lite-2/",
     "notes": "22 km/h, 350 W Nenn- / 600 W Spitzenleistung, 36 V / 7,8 Ah (280,8 Wh), ca. 18 kg, bis 35 km. Offizielle Produktseite nennt keine eindeutige deutsche ABE; Zulassung anhand Typenschild prüfen.",
     "approval": "UNKNOWN",
-    "lastReviewed": "2026-12-25"
+    "lastReviewed": "2026-12-25",
+    "missingFields": [],
+    "dataCompleteness": "Vollständig"
   },
   {
     "brand": "SoFlow",
@@ -4308,7 +4842,9 @@
     "source": "https://www.soflow.com/produkt/so-one-pro-gen2/",
     "notes": "22 km/h, 500 W Nenn- / 1300 W Spitzenleistung, 48 V / 10 Ah (480 Wh), 15,5 kg, bis 65 km, 60 Nm. Herstellerseite führt Street legal: Yes; konkrete deutsche ABE-Nummer/Typenschild vor Werkstattfreigabe prüfen.",
     "approval": "DE_VARIANT",
-    "lastReviewed": "2026-12-25"
+    "lastReviewed": "2026-12-25",
+    "missingFields": [],
+    "dataCompleteness": "Vollständig"
   },
   {
     "brand": "SoFlow",
@@ -4327,7 +4863,9 @@
     "source": "https://www.soflow.com/de/produkt/so-one-pro-3/",
     "notes": "22 km/h, 500 W Nenn- / 1200 W Spitzenleistung, 48 V / 10 Ah (480 Wh), 16 kg, bis 65 km, 45 Nm. Offizielle Produktseite liefert technische Daten, aber keinen belastbaren Nachweis einer deutschen ABE.",
     "approval": "UNKNOWN",
-    "lastReviewed": "2026-12-25"
+    "lastReviewed": "2026-12-25",
+    "missingFields": [],
+    "dataCompleteness": "Vollständig"
   },
   {
     "brand": "SoFlow",
@@ -4346,8 +4884,11 @@
     "source": "https://www.soflow.com/wp-content/uploads/2023/08/SO2-Air-Gen3-Manual_all-languages.pdf",
     "notes": "36 V / 7,5 Ah = 270 Wh; 350 W, 15,8 kg, 25–30 km. DE-Version max. 20 km/h. Hersteller-Handbuch nennt Trommelbremse vorn und elektrische Bremse hinten.",
     "approval": "DE_ABE",
-    "dataCompleteness": "Peak-Leistung nicht separat verifiziert",
-    "lastReviewed": "2026-12-25"
+    "dataCompleteness": "Teilweise · offen: peak",
+    "lastReviewed": "2026-12-25",
+    "missingFields": [
+      "peak"
+    ]
   },
   {
     "brand": "SoFlow",
@@ -4366,8 +4907,11 @@
     "source": "https://www.soflow.com/app/uploads/2022/08/Bedienungsanleitung-SO3-2nd-Gen_2022-08-04_allLanguages.pdf",
     "notes": "SO3 2nd Gen: 36 V / 7,8 Ah = 280,8 Wh; 350 W, 14,5 kg, bis 30 km. DE-Version max. 20 km/h.",
     "approval": "DE_ABE",
-    "dataCompleteness": "Peak-Leistung nicht separat verifiziert",
-    "lastReviewed": "2026-12-25"
+    "dataCompleteness": "Teilweise · offen: peak",
+    "lastReviewed": "2026-12-25",
+    "missingFields": [
+      "peak"
+    ]
   },
   {
     "brand": "SoFlow",
@@ -4386,8 +4930,11 @@
     "source": "https://www.soflow.com/app/uploads/2022/08/Bedienungsanleitung-SO3-2nd-Gen_2022-08-04_allLanguages.pdf",
     "notes": "SO3 Pro: 36 V / 10,5 Ah = 378 Wh; 350 W, ca. 14,5 kg, bis 35 km laut Produktdaten. DE-Version max. 20 km/h.",
     "approval": "DE_ABE",
-    "dataCompleteness": "Peak-Leistung nicht separat verifiziert",
-    "lastReviewed": "2026-12-25"
+    "dataCompleteness": "Teilweise · offen: peak",
+    "lastReviewed": "2026-12-25",
+    "missingFields": [
+      "peak"
+    ]
   },
   {
     "brand": "SoFlow",
@@ -4406,8 +4953,11 @@
     "source": "https://www.soflow.com/app/uploads/2020/12/Bedienungsanleitung-SO4-2nd-Gen_SO4-PRO_SO4-PRO-2nd-Gen_11.08.2021_alle-Sprachen_MN_klein.pdf",
     "notes": "SO4 2nd Gen: 36 V, je nach Akku 5,2 / 7,8 / 10,4 Ah = 187,2 / 280,8 / 374,4 Wh; 380 W max. Motorleistung, 16,5 kg, bis 20 / 25 / 30 km. DE-Version max. 20 km/h.",
     "approval": "DE_ABE",
-    "dataCompleteness": "Peak-Leistung nicht separat verifiziert",
-    "lastReviewed": "2026-12-25"
+    "dataCompleteness": "Teilweise · offen: peak",
+    "lastReviewed": "2026-12-25",
+    "missingFields": [
+      "peak"
+    ]
   },
   {
     "brand": "Segway / Ninebot",
@@ -4426,7 +4976,9 @@
     "source": "https://de-de.segway.com/ekickscooter/products/e3-d.html",
     "notes": "DE-Version: 37km bei 20km/h, 45km bei 15km/h.",
     "approval": "DE_VARIANT",
-    "lastReviewed": "2026-12-25"
+    "lastReviewed": "2026-12-25",
+    "missingFields": [],
+    "dataCompleteness": "Vollständig"
   },
   {
     "brand": "Segway / Ninebot",
@@ -4445,7 +4997,9 @@
     "source": "https://de-de.segway.com/ekickscooter/products/e3-pro-d.html",
     "notes": "DE-Version: 47km bei 20km/h, bis 55km bei 15km/h.",
     "approval": "DE_VARIANT",
-    "lastReviewed": "2026-12-25"
+    "lastReviewed": "2026-12-25",
+    "missingFields": [],
+    "dataCompleteness": "Vollständig"
   },
   {
     "brand": "Segway / Ninebot",
@@ -4464,7 +5018,9 @@
     "source": "https://de-de.segway.com/ekickscooter/products/zt3-pro-d.html",
     "notes": "DE-Version: 56km bei 20km/h, bis 70km bei 15km/h.",
     "approval": "DE_VARIANT",
-    "lastReviewed": "2026-12-25"
+    "lastReviewed": "2026-12-25",
+    "missingFields": [],
+    "dataCompleteness": "Vollständig"
   },
   {
     "brand": "Segway / Ninebot",
@@ -4483,7 +5039,9 @@
     "source": "https://de-de.segway.com/ekickscooter/products/zt3-max-d.html",
     "notes": "Offizielle deutsche ZT3 MAX D-Daten: 46,8 V / 717 Wh, 500 W Nenn- / 2.200 W Maximalleistung, ca. 33,6 kg, 72 km bei 20 km/h bzw. bis 80 km bei 15 km/h.",
     "approval": "DE_VARIANT",
-    "lastReviewed": "2026-12-25"
+    "lastReviewed": "2026-12-25",
+    "missingFields": [],
+    "dataCompleteness": "Vollständig"
   },
   {
     "brand": "VMAX",
@@ -4502,7 +5060,9 @@
     "source": "https://www.vmax-escooter.de/products/vx2-extreme",
     "notes": "LT-Akku 10,4Ah; 500W nominal, 1600W Peak. Herstellerreichweite bis 45km. Hersteller bietet für diese Modellreihe eine 20-km/h-DE-Ausführung mit Straßenzulassung und daneben 25-km/h-Variante ohne diese Zulassung an. Dieser Datensatz beschreibt die Akkuvariante, nicht die konkrete Geschwindigkeits-/Zulassungsversion; Fahrzeugtypenschild/ABE prüfen.",
     "approval": "DE_VARIANT",
-    "lastReviewed": "2026-12-25"
+    "lastReviewed": "2026-12-25",
+    "missingFields": [],
+    "dataCompleteness": "Vollständig"
   },
   {
     "brand": "VMAX",
@@ -4521,7 +5081,9 @@
     "source": "https://www.vmax-escooter.de/products/vx2-extreme",
     "notes": "ST-Akku 13Ah; 500W nominal, 1600W Peak. Herstellerreichweite bis 55km. Hersteller bietet für diese Modellreihe eine 20-km/h-DE-Ausführung mit Straßenzulassung und daneben 25-km/h-Variante ohne diese Zulassung an. Dieser Datensatz beschreibt die Akkuvariante, nicht die konkrete Geschwindigkeits-/Zulassungsversion; Fahrzeugtypenschild/ABE prüfen.",
     "approval": "DE_VARIANT",
-    "lastReviewed": "2026-12-25"
+    "lastReviewed": "2026-12-25",
+    "missingFields": [],
+    "dataCompleteness": "Vollständig"
   },
   {
     "brand": "VMAX",
@@ -4540,7 +5102,9 @@
     "source": "https://www.vmax-escooter.de/products/vx2-extreme",
     "notes": "GT-Akku 16,5Ah; 500W nominal, 1600W Peak. Herstellerreichweite bis 70km. Hersteller bietet für diese Modellreihe eine 20-km/h-DE-Ausführung mit Straßenzulassung und daneben 25-km/h-Variante ohne diese Zulassung an. Dieser Datensatz beschreibt die Akkuvariante, nicht die konkrete Geschwindigkeits-/Zulassungsversion; Fahrzeugtypenschild/ABE prüfen.",
     "approval": "DE_VARIANT",
-    "lastReviewed": "2026-12-25"
+    "lastReviewed": "2026-12-25",
+    "missingFields": [],
+    "dataCompleteness": "Vollständig"
   },
   {
     "brand": "VMAX",
@@ -4559,7 +5123,9 @@
     "source": "https://www.vmax-escooter.de/products/vx2-lite",
     "notes": "48V/13Ah-Ausführung; Hersteller nennt bis 70km, 500W nominal und 1400W Peak. Hersteller bietet für diese Modellreihe eine 20-km/h-DE-Ausführung mit Straßenzulassung und daneben 25-km/h-Variante ohne diese Zulassung an. Dieser Datensatz beschreibt die Akkuvariante, nicht die konkrete Geschwindigkeits-/Zulassungsversion; Fahrzeugtypenschild/ABE prüfen.",
     "approval": "DE_VARIANT",
-    "lastReviewed": "2026-12-25"
+    "lastReviewed": "2026-12-25",
+    "missingFields": [],
+    "dataCompleteness": "Vollständig"
   },
   {
     "brand": "VMAX",
@@ -4578,7 +5144,9 @@
     "source": "https://www.vmax-escooter.de/products/vx2-lite",
     "notes": "48V/18,2Ah-Ausführung; Hersteller nennt bis 90km, 500W nominal und 1400W Peak. Hersteller bietet für diese Modellreihe eine 20-km/h-DE-Ausführung mit Straßenzulassung und daneben 25-km/h-Variante ohne diese Zulassung an. Dieser Datensatz beschreibt die Akkuvariante, nicht die konkrete Geschwindigkeits-/Zulassungsversion; Fahrzeugtypenschild/ABE prüfen.",
     "approval": "DE_VARIANT",
-    "lastReviewed": "2026-12-25"
+    "lastReviewed": "2026-12-25",
+    "missingFields": [],
+    "dataCompleteness": "Vollständig"
   },
   {
     "brand": "VMAX",
@@ -4597,7 +5165,9 @@
     "source": "https://www.vmax-escooter.de/products/vx2-gear",
     "notes": "Gear-Getriebemotor, 500W nominal / 1400W Peak; Akku 13Ah. Hersteller bietet für diese Modellreihe eine 20-km/h-DE-Ausführung mit Straßenzulassung und daneben 25-km/h-Variante ohne diese Zulassung an. Dieser Datensatz beschreibt die Akkuvariante, nicht die konkrete Geschwindigkeits-/Zulassungsversion; Fahrzeugtypenschild/ABE prüfen.",
     "approval": "DE_VARIANT",
-    "lastReviewed": "2026-12-25"
+    "lastReviewed": "2026-12-25",
+    "missingFields": [],
+    "dataCompleteness": "Vollständig"
   },
   {
     "brand": "VMAX",
@@ -4616,7 +5186,9 @@
     "source": "https://www.vmax-escooter.de/products/vx2-gear",
     "notes": "Gear-Getriebemotor, 500W nominal / 1400W Peak; Akku 18,2Ah. Hersteller bietet für diese Modellreihe eine 20-km/h-DE-Ausführung mit Straßenzulassung und daneben 25-km/h-Variante ohne diese Zulassung an. Dieser Datensatz beschreibt die Akkuvariante, nicht die konkrete Geschwindigkeits-/Zulassungsversion; Fahrzeugtypenschild/ABE prüfen.",
     "approval": "DE_VARIANT",
-    "lastReviewed": "2026-12-25"
+    "lastReviewed": "2026-12-25",
+    "missingFields": [],
+    "dataCompleteness": "Vollständig"
   },
   {
     "brand": "VMAX",
@@ -4635,7 +5207,9 @@
     "source": "https://www.vmax-escooter.de/products/new-vx2-4b",
     "notes": "Neuere VX2-HUB-Version: 500 W Nennleistung, bis 1900 W Peak, 48 V / 13 Ah oder 18,2 Ah (624 / 873,6 Wh), 24,9 / 25,9 kg, 70 / 90 km. 25-km/h-Varianten laut Hersteller ohne deutsche Straßenzulassung.",
     "approval": "DE_VARIANT",
-    "lastReviewed": "2026-12-25"
+    "lastReviewed": "2026-12-25",
+    "missingFields": [],
+    "dataCompleteness": "Vollständig"
   },
   {
     "brand": "VMAX",
@@ -4654,7 +5228,9 @@
     "source": "https://www.vmax-escooter.de/products/new-vx2-4b",
     "notes": "Neuere VX2-HUB-Version: 500 W Nennleistung, bis 1900 W Peak, 48 V / 13 Ah oder 18,2 Ah (624 / 873,6 Wh), 24,9 / 25,9 kg, 70 / 90 km. 25-km/h-Varianten laut Hersteller ohne deutsche Straßenzulassung.",
     "approval": "DE_VARIANT",
-    "lastReviewed": "2026-12-25"
+    "lastReviewed": "2026-12-25",
+    "missingFields": [],
+    "dataCompleteness": "Vollständig"
   },
   {
     "brand": "Xiaomi",
@@ -4673,8 +5249,11 @@
     "source": "https://www.mi.com/de/product/xiaomi-electric-scooter-3-lite/specs/",
     "notes": "DE-Version MJDDHBC03ZM; 36V/5,2Ah, 187Wh.",
     "approval": "DE_VARIANT",
-    "dataCompleteness": "Peak-Leistung nicht separat verifiziert",
-    "lastReviewed": "2026-12-25"
+    "dataCompleteness": "Teilweise · offen: peak",
+    "lastReviewed": "2026-12-25",
+    "missingFields": [
+      "peak"
+    ]
   },
   {
     "brand": "Egret",
@@ -4693,7 +5272,9 @@
     "source": "https://my-egret.com/e-models/ey-family/",
     "notes": "Herstellerdaten: 36 V / 10 Ah = 360 Wh, 350 W nominal, 864 W Peak, 18,6 kg, bis 30 km. KBA-ABE P487; Typ WUEEY3.",
     "approval": "DE_ABE",
-    "lastReviewed": "2026-12-25"
+    "lastReviewed": "2026-12-25",
+    "missingFields": [],
+    "dataCompleteness": "Vollständig"
   },
   {
     "brand": "Segway / Ninebot",
@@ -4712,7 +5293,9 @@
     "source": "https://de-de.segway.com/ekickscooter/products/e2-pro-d.html",
     "notes": "DE-Version: 35km bei 20km/h, bis 40km bei 15km/h.",
     "approval": "DE_VARIANT",
-    "lastReviewed": "2026-12-25"
+    "lastReviewed": "2026-12-25",
+    "missingFields": [],
+    "dataCompleteness": "Vollständig"
   },
   {
     "brand": "Segway / Ninebot",
@@ -4731,7 +5314,9 @@
     "source": "https://de-de.segway.com/ekickscooter/products/e2-d-ii.html",
     "notes": "DE-Version; 20km bei 20km/h, bis 25km bei 15km/h.",
     "approval": "DE_VARIANT",
-    "lastReviewed": "2026-12-25"
+    "lastReviewed": "2026-12-25",
+    "missingFields": [],
+    "dataCompleteness": "Vollständig"
   },
   {
     "brand": "Segway / Ninebot",
@@ -4750,7 +5335,9 @@
     "source": "https://de-de.segway.com/ekickscooter/products/d-series.html",
     "notes": "D-Serie; 36V/7,65Ah, bis 28km.",
     "approval": "DE_VARIANT",
-    "lastReviewed": "2026-12-25"
+    "lastReviewed": "2026-12-25",
+    "missingFields": [],
+    "dataCompleteness": "Vollständig"
   },
   {
     "brand": "Segway / Ninebot",
@@ -4769,7 +5356,11 @@
     "source": "https://de-de.segway.com/ekickscooter/products/d-series.html",
     "notes": "D-Serie; 36V/10,2Ah, bis 38km. Segway führt die maximale Leistung in der Spezifikation für D38D als N/A; daher bleibt Peak-Leistung bewusst leer.",
     "approval": "DE_VARIANT",
-    "lastReviewed": "2026-12-25"
+    "lastReviewed": "2026-12-25",
+    "missingFields": [
+      "peak"
+    ],
+    "dataCompleteness": "Teilweise · offen: peak"
   },
   {
     "brand": "Xiaomi",
@@ -4788,7 +5379,9 @@
     "source": "https://www.mi.com/de/mi-electric-scooter-1S/specs/",
     "notes": "36V/7,65Ah, 275Wh; DE-Version 20km/h.",
     "approval": "DE_VARIANT",
-    "lastReviewed": "2026-12-25"
+    "lastReviewed": "2026-12-25",
+    "missingFields": [],
+    "dataCompleteness": "Vollständig"
   },
   {
     "wh": "280.8",
@@ -4807,8 +5400,11 @@
     "name": "SO6",
     "variant": "Generation / Variante offen",
     "approval": "DE_ABE",
-    "dataCompleteness": "Peak-Leistung nicht separat verifiziert",
-    "lastReviewed": "2026-12-25"
+    "dataCompleteness": "Teilweise · offen: peak",
+    "lastReviewed": "2026-12-25",
+    "missingFields": [
+      "peak"
+    ]
   },
   {
     "wh": "374.4",
@@ -4827,8 +5423,11 @@
     "name": "SO X",
     "variant": "Generation / Variante offen",
     "approval": "DE_ABE",
-    "dataCompleteness": "Peak-Leistung nicht separat verifiziert",
-    "lastReviewed": "2026-12-25"
+    "dataCompleteness": "Teilweise · offen: peak",
+    "lastReviewed": "2026-12-25",
+    "missingFields": [
+      "peak"
+    ]
   },
   {
     "brand": "PURE",
@@ -4847,7 +5446,9 @@
     "source": "https://www.pureelectric.com/products/air-6-ultra-max-suspension",
     "notes": "Aktuelle AIR⁶ Ultra Max Suspension: 46,8 V / 13,3 Ah = 622,44 Wh, 500 W nominal / 1.900 W max., 26,2 kg, bis 90 km. Neuere Produktseite weicht bei Maximalleistung und Gewicht von älteren AIR⁶ Ultra-Unterlagen ab; Variante/Revision beachten.",
     "approval": "EU_CHECK",
-    "lastReviewed": "2026-12-25"
+    "lastReviewed": "2026-12-25",
+    "missingFields": [],
+    "dataCompleteness": "Vollständig"
   },
   {
     "brand": "HITWAY",
@@ -4866,7 +5467,9 @@
     "source": "https://hitway.eu/de/products/h9-h9pro-folding-e-scooter",
     "notes": "H9 Basisversion; Hersteller nennt Wabenreifen und Doppelfederung. Bremsentyp nicht eindeutig spezifiziert. HITWAY führt den H9 als ABE-Version; KBA-Zuordnung für die konkrete Variante am Typenschild prüfen.",
     "approval": "DE_VARIANT",
-    "lastReviewed": "2026-12-25"
+    "lastReviewed": "2026-12-25",
+    "missingFields": [],
+    "dataCompleteness": "Vollständig"
   },
   {
     "brand": "HITWAY",
@@ -4885,7 +5488,9 @@
     "source": "https://hitway.eu/de/products/h9-h9pro-folding-e-scooter",
     "notes": "H9 Pro mit 20,8Ah-Akku; Bremsentyp nicht eindeutig spezifiziert. KBA-ABE P544; Typ H9 PRO. HITWAY bietet die ABE-Version mit 20,8-Ah-Akku an.",
     "approval": "DE_ABE",
-    "lastReviewed": "2026-12-25"
+    "lastReviewed": "2026-12-25",
+    "missingFields": [],
+    "dataCompleteness": "Vollständig"
   },
   {
     "brand": "HITWAY",
@@ -4904,7 +5509,9 @@
     "source": "https://hitway.eu/de/products/h9-h9pro-folding-e-scooter",
     "notes": "H9 Pro mit 27Ah-Akku; Bremsentyp nicht eindeutig spezifiziert. KBA-ABE P544; Typ H9 PRO. HITWAY bietet die ABE-Version mit 27-Ah-Akku an.",
     "approval": "DE_ABE",
-    "lastReviewed": "2026-12-25"
+    "lastReviewed": "2026-12-25",
+    "missingFields": [],
+    "dataCompleteness": "Vollständig"
   },
   {
     "brand": "HITWAY",
@@ -4923,7 +5530,9 @@
     "source": "https://de.hitway.eu/products/h10-e-scooter-mit-abe-strassenzulassung",
     "notes": "Deutsche ABE-Version; Reichweite laut Hersteller ca. 80–90 km.",
     "approval": "DE_ABE",
-    "lastReviewed": "2026-12-25"
+    "lastReviewed": "2026-12-25",
+    "missingFields": [],
+    "dataCompleteness": "Vollständig"
   },
   {
     "brand": "HITWAY",
@@ -4942,7 +5551,9 @@
     "source": "https://de.hitway.eu/products/h10-e-scooter-mit-abe-strassenzulassung",
     "notes": "Deutsche ABE-Version; Reichweite laut Hersteller ca. 100–110 km.",
     "approval": "DE_ABE",
-    "lastReviewed": "2026-12-25"
+    "lastReviewed": "2026-12-25",
+    "missingFields": [],
+    "dataCompleteness": "Vollständig"
   },
   {
     "brand": "SoFlow",
@@ -4961,7 +5572,9 @@
     "source": "https://www.soflow.com/de/produkt/so-one-prime/",
     "notes": "KBA-ABE P700; Typ SO ONE PRIME. Hersteller nennt 22 km/h inklusive Toleranz; ABE-Ausführung für den deutschen Markt.",
     "approval": "DE_ABE",
-    "lastReviewed": "2026-12-25"
+    "lastReviewed": "2026-12-25",
+    "missingFields": [],
+    "dataCompleteness": "Vollständig"
   },
   {
     "brand": "SoFlow",
@@ -4980,7 +5593,9 @@
     "source": "https://www.soflow.com/de/produkt/so-one-prime-max/",
     "notes": "KBA-ABE P701; Typ SO ONE PRIME MAX. Hersteller nennt 22 km/h inklusive Toleranz; ABE-Ausführung für den deutschen Markt.",
     "approval": "DE_ABE",
-    "lastReviewed": "2026-12-25"
+    "lastReviewed": "2026-12-25",
+    "missingFields": [],
+    "dataCompleteness": "Vollständig"
   },
   {
     "brand": "Egret",
@@ -4999,7 +5614,9 @@
     "source": "https://www.sip-scootershop.com/de/product/e-scooter-egret-ten-v4-48v_E100300H",
     "notes": "48-V-Ausführung: 11,6 Ah / 556,8 Wh, 500 W nominal, 800 W Peak, 17 kg, bis 40 km. StVZO-Version mit ABE und 20 km/h; konkrete ABE-/Typenschilddaten am Fahrzeug prüfen.",
     "approval": "DE_ABE",
-    "lastReviewed": "2026-12-25"
+    "lastReviewed": "2026-12-25",
+    "missingFields": [],
+    "dataCompleteness": "Vollständig"
   },
   {
     "brand": "Egret",
@@ -5018,7 +5635,9 @@
     "source": "https://www.sip-scootershop.com/de/product/e-scooter-egret-eight-v3_E100301B",
     "notes": "StVZO-Version mit ABE, 20 km/h; 36 V / 8,7 Ah (313 Wh), 350 W nominal, max. 650 W, 14 kg. Bremsenausführung und genaue ABE am Fahrzeug abgleichen.",
     "approval": "DE_ABE",
-    "lastReviewed": "2026-12-25"
+    "lastReviewed": "2026-12-25",
+    "missingFields": [],
+    "dataCompleteness": "Vollständig"
   },
   {
     "brand": "Teverun",
@@ -5037,7 +5656,9 @@
     "source": "https://teverun.com/wp-content/uploads/2024/04/4.TEVERUN-CATALOG-202404.pdf",
     "notes": "Herstellerkatalog: vier Motoren mit je 1.500 W Nennleistung = 6.000 W gesamt; 9.900 W Peak, 60 V / 60 Ah = 3.600 Wh, 83 kg netto, bis 200 km. Viermotoren-Konfiguration, 55 km/h.",
     "approval": "GLOBAL_CHECK",
-    "lastReviewed": "2026-12-25"
+    "lastReviewed": "2026-12-25",
+    "missingFields": [],
+    "dataCompleteness": "Vollständig"
   },
   {
     "brand": "PURE",
@@ -5056,8 +5677,11 @@
     "source": "https://comscoot.com/wp-content/uploads/2025/03/Pure_Air4_Bedienungsanleitung_de.pdf",
     "notes": "AIR⁴ Standard: 37 V / 7,2 Ah (266,4 Wh), 500 W, 16,2 kg, bis 30 km. Handbuch nennt bis 25 km/h; deutsche ABE für diese konkrete Variante nicht belegt.",
     "approval": "EU_CHECK",
-    "dataCompleteness": "Peak-Leistung nicht separat verifiziert",
-    "lastReviewed": "2026-12-25"
+    "dataCompleteness": "Teilweise · offen: peak",
+    "lastReviewed": "2026-12-25",
+    "missingFields": [
+      "peak"
+    ]
   },
   {
     "brand": "PURE",
@@ -5076,7 +5700,9 @@
     "source": "https://comscoot.com/wp-content/uploads/2025/03/Pure_Air4_Bedienungsanleitung_de.pdf",
     "notes": "AIR⁴ Pro: 37 V / 9,6 Ah (355,2 Wh), 500 W Dauer- / 900 W Spitze, 17,2 kg, bis 40 km. Handbuch nennt bis 25 km/h; deutsche ABE für diese konkrete Variante nicht belegt.",
     "approval": "EU_CHECK",
-    "lastReviewed": "2026-12-25"
+    "lastReviewed": "2026-12-25",
+    "missingFields": [],
+    "dataCompleteness": "Vollständig"
   },
   {
     "brand": "PURE",
@@ -5095,7 +5721,9 @@
     "source": "https://comscoot.com/wp-content/uploads/2025/03/Pure_Air4_Bedienungsanleitung_de.pdf",
     "notes": "AIR⁴ Pro+: 36 V / 12 Ah (432 Wh), 500 W Dauer- / 900 W Spitze, 17,2 kg, bis 50 km. Handbuch nennt bis 25 km/h; deutsche ABE für diese konkrete Variante nicht belegt.",
     "approval": "EU_CHECK",
-    "lastReviewed": "2026-12-25"
+    "lastReviewed": "2026-12-25",
+    "missingFields": [],
+    "dataCompleteness": "Vollständig"
   },
   {
     "brand": "SXT",
@@ -5114,8 +5742,11 @@
     "source": "https://b2b.sxt-scooters.de/out/media/SXT_MABDDYPR-E_V1.1_de.pdf",
     "notes": "20 km/h, 52 V / 13 Ah (676 Wh), 500 W Nennleistung, bis 65 km, 21,5 kg. Herstellerhandbuch nennt StVZO-Zulassung.",
     "approval": "DE_ABE",
-    "dataCompleteness": "Peak-Leistung nicht separat verifiziert",
-    "lastReviewed": "2026-12-25"
+    "dataCompleteness": "Teilweise · offen: peak",
+    "lastReviewed": "2026-12-25",
+    "missingFields": [
+      "peak"
+    ]
   },
   {
     "brand": "STREETBOOSTER",
@@ -5134,8 +5765,13 @@
     "source": "https://streetbooster.de/STREETBOOSTER-Comfort",
     "notes": "Sitz-E-Roller mit 45 km/h, 1500 W Nabenmotor, bis 90 km, 55 kg (45 kg ohne Akku), 14-Zoll-Reifen. Nicht als eKFV-Stehroller einordnen; COC/Fahrzeugklasse prüfen.",
     "approval": "DE_OTHER",
-    "dataCompleteness": "Peak-Leistung nicht separat verifiziert",
-    "lastReviewed": "2026-12-25"
+    "dataCompleteness": "Teilweise · offen: wh, volt, peak",
+    "lastReviewed": "2026-12-25",
+    "missingFields": [
+      "wh",
+      "volt",
+      "peak"
+    ]
   },
   {
     "brand": "NAVEE",
@@ -5154,7 +5790,9 @@
     "source": "https://www.naveetechs.com/products/navee-gt5-max",
     "notes": "DE-Version 20 km/h. 46,8 V / 12,75 Ah (596,7 Wh), 600 W Nenn- / 1638 W Peak, 24,8 kg, bis 70 km bei 20 km/h. ABE-Dokumentnummer am Typenschild abgleichen.",
     "approval": "DE_VARIANT",
-    "lastReviewed": "2026-12-25"
+    "lastReviewed": "2026-12-25",
+    "missingFields": [],
+    "dataCompleteness": "Vollständig"
   },
   {
     "brand": "NAVEE",
@@ -5173,7 +5811,9 @@
     "source": "https://www.naveetechs.com/germany/products/navee-gt5-pro",
     "notes": "DE-Version 20 km/h. 46,8 V / 12 Ah (561,6 Wh), 600 W Nenn- / 1350 W Peak, 24,9 kg, bis 65 km bei 20 km/h. ABE-Dokumentnummer am Typenschild abgleichen.",
     "approval": "DE_VARIANT",
-    "lastReviewed": "2026-12-25"
+    "lastReviewed": "2026-12-25",
+    "missingFields": [],
+    "dataCompleteness": "Vollständig"
   },
   {
     "brand": "NAVEE",
@@ -5192,7 +5832,9 @@
     "source": "https://eu.naveetech.com/en-nordic/products/ut5-max",
     "notes": "EU-Version 25 km/h. 46,8 V / 15,3 Ah (716,04 Wh), 700 W Nenn- / 2400 W Peak, 34 kg, bis 65 km bei 25 km/h. Keine deutsche ABE aus der EU-Version ableiten.",
     "approval": "EU_CHECK",
-    "lastReviewed": "2026-12-25"
+    "lastReviewed": "2026-12-25",
+    "missingFields": [],
+    "dataCompleteness": "Vollständig"
   },
   {
     "brand": "NAVEE",
@@ -5211,7 +5853,9 @@
     "source": "https://eu.naveetech.com/de-at/products/navee-gt3-max-e-scooter",
     "notes": "EU-Version 25 km/h: 46,8 V / 12,75 Ah = 596,7 Wh, 400 W Nenn- / 1.000 W Peak, 23 kg, bis 75 km bei 15 km/h, 65 km bei 20 km/h und 55 km bei 25 km/h.",
     "approval": "EU_CHECK",
-    "lastReviewed": "2026-12-25"
+    "lastReviewed": "2026-12-25",
+    "missingFields": [],
+    "dataCompleteness": "Vollständig"
   },
   {
     "brand": "NAVEE",
@@ -5230,7 +5874,9 @@
     "source": "https://www.naveetech.com/euro/navee-st3/",
     "notes": "EU-Version 25 km/h: 48 V / 10,2 Ah = 477,36 Wh, 500 W Nenn- / 1.000 W Peak, 24,8 kg, bis 60 km bei 15 km/h und 40 km bei 25 km/h. Nicht mit ST3 Pro verwechseln.",
     "approval": "EU_CHECK",
-    "lastReviewed": "2026-12-25"
+    "lastReviewed": "2026-12-25",
+    "missingFields": [],
+    "dataCompleteness": "Vollständig"
   },
   {
     "brand": "NAVEE",
@@ -5249,7 +5895,9 @@
     "source": "https://www.naveetechs.com/de/products/n65i-ll",
     "notes": "Offizielle DE-Version: 20km/h, 46,8V/10,2Ah (477,36Wh), 600W Nenn- / 1350W Peak, 23,6kg, bis 70km bei 15km/h bzw. 60km bei 20km/h. ABE-Nachweis vor Reparaturfreigabe anhand Fahrzeugpapieren prüfen.",
     "approval": "UNKNOWN",
-    "lastReviewed": "2026-12-25"
+    "lastReviewed": "2026-12-25",
+    "missingFields": [],
+    "dataCompleteness": "Vollständig"
   },
   {
     "brand": "NAVEE",
@@ -5268,7 +5916,9 @@
     "source": "https://www.naveetechs.com/germany/products/navee-g5-max",
     "notes": "46,8 V / 10,2 Ah = 477,36 Wh; 500 W Nenn- / 1.000 W Peak, 22,6 kg, bis 70 km bei 15 km/h (56 km bei 20 km/h). EU-Version max. 25 km/h; keine deutsche ABE aus der EU-Version ableiten.",
     "approval": "EU_CHECK",
-    "lastReviewed": "2026-12-25"
+    "lastReviewed": "2026-12-25",
+    "missingFields": [],
+    "dataCompleteness": "Vollständig"
   },
   {
     "brand": "NAVEE",
@@ -5287,7 +5937,9 @@
     "source": "https://www.naveetechs.com/germany/products/navee-g5-pro",
     "notes": "46,8 V / 7,65 Ah = 358,02 Wh; 400 W Nenn- / 800 W Peak, 21,2 kg, bis 55 km bei 15 km/h (43 km bei 20 km/h). EU-Version max. 25 km/h; keine deutsche ABE aus der EU-Version ableiten.",
     "approval": "EU_CHECK",
-    "lastReviewed": "2026-12-25"
+    "lastReviewed": "2026-12-25",
+    "missingFields": [],
+    "dataCompleteness": "Vollständig"
   },
   {
     "brand": "NAVEE",
@@ -5306,7 +5958,9 @@
     "source": "https://www.naveetech.com/euro/navee-g5/",
     "notes": "36 V / 275,4 Wh, 400 W Nenn- / 800 W Peak, ca. 20,9 kg, bis 45 km bei 15 km/h. EU-Version max. 25 km/h.",
     "approval": "EU_CHECK",
-    "lastReviewed": "2026-12-25"
+    "lastReviewed": "2026-12-25",
+    "missingFields": [],
+    "dataCompleteness": "Vollständig"
   },
   {
     "brand": "Xiaomi",
@@ -5325,7 +5979,9 @@
     "source": "https://www.mi.com/de/product/xiaomi-electric-scooter-5-plus/specs/",
     "notes": "20 km/h, 477,36 Wh (10,2 Ah), 400 W Nenn- / 900 W Peak, 26,6 kg, bis 60 km. Deutsche Produktseite; Zulassungsunterlagen/Typenschild prüfen. Nennspannung 46,8 V (477,36 Wh / 10,2 Ah); maximale Ladespannung 53,6 V ist nicht die Nennspannung.",
     "approval": "DE_VARIANT",
-    "lastReviewed": "2026-12-25"
+    "lastReviewed": "2026-12-25",
+    "missingFields": [],
+    "dataCompleteness": "Vollständig"
   },
   {
     "brand": "Egret",
@@ -5344,7 +6000,9 @@
     "source": "https://my-egret.com/e-models/egret-x-series/x-core",
     "notes": "37 V / 13,5 Ah = 499 Wh, 500 W Nenn- / 902 W Peak, ca. 22 kg, bis 55 km laut Herstellerbroschüre. StVZO-konform.",
     "approval": "DE_VARIANT",
-    "lastReviewed": "2026-12-25"
+    "lastReviewed": "2026-12-25",
+    "missingFields": [],
+    "dataCompleteness": "Vollständig"
   },
   {
     "brand": "NAVEE",
@@ -5363,7 +6021,9 @@
     "source": "https://www.naveetechs.com/de/products/n65i-ll",
     "notes": "NAVEE-Herstellerseite führt GT3 Max DE mit 20km/h gemeinsam mit N65i II; die dort sichtbaren technischen Detailwerte beziehen sich eindeutig auf N65i II und werden daher für GT3 Max nicht übernommen. Modellvariante erfasst, Detaildaten offen.",
     "approval": "UNKNOWN",
-    "lastReviewed": "2026-12-25"
+    "lastReviewed": "2026-12-25",
+    "missingFields": [],
+    "dataCompleteness": "Vollständig"
   },
   {
     "brand": "Xiaomi",
@@ -5382,7 +6042,9 @@
     "source": "https://www.mi.com/de/product/xiaomi-electric-scooter-6/specs/",
     "notes": "Xiaomi Deutschland: 360 Wh / 10 Ah, 400 W Nenn- / 800 W Maximalleistung, ca. 26,3 kg, bis 45 km, 20 km/h. Technische Daten der deutschen Produktseite; konkrete Zulassungsunterlagen am Fahrzeug prüfen.",
     "approval": "DE_VARIANT",
-    "lastReviewed": "2026-12-25"
+    "lastReviewed": "2026-12-25",
+    "missingFields": [],
+    "dataCompleteness": "Vollständig"
   },
   {
     "brand": "Xiaomi",
@@ -5401,7 +6063,9 @@
     "source": "https://www.mi.com/de/product/xiaomi-electric-scooter-6-pro/specs/",
     "notes": "Xiaomi Deutschland: 46,8 V / 10 Ah = 468 Wh, 400 W Nenn- / 1000 W Maximalleistung, 27,3 kg, bis 70 km, 20 km/h. Konkrete Zulassungsunterlagen am Fahrzeug prüfen.",
     "approval": "DE_VARIANT",
-    "lastReviewed": "2026-12-25"
+    "lastReviewed": "2026-12-25",
+    "missingFields": [],
+    "dataCompleteness": "Vollständig"
   },
   {
     "brand": "Xiaomi",
@@ -5420,7 +6084,9 @@
     "source": "https://www.mi.com/de/product/xiaomi-electric-scooter-6-max/specs/",
     "notes": "Xiaomi Deutschland: 46,8 V / 10 Ah = 468 Wh, 450 W Nenn- / 1100 W Maximalleistung, 29,7 kg, bis 70 km; 60 km bei 20 km/h. Scheibenbremsen vorn und hinten, E-ABS hinten. Deutsche 20-km/h-Ausführung; Zulassungsunterlagen am Fahrzeug prüfen.",
     "approval": "DE_VARIANT",
-    "lastReviewed": "2026-12-25"
+    "lastReviewed": "2026-12-25",
+    "missingFields": [],
+    "dataCompleteness": "Vollständig"
   },
   {
     "brand": "Xiaomi",
@@ -5439,7 +6105,9 @@
     "source": "https://www.mi.com/de/product/xiaomi-electric-scooter-6-ultra/specs/",
     "notes": "Xiaomi Deutschland: 46,8 V / 12,5 Ah = 585 Wh, 500 W Nenn- / 1200 W Maximalleistung, 33,7 kg, bis 75 km; 66 km bei Höchstgeschwindigkeit. Deutsche Produktversion mit 20 km/h; Zulassungsunterlagen am Fahrzeug prüfen.",
     "approval": "DE_VARIANT",
-    "lastReviewed": "2026-12-25"
+    "lastReviewed": "2026-12-25",
+    "missingFields": [],
+    "dataCompleteness": "Vollständig"
   },
   {
     "brand": "VMAX",
@@ -5458,7 +6126,11 @@
     "source": "https://www.vmax-escooter.de/products/new-vx8",
     "notes": "NEW VX8: 48 V / 9 Ah = 432 Wh, 15,5 kg, bis 45 km, 1400 W Spitzenleistung, Carbonrahmen. Herstellerseite nennt keine Nennleistung; 20 km/h DE- und 25 km/h EU-Ausführung. 20-km/h-DE-Variante mit Datenbestätigung.",
     "approval": "DE_VARIANT",
-    "lastReviewed": "2026-12-25"
+    "lastReviewed": "2026-12-25",
+    "missingFields": [
+      "rated"
+    ],
+    "dataCompleteness": "Teilweise · offen: rated"
   },
   {
     "brand": "IO HAWK",
@@ -5477,7 +6149,9 @@
     "source": "https://www.iohawk.de/mantisgt/",
     "notes": "Hersteller: 52 V / 33 Ah = 1716 Wh, 2×1000 W Motoren, rechnerische Systemleistung über 3000 W (52 V × 2×30 A), 39 kg, bis 120 km. 20 km/h; IO HAWK führt die Straßen-Zulassung als beantragt – keine bestätigte ABE unterstellen.",
     "approval": "UNKNOWN",
-    "lastReviewed": "2026-12-25"
+    "lastReviewed": "2026-12-25",
+    "missingFields": [],
+    "dataCompleteness": "Vollständig"
   },
   {
     "brand": "IO HAWK",
@@ -5496,7 +6170,9 @@
     "source": "https://www.iohawk.de/",
     "notes": "Herstellervergleich: 48 V / 35 Ah = 1680 Wh, 2×1000 W, über 3000 W rechnerische Spitzenleistung, ca. 42 kg, bis 140+ km, Wechselakku. IO HAWK nennt Straßenzulassung als Nachtrag; Daten/ABE der konkreten Serie prüfen.",
     "approval": "DE_VARIANT",
-    "lastReviewed": "2026-12-25"
+    "lastReviewed": "2026-12-25",
+    "missingFields": [],
+    "dataCompleteness": "Vollständig"
   },
   {
     "brand": "RCB",
@@ -5515,7 +6191,9 @@
     "source": "https://www.rcb-scooter.com/de/products/rcb-d7-eu-ultra-electric-scooter-turn-signalrcb-d7-nfc-turn-signal-de",
     "notes": "EU-Ausführung: 48 V / 20,8 Ah = 998,4 Wh, 500 W Nenn- / 1600 W Peakleistung, 28 kg, bis 80–90 km, 25 km/h. Hersteller nennt EU-Märkte mit 25-km/h-Regel; keine deutsche eKFV-ABE daraus ableiten.",
     "approval": "EU_CHECK",
-    "lastReviewed": "2026-12-25"
+    "lastReviewed": "2026-12-25",
+    "missingFields": [],
+    "dataCompleteness": "Vollständig"
   },
   {
     "brand": "KuKirin",
@@ -5535,7 +6213,11 @@
     "notes": "Modelljahr 2026. Hersteller nennt 800 W Nenn- und bis zu 1200 W Peakleistung, 48 V / 15,6 Ah = 748,8 Wh, bis 55 km Reichweite und 45 km/h. Nicht mit dem älteren G2 2025 gleichsetzen. Keine deutsche eKFV-Zulassung aus den Globaldaten ableiten.",
     "approval": "GLOBAL_CHECK",
     "year": "2026",
-    "lastReviewed": "2026-12-25"
+    "lastReviewed": "2026-12-25",
+    "missingFields": [
+      "weight"
+    ],
+    "dataCompleteness": "Teilweise · offen: weight"
   },
   {
     "brand": "KuKirin",
@@ -5555,8 +6237,11 @@
     "notes": "2026er-Modell. Hersteller-Produktseite nennt 2 × 1200 W, 60 V / 20 Ah = 1200 Wh, bis 70 km/h, bis 80 km, ca. 43,4 kg und IPX4. Andere KuKirin-Unterlagen nennen 2 × 1000 W; Leistungsangabe deshalb am konkreten Typenschild/Handbuch abgleichen. Keine deutsche eKFV-Zulassung aus Globaldaten ableiten.",
     "approval": "GLOBAL_CHECK",
     "year": "2026",
-    "dataCompleteness": "Peak-Leistung nicht separat verifiziert",
-    "lastReviewed": "2026-12-25"
+    "dataCompleteness": "Teilweise · offen: peak",
+    "lastReviewed": "2026-12-25",
+    "missingFields": [
+      "peak"
+    ]
   },
   {
     "brand": "KuKirin",
@@ -5576,8 +6261,11 @@
     "notes": "2026er-Modell. KuKirin Europe nennt 1500-W-Motor, 52 V / 22,5 Ah = 1170 Wh, bis 65 km/h, bis 65 km Reichweite (Mode 2), 35,5 kg, IPX4 und hydraulische Federung v/h. Andere Händlerseiten nennen abweichende Reichweiten; Hersteller-Europe-Angabe übernommen. Keine deutsche eKFV-Zulassung aus Globaldaten ableiten.",
     "approval": "GLOBAL_CHECK",
     "year": "2026",
-    "dataCompleteness": "Peak-Leistung nicht separat verifiziert",
-    "lastReviewed": "2026-12-25"
+    "dataCompleteness": "Teilweise · offen: peak",
+    "lastReviewed": "2026-12-25",
+    "missingFields": [
+      "peak"
+    ]
   },
   {
     "brand": "NIU",
@@ -5596,7 +6284,9 @@
     "source": "https://shopeu.niu.com/de/products/niu-kqi-300p-electric-scooter",
     "notes": "EU-Shopversion mit 25 km/h. 48 V / 486,7 Wh, 450 W Nenn- / 900 W Maximalleistung, 20,85 kg, bis 48 km. Nicht mit der deutschen 20-km/h-Ausführung gleichsetzen.",
     "approval": "EU_CHECK",
-    "lastReviewed": "2026-12-25"
+    "lastReviewed": "2026-12-25",
+    "missingFields": [],
+    "dataCompleteness": "Vollständig"
   },
   {
     "brand": "Segway / Ninebot",
@@ -5615,7 +6305,9 @@
     "source": "https://assets.segway-cdn.com/User-Manuals/DUTCH-UM/DUTCH_Ninebot-KickScooter-MAX-G30E-II_UM.pdf",
     "notes": "Globale MAX-G30-Familie; technische Basis 551 Wh / 350 W. Markt- und Firmwarevariante prüfen; nicht mit deutscher G30D-Ausführung gleichsetzen.",
     "approval": "GLOBAL_CHECK",
-    "lastReviewed": "2026-12-25"
+    "lastReviewed": "2026-12-25",
+    "missingFields": [],
+    "dataCompleteness": "Vollständig"
   },
   {
     "brand": "Segway / Ninebot",
@@ -5634,7 +6326,9 @@
     "source": "https://at-de.segway.com/ekickscooter/products/max-g30e-ii.html",
     "notes": "Europäische E-II-Ausführung: bis 25 km/h, 551 Wh, 350 W Nenn- und 700 W Maximalleistung, 19,9 kg, bis 65 km Herstellerreichweite. Nicht mit G30D II verwechseln.",
     "approval": "EU_CHECK",
-    "lastReviewed": "2026-12-25"
+    "lastReviewed": "2026-12-25",
+    "missingFields": [],
+    "dataCompleteness": "Vollständig"
   },
   {
     "brand": "Segway / Ninebot",
@@ -5653,7 +6347,13 @@
     "source": "https://de-de.segway.com/ekickscooter/products/max-g30ld.html",
     "notes": "Deutsche Kurzversion der MAX-G30-Familie: 367 Wh / 10,2 Ah, bis 40 km Herstellerreichweite und 20 km/h. Nennleistung und Gewicht in dieser Datenquelle nicht eindeutig ausgewiesen; am konkreten Fahrzeug prüfen. Nenn- und Peakleistung sowie Gewicht in den hier geprüften Herstellerangaben nicht eindeutig ausgewiesen; bitte Typenschild/Serienrevision prüfen.",
     "approval": "DE_VARIANT",
-    "lastReviewed": "2026-12-25"
+    "lastReviewed": "2026-12-25",
+    "missingFields": [
+      "rated",
+      "peak",
+      "weight"
+    ],
+    "dataCompleteness": "Teilweise · offen: rated, peak, weight"
   },
   {
     "brand": "NIU",
@@ -5671,7 +6371,9 @@
     "status": "Herstellerdaten",
     "source": "https://global.niu.com/de/product/kqi-200",
     "notes": "Deutsche P-Version. 48 V / 7,8 Ah / 365 Wh, 350 W Nenn- und 700 W Maximalleistung, 19,7 kg, bis 54 km Herstellerreichweite, 20 km/h.",
-    "lastReviewed": "2026-12-25"
+    "lastReviewed": "2026-12-25",
+    "missingFields": [],
+    "dataCompleteness": "Vollständig"
   },
   {
     "brand": "NIU",
@@ -5689,7 +6391,9 @@
     "status": "Herstellerdaten",
     "source": "https://global.niu.com/de/product/kqi-200",
     "notes": "Deutsche F-Version mit klappbarem Lenker. 48 V / 7,8 Ah / 365 Wh, 350 W Nenn- und 700 W Maximalleistung, 20,0 kg, bis 54 km Herstellerreichweite, 20 km/h.",
-    "lastReviewed": "2026-12-25"
+    "lastReviewed": "2026-12-25",
+    "missingFields": [],
+    "dataCompleteness": "Vollständig"
   },
   {
     "brand": "NAVEE",
@@ -5707,7 +6411,9 @@
     "status": "Herstellerdaten",
     "source": "https://www.naveetech.com/de/navee-st3/",
     "notes": "Deutsche Ausführung: 48 V / 10,2 Ah / 477,36 Wh; 450 W Nennleistung (DE), 1000 W maximal, 24,8 kg, bis 55 km bei 20 km/h. Nicht mit EU-25-km/h-Ausführung vermischen.",
-    "lastReviewed": "2026-12-25"
+    "lastReviewed": "2026-12-25",
+    "missingFields": [],
+    "dataCompleteness": "Vollständig"
   },
   {
     "brand": "ePowerFun",
@@ -5725,8 +6431,11 @@
     "status": "Hersteller-Handbuch",
     "source": "https://epowerfun.de/media/21/0b/5c/1726753740/ePowerFun_ePF-PULSE_Manual2024_JULY.pdf",
     "notes": "Akkuvariante laut ePowerFun-Handbuch. 500 W Nennleistung. Hersteller veröffentlicht in diesem Handbuch keine separate Peak-Leistung; deshalb nicht ergänzt. Reichweite ist ein Richtwert bei 75 kg, 20 km/h Durchschnitt, ebener Strecke und 25 °C.",
-    "dataCompleteness": "Peak-Leistung nicht separat verifiziert",
-    "lastReviewed": "2026-12-25"
+    "dataCompleteness": "Teilweise · offen: peak",
+    "lastReviewed": "2026-12-25",
+    "missingFields": [
+      "peak"
+    ]
   },
   {
     "brand": "ePowerFun",
@@ -5744,8 +6453,11 @@
     "status": "Hersteller-Handbuch",
     "source": "https://epowerfun.de/media/21/0b/5c/1726753740/ePowerFun_ePF-PULSE_Manual2024_JULY.pdf",
     "notes": "Akkuvariante laut ePowerFun-Handbuch. 500 W Nennleistung. Hersteller veröffentlicht in diesem Handbuch keine separate Peak-Leistung; deshalb nicht ergänzt. Reichweite ist ein Richtwert bei 75 kg, 20 km/h Durchschnitt, ebener Strecke und 25 °C.",
-    "dataCompleteness": "Peak-Leistung nicht separat verifiziert",
-    "lastReviewed": "2026-12-25"
+    "dataCompleteness": "Teilweise · offen: peak",
+    "lastReviewed": "2026-12-25",
+    "missingFields": [
+      "peak"
+    ]
   },
   {
     "brand": "ePowerFun",
@@ -5763,8 +6475,11 @@
     "status": "Hersteller-Handbuch",
     "source": "https://epowerfun.de/media/21/0b/5c/1726753740/ePowerFun_ePF-PULSE_Manual2024_JULY.pdf",
     "notes": "Akkuvariante laut ePowerFun-Handbuch. 500 W Nennleistung. Hersteller veröffentlicht in diesem Handbuch keine separate Peak-Leistung; deshalb nicht ergänzt. Reichweite ist ein Richtwert bei 75 kg, 20 km/h Durchschnitt, ebener Strecke und 25 °C.",
-    "dataCompleteness": "Peak-Leistung nicht separat verifiziert",
-    "lastReviewed": "2026-12-25"
+    "dataCompleteness": "Teilweise · offen: peak",
+    "lastReviewed": "2026-12-25",
+    "missingFields": [
+      "peak"
+    ]
   },
   {
     "brand": "ePowerFun",
@@ -5782,8 +6497,12 @@
     "status": "Hersteller-Handbuch",
     "source": "https://epowerfun.de/media/9c/53/f7/1755528978/Bedienungsanleitung%20ePF-2.pdf",
     "notes": "Akkuvariante laut ePF-2-Handbuch. 500 W Nennleistung; Hersteller nennt keine separate Peak-Leistung. Gewicht ist abhängig von SKU/Ausstattung und wird daher nicht pauschal zugeordnet.",
-    "dataCompleteness": "Peak-Leistung nicht separat verifiziert",
-    "lastReviewed": "2026-12-25"
+    "dataCompleteness": "Teilweise · offen: peak, weight",
+    "lastReviewed": "2026-12-25",
+    "missingFields": [
+      "peak",
+      "weight"
+    ]
   },
   {
     "brand": "ePowerFun",
@@ -5801,8 +6520,12 @@
     "status": "Hersteller-Handbuch",
     "source": "https://epowerfun.de/media/9c/53/f7/1755528978/Bedienungsanleitung%20ePF-2.pdf",
     "notes": "Akkuvariante laut ePF-2-Handbuch. 500 W Nennleistung; Hersteller nennt keine separate Peak-Leistung. Gewicht ist abhängig von SKU/Ausstattung und wird daher nicht pauschal zugeordnet.",
-    "dataCompleteness": "Peak-Leistung nicht separat verifiziert",
-    "lastReviewed": "2026-12-25"
+    "dataCompleteness": "Teilweise · offen: peak, weight",
+    "lastReviewed": "2026-12-25",
+    "missingFields": [
+      "peak",
+      "weight"
+    ]
   },
   {
     "brand": "ePowerFun",
@@ -5820,7 +6543,11 @@
     "status": "Hersteller-Handbuch",
     "source": "https://epowerfun.de/media/9c/53/f7/1755528978/Bedienungsanleitung%20ePF-2.pdf",
     "notes": "Akkuvariante laut ePF-2-Handbuch. 500 W Nennleistung; Hersteller nennt keine separate Peak-Leistung. Gewicht ist abhängig von SKU/Ausstattung und wird daher nicht pauschal zugeordnet.",
-    "dataCompleteness": "Peak-Leistung nicht separat verifiziert",
-    "lastReviewed": "2026-12-25"
+    "dataCompleteness": "Teilweise · offen: peak, weight",
+    "lastReviewed": "2026-12-25",
+    "missingFields": [
+      "peak",
+      "weight"
+    ]
   }
 ]
