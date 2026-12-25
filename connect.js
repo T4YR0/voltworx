@@ -38,21 +38,26 @@
     if(!found)return false;
     targetWin=found.w;targetDoc=found.d;
     hideProtocolDebug();
-    if(!debugObserver&&targetDoc.documentElement&&typeof MutationObserver!=='undefined'){debugObserver=new MutationObserver(hideProtocolDebug);debugObserver.observe(targetDoc.documentElement,{childList:true,subtree:true});}
     installWriteTap(window);installWriteTap(targetWin);
     targetWin.vwConnectScan=scan;
     targetWin.vwConnectBack=backToPicker;
-    // The existing Connect page in app-v06.html is not recreated by the wrapper.
-    // Bind its actual button here; otherwise the visible button has no click handler.
-    const scanButton=targetDoc.getElementById('vwConnectScan');
-    if(scanButton&&scanButton.dataset.vwScanBound!=='1'){
-      scanButton.dataset.vwScanBound='1';
-      scanButton.addEventListener('click',scan);
-    }
-    const backButton=targetDoc.getElementById('vwConnectBack');
-    if(backButton&&backButton.dataset.vwBackBound!=='1'){
-      backButton.dataset.vwBackBound='1';
-      backButton.addEventListener('click',backToPicker);
+    // The existing Connect page is inside the app iframe. Rebind if its DOM is rebuilt.
+    const bindButtons=()=>{
+      const scanButton=targetDoc?.getElementById('vwConnectScan');
+      if(scanButton&&scanButton.dataset.vwScanBound!=='1'){
+        scanButton.dataset.vwScanBound='1';
+        scanButton.addEventListener('click',event=>scan(event),{passive:true});
+      }
+      const backButton=targetDoc?.getElementById('vwConnectBack');
+      if(backButton&&backButton.dataset.vwBackBound!=='1'){
+        backButton.dataset.vwBackBound='1';
+        backButton.addEventListener('click',backToPicker,{passive:true});
+      }
+    };
+    bindButtons();
+    if(!debugObserver&&targetDoc.documentElement&&typeof MutationObserver!=='undefined'){
+      debugObserver=new MutationObserver(()=>{hideProtocolDebug();bindButtons();});
+      debugObserver.observe(targetDoc.documentElement,{childList:true,subtree:true});
     }
     // The wrapper's visible Connect button calls the top-level window bridge.
     // Expose the same handlers there as well as inside the app iframe.
@@ -158,13 +163,14 @@
     if(busy)return;busy=true;
     const b=el('vwConnectScan');if(b){b.disabled=true;b.textContent='Bluetooth-Auswahl wird geöffnet …';}
     try{
-      // Request the device from the top-level Bluefy document. The Connect button lives
-      // in the same-origin app iframe, but the chooser/promise is handled by the top frame.
-      const bt=window.navigator?.bluetooth||targetWin?.navigator?.bluetooth;
-      if(!bt?.requestDevice)throw new Error('Bluefy stellt Web Bluetooth im Hauptfenster nicht bereit. Bitte die Testseite direkt in Bluefy öffnen.');
+      // Give immediate feedback so a tap can never fail silently.
+      status('Connect-Klick erkannt. Prüfe Bluetooth-Freigabe …');
+      const bt=targetWin?.navigator?.bluetooth||window.navigator?.bluetooth;
+      if(!targetWin?.isSecureContext&&!window.isSecureContext)throw new Error('Keine sichere HTTPS-Verbindung erkannt. Bitte volt-worx.de direkt in Bluefy öffnen.');
+      if(!bt?.requestDevice)throw new Error('Web Bluetooth ist in diesem Browserfenster nicht freigegeben. Bitte Bluefy verwenden und Bluetooth-Zugriff erlauben.');
       const root=infoRoot();if(root)root.innerHTML='';
       status('Bluetooth-Geräteauswahl wird geöffnet. Bitte einen Roller auswählen …');
-      // Keep requestDevice directly in the click call chain (required by Web Bluetooth user activation).
+      // No await or other asynchronous step before requestDevice: the tap's user activation is preserved.
       const chosen=await bt.requestDevice({acceptAllDevices:true,optionalServices:services});
       device=chosen;
       status('Ausgewählt: '+(device.name||'Unbekanntes Gerät')+'. GATT-Verbindung wird aufgebaut …');
