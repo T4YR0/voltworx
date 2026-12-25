@@ -1251,6 +1251,53 @@ function install(){
 })();
 </script>
 
+
+<script>
+/* Finaler Reparatur-Auftrags-Navigator: nach allen Render-Erweiterungen installieren.
+   Fängt Status-Klicks vor alten Inline-Handlern ab und wechselt direkt die Seite. */
+(function(){
+ const frame=document.getElementById("app");if(!frame)return;
+ let tries=0,done=false;
+ function install(){
+  if(done)return;
+  try{
+   const w=frame.contentWindow,d=w&&w.document;
+   const box=d&&d.getElementById("jobCenterSummary");
+   if(!w||!box||typeof w.page!=="function"||typeof w.renderJobs!=="function"){
+    if(++tries<240)setTimeout(install,200);return;
+   }
+   box.addEventListener("click",function(event){
+    const button=event.target&&event.target.closest?event.target.closest("button"):null;
+    if(!button||!box.contains(button))return;
+    const buttons=Array.from(box.querySelectorAll("button"));
+    const index=buttons.indexOf(button);
+    if(index<0)return;
+    const filters=["Offen","Neu","In Bearbeitung","Wartet auf Ersatzteil","Abgeschlossen"];
+    event.preventDefault();
+    event.stopPropagation();
+    if(event.stopImmediatePropagation)event.stopImmediatePropagation();
+    w.vwDashBackToHome=false;
+    w.page("jobs");
+    const applyFilter=function(){
+     const status=d.getElementById("jobStatusFilter");
+     const search=d.getElementById("jobSearch");
+     if(status)status.value=filters[index]||"";
+     if(search)search.value="";
+     w.renderJobs();
+     const main=d.querySelector("main");
+     if(main)main.scrollTop=0;
+     w.scrollTo(0,0);
+    };
+    applyFilter();
+    w.requestAnimationFrame(applyFilter);
+   },true);
+   done=true;
+  }catch(error){if(++tries<240)setTimeout(install,200);}
+ }
+ frame.addEventListener("load",()=>{done=false;tries=0;setTimeout(install,100);});
+ if(frame.contentDocument&&frame.contentDocument.readyState==="complete")install();
+})();
+</script>
 </body>
    </html>
    `);
