@@ -3911,6 +3911,26 @@ appFrame.addEventListener("load",()=>{if(appFrame.dataset.vwReady!=="1")return;t
 })();
 </script>
 
-<script src="connect.js?v=20261225-g3test"></script>
+<script>
+/* Web-Bluetooth muss im selben Dokument laufen wie der Connect-Button.
+   Bluefy kann die Geräteauswahl sonst öffnen, aber die Auswahl nicht an den iframe zurückgeben. */
+(function(){
+  var frame=document.getElementById("app");
+  function inject(){
+    try{
+      var d=frame&&frame.contentDocument;
+      if(!d||!d.head||d.getElementById("vwConnectBridge"))return;
+      var s=d.createElement("script");
+      s.id="vwConnectBridge";
+      s.src="/connect.js?v=20261225-iframe-context";
+      d.head.appendChild(s);
+    }catch(e){console.error("VOLT WORX Bluetooth bridge:",e);}
+  }
+  if(frame){
+    frame.addEventListener("load",inject);
+    inject();
+  }
+})();
+</script>
 </body>
 </html>
