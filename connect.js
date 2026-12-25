@@ -58,7 +58,7 @@
     const body=kind==='csv'?[header,...rows].map(row=>row.map(csvCell).join(';')).join('\r\n')
       :packets.map(p=>'Zeit: '+p.time+' ('+localTime(p.time)+')\nGerät: '+p.device+'\nDienst: '+p.service+'\nCharacteristic: '+p.characteristic+'\nBytes: '+p.length+'\nHEX: '+p.hex+'\n'+'-'.repeat(72)).join('\n');
     const mime=kind==='csv'?'text/csv;charset=utf-8':'text/plain;charset=utf-8';
-    const blob=new Blob(['\\uFEFF',body],{type:mime});
+    const blob=new Blob(['\uFEFF',body],{type:mime});
     const url=URL.createObjectURL(blob),a=targetDoc.createElement('a');
     a.href=url;a.download='VOLT-WORX-BLE-'+new Date().toISOString().replace(/[:.]/g,'-')+'.'+kind;
     targetDoc.body.appendChild(a);a.click();a.remove();
