@@ -42,6 +42,18 @@
     installWriteTap(window);installWriteTap(targetWin);
     targetWin.vwConnectScan=scan;
     targetWin.vwConnectBack=backToPicker;
+    // The existing Connect page in app-v06.html is not recreated by the wrapper.
+    // Bind its actual button here; otherwise the visible button has no click handler.
+    const scanButton=targetDoc.getElementById('vwConnectScan');
+    if(scanButton&&scanButton.dataset.vwScanBound!=='1'){
+      scanButton.dataset.vwScanBound='1';
+      scanButton.addEventListener('click',scan);
+    }
+    const backButton=targetDoc.getElementById('vwConnectBack');
+    if(backButton&&backButton.dataset.vwBackBound!=='1'){
+      backButton.dataset.vwBackBound='1';
+      backButton.addEventListener('click',backToPicker);
+    }
     // The wrapper's visible Connect button calls the top-level window bridge.
     // Expose the same handlers there as well as inside the app iframe.
     window.vwConnectScan=scan;
