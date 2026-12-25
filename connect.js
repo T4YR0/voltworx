@@ -23,10 +23,22 @@
     }catch(_){}
     return null;
   };
+  const hideProtocolDebug=()=>{
+    if(!targetDoc)return;
+    targetDoc.querySelectorAll('[data-vw-live]').forEach(n=>{n.hidden=true;n.style.display='none';});
+    const matches=[...targetDoc.querySelectorAll('div,section,article,aside')].filter(n=>{
+      const t=(n.textContent||'').toLowerCase();
+      return t.includes('xiaodash-protokollanalyse')&&t.includes('passiver mitschnitt');
+    }).sort((x,y)=>(x.textContent||'').length-(y.textContent||'').length);
+    if(matches[0]){matches[0].hidden=true;matches[0].style.display='none';}
+  };
+  let debugObserver=null;
   const bind=()=>{
     const found=locate(window);
     if(!found)return false;
     targetWin=found.w;targetDoc=found.d;
+    hideProtocolDebug();
+    if(!debugObserver&&targetDoc.documentElement&&typeof MutationObserver!=='undefined'){debugObserver=new MutationObserver(hideProtocolDebug);debugObserver.observe(targetDoc.documentElement,{childList:true,subtree:true});}
     installWriteTap(window);installWriteTap(targetWin);
     targetWin.vwConnectScan=scan;
     targetWin.vwConnectBack=backToPicker;
@@ -94,12 +106,14 @@
     if(!box){
       box=targetDoc.createElement('div');box.className='vwConnectStatus';box.dataset.vwLive='1';
       box.style.cssText='margin-top:12px;padding:12px;border:1px solid #29424b;border-radius:12px';
+      box.hidden=true;box.style.display='none';
       box.innerHTML='<b>BLE-Datenrekorder</b><div style="font-size:11px;color:#a9bdc4;margin:5px 0 10px">Eingehende Notify-Pakete (RX) und von VOLT WORX gesendete BLE-Schreibdaten (TX) werden mit Zeitstempel und HEX erfasst. Der Mitschnitt sendet selbst keine Befehle.</div><div data-vw-count style="font-size:12px;margin-bottom:9px"></div><div style="display:flex;flex-wrap:wrap;gap:7px;margin-bottom:10px"><button type="button" data-vw-csv>CSV exportieren</button><button type="button" data-vw-txt>TXT exportieren</button><button type="button" data-vw-clear>Aufzeichnung leeren</button></div><div data-vw-packets></div><details style="margin-top:10px"><summary style="cursor:pointer">Verbindungs- und Leseereignisse</summary><div data-vw-events></div></details>';
       root.appendChild(box);
       box.querySelector('[data-vw-csv]').onclick=()=>download('csv');
       box.querySelector('[data-vw-txt]').onclick=()=>download('txt');
       box.querySelector('[data-vw-clear]').onclick=()=>{packets.length=0;renderLive();};
     }
+    box.hidden=true;box.style.display='none';
     const count=box.querySelector('[data-vw-count]');
     if(count)count.textContent=packets.length+' Pakete gespeichert'+(packets.length>=MAX_PACKETS?' · älteste Pakete werden überschrieben':'')+' · '+active.length+' Notify-Kanäle aktiv';
     const packetList=box.querySelector('[data-vw-packets]');
