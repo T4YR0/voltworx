@@ -3294,7 +3294,7 @@ appFrame.addEventListener("load",()=>{if(appFrame.dataset.vwReady!=="1")return;t
    // Runs only in this test wrapper; app-v06.html and production index.html remain untouched.
    (async function vwCatalogEnrichment(){
     try{
-     const response=await fetch("data/model-catalog.json?v=20261225-missing-brands-v4",{cache:"no-store"});
+     const response=await fetch("data/model-catalog.json?v=20261225-joyor-brandfix-v5",{cache:"no-store"});
      if(!response.ok)throw new Error("Katalogdaten HTTP "+response.status);
      const records=await response.json();
      if(!Array.isArray(records))throw new Error("Ungültiges Katalogformat");
@@ -3349,6 +3349,23 @@ appFrame.addEventListener("load",()=>{if(appFrame.dataset.vwReady!=="1")return;t
        });
       };
       w.__vwCatalogAuditWrapped=true;
+     }
+     // Herstellerkacheln: Namen ohne Beachtung von Groß-/Kleinschreibung zählen.
+     if(typeof w.renderBrands==="function"&&!w.__vwBrandCountNormalized){
+      const originalRenderBrands=w.renderBrands;
+      w.renderBrands=function(){
+       const counts={};
+       for(const model of catalog.models){
+        const key=norm(model.brand);
+        counts[key]=(counts[key]||0)+1;
+       }
+       const cards=d.getElementById("brandCards");
+       if(cards){
+        const options=w.eval("brandOptions()");
+        cards.innerHTML=options.map(brand=>'<div class="card"><b>'+String(brand).replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]))+'</b><div class="stat">'+(counts[norm(brand)]||0)+'</div><small>Modelle im Katalog</small></div>').join("");
+       }else originalRenderBrands();
+      };
+      w.__vwBrandCountNormalized=true;
      }
      w.eval("saveDB();renderAll();");
      console.info("VOLT WORX Katalogabgleich:",{records:records.length,added,updated,total:catalog.models.length});
