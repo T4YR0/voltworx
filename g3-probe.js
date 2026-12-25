@@ -18,7 +18,7 @@
   const u16le=n=>Uint8Array.of(n&255,(n>>8)&255);
   async function sha1(a,b){const x=new Uint8Array(32);x.set(a.slice(0,16));if(b)x.set(b.slice(0,16),16);return new Uint8Array(await crypto.subtle.digest('SHA-1',x)).slice(0,16);}
   async function aesBlock(key,block){const k=await crypto.subtle.importKey('raw',key,{name:'AES-CBC'},false,['encrypt']);const out=new Uint8Array(await crypto.subtle.encrypt({name:'AES-CBC',iv:Z},k,block));return out.slice(0,16);}
-  async function makeKey(name,second){return sha1(new TextEncoder().encode(name),second);}
+  async function makeKey(name){return sha1(new TextEncoder().encode(name),null);}
   async function makePreComm(name,sync2,board,gen2){
     const key=await makeKey(name,gen2?FW:null);
     const plain=Uint8Array.of(0x5A,sync2,0,0x3E,board,0x5B,0);
@@ -28,14 +28,13 @@
     return join(plain.slice(0,3),payload,Uint8Array.of(0,0,(~sum)&255,((~sum)>>8)&255,0,0));
   }
   async function decryptPre(data,name,gen2){
-    if(data.length<43||data[0]!==0x5A||![0xA5,0xB5].includes(data[1]))return null;
-    const key=await makeKey(name,gen2?FW:null);
+    if(data.length<43||data[0]!==0x5A||data[1]!==0xA5||data[2]!==0x1E)return null;
+    const key=await makeKey(name);
     const stream=await aesBlock(key,gen2?FW:Z);
     const payload=xor(data.slice(3,-6),stream);
-    const len=payload[0];
-    if(len<30||payload.length<len+4)return null;
-    const auth=payload.slice(1,17),serial= new TextDecoder().decode(payload.slice(17,31)).replace(/\0/g,'').trim();
-    return {auth,serial,index:data[6],payloadLength:len};
+    if(payload.length<34||payload[1]!==0x3E||payload[2]!==0x5B)return null;
+    const auth=payload.slice(4,20),serial=new TextDecoder().decode(payload.slice(20,34)).replace(/\0/g,'').trim();
+    return {auth,serial,index:payload[3],payloadLength:data[2],board:payload[0]};
   }
   function panel(doc){
     let p=doc.getElementById('vwG3Probe');
@@ -58,7 +57,7 @@
       const available=new Map();
       for(const s of services){for(const c of await s.getCharacteristics())available.set(c.uuid.toLowerCase(),c);}
       const attempts=[
-        {label:'G3 / Encryption2 Gen3 · Ninebot-Dienst',write:WRITE,notify:NOTIFY,sync:0xB5,gen2:false},
+        {label:'Encryption2 Gen3 · Ninebot-Dienst',write:WRITE,notify:NOTIFY,sync:0xA5,gen2:false},
         {label:'Encryption2 Gen2 · Nordic-UART-Dienst',write:NWRITE,notify:NNOTIFY,sync:0xA5,gen2:true}
       ];
       let found=null;
@@ -66,11 +65,11 @@
         const w=available.get(a.write),n=available.get(a.notify);
         if(!w||!n)continue;
         status.textContent='Prüfe '+a.label+' …';
-        const queue=[];let wake;
-        const listener=e=>{queue.push(new Uint8Array(e.target.value.buffer.slice(e.target.value.byteOffset,e.target.value.byteOffset+e.target.value.byteLength)));if(wake){wake();wake=null;}};
+        const queue=[];let wake;let notifyCount=0;let lastRaw='';
+        const listener=e=>{const raw=new Uint8Array(e.target.value.buffer.slice(e.target.value.byteOffset,e.target.value.byteOffset+e.target.value.byteLength));notifyCount++;lastRaw=bytesHex(raw);queue.push(raw);if(wake){wake();wake=null;}};
         n.addEventListener('characteristicvaluechanged',listener);
         try{
-          for(const board of [0x04,0x21]){
+          for(const board of [0x04]){
             const frame=await makePreComm(name,a.sync,board,a.gen2);
             try{if(w.properties.writeWithoutResponse)await w.writeValueWithoutResponse(frame);else await w.writeValueWithResponse(frame);}catch(e){continue;}
             const until=Date.now()+2200;
@@ -88,10 +87,10 @@
       }
       if(!found){
         status.textContent='Keine gültige PRE_COMM-Antwort erhalten.';
-        result.textContent='Die Verbindung und Notify-Kanäle stehen, aber der Roller hat auf die unterstützten sicheren Protokollanfragen nicht geantwortet. Es wurde keine Kopplung gestartet und kein Fahrzeugwert verändert.';
+        result.textContent='Gerätename: '+name+'\nNotify-Antworten während des Tests: '+(typeof notifyCount==='number'?notifyCount:0)+'\nLetztes Rohpaket: '+(lastRaw||'keines empfangen')+'\n\nDie PRE_COMM-Anfrage wurde nur an die dokumentierte BLE-Board-Adresse 0x04 gesendet. Keine Kopplung gestartet und kein Fahrzeugwert verändert.';
       }else{
         status.textContent='Protokollantwort erkannt · '+found.label;
-        result.textContent='Gerätename: '+found.name+'\nSeriennummer aus Antwort: '+(found.serial||'nicht lesbar')+'\nHandshake-Ziel: 0x'+found.board.toString(16).toUpperCase()+'\nAntwortlänge: '+found.payloadLength+' Byte\n\nDie Protokollprüfung war erfolgreich. Die nächste Stufe benötigt eine bewusste Kopplungsfreigabe oder einen vorhandenen 16-Byte-Pairing-Schlüssel. Dieser Test hat nichts am Roller geändert.';
+        result.textContent='Gerätename: '+found.name+'\nSeriennummer aus Antwort: '+(found.serial||'nicht lesbar')+'\nAntwort-Board: 0x'+found.board.toString(16).toUpperCase()+'\nAntwortlänge: '+found.payloadLength+' Byte\n\nDie Protokollprüfung war erfolgreich. Die nächste Stufe benötigt eine bewusste Kopplungsfreigabe oder einen vorhandenen 16-Byte-Pairing-Schlüssel. Dieser Test hat nichts am Roller geändert.';
         result.style.whiteSpace='pre-wrap';
         p.dataset.g3Ready='1';
         p.dataset.g3Serial=found.serial||'';
