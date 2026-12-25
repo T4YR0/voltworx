@@ -1023,6 +1023,139 @@ function install(){
     </footer>
    
 
+
+</body>
+   </html>
+   `);
+
+   popup.document.close();
+   popup.focus();
+  };
+
+  // Diagnosebericht-Button zuverlässig nach dem Öffnen einsetzen
+
+  let activeReportVehicleId=null;
+
+  function addReportButtons(){
+   if(!activeReportVehicleId)return;
+
+   const data=w.eval("db");
+   const diagnoses=data.diagnostics
+    .filter(x=>x.vehicleId===activeReportVehicleId)
+    .sort((a,b)=>reportDate(b)-reportDate(a));
+
+   const entries=[...d.querySelectorAll("#vehicleList .vwEntry")]
+    .filter(entry=>{
+     const title=entry.querySelector(".vwEntryText b")
+      ?.textContent.trim();
+     const icon=entry.querySelector(".vwEntryIcon")
+      ?.textContent.trim();
+     return title==="Diagnose"||icon==="⚡";
+    });
+
+   entries.forEach((entry,index)=>{
+    const diagnosis=diagnoses[index];
+    if(!diagnosis)return;
+    if(entry.querySelector(".vw09ReportButton"))return;
+
+    const button=d.createElement("button");
+    button.className="vw09ReportButton";
+    button.textContent="📄 Bericht erstellen";
+    button.style.cssText=
+     "display:block;margin-top:12px;padding:10px 14px;"+
+     "background:#00aeb5;color:#071115;border:0;"+
+     "border-radius:8px;font-weight:bold;";
+
+    button.onclick=()=>w.vw09Report(diagnosis.id);
+
+    entry.querySelector(".vwEntryText")
+     ?.appendChild(button);
+   });
+  }
+
+  // MutationObserver ist optional: bei älteren Safari-Versionen
+  // werden Berichtsschaltflächen ersatzweise regelmäßig ergänzt.
+  if(typeof w.MutationObserver==="function"){
+   const reportObserver=new w.MutationObserver(addReportButtons);
+   reportObserver.observe(d.body,{childList:true,subtree:true});
+  }else{
+   let reportChecks=0;
+   const reportTimer=w.setInterval(function(){
+    addReportButtons();
+    reportChecks++;
+    if(reportChecks>=60)w.clearInterval(reportTimer);
+   },500);
+  }
+
+  w.openVehicle=function(id){
+   activeReportVehicleId=id;
+   originalOpenForReport(id);
+   w.setTimeout(addReportButtons,100);
+  };
+
+  const style=d.createElement("style");
+
+  style.textContent=`
+   .vw09Intro{
+    background:#12242a;
+    border:1px solid #28515a;
+    border-radius:10px;
+    padding:13px;
+    margin:12px 0;
+   }
+   .vw09Intro b{color:#00d5d5}
+   .vw09Intro p{font-size:12px;margin:6px 0 0;color:#aab8c0}
+   .vw09Check{
+    background:#111920;
+    border:1px solid #293640;
+    border-radius:10px;
+    padding:12px;
+    margin:10px 0;
+   }
+   .vw09Check label{
+    display:block;
+    font-weight:bold;
+    margin-bottom:4px;
+   }
+   .vw09Check small{
+    display:block;
+    color:#91a2ad;
+    margin-bottom:9px;
+   }
+   .vw09Check select,
+   .vw09Check input{
+    width:100%;
+    margin-top:5px;
+   }
+  `;
+
+  d.head.appendChild(style);
+
+  // Erst nach vollständig erfolgreicher Installation als bereit melden.
+  w.vw09Installed=true;
+  w.vw09Ready=true;
+
+ }catch(err){
+  retry();
+ }
+}
+
+function retry(){
+ attempts++;
+ if(attempts<250){
+  setTimeout(install,150);
+ }else{
+  let detail="Unbekannter Installationsfehler";
+  try{detail=String(err && err.message || detail);}catch(ignore){}
+  if(window.console&&console.warn)console.warn("VOLT WORX v0.9: Zusatzmodul konnte nicht initialisiert werden; Grundfunktionen bleiben verfügbar.");
+ }
+}
+
+appFrame.addEventListener("load",()=>{if(appFrame.dataset.vwReady==="1")install();});
+
+})();
+</script>
+
 <script>
 /* Connect-Einstieg: bewusst ES5-kompatibel für ältere Android-/iOS-Browser. */
 (function(){
@@ -1347,137 +1480,7 @@ function install(){
  start();
 })();
 </script>
-</body>
-   </html>
-   `);
 
-   popup.document.close();
-   popup.focus();
-  };
-
-  // Diagnosebericht-Button zuverlässig nach dem Öffnen einsetzen
-
-  let activeReportVehicleId=null;
-
-  function addReportButtons(){
-   if(!activeReportVehicleId)return;
-
-   const data=w.eval("db");
-   const diagnoses=data.diagnostics
-    .filter(x=>x.vehicleId===activeReportVehicleId)
-    .sort((a,b)=>reportDate(b)-reportDate(a));
-
-   const entries=[...d.querySelectorAll("#vehicleList .vwEntry")]
-    .filter(entry=>{
-     const title=entry.querySelector(".vwEntryText b")
-      ?.textContent.trim();
-     const icon=entry.querySelector(".vwEntryIcon")
-      ?.textContent.trim();
-     return title==="Diagnose"||icon==="⚡";
-    });
-
-   entries.forEach((entry,index)=>{
-    const diagnosis=diagnoses[index];
-    if(!diagnosis)return;
-    if(entry.querySelector(".vw09ReportButton"))return;
-
-    const button=d.createElement("button");
-    button.className="vw09ReportButton";
-    button.textContent="📄 Bericht erstellen";
-    button.style.cssText=
-     "display:block;margin-top:12px;padding:10px 14px;"+
-     "background:#00aeb5;color:#071115;border:0;"+
-     "border-radius:8px;font-weight:bold;";
-
-    button.onclick=()=>w.vw09Report(diagnosis.id);
-
-    entry.querySelector(".vwEntryText")
-     ?.appendChild(button);
-   });
-  }
-
-  // MutationObserver ist optional: bei älteren Safari-Versionen
-  // werden Berichtsschaltflächen ersatzweise regelmäßig ergänzt.
-  if(typeof w.MutationObserver==="function"){
-   const reportObserver=new w.MutationObserver(addReportButtons);
-   reportObserver.observe(d.body,{childList:true,subtree:true});
-  }else{
-   let reportChecks=0;
-   const reportTimer=w.setInterval(function(){
-    addReportButtons();
-    reportChecks++;
-    if(reportChecks>=60)w.clearInterval(reportTimer);
-   },500);
-  }
-
-  w.openVehicle=function(id){
-   activeReportVehicleId=id;
-   originalOpenForReport(id);
-   w.setTimeout(addReportButtons,100);
-  };
-
-  const style=d.createElement("style");
-
-  style.textContent=`
-   .vw09Intro{
-    background:#12242a;
-    border:1px solid #28515a;
-    border-radius:10px;
-    padding:13px;
-    margin:12px 0;
-   }
-   .vw09Intro b{color:#00d5d5}
-   .vw09Intro p{font-size:12px;margin:6px 0 0;color:#aab8c0}
-   .vw09Check{
-    background:#111920;
-    border:1px solid #293640;
-    border-radius:10px;
-    padding:12px;
-    margin:10px 0;
-   }
-   .vw09Check label{
-    display:block;
-    font-weight:bold;
-    margin-bottom:4px;
-   }
-   .vw09Check small{
-    display:block;
-    color:#91a2ad;
-    margin-bottom:9px;
-   }
-   .vw09Check select,
-   .vw09Check input{
-    width:100%;
-    margin-top:5px;
-   }
-  `;
-
-  d.head.appendChild(style);
-
-  // Erst nach vollständig erfolgreicher Installation als bereit melden.
-  w.vw09Installed=true;
-  w.vw09Ready=true;
-
- }catch(err){
-  retry();
- }
-}
-
-function retry(){
- attempts++;
- if(attempts<250){
-  setTimeout(install,150);
- }else{
-  let detail="Unbekannter Installationsfehler";
-  try{detail=String(err && err.message || detail);}catch(ignore){}
-  if(window.console&&console.warn)console.warn("VOLT WORX v0.9: Zusatzmodul konnte nicht initialisiert werden; Grundfunktionen bleiben verfügbar.");
- }
-}
-
-appFrame.addEventListener("load",()=>{if(appFrame.dataset.vwReady==="1")install();});
-
-})();
-</script>
 <script>
 (function(){
 /* Integrated from app-v10.html; single app frame. */
