@@ -3844,9 +3844,19 @@ appFrame.addEventListener("load",()=>{if(appFrame.dataset.vwReady!=="1")return;t
       event.preventDefault();
       event.stopPropagation();
       const card=field.closest(".card")||field;
-      /* Immer nur das jeweilige Eingabeformular ansteuern – bei Fahrzeugen
-         also die Karte „Fahrzeug aufnehmen“, nicht die ganze Fahrzeugseite. */
-      card.scrollIntoView({behavior:"smooth",block:"start"});
+      /* Direkt die Oberkante der Formular-Karte an den oberen
+         sichtbaren Bereich setzen. Nicht die gesamte Fahrzeugseite scrollen. */
+      const scrollToForm=function(){
+       const target=cfg.page==="vehicles"?(field.closest(".card")||field):card;
+       const y=target.getBoundingClientRect().top+w.scrollY-8;
+       w.scrollTo({top:Math.max(0,y),behavior:"smooth"});
+       const main=d.querySelector("main");
+       if(main && main.scrollHeight>main.clientHeight+2){
+        const my=target.getBoundingClientRect().top-main.getBoundingClientRect().top+main.scrollTop-8;
+        main.scrollTo({top:Math.max(0,my),behavior:"smooth"});
+       }
+      };
+      w.requestAnimationFrame(()=>w.requestAnimationFrame(scrollToForm));
      });
      bar.appendChild(b);
     }
