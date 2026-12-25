@@ -24,7 +24,7 @@
     const plain=Uint8Array.of(0x5A,sync2,0,0x3E,board,0x5B,0);
     const stream=await aesBlock(key,gen2?FW:Z);
     const payload=xor(plain.slice(3),stream);
-    const sum=payload.reduce((a,b)=>a+b,0);
+    const sum=plain.slice(3).reduce((a,b)=>a+b,0);
     return join(plain.slice(0,3),payload,Uint8Array.of(0,0,(~sum)&255,((~sum)>>8)&255,0,0));
   }
   async function decryptPre(data,name,gen2){
