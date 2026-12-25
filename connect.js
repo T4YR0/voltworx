@@ -27,6 +27,7 @@
     const found=locate(window);
     if(!found)return false;
     targetWin=found.w;targetDoc=found.d;
+    installWriteTap(window);installWriteTap(targetWin);
     targetWin.vwConnectScan=scan;
     targetWin.vwConnectBack=backToPicker;
     return true;
@@ -43,20 +44,40 @@
     if(events.length>80)events.length=80;
     renderLive();
   };
-  const recordPacket=(svc,ch,value)=>{
-    const bytes=Array.from(new Uint8Array(value.buffer,value.byteOffset,value.byteLength));
+  const recordPacket=(svc,ch,value,direction='RX')=>{
+    const source=value instanceof ArrayBuffer?new Uint8Array(value):new Uint8Array(value.buffer,value.byteOffset,value.byteLength);
+    const bytes=Array.from(source);
     const time=new Date().toISOString();
-    packets.push({time,device:device?.name||device?.id||'E-Scooter',service:svc.uuid,characteristic:ch.uuid,length:bytes.length,hex:bytes.map(x=>x.toString(16).padStart(2,'0')).join(' ').toUpperCase()});
+    const hexValue=bytes.map(x=>x.toString(16).padStart(2,'0')).join(' ').toUpperCase();
+    packets.push({time,direction,device:device?.name||device?.id||'E-Scooter',service:svc?.uuid||'(TX · Dienst nicht separat verfügbar)',characteristic:ch.uuid,length:bytes.length,hex:hexValue});
     if(packets.length>MAX_PACKETS)packets.shift();
-    events.unshift({time,label:'BLE-Paket · '+ch.uuid,value:bytes.map(x=>x.toString(16).padStart(2,'0')).join(' ').toUpperCase()});
+    events.unshift({time,label:(direction==='TX'?'Gesendet':'Empfangen')+' · '+ch.uuid,value:hexValue||'(leeres Paket)'});
     if(events.length>80)events.length=80;
     renderLive();
+  };
+  const patchedWritePrototypes=new WeakSet();
+  const installWriteTap=win=>{
+    try{
+      const proto=win?.BluetoothRemoteGATTCharacteristic?.prototype;
+      if(!proto||patchedWritePrototypes.has(proto))return;
+      patchedWritePrototypes.add(proto);
+      ['writeValue','writeValueWithResponse','writeValueWithoutResponse'].forEach(method=>{
+        const original=proto[method];if(typeof original!=='function')return;
+        proto[method]=function(value,...rest){
+          const bytes=value instanceof ArrayBuffer?new Uint8Array(value.slice(0)):
+            ArrayBuffer.isView(value)?new Uint8Array(value.buffer.slice(value.byteOffset,value.byteOffset+value.byteLength)):null;
+          const result=original.call(this,value,...rest);
+          if(!bytes)return result;
+          return Promise.resolve(result).then(answer=>{recordPacket(null,this,bytes,'TX');return answer;});
+        };
+      });
+    }catch(_){}
   };
   const csvCell=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
   const download=(kind)=>{
     if(!packets.length){status('Noch keine BLE-Datenpakete zum Export vorhanden.','#f0d18a');return;}
-    const header=['timestamp_iso','timestamp_local','device','service_uuid','characteristic_uuid','byte_length','hex'];
-    const rows=packets.map(p=>[p.time,localTime(p.time),p.device,p.service,p.characteristic,p.length,p.hex]);
+    const header=['timestamp_iso','timestamp_local','direction','device','service_uuid','characteristic_uuid','byte_length','hex'];
+    const rows=packets.map(p=>[p.time,localTime(p.time),p.direction==='TX'?'TX · gesendet':'RX · empfangen',p.device,p.service,p.characteristic,p.length,p.hex]);
     const body=kind==='csv'?[header,...rows].map(row=>row.map(csvCell).join(';')).join('\r\n')
       :packets.map(p=>'Zeit: '+p.time+' ('+localTime(p.time)+')\nGerät: '+p.device+'\nDienst: '+p.service+'\nCharacteristic: '+p.characteristic+'\nBytes: '+p.length+'\nHEX: '+p.hex+'\n'+'-'.repeat(72)).join('\n');
     const mime=kind==='csv'?'text/csv;charset=utf-8':'text/plain;charset=utf-8';
@@ -73,7 +94,7 @@
     if(!box){
       box=targetDoc.createElement('div');box.className='vwConnectStatus';box.dataset.vwLive='1';
       box.style.cssText='margin-top:12px;padding:12px;border:1px solid #29424b;border-radius:12px';
-      box.innerHTML='<b>BLE-Datenrekorder</b><div style="font-size:11px;color:#a9bdc4;margin:5px 0 10px">Empfangene Notify-Pakete werden während der Verbindung automatisch aufgezeichnet. Nur lesend – keine Steuerbefehle.</div><div data-vw-count style="font-size:12px;margin-bottom:9px"></div><div style="display:flex;flex-wrap:wrap;gap:7px;margin-bottom:10px"><button type="button" data-vw-csv>CSV exportieren</button><button type="button" data-vw-txt>TXT exportieren</button><button type="button" data-vw-clear>Aufzeichnung leeren</button></div><div data-vw-packets></div><details style="margin-top:10px"><summary style="cursor:pointer">Verbindungs- und Leseereignisse</summary><div data-vw-events></div></details>';
+      box.innerHTML='<b>BLE-Datenrekorder</b><div style="font-size:11px;color:#a9bdc4;margin:5px 0 10px">Eingehende Notify-Pakete (RX) und von VOLT WORX gesendete BLE-Schreibdaten (TX) werden mit Zeitstempel und HEX erfasst. Der Mitschnitt sendet selbst keine Befehle.</div><div data-vw-count style="font-size:12px;margin-bottom:9px"></div><div style="display:flex;flex-wrap:wrap;gap:7px;margin-bottom:10px"><button type="button" data-vw-csv>CSV exportieren</button><button type="button" data-vw-txt>TXT exportieren</button><button type="button" data-vw-clear>Aufzeichnung leeren</button></div><div data-vw-packets></div><details style="margin-top:10px"><summary style="cursor:pointer">Verbindungs- und Leseereignisse</summary><div data-vw-events></div></details>';
       root.appendChild(box);
       box.querySelector('[data-vw-csv]').onclick=()=>download('csv');
       box.querySelector('[data-vw-txt]').onclick=()=>download('txt');
@@ -89,7 +110,7 @@
         packets.slice(-30).reverse().forEach(p=>{
           const row=targetDoc.createElement('div');
           row.style.cssText='font-size:11px;overflow-wrap:anywhere;border-top:1px solid #29424b;padding:8px 0';
-          const time=targetDoc.createElement('div');time.style.color='#a9bdc4';time.textContent=localTime(p.time)+' · '+p.characteristic;
+          const time=targetDoc.createElement('div');time.style.color='#a9bdc4';time.textContent=localTime(p.time)+' · '+(p.direction==='TX'?'TX gesendet':'RX empfangen')+' · '+p.characteristic;
           const hexLine=targetDoc.createElement('div');hexLine.style.cssText='font-family:monospace;margin-top:4px';hexLine.textContent=p.hex||'(leeres Paket)';
           row.append(time,hexLine);packetList.appendChild(row);
         });
