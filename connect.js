@@ -1,6 +1,8 @@
 /* VOLT WORX Web Bluetooth bridge. Read-only diagnostics; no controller writes. */
 (() => {
   let targetWin=null,targetDoc=null,device=null,active=[],busy=false;
+  const packets=[],events=[];
+  const MAX_PACKETS=10000;
   const services=[
     '00001800-0000-1000-8000-00805f9b34fb',
     '0000180a-0000-1000-8000-00805f9b34fb',
@@ -33,18 +35,71 @@
   const button=(id,visible)=>{const n=el(id);if(n)n.style.display=visible?'inline-flex':'none';};
   const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const hex=v=>Array.from(new Uint8Array(v.buffer||v)).map(x=>x.toString(16).padStart(2,'0')).join(' ').toUpperCase();
+  const localTime=iso=>new Date(iso).toLocaleString();
   const log=(label,value)=>{
+    events.unshift({time:new Date().toISOString(),label:String(label),value:String(value)});
+    if(events.length>80)events.length=80;
+    renderLive();
+  };
+  const recordPacket=(svc,ch,value)=>{
+    const bytes=Array.from(new Uint8Array(value.buffer,value.byteOffset,value.byteLength));
+    const time=new Date().toISOString();
+    packets.push({time,device:device?.name||device?.id||'E-Scooter',service:svc.uuid,characteristic:ch.uuid,length:bytes.length,hex:bytes.map(x=>x.toString(16).padStart(2,'0')).join(' ').toUpperCase()});
+    if(packets.length>MAX_PACKETS)packets.shift();
+    events.unshift({time,label:'BLE-Paket · '+ch.uuid,value:bytes.map(x=>x.toString(16).padStart(2,'0')).join(' ').toUpperCase()});
+    if(events.length>80)events.length=80;
+    renderLive();
+  };
+  const csvCell=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
+  const download=(kind)=>{
+    if(!packets.length){status('Noch keine BLE-Datenpakete zum Export vorhanden.','#f0d18a');return;}
+    const header=['timestamp_iso','timestamp_local','device','service_uuid','characteristic_uuid','byte_length','hex'];
+    const rows=packets.map(p=>[p.time,localTime(p.time),p.device,p.service,p.characteristic,p.length,p.hex]);
+    const body=kind==='csv'?[header,...rows].map(row=>row.map(csvCell).join(';')).join('\r\n')
+      :packets.map(p=>'Zeit: '+p.time+' ('+localTime(p.time)+')\nGerät: '+p.device+'\nDienst: '+p.service+'\nCharacteristic: '+p.characteristic+'\nBytes: '+p.length+'\nHEX: '+p.hex+'\n'+'-'.repeat(72)).join('\n');
+    const mime=kind==='csv'?'text/csv;charset=utf-8':'text/plain;charset=utf-8';
+    const blob=new Blob(['\\uFEFF',body],{type:mime});
+    const url=URL.createObjectURL(blob),a=targetDoc.createElement('a');
+    a.href=url;a.download='VOLT-WORX-BLE-'+new Date().toISOString().replace(/[:.]/g,'-')+'.'+kind;
+    targetDoc.body.appendChild(a);a.click();a.remove();
+    setTimeout(()=>URL.revokeObjectURL(url),2000);
+    status(packets.length+' BLE-Pakete für den Export vorbereitet.','#7fe0a2');
+  };
+  const renderLive=()=>{
     const root=el('vwConnectDeviceInfo');if(!root)return;
     let box=root.querySelector('[data-vw-live]');
-    if(!box){box=targetDoc.createElement('div');box.className='vwConnectStatus';box.dataset.vwLive='1';box.innerHTML='<b>Live-Kommunikation</b><div data-vw-events></div>';root.appendChild(box);}
-    const list=box.querySelector('[data-vw-events]'),row=targetDoc.createElement('p');
-    row.style.cssText='font-size:11px;overflow-wrap:anywhere;border-top:1px solid #29424b;padding-top:7px;margin:7px 0';
-    row.textContent=new Date().toLocaleTimeString()+' · '+label+': '+value;
-    list.prepend(row);while(list.children.length>12)list.lastChild.remove();
+    if(!box){
+      box=targetDoc.createElement('div');box.className='vwConnectStatus';box.dataset.vwLive='1';
+      box.style.cssText='margin-top:12px;padding:12px;border:1px solid #29424b;border-radius:12px';
+      box.innerHTML='<b>BLE-Datenrekorder</b><div style="font-size:11px;color:#a9bdc4;margin:5px 0 10px">Empfangene Notify-Pakete werden während der Verbindung automatisch aufgezeichnet. Nur lesend – keine Steuerbefehle.</div><div data-vw-count style="font-size:12px;margin-bottom:9px"></div><div style="display:flex;flex-wrap:wrap;gap:7px;margin-bottom:10px"><button type="button" data-vw-csv>CSV exportieren</button><button type="button" data-vw-txt>TXT exportieren</button><button type="button" data-vw-clear>Aufzeichnung leeren</button></div><div data-vw-packets></div><details style="margin-top:10px"><summary style="cursor:pointer">Verbindungs- und Leseereignisse</summary><div data-vw-events></div></details>';
+      root.appendChild(box);
+      box.querySelector('[data-vw-csv]').onclick=()=>download('csv');
+      box.querySelector('[data-vw-txt]').onclick=()=>download('txt');
+      box.querySelector('[data-vw-clear]').onclick=()=>{packets.length=0;renderLive();};
+    }
+    const count=box.querySelector('[data-vw-count]');
+    if(count)count.textContent=packets.length+' Pakete gespeichert'+(packets.length>=MAX_PACKETS?' · älteste Pakete werden überschrieben':'')+' · '+active.length+' Notify-Kanäle aktiv';
+    const packetList=box.querySelector('[data-vw-packets]');
+    if(packetList){
+      packetList.innerHTML='';
+      if(!packets.length){packetList.textContent='Warte auf eingehende Datenpakete …';}
+      else{
+        packets.slice(-30).reverse().forEach(p=>{
+          const row=targetDoc.createElement('div');
+          row.style.cssText='font-size:11px;overflow-wrap:anywhere;border-top:1px solid #29424b;padding:8px 0';
+          const time=targetDoc.createElement('div');time.style.color='#a9bdc4';time.textContent=localTime(p.time)+' · '+p.characteristic;
+          const hexLine=targetDoc.createElement('div');hexLine.style.cssText='font-family:monospace;margin-top:4px';hexLine.textContent=p.hex||'(leeres Paket)';
+          row.append(time,hexLine);packetList.appendChild(row);
+        });
+      }
+    }
+    const eventList=box.querySelector('[data-vw-events]');
+    if(eventList){eventList.innerHTML='';events.slice(0,30).forEach(e=>{const row=targetDoc.createElement('div');row.style.cssText='font-size:11px;overflow-wrap:anywhere;border-top:1px solid #29424b;padding:6px 0';row.textContent=localTime(e.time)+' · '+e.label+': '+e.value;eventList.appendChild(row);});}
   };
   const render=list=>{
     const root=el('vwConnectDeviceInfo');if(!root)return;
     root.innerHTML='<div class="vwConnectStatus"><b>Erkannte BLE-Dienste</b>'+list.map(s=>'<div style="padding:8px 0;border-top:1px solid #29424b"><b style="font-size:11px;overflow-wrap:anywhere">'+esc(s.uuid)+'</b>'+(s.characteristics||[]).map(c=>'<div style="font-size:10px;color:#a9bdc4;margin:5px 0 0 8px;overflow-wrap:anywhere">'+esc(c.uuid)+' · '+esc(Object.entries(c.properties||{}).filter(([,v])=>v).map(([k])=>k).join(', '))+'</div>').join('')+'</div>').join('')+'</div>';
+    renderLive();
   };
   async function scan(){
     if(busy)return;busy=true;
@@ -71,7 +126,7 @@
           if(ch.properties.notify||ch.properties.indicate){
             try{
               await ch.startNotifications();
-              const fn=e=>log('Antwort '+ch.uuid,hex(e.target.value));
+              const fn=e=>recordPacket(svc,ch,e.target.value);
               ch.addEventListener('characteristicvaluechanged',fn);
               active.push({ch,fn});log('Benachrichtigung aktiviert',ch.uuid);
             }catch(e){log('Notify '+ch.uuid,e.message||String(e));}
