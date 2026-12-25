@@ -61,3 +61,16 @@ test("the Android build workflow remains separate from the web regression workfl
   const android = await read(".github/workflows/android-apk-test.yml");
   assert.match(android, /android-apk-test/);
 });
+
+
+test("invoice cloud sync reuses the existing workspace invoice identity", async () => {
+  const cloud = await read("supabase/cloud-sync.js");
+  assert.match(cloud, /const cloudInvoices=await getRows\("invoices"\)/);
+  assert.match(cloud, /cloudInvoiceByNumber\.get\(number\)/);
+  assert.match(cloud, /Doppelte Rechnungsnummer lokal/);
+});
+
+test("production redirect refreshes the Connect feature cache", async () => {
+  const html = await read("index.html");
+  assert.match(html, /20261225-connect-home-feature01-invoicefix/);
+});
