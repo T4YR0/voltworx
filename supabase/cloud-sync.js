@@ -103,6 +103,21 @@
    workspace_id:workspaceId,local_id:String(r.id),brand:r.brand||"Unbekannt",
    model:r.name||"Unbekannt",information:JSON.stringify({info:r.info||"",status:r.status||"",date:r.date||""})
   })));
+  // Invoice numbers are unique per workspace in the database. If another device
+  // created the same invoice with a different browser-local ID, reuse the cloud ID
+  // so the existing invoice is updated instead of colliding with the unique number.
+  const cloudInvoices=await getRows("invoices");
+  const cloudInvoiceByNumber=new Map(cloudInvoices.filter(row=>row.invoice_number).map(row=>[String(row.invoice_number),row]));
+  const localInvoiceNumbers=new Set();
+  for(const invoice of arr("invoices")){
+   const number=String(invoice.number||"").trim();
+   if(!number)continue;
+   if(localInvoiceNumbers.has(number))throw new Error("Doppelte Rechnungsnummer lokal: "+number+". Bitte Rechnungen prüfen; es wurde nichts überschrieben.");
+   localInvoiceNumbers.add(number);
+   const existing=cloudInvoiceByNumber.get(number);
+   if(existing&&String(existing.local_id)!==String(invoice.id))invoice.id=String(existing.local_id);
+  }
+  localStorage.setItem(KEY,JSON.stringify(db));
   await upsertRows("invoices",arr("invoices").map(i=>({
    workspace_id:workspaceId,local_id:String(i.id),invoice_number:i.number||"",
    customer_id:customerIds.get(String(i.customerId))||null,vehicle_id:vehicleIds.get(String(i.vehicleId))||null,
