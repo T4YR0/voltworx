@@ -1220,11 +1220,18 @@ function install(){
      box.querySelectorAll(".vwJobStatusFilter").forEach(button=>{
       button.addEventListener("click",()=>{
        const filter=decodeURIComponent(button.dataset.filter||"");
-       const status=d.getElementById("jobStatusFilter"),search=d.getElementById("jobSearch");
-       if(status)status.value=filter;if(search)search.value="";
-       w.renderJobs();
-       const h=d.getElementById("vwJobListHeading")||d.getElementById("jobList");
-       if(h)h.scrollIntoView({behavior:"smooth",block:"start"});
+       /* Immer in die echte Auftragsseite wechseln. Nicht nur die Liste
+          im Hintergrund rendern – das ließ den Nutzer im falschen Bereich. */
+       w.vwDashBackToHome=false;
+       if(typeof w.openAllJobs==="function")w.openAllJobs(filter);
+       else{
+        w.page("jobs");
+        const status=d.getElementById("jobStatusFilter"),search=d.getElementById("jobSearch");
+        if(status)status.value=filter;
+        if(search)search.value="";
+        w.renderJobs();
+        requestAnimationFrame(()=>{const list=d.getElementById("jobList");if(list)list.scrollIntoView({behavior:"smooth",block:"start"});});
+       }
       });
      });
     };
