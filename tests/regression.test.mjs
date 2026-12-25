@@ -8,7 +8,18 @@ const read = (file) => readFile(resolve(root, file), "utf8");
 
 test("production entry point still opens the current app shell", async () => {
   const html = await read("index.html");
-  assert.match(html, /app-v33\.html/);
+  assert.match(html, /app-v47-test\.html/);
+  await access(resolve(root, "app-v47-test.html"));
+});
+
+
+test("Connect is featured once near the top of the home screen", async () => {
+  const app = await read("app-v06.html");
+  const wrapper = await read("app-v47-test.html");
+  assert.equal((app.match(/id="vwHomeConnect"/g) || []).length, 1);
+  assert.ok(app.indexOf('id="vwHomeConnect"') < app.indexOf('<div class="vwJobCenter"'));
+  assert.ok(!app.includes('vwQuick vwHomeConnectTile'));
+  assert.match(wrapper, /20261225connect-home-feature01/);
 });
 
 test("wrapper chain keeps all referenced app layers available", async () => {
