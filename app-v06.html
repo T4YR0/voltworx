@@ -205,6 +205,9 @@ main{padding:15px}
 <button class="navbtn" onclick="page('brands',this)"><span class="navicon">◈</span>Hersteller</button>
 <button class="navbtn" onclick="page('reports',this)"><span class="navicon">＋</span>Modell melden</button>
 
+<div class="sideTitle">CONNECT</div>
+<button class="navbtn" id="vwConnectNav" onclick="page('connect',this)"><span class="navicon" style="color:#39dce5">ϟ</span>Connect</button>
+
 <div class="sideTitle">WERKSTATT</div>
 <button class="navbtn" onclick="page('customers',this)"><span class="navicon">♙</span>Kunden</button>
 <button class="navbtn" onclick="page('vehicles',this)"><span class="navicon">▣</span>Fahrzeugakten</button>
@@ -251,6 +254,9 @@ main{padding:15px}
  <button class="vwQuick" onclick="page('jobs')"><span class="vwQuickIcon">▤</span><span><b>Auftrag erstellen</b><small>Reparatur dokumentieren</small></span><strong>›</strong></button>
  <button class="vwQuick" onclick="page('diagnostics')"><span class="vwQuickIcon">⌁</span><span><b>Diagnose öffnen</b><small>Prüfung und Messwerte</small></span><strong>›</strong></button>
 </div>
+<div id="vwHomeConnect" style="margin:14px 0 18px">
+<button type="button" class="vwQuick" onclick="page('connect',document.getElementById('vwConnectNav'))"><span class="vwQuickIcon" style="color:#39dce5">ϟ</span><span><b>CONNECT</b><small>Roller verbinden und Fahrzeugdaten auslesen</small></span><strong>›</strong></button>
+</div>
 <div class="vwSectionHead"><div><small>LIVE-ÜBERSICHT</small><h2>Werkstatt auf einen Blick</h2></div></div>
 <div class="vwStats">
  <button type="button" class="vwStatCard" onclick="openModelCatalog()"><div class="vwStatTop"><span>MODELLE</span><b>▦</b></div><div class="stat" id="statModels">0</div><small>Im Modellkatalog</small></button>
@@ -263,6 +269,20 @@ main{padding:15px}
  <div class="card vwRecentCard"><div class="vwCardHead"><div><small>LETZTE AKTIVITÄTEN</small><h2>Fahrzeuge</h2></div><button onclick="page('vehicles')">Alle ansehen ↗</button></div><div id="recentVehicles"></div></div>
 </div>
 </section>
+
+<section id="connect" class="page">
+<div class="vwCatalogShell"><div class="vwCatalogPanel">
+<div class="vwCatalogEyebrow">VOLT WORX · BLUETOOTH</div><h1>Connect</h1>
+<p>Die zentrale Verbindung zu deinem E-Scooter – markenübergreifend.</p>
+<div class="card" style="margin-top:16px;padding:18px;background:#111b23;border:1px solid #29424b;border-radius:14px">
+<div style="color:#39dce5;font-size:11px;font-weight:bold;letter-spacing:1px">GERÄTEVERBINDUNG</div>
+<h2 style="margin:8px 0">Roller verbinden</h2>
+<p>Öffne die Bluetooth-Geräteauswahl und wähle deinen E-Scooter.</p>
+<button type="button" class="primary" id="vwConnectScan" style="min-height:46px">ϟ Bluetooth-Geräte suchen</button>
+<div class="card" id="vwConnectStatus" role="status" style="margin-top:12px;padding:12px;background:#0b141a">Bereit. Tippe auf „Bluetooth-Geräte suchen“.</div>
+<div id="vwConnectDeviceInfo"></div>
+<p style="font-size:12px;color:#91a5ad;margin-top:12px">Die Bluetooth-Auswahl hängt von Browser und Gerät ab. Eine BLE-Verbindung allein bedeutet noch nicht, dass alle Rollerwerte ausgelesen werden können.</p>
+</div></div></div></section>
 
 <section id="models" class="page">
 <div class="vwCatalogShell">
