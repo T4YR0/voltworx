@@ -60,12 +60,12 @@
         {label:'Encryption2 Gen3 · Ninebot-Dienst',write:WRITE,notify:NOTIFY,sync:0xA5,gen2:false},
         {label:'Encryption2 Gen2 · Nordic-UART-Dienst',write:NWRITE,notify:NNOTIFY,sync:0xA5,gen2:true}
       ];
-      let found=null;
+      let found=null;let notifyCount=0;let lastRaw='';
       for(const a of attempts){
         const w=available.get(a.write),n=available.get(a.notify);
         if(!w||!n)continue;
         status.textContent='Prüfe '+a.label+' …';
-        const queue=[];let wake;let notifyCount=0;let lastRaw='';
+        const queue=[];let wake;
         const listener=e=>{const raw=new Uint8Array(e.target.value.buffer.slice(e.target.value.byteOffset,e.target.value.byteOffset+e.target.value.byteLength));notifyCount++;lastRaw=bytesHex(raw);queue.push(raw);if(wake){wake();wake=null;}};
         n.addEventListener('characteristicvaluechanged',listener);
         try{
