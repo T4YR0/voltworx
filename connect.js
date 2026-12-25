@@ -32,6 +32,7 @@
     return true;
   };
   const el=id=>{if(!targetDoc)bind();return targetDoc?.getElementById(id)||null;};
+  const infoRoot=()=>{let root=el('vwConnectDeviceInfo');if(root)return root;const statusNode=el('vwConnectStatus');if(!statusNode||!targetDoc)return null;root=targetDoc.createElement('div');root.id='vwConnectDeviceInfo';statusNode.insertAdjacentElement('afterend',root);return root;};
   const status=(s,color='#d9eef0')=>{const n=el('vwConnectStatus');if(n){n.textContent=s;n.style.color=color;}};
   const button=(id,visible)=>{const n=el(id);if(n)n.style.display=visible?'inline-flex':'none';};
   const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -67,7 +68,7 @@
     status(packets.length+' BLE-Pakete für den Export vorbereitet.','#7fe0a2');
   };
   const renderLive=()=>{
-    const root=el('vwConnectDeviceInfo');if(!root)return;
+    const root=infoRoot();if(!root)return;
     let box=root.querySelector('[data-vw-live]');
     if(!box){
       box=targetDoc.createElement('div');box.className='vwConnectStatus';box.dataset.vwLive='1';
@@ -98,7 +99,7 @@
     if(eventList){eventList.innerHTML='';events.slice(0,30).forEach(e=>{const row=targetDoc.createElement('div');row.style.cssText='font-size:11px;overflow-wrap:anywhere;border-top:1px solid #29424b;padding:6px 0';row.textContent=localTime(e.time)+' · '+e.label+': '+e.value;eventList.appendChild(row);});}
   };
   const render=list=>{
-    const root=el('vwConnectDeviceInfo');if(!root)return;
+    const root=infoRoot();if(!root)return;
     root.innerHTML='<div class="vwConnectStatus"><b>Erkannte BLE-Dienste</b>'+list.map(s=>'<div style="padding:8px 0;border-top:1px solid #29424b"><b style="font-size:11px;overflow-wrap:anywhere">'+esc(s.uuid)+'</b>'+(s.characteristics||[]).map(c=>'<div style="font-size:10px;color:#a9bdc4;margin:5px 0 0 8px;overflow-wrap:anywhere">'+esc(c.uuid)+' · '+esc(Object.entries(c.properties||{}).filter(([,v])=>v).map(([k])=>k).join(', '))+'</div>').join('')+'</div>').join('')+'</div>';
     renderLive();
   };
@@ -110,7 +111,7 @@
       // in the same-origin app iframe, but the chooser/promise is handled by the top frame.
       const bt=window.navigator?.bluetooth||targetWin?.navigator?.bluetooth;
       if(!bt?.requestDevice)throw new Error('Bluefy stellt Web Bluetooth im Hauptfenster nicht bereit. Bitte die Testseite direkt in Bluefy öffnen.');
-      const root=el('vwConnectDeviceInfo');if(root)root.innerHTML='';
+      const root=infoRoot();if(root)root.innerHTML='';
       status('Bluetooth-Geräteauswahl wird geöffnet. Bitte einen Roller auswählen …');
       // Keep requestDevice directly in the click call chain (required by Web Bluetooth user activation).
       const chosen=await bt.requestDevice({acceptAllDevices:true,optionalServices:services});
@@ -162,7 +163,7 @@
     // Disconnect synchronously first, then invoke the browser picker within this button gesture.
     try{if(device?.gatt?.connected)device.gatt.disconnect();}catch(_){}
     device=null;active=[];
-    const root=el('vwConnectDeviceInfo');if(root)root.innerHTML='';
+    const root=infoRoot();if(root)root.innerHTML='';
     button('vwConnectBack',false);
     scan();
   }
