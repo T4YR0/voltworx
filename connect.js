@@ -42,6 +42,10 @@
     installWriteTap(window);installWriteTap(targetWin);
     targetWin.vwConnectScan=scan;
     targetWin.vwConnectBack=backToPicker;
+    // The wrapper's visible Connect button calls the top-level window bridge.
+    // Expose the same handlers there as well as inside the app iframe.
+    window.vwConnectScan=scan;
+    window.vwConnectBack=backToPicker;
     return true;
   };
   const el=id=>{if(!targetDoc)bind();return targetDoc?.getElementById(id)||null;};
