@@ -445,7 +445,7 @@ inner.addEventListener("load",function(){
    setStage("Anmeldung erfolgreich – lade Werkstatt …");
    frame.dataset.vwReady="1";
    frame.addEventListener("load",()=>{frame.style.visibility="visible";if(document.getElementById("vwLoading"))document.getElementById("vwLoading").remove();},{once:true});
-   frame.src="app-v06.html?home=27&build=20261222cataloglayout01&vwbuild=20261222topbutton01";
+   frame.src="app-v06.html?home=27&build=20261222cataloglayout01&vwbuild=20261225invoice-meta-center01";
    setTimeout(()=>{if(document.getElementById("vwLoading"))showError("Die Werkstattseite wurde nicht rechtzeitig geladen. Bitte Browser-Kompatibilität prüfen.");},20000);
   }catch(e){showError("Anmeldung konnte nicht geprüft werden: "+(e.message||"Unbekannter Fehler"));}
  })();
@@ -3379,6 +3379,17 @@ appFrame.addEventListener("load",()=>{if(appFrame.dataset.vwReady!=="1")return;t
     }catch(error){console.warn("VOLT WORX Katalogabgleich nicht abgeschlossen:",error);}
    })();
 
+   // Rechnungs-Metadaten im Druck/PDF etwas zur Mitte verschieben; schmale Ansichten bleiben unverändert.
+   if(typeof w.printInvoice==="function"&&!w.vwInvoiceMetaCentered){
+    const originalPrintSource=w.printInvoice.toString();
+    const centeredPrintSource=originalPrintSource
+     .replace(".meta{background:",".meta{transform:translateX(-38px);background:")
+     .replace("@page{size:A4;margin:0}","@media(max-width:700px){.address-meta{grid-template-columns:1fr;gap:18px}.meta{transform:none;width:auto}}@page{size:A4;margin:0}");
+    if(centeredPrintSource!==originalPrintSource){
+     try{w.printInvoice=w.eval("("+centeredPrintSource+")");w.vwInvoiceMetaCentered=true;}
+     catch(err){console.warn("Rechnungs-Layout konnte nicht angepasst werden:",err);}
+    }
+   }
    done=true;
    w.renderCustomers();
    w.renderJobs();
