@@ -1266,6 +1266,27 @@ function install(){
    if(!w||!box||typeof w.page!=="function"||typeof w.renderJobs!=="function"){
     if(++tries<240)setTimeout(install,200);return;
    }
+   /* Schnellzugriff zum Anlegen eines Auftrags direkt oben in der Auftragsseite. */
+   const jobsPage=d.getElementById("jobs");
+   if(jobsPage&&!jobsPage.querySelector("#vwNewJobTop")){
+    const heading=jobsPage.querySelector("h1");
+    const formCard=jobsPage.querySelector(".toolbar + .card");
+    if(heading&&formCard){
+     const topbar=d.createElement("div");
+     topbar.style.cssText="display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 12px;flex-wrap:nowrap";
+     heading.style.cssText="margin:0;min-width:0;flex:1";
+     heading.parentNode.insertBefore(topbar,heading);
+     topbar.appendChild(heading);
+     const create=d.createElement("button");
+     create.id="vwNewJobTop";create.type="button";create.textContent="+ Neuer Auftrag";
+     create.style.cssText="flex:0 0 auto;background:#39dce5;color:#071216;border:0;border-radius:10px;padding:11px 14px;font-size:13px;font-weight:800;white-space:nowrap;cursor:pointer;box-shadow:0 3px 12px #39dce533";
+     create.addEventListener("click",function(){
+      formCard.scrollIntoView({behavior:"smooth",block:"start"});
+      setTimeout(function(){const field=d.getElementById("jobVehicle");if(field)field.focus({preventScroll:true});},350);
+     });
+     topbar.appendChild(create);
+    }
+   }
    box.addEventListener("click",function(event){
     const button=event.target&&event.target.closest?event.target.closest("button"):null;
     if(!button||!box.contains(button))return;
