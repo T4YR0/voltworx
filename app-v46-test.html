@@ -3319,6 +3319,7 @@ appFrame.addEventListener("load",()=>{if(appFrame.dataset.vwReady!=="1")return;t
        dataCompleteness:source.dataCompleteness||"Nicht geprüft",catalogAuditDate:source.catalogAuditDate||""
       };
       if(!target){catalog.models.push(incoming);added++;continue;}
+      target.brand=source.brand;
       for(const field of ["wh","volt","rated","peak","weight","range","tyres","brakes","suspension","source","notes","approval","missingFields","dataCompleteness","catalogAuditDate"]){
        const old=target[field],fresh=incoming[field];
        const stale=target.status==="Datenprüfung offen"&&source.status==="Herstellerdaten";
@@ -3362,7 +3363,10 @@ appFrame.addEventListener("load",()=>{if(appFrame.dataset.vwReady!=="1")return;t
        }
        const cards=d.getElementById("brandCards");
        if(cards){
-        const options=w.eval("brandOptions()");
+        const rawOptions=w.eval("brandOptions()");
+        const canonical=w.eval("knownBrands");
+        const seen=new Set();
+        const options=rawOptions.map(brand=>canonical.find(k=>norm(k)===norm(brand))||brand).filter(brand=>{const key=norm(brand);if(seen.has(key))return false;seen.add(key);return true;});
         cards.innerHTML=options.map(brand=>'<div class="card"><b>'+String(brand).replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]))+'</b><div class="stat">'+(counts[norm(brand)]||0)+'</div><small>Modelle im Katalog</small></div>').join("");
        }else originalRenderBrands();
       };
