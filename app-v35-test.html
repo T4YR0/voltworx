@@ -1457,8 +1457,21 @@ appFrame.addEventListener("load",()=>{if(appFrame.dataset.vwReady==="1")install(
     b.addEventListener("click",function(event){
      event.preventDefault();
      event.stopPropagation();
-     const card=field.closest(".card")||field;
-     card.scrollIntoView({behavior:"smooth",block:"start"});
+     /* Auftragsformular direkt unter die Titelzeile setzen und den
+        Inhaltsbereich auf Anfang stellen. So startet das Formular sichtbar
+        ganz oben statt nur ungefähr in die Scrollposition zu springen. */
+     const formCard=field.closest(".card")||field;
+     const titleBar=d.getElementById("vwNewJobTopBar");
+     if(titleBar&&titleBar.parentNode===page){
+      if(formCard.previousElementSibling!==titleBar){
+       page.insertBefore(formCard,titleBar.nextSibling);
+      }
+     }else if(page.firstElementChild!==formCard){
+      page.insertBefore(formCard,page.firstElementChild);
+     }
+     w.scrollTo({top:0,behavior:"instant"});
+     const main=d.querySelector("main");
+     if(main)main.scrollTo({top:0,behavior:"instant"});
     });
     bar.appendChild(b);
    }
