@@ -3799,8 +3799,8 @@ appFrame.addEventListener("load",()=>{if(appFrame.dataset.vwReady!=="1")return;t
         var back=d.getElementById("vwBackBar");
         main.insertBefore(section,back?back.nextSibling:main.firstChild);
         d.getElementById("vwConnectScan").onclick=function(){
-          var status=d.getElementById("vwConnectStatus");
-          status.textContent="iPhone-Safari unterstützt Web Bluetooth derzeit nicht. Bitte Connect in einem Browser mit Web-Bluetooth-Unterstützung öffnen, z. B. Bluefy mit aktivierter Bluetooth-Erweiterung.";
+          if(typeof w.vwConnectScan==="function"){w.vwConnectScan();}
+          else{d.getElementById("vwConnectStatus").textContent="Bluetooth-Schnittstelle wird geladen. Bitte kurz warten und erneut versuchen."}
         };
       }
 
