@@ -199,17 +199,19 @@ test("G30 standard info analysis resolves optional standard services and include
 });
 
 
-test("G30 INIT-only diagnostic validates the encrypted INIT response and sends no PING or PAIR", async () => {
+test("G30 INIT then one PING validates a reply without retries or PAIR", async () => {
   const bridge = await read("connect.js");
   const probe = bridge.slice(bridge.indexOf("const runG30InitPingProbe="), bridge.indexOf("const runG30SafeGattAnalysis="));
   assert.match(bridge, /G30 · Verschlüsselten Verbindungsaufbau prüfen/);
-  assert.match(bridge, /G30 INIT ohne PING.*PAIR testen/);
+  assert.match(bridge, /G30 INIT \+ einmal PING testen/);
   assert.match(probe, /0x5B/);
+  assert.match(probe, /0x5C/);
   assert.match(probe, /decryptInit/);
-  assert.match(probe, /verschlüsselte Ninebot-Antwort bestätigt/);
-  assert.match(probe, /Kein PING- und kein PAIR-Befehl wurde gesendet/);
-  assert.doesNotMatch(probe, /0x5C|0x4A,0xEE,0xBD,0x73|pingPacket|CMD_PAIR|pairPacket/);
-  assert.match(bridge, /13\+buf\[2\]/);
-  assert.match(bridge, /g30EncryptedEnvelopes/);
-  assert.match(bridge, /G30-INIT-VERBINDUNGSTEST/);
+  assert.match(probe, /decryptPing/);
+  assert.match(probe, /const cryptoNext=async/);
+  assert.match(probe, /waitForPing\(5000\)/);
+  assert.match(probe, /genau einen PING/);
+  assert.doesNotMatch(probe, /0x3E,0x21,0x5D|pairPacket|CMD_PAIR|pingRetry/);
+  assert.match(bridge, /13\+rxBuffer\[2\]/);
+  assert.match(bridge, /G30-INIT-PING-VERBINDUNGSTEST/);
 });
