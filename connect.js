@@ -166,11 +166,11 @@
     let card=parent.querySelector('#vwG30CellVoltageCard');
     if(!card){card=targetDoc.createElement('section');card.id='vwG30CellVoltageCard';card.style.cssText='margin-top:10px;padding:12px;border:1px solid #25cbd3;border-radius:12px;background:linear-gradient(145deg,#10272d,#101b22);box-shadow:0 0 0 1px rgba(37,203,211,.08)';parent.insertBefore(card,host);}
     const valid=cells.filter(x=>Number.isFinite(x.mv)&&x.mv>=2500&&x.mv<=4500);
-    if(valid.length!==10){card.innerHTML='<b style="color:#39dce5">VOLT WORX · Zellspannungen</b><div style="font-size:11px;color:#b9d8dc;margin-top:6px">Noch keine vollständigen, plausiblen 10 Zellwerte bestätigt ('+valid.length+'/10). Rohwerte stehen im Diagnosebericht.</div>';return;}
+    if(!valid.length){card.innerHTML='<b style="color:#39dce5">VOLT WORX · BMS-Zellspannungen</b><div style="font-size:11px;color:#b9d8dc;margin-top:6px">Noch keine plausiblen Zellspannungen empfangen (0/10). Nicht beantwortete Register sind im Diagnosebericht markiert.</div>';return;}
     const values=valid.map(x=>x.mv),min=Math.min(...values),max=Math.max(...values),delta=max-min;
     const rows=valid.map(x=>{const width=Math.max(0,Math.min(100,(x.mv-2500)/2000*100));return '<div style="display:grid;grid-template-columns:42px minmax(0,1fr) 64px;gap:8px;align-items:center;margin:8px 0"><span style="font:11px monospace;color:#b9d8dc">Zelle '+x.n+'</span><div style="height:9px;border-radius:9px;background:#23363d;overflow:hidden"><div style="height:100%;width:'+width.toFixed(1)+'%;background:linear-gradient(90deg,#168b98,#39dce5);border-radius:9px;box-shadow:0 0 8px rgba(57,220,229,.35)"></div></div><b style="font:600 12px monospace;color:#bfffff;text-align:right">'+(x.mv/1000).toFixed(3)+' V</b></div>';}).join('');
     const deltaColor=delta<=30?'#39dce5':delta<=80?'#f0d18a':'#ff9b83';
-    card.innerHTML='<div style="display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap"><b style="color:#39dce5;font-size:13px">VOLT WORX · BMS-Zellspannungen</b><span style="font:10px monospace;color:#9bb2ba">10S · 0x40–0x49</span></div><div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:10px 0 12px"><div style="padding:8px;border:1px solid #24515a;border-radius:8px"><small style="color:#9bb2ba">Minimum</small><b style="display:block;color:#bfffff;font:600 12px monospace">'+(min/1000).toFixed(3)+' V</b></div><div style="padding:8px;border:1px solid #24515a;border-radius:8px"><small style="color:#9bb2ba">Maximum</small><b style="display:block;color:#bfffff;font:600 12px monospace">'+(max/1000).toFixed(3)+' V</b></div><div style="padding:8px;border:1px solid #24515a;border-radius:8px"><small style="color:#9bb2ba">Differenz</small><b style="display:block;color:'+deltaColor+';font:600 12px monospace">'+delta+' mV</b></div></div>'+rows+'<div style="font-size:10px;color:#9bb2ba;margin-top:8px">Anzeige der ausgelesenen Roh-Millivoltwerte. Differenz ist ein Diagnosehinweis, keine automatische Akku-Gesundheitsbewertung.</div>';
+    card.innerHTML='<div style="display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap"><b style="color:#39dce5;font-size:13px">VOLT WORX · BMS-Zellspannungen</b><span style="font:10px monospace;color:#9bb2ba">'+valid.length+'/10 · 0x40–0x49</span></div><div style="font-size:10px;color:#b9d8dc;margin-top:4px">'+(valid.length===10?'Alle Zellwerte empfangen.':'Teilwerte · nicht beantwortete Zellen bleiben offen.')+'</div><div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:10px 0 12px"><div style="padding:8px;border:1px solid #24515a;border-radius:8px"><small style="color:#9bb2ba">Minimum</small><b style="display:block;color:#bfffff;font:600 12px monospace">'+(min/1000).toFixed(3)+' V</b></div><div style="padding:8px;border:1px solid #24515a;border-radius:8px"><small style="color:#9bb2ba">Maximum</small><b style="display:block;color:#bfffff;font:600 12px monospace">'+(max/1000).toFixed(3)+' V</b></div><div style="padding:8px;border:1px solid #24515a;border-radius:8px"><small style="color:#9bb2ba">Differenz</small><b style="display:block;color:'+deltaColor+';font:600 12px monospace">'+delta+' mV</b></div></div>'+rows+'<div style="font-size:10px;color:#9bb2ba;margin-top:8px">Anzeige der ausgelesenen Roh-Millivoltwerte. Differenz ist ein Diagnosehinweis, keine automatische Akku-Gesundheitsbewertung.</div>';
   };
   const compactDiagnosticReport=()=>{
     const lines=[
@@ -369,12 +369,19 @@
                       }
                     }).catch(error=>log('G30 Telemetrie RX-Verarbeitung',error.message||String(error)));
                   };
-                  const readOne=async(target,index,length=2)=>{
+                  const readOne=async(target,index,length=2,allowTimeout=false)=>{
                     if(!device?.gatt?.connected)throw new Error('Verbindung während der Diagnose getrennt.');
                     let timer=null;
+                    const timeoutMs=2200;
                     const responseWait=new Promise((resolve,reject)=>{
-                      timer=setTimeout(()=>{resolveRead=null;reject(new Error('Keine Antwort auf Register 0x'+index.toString(16).toUpperCase().padStart(2,'0')+' innerhalb von 3,5 Sekunden.'));},3500);
-                      resolveRead=value=>{clearTimeout(timer);timer=null;resolveRead=null;resolve(value);};
+                      timer=setTimeout(()=>{resolveRead=null;reject(new Error('Keine Antwort auf Register 0x'+index.toString(16).toUpperCase().padStart(2,'0')+' innerhalb von '+(timeoutMs/1000).toFixed(1)+' Sekunden.'));},timeoutMs);
+                      resolveRead=value=>{
+                        if(value.source!==target||value.target!==0x3D||value.index!==index||value.data.length!==length){
+                          log('G30 verspätete/abweichende Registerantwort ignoriert','Erwartet Board 0x'+target.toString(16).toUpperCase()+' · Register 0x'+index.toString(16).toUpperCase()+'; empfangen Board 0x'+value.source.toString(16).toUpperCase()+' · Register 0x'+value.index.toString(16).toUpperCase());
+                          return;
+                        }
+                        clearTimeout(timer);timer=null;resolveRead=null;resolve(value);
+                      };
                     });
                     // Register reads use the classic Ninebot PC/master-app source ID 0x3D (as in ownbee/ninebot-ble); the 0x3E phone ID remains used by the SHU-style INIT/PING/PAIR handshake.
                     const plain=Uint8Array.from([0x5A,0xA5,0x01,0x3D,target,0x01,index,length]);
@@ -386,10 +393,14 @@
                       if(response.source!==target||response.target!==0x3D||response.index!==index||response.data.length!==length)
                         throw new Error('Antwort passt nicht zur angefragten Board-/Registerkennung.');
                       return response.data;
-                    }catch(error){if(timer)clearTimeout(timer);resolveRead=null;throw error;}
-                    finally{resolveRead=null;}
+                    }catch(error){
+                      if(timer)clearTimeout(timer);
+                      resolveRead=null;
+                      if(allowTimeout&&/Keine Antwort auf Register/.test(error.message||'')){log('G30 Register ohne Antwort','Board 0x'+target.toString(16).toUpperCase()+' · Register 0x'+index.toString(16).toUpperCase()+' · fahre ohne automatische Wiederholung fort.');return null;}
+                      throw error;
+                    }finally{resolveRead=null;}
                   };
-                  const readU16=async(target,index)=>{const d=await readOne(target,index,2);return {value:d[0]|(d[1]<<8),bytes:d};};
+                  const readU16=async(target,index,allowTimeout=false)=>{const d=await readOne(target,index,2,allowTimeout);return d?{value:d[0]|(d[1]<<8),bytes:d}:null;};
                   const rows=[];
                   const safeReadSet=prePairOnly?[
                     {name:'Controller-Temperatur (Vorabtest)',target:0x20,index:0x3E,format:v=>(v/10).toFixed(1)+' °C'},
@@ -419,29 +430,35 @@
                     notifyChar.addEventListener('characteristicvaluechanged',onTelemetryNotify);rxListeners.push({ch:notifyChar,fn:onTelemetryNotify});
                     telemetryResult.textContent='Lese 8 dokumentierte Statusregister nacheinander …';
                     for(const item of safeReadSet){
-                      const result=await readU16(item.target,item.index);
-                      rows.push(item.name+': '+item.format(result.value)+' · Rohwert '+result.value+' · HEX '+hex(result.bytes));
+                      const result=await readU16(item.target,item.index,prePairOnly);
+                      if(result)rows.push(item.name+': '+item.format(result.value)+' · Rohwert '+result.value+' · HEX '+hex(result.bytes));
+                      else rows.push(item.name+': keine Antwort · übersprungen (keine Wiederholung)');
                       telemetryResult.textContent=rows.join(String.fromCharCode(10));
                     }
-                    // Mileage uses two adjacent 16-bit registers; each read remains a separate read-only request.
-                    const mileageLow=await readOne(0x20,0x29,2);
-                    rows.push('Kilometerstand · Teil 1: '+(mileageLow[0]|(mileageLow[1]<<8))+' · HEX '+hex(mileageLow));
-                    const mileageHigh=await readOne(0x20,0x2A,2);
-                    const mileage=(mileageLow[0]|(mileageLow[1]<<8))+((mileageHigh[0]|(mileageHigh[1]<<8))*65536);
-                    rows.push('Kilometerstand gesamt: '+(mileage/1000).toFixed(1)+' km · Register 0x29/0x2A');
                     if(prePairOnly){
                       const cellVoltages=[];
                       for(let cell=0;cell<10;cell++){
                         const register=0x40+cell;
-                        const result=await readU16(0x22,register);
-                        const mv=result.value;
-                        cellVoltages.push({n:cell+1,mv});
-                        rows.push('BMS-Zellspannung '+(cell+1)+': '+(mv/1000).toFixed(3)+' V · Rohwert '+mv+' mV · Register 0x'+register.toString(16).toUpperCase()+' · HEX '+hex(result.bytes));
+                        const result=await readU16(0x22,register,true);
+                        if(result){
+                          const mv=result.value;
+                          cellVoltages.push({n:cell+1,mv});
+                          rows.push('BMS-Zellspannung '+(cell+1)+': '+(mv/1000).toFixed(3)+' V · Rohwert '+mv+' mV · Register 0x'+register.toString(16).toUpperCase()+' · HEX '+hex(result.bytes));
+                        }else rows.push('BMS-Zellspannung '+(cell+1)+': keine Antwort · Register 0x'+register.toString(16).toUpperCase());
                         telemetryResult.textContent=rows.join(String.fromCharCode(10));
                       }
+                      // Mileage is secondary to the requested BMS readings. A missing half-register
+                      // is reported without discarding already collected battery and cell data.
+                      const mileageLow=await readOne(0x20,0x29,2,true);
+                      const mileageHigh=mileageLow?await readOne(0x20,0x2A,2,true):null;
+                      if(mileageLow&&mileageHigh){
+                        const mileage=(mileageLow[0]|(mileageLow[1]<<8))+((mileageHigh[0]|(mileageHigh[1]<<8))*65536);
+                        rows.push('Kilometerstand gesamt: '+(mileage/1000).toFixed(1)+' km · Register 0x29/0x2A');
+                      }else rows.push('Kilometerstand: nicht vollständig lesbar · Register 0x29/0x2A');
                       const preResult=el('vwG30PrePairProbeResult');
                       renderG30CellVoltageCard(preResult,cellVoltages);
-                      g30PrePairProbeReport='Vorab-Lesetest ohne PAIR abgeschlossen.\n'+rows.join(String.fromCharCode(10))+'\n\nEs wurden ausschließlich '+(safeReadSet.length+12)+' CMD_READ-Abfragen gesendet: Controller-Temperatur, BMS-Register 0x31–0x35 und 0x3B, Zellspannungen 0x40–0x49 sowie Kilometerzähler 0x29/0x2A. Kein PAIR und keine Schreib-/Fahrbefehle.';
+                      const answeredCells=cellVoltages.length;
+                      g30PrePairProbeReport='Vorab-Lesetest ohne PAIR abgeschlossen · '+answeredCells+'/10 Zellwerte empfangen.\n'+rows.join(String.fromCharCode(10))+'\n\nEs wurden ausschließlich CMD_READ-Abfragen gesendet: Controller-Temperatur, BMS-Register 0x31–0x35 und 0x3B, zehn Zellregister 0x40–0x49 sowie Kilometerzähler 0x29/0x2A. Nicht beantwortete Register wurden übersprungen; keine automatische Wiederholung. Kein PAIR und keine Schreib-/Fahrbefehle.';
                       telemetryResult.textContent=g30PrePairProbeReport;
                       updateG30Summary();
                       const preReport=el('vwG30PrePairProbeResult');if(preReport)preReport.textContent=g30PrePairProbeReport;
@@ -449,6 +466,12 @@
                       telemetryButton.textContent='Vorab-Lesetest abgeschlossen';
                       return;
                     }
+                    // Mileage uses two adjacent 16-bit registers; each read remains a separate read-only request.
+                    const mileageLow=await readOne(0x20,0x29,2);
+                    rows.push('Kilometerstand · Teil 1: '+(mileageLow[0]|(mileageLow[1]<<8))+' · HEX '+hex(mileageLow));
+                    const mileageHigh=await readOne(0x20,0x2A,2);
+                    const mileage=(mileageLow[0]|(mileageLow[1]<<8))+((mileageHigh[0]|(mileageHigh[1]<<8))*65536);
+                    rows.push('Kilometerstand gesamt: '+(mileage/1000).toFixed(1)+' km · Register 0x29/0x2A');
                     const trip=await readU16(0x20,0xB9);
                     rows.push('Tages-/Einzelfahrtstrecke: '+(trip.value/100).toFixed(2)+' km · Register 0xB9');
                     const batteryTemp=await readU16(0x22,0x35);
@@ -1164,7 +1187,7 @@
       pairPanel.append(pairButton,pairResult);
       const telemetryPanel=targetDoc.createElement('div');telemetryPanel.id='vwG30TelemetryPanel';telemetryPanel.style.cssText='margin-top:10px;padding:10px;border:1px solid #29424b;border-radius:10px;background:#101b22';
       const telemetryTitle=targetDoc.createElement('b');telemetryTitle.textContent='G30 · Fahrzeugdaten (nur lesend)';telemetryPanel.appendChild(telemetryTitle);
-      const prePairHint=targetDoc.createElement('div');prePairHint.style.cssText='font-size:11px;color:#f0d8a8;line-height:1.5;margin:6px 0 9px';prePairHint.textContent='Experimenteller Vorab-Lesetest bei PING Index 0 – ohne PAIR. Prüft Controller-Temperatur, BMS-Akkudaten, zehn Zellspannungen und Kilometerstand. Wenn ein Register nicht antwortet, wird sofort abgebrochen. Kein PAIR, keine Schreib-/Fahrbefehle.';telemetryPanel.appendChild(prePairHint);
+      const prePairHint=targetDoc.createElement('div');prePairHint.style.cssText='font-size:11px;color:#f0d8a8;line-height:1.5;margin:6px 0 9px';prePairHint.textContent='Vorab-Lesetest bei PING Index 0 – ohne PAIR. Prüft Controller, BMS-Akkudaten, zehn Zellspannungen und Kilometerstand. Nicht beantwortete Register werden einzeln übersprungen; der Test läuft weiter. Keine automatische Wiederholung. Kein PAIR, keine Schreib-/Fahrbefehle.';telemetryPanel.appendChild(prePairHint);
       const prePairButton=targetDoc.createElement('button');prePairButton.id='vwG30PrePairProbeButton';prePairButton.type='button';prePairButton.disabled=true;prePairButton.textContent='Vorab-Lesetest inkl. BMS starten';prePairButton.title='Wird nach erfolgreichem INIT/PING mit Antwortindex 0 freigegeben. Liest zusätzlich BMS-Register nur lesend.';prePairButton.style.cssText='padding:9px 12px;font-size:12px;font-weight:700;margin-bottom:8px;border:1px solid #39dce5;border-radius:8px;background:#0b343a;color:#dffeff';
       const prePairResult=targetDoc.createElement('div');prePairResult.id='vwG30PrePairProbeResult';prePairResult.style.cssText='font:11px monospace;white-space:pre-wrap;overflow-wrap:anywhere;color:#f0d8a8;margin-top:8px';prePairResult.textContent='Noch nicht getestet. Kein PAIR wird gesendet.';
       prePairButton.addEventListener('click',()=>{const action=g30PrePairProbeAction;if(typeof action!=='function'){prePairResult.textContent='Vorab-Lesetest nicht freigegeben. Erst INIT/PING Index 0 ausführen.';return;}action(prePairButton,prePairResult).catch(error=>{g30PrePairProbeReport='Vorab-Lesetest fehlgeschlagen: '+(error.message||String(error));prePairResult.textContent=g30PrePairProbeReport;prePairButton.disabled=false;});});
