@@ -324,7 +324,7 @@ test("G30 exposes a clearly labelled read-only pre-PAIR probe after PING index 0
   assert.match(prePairRelease, /g30PrePairProbeAction=makeG30TelemetryAction/);
   assert.ok(prePairRelease.includes("if(prePairButton){prePairButton.disabled=false"));
   assert.ok(bridge.includes("if(prePairOnly)"));
-  assert.ok(bridge.includes("Es wurden ausschließlich '+(safeReadSet.length+2)+' CMD_READ-Abfragen gesendet"), "pre-PAIR report must state the dynamic CMD_READ count");
+  assert.ok(bridge.includes("Es wurden ausschließlich '+(safeReadSet.length+12)+' CMD_READ-Abfragen gesendet"), "pre-PAIR report must state the dynamic CMD_READ count");
   for (const register of ["index:0x31","index:0x32","index:0x33","index:0x34","index:0x35","index:0x3B"]) assert.ok(bridge.includes(register), "missing pre-PAIR BMS "+register);
 });
 
@@ -384,4 +384,15 @@ test("BLE app-switch recovery preserves diagnostic reports and records lifecycle
   const disconnect = bridge.slice(bridge.indexOf("device.addEventListener('gattserverdisconnected'"), bridge.indexOf("    }catch(e){", bridge.indexOf("device.addEventListener('gattserverdisconnected'")));
   assert.doesNotMatch(disconnect, /g30TelemetryReport='Sitzung beendet/);
   assert.match(bridge, /VERBINDUNGS-WIEDERAUFNAHME/);
+});
+
+
+test("G30 pre-PAIR BMS probe reads ten documented 10S cell-voltage registers and renders turquoise diagnostics", async () => {
+  const bridge = await read("connect.js");
+  for (const register of ["0x40+cell","readU16(0x22,register)","BMS-Zellspannung ","renderG30CellVoltageCard","VOLT WORX · BMS-Zellspannungen","Differenz"]) {
+    assert.ok(bridge.includes(register), "missing cell-voltage feature: "+register);
+  }
+  assert.match(bridge, /safeReadSet\.length\+12/);
+  assert.match(bridge, /Zellspannungen 0x40–0x49/);
+  assert.match(bridge, /Keine Schreib-\/Fahrbefehle/);
 });

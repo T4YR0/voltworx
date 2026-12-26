@@ -160,6 +160,18 @@
     out.innerHTML=rows.map(([label,value])=>'<div style="min-width:0;padding:9px 10px;border:1px solid #29424b;border-radius:9px;background:#0d171d"><small style="display:block;color:#9bb2ba;font-size:10px;margin-bottom:4px">'+esc(label)+'</small><b style="display:block;color:'+(value==='Nicht verfügbar'?'#9bb2ba':'#9ce7c0')+';font:600 13px/1.35 monospace;overflow-wrap:anywhere">'+esc(value)+'</b></div>').join('');
     out.dataset.updated=String(Date.now());
   };
+  const renderG30CellVoltageCard=(host,cells)=>{
+    if(!host||!targetDoc)return;
+    const parent=host.parentElement||host;
+    let card=parent.querySelector('#vwG30CellVoltageCard');
+    if(!card){card=targetDoc.createElement('section');card.id='vwG30CellVoltageCard';card.style.cssText='margin-top:10px;padding:12px;border:1px solid #25cbd3;border-radius:12px;background:linear-gradient(145deg,#10272d,#101b22);box-shadow:0 0 0 1px rgba(37,203,211,.08)';parent.insertBefore(card,host);}
+    const valid=cells.filter(x=>Number.isFinite(x.mv)&&x.mv>=2500&&x.mv<=4500);
+    if(valid.length!==10){card.innerHTML='<b style="color:#39dce5">VOLT WORX · Zellspannungen</b><div style="font-size:11px;color:#b9d8dc;margin-top:6px">Noch keine vollständigen, plausiblen 10 Zellwerte bestätigt ('+valid.length+'/10). Rohwerte stehen im Diagnosebericht.</div>';return;}
+    const values=valid.map(x=>x.mv),min=Math.min(...values),max=Math.max(...values),delta=max-min;
+    const rows=valid.map(x=>{const width=Math.max(0,Math.min(100,(x.mv-2500)/2000*100));return '<div style="display:grid;grid-template-columns:42px minmax(0,1fr) 64px;gap:8px;align-items:center;margin:8px 0"><span style="font:11px monospace;color:#b9d8dc">Zelle '+x.n+'</span><div style="height:9px;border-radius:9px;background:#23363d;overflow:hidden"><div style="height:100%;width:'+width.toFixed(1)+'%;background:linear-gradient(90deg,#168b98,#39dce5);border-radius:9px;box-shadow:0 0 8px rgba(57,220,229,.35)"></div></div><b style="font:600 12px monospace;color:#bfffff;text-align:right">'+(x.mv/1000).toFixed(3)+' V</b></div>';}).join('');
+    const deltaColor=delta<=30?'#39dce5':delta<=80?'#f0d18a':'#ff9b83';
+    card.innerHTML='<div style="display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap"><b style="color:#39dce5;font-size:13px">VOLT WORX · BMS-Zellspannungen</b><span style="font:10px monospace;color:#9bb2ba">10S · 0x40–0x49</span></div><div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:10px 0 12px"><div style="padding:8px;border:1px solid #24515a;border-radius:8px"><small style="color:#9bb2ba">Minimum</small><b style="display:block;color:#bfffff;font:600 12px monospace">'+(min/1000).toFixed(3)+' V</b></div><div style="padding:8px;border:1px solid #24515a;border-radius:8px"><small style="color:#9bb2ba">Maximum</small><b style="display:block;color:#bfffff;font:600 12px monospace">'+(max/1000).toFixed(3)+' V</b></div><div style="padding:8px;border:1px solid #24515a;border-radius:8px"><small style="color:#9bb2ba">Differenz</small><b style="display:block;color:'+deltaColor+';font:600 12px monospace">'+delta+' mV</b></div></div>'+rows+'<div style="font-size:10px;color:#9bb2ba;margin-top:8px">Anzeige der ausgelesenen Roh-Millivoltwerte. Differenz ist ein Diagnosehinweis, keine automatische Akku-Gesundheitsbewertung.</div>';
+  };
   const compactDiagnosticReport=()=>{
     const lines=[
       'VOLT WORX · KOMPAKTER BLE-DIAGNOSEBERICHT',
@@ -418,7 +430,18 @@
                     const mileage=(mileageLow[0]|(mileageLow[1]<<8))+((mileageHigh[0]|(mileageHigh[1]<<8))*65536);
                     rows.push('Kilometerstand gesamt: '+(mileage/1000).toFixed(1)+' km · Register 0x29/0x2A');
                     if(prePairOnly){
-                      g30PrePairProbeReport='Vorab-Lesetest ohne PAIR abgeschlossen.\n'+rows.join(String.fromCharCode(10))+'\n\nEs wurden ausschließlich '+(safeReadSet.length+2)+' CMD_READ-Abfragen gesendet: Controller-Temperatur, BMS-Register 0x31–0x35 und 0x3B sowie Kilometerzähler 0x29/0x2A. Kein PAIR und keine Schreib-/Fahrbefehle.';
+                      const cellVoltages=[];
+                      for(let cell=0;cell<10;cell++){
+                        const register=0x40+cell;
+                        const result=await readU16(0x22,register);
+                        const mv=result.value;
+                        cellVoltages.push({n:cell+1,mv});
+                        rows.push('BMS-Zellspannung '+(cell+1)+': '+(mv/1000).toFixed(3)+' V · Rohwert '+mv+' mV · Register 0x'+register.toString(16).toUpperCase()+' · HEX '+hex(result.bytes));
+                        telemetryResult.textContent=rows.join(String.fromCharCode(10));
+                      }
+                      const preResult=el('vwG30PrePairProbeResult');
+                      renderG30CellVoltageCard(preResult,cellVoltages);
+                      g30PrePairProbeReport='Vorab-Lesetest ohne PAIR abgeschlossen.\n'+rows.join(String.fromCharCode(10))+'\n\nEs wurden ausschließlich '+(safeReadSet.length+12)+' CMD_READ-Abfragen gesendet: Controller-Temperatur, BMS-Register 0x31–0x35 und 0x3B, Zellspannungen 0x40–0x49 sowie Kilometerzähler 0x29/0x2A. Kein PAIR und keine Schreib-/Fahrbefehle.';
                       telemetryResult.textContent=g30PrePairProbeReport;
                       updateG30Summary();
                       const preReport=el('vwG30PrePairProbeResult');if(preReport)preReport.textContent=g30PrePairProbeReport;
@@ -1141,7 +1164,7 @@
       pairPanel.append(pairButton,pairResult);
       const telemetryPanel=targetDoc.createElement('div');telemetryPanel.id='vwG30TelemetryPanel';telemetryPanel.style.cssText='margin-top:10px;padding:10px;border:1px solid #29424b;border-radius:10px;background:#101b22';
       const telemetryTitle=targetDoc.createElement('b');telemetryTitle.textContent='G30 · Fahrzeugdaten (nur lesend)';telemetryPanel.appendChild(telemetryTitle);
-      const prePairHint=targetDoc.createElement('div');prePairHint.style.cssText='font-size:11px;color:#f0d8a8;line-height:1.5;margin:6px 0 9px';prePairHint.textContent='Experimenteller Vorab-Lesetest bei PING Index 0 – ohne PAIR. Prüft Controller-Temperatur, BMS-Akkudaten und Kilometerstand. Wenn ein Register nicht antwortet, wird sofort abgebrochen. Kein PAIR, keine Schreib-/Fahrbefehle.';telemetryPanel.appendChild(prePairHint);
+      const prePairHint=targetDoc.createElement('div');prePairHint.style.cssText='font-size:11px;color:#f0d8a8;line-height:1.5;margin:6px 0 9px';prePairHint.textContent='Experimenteller Vorab-Lesetest bei PING Index 0 – ohne PAIR. Prüft Controller-Temperatur, BMS-Akkudaten, zehn Zellspannungen und Kilometerstand. Wenn ein Register nicht antwortet, wird sofort abgebrochen. Kein PAIR, keine Schreib-/Fahrbefehle.';telemetryPanel.appendChild(prePairHint);
       const prePairButton=targetDoc.createElement('button');prePairButton.id='vwG30PrePairProbeButton';prePairButton.type='button';prePairButton.disabled=true;prePairButton.textContent='Vorab-Lesetest inkl. BMS starten';prePairButton.title='Wird nach erfolgreichem INIT/PING mit Antwortindex 0 freigegeben. Liest zusätzlich BMS-Register nur lesend.';prePairButton.style.cssText='padding:9px 12px;font-size:12px;font-weight:700;margin-bottom:8px;border:1px solid #39dce5;border-radius:8px;background:#0b343a;color:#dffeff';
       const prePairResult=targetDoc.createElement('div');prePairResult.id='vwG30PrePairProbeResult';prePairResult.style.cssText='font:11px monospace;white-space:pre-wrap;overflow-wrap:anywhere;color:#f0d8a8;margin-top:8px';prePairResult.textContent='Noch nicht getestet. Kein PAIR wird gesendet.';
       prePairButton.addEventListener('click',()=>{const action=g30PrePairProbeAction;if(typeof action!=='function'){prePairResult.textContent='Vorab-Lesetest nicht freigegeben. Erst INIT/PING Index 0 ausführen.';return;}action(prePairButton,prePairResult).catch(error=>{g30PrePairProbeReport='Vorab-Lesetest fehlgeschlagen: '+(error.message||String(error));prePairResult.textContent=g30PrePairProbeReport;prePairButton.disabled=false;});});
