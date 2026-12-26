@@ -114,3 +114,13 @@ test("G30 FE95 passive monitor exposes RX channel without sending commands", asy
   assert.match(bridge, /GATT ist getrennt/);
   assert.match(bridge, /gattserverdisconnected/);
 });
+
+
+test("G30 protocol profile is read-only and monitors both RX channels", async () => {
+  const bridge = await read("connect.js");
+  assert.match(bridge, /G30 · BLE-Profilanalyse/);
+  assert.match(bridge, /RX UART\/00000003/);
+  assert.match(bridge, /RX FE95\/00000001/);
+  assert.match(bridge, /wird aus Sicherheitsgründen nicht gelesen/);
+  assert.match(bridge, /Kein Pairing, keine Authentifizierung, keine Schreibzugriffe/);
+});
