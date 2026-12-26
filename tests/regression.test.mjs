@@ -324,7 +324,7 @@ test("G30 exposes a clearly labelled read-only pre-PAIR probe after PING index 0
   assert.match(prePairRelease, /g30PrePairProbeAction=makeG30TelemetryAction/);
   assert.ok(prePairRelease.includes("if(prePairButton){prePairButton.disabled=false"));
   assert.ok(bridge.includes("if(prePairOnly)"));
-  assert.match(bridge, /Es wurden ausschließlich neun CMD_READ-Abfragen gesendet/);
+  assert.match(bridge, /Es wurden ausschließlich '+\(safeReadSet\.length\+2\)\+' CMD_READ-Abfragen gesendet/);
   for (const register of ["index:0x31","index:0x32","index:0x33","index:0x34","index:0x35","index:0x3B"]) assert.ok(bridge.includes(register), "missing pre-PAIR BMS "+register);
 });
 
