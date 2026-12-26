@@ -14,6 +14,7 @@
   let g30Variant='auto';
   let g30PairAction=null,g30PairReport='Noch nicht freigegeben. PAIR wird erst nach manueller Bestätigung gesendet.';
   let g30TelemetryAction=null,g30TelemetryReport='Noch nicht getestet. Telemetrie wird erst nach bestätigtem PAIR in derselben Sitzung freigegeben.';
+  let g30PrePairProbeAction=null,g30PrePairProbeReport='Noch nicht getestet. Optionaler, experimenteller CMD_READ-Test ohne PAIR.';
   let suppressSensitiveTxCapture=false;
   const MAX_PACKETS=10000;
   const services=[
@@ -145,6 +146,7 @@
       '', 'G30-SERIENNUMMER', g30SerialReport,
       '', 'G30-INIT-PING-VERBINDUNGSTEST', g30HandshakeReport,
       '', 'G30-PAIRING-VERBINDUNGSTEST', g30PairReport,
+      '', 'G30-VORAB-LESETEST-OHNE-PAIR', g30PrePairProbeReport,
       '', 'G30-TELEMETRIE-LESETEST', g30TelemetryReport,
       '', 'G30-INIT-SCHLÜSSELABLEITUNG', g30InitCryptoAuditReport,
       '', 'G30-LOKALE-PING-FRAMEPRÜFUNG', g30CryptoDiagnosticReport,
@@ -287,11 +289,11 @@
     return {board:plain[3],index:plain[6],payloadLength:length};
   };
   const withTimeout=(promise,ms,label)=>Promise.race([promise,new Promise((_,reject)=>setTimeout(()=>reject(new Error(label+' (Zeitlimit '+Math.round(ms/1000)+' s)')),ms))]);
-  const makeG30TelemetryAction=({write,encryptPacket,cryptoFirst,cryptoNext,notifyChar})=>async(telemetryButton,telemetryResult)=>{
+  const makeG30TelemetryAction=({write,encryptPacket,cryptoFirst,cryptoNext,notifyChar,prePairOnly=false})=>async(telemetryButton,telemetryResult)=>{
                   if(telemetryButton.disabled)return;
                   if(!device?.gatt?.connected)throw new Error('GATT ist nicht verbunden. Bitte erneut verbinden und den Handshake ausführen.');
                   telemetryButton.disabled=true;telemetryButton.textContent='Lese Fahrzeugdaten …';
-                  telemetryResult.textContent='Starte begrenzte, ausschließlich lesende Registerabfragen. Keine Schreib-/Fahrbefehle.';
+                  telemetryResult.textContent=prePairOnly?'Experimenteller Vorabtest ohne PAIR: zuerst Controller-Temperatur, danach Kilometerzähler. Nur CMD_READ; bei der ersten fehlenden Antwort wird abgebrochen.':'Starte begrenzte, ausschließlich lesende Registerabfragen. Keine Schreib-/Fahrbefehle.';
                   const rxListeners=[];
                   let rxBuffer=new Uint8Array(0),rxChain=Promise.resolve(),resolveRead=null;
                   const concatRx=(a,b)=>{const out=new Uint8Array(a.length+b.length);out.set(a);out.set(b,a.length);return out;};
@@ -341,15 +343,23 @@
                   };
                   const readU16=async(target,index)=>{const d=await readOne(target,index,2);return {value:d[0]|(d[1]<<8),bytes:d};};
                   const rows=[];
-                  const safeReadSet=[
+                  const safeReadSet=prePairOnly?[
+                    {name:'Controller-Temperatur (Vorabtest)',target:0x20,index:0x3E,format:v=>(v/10).toFixed(1)+' °C'}
+                  ]:[
                     {name:'Controller-Fehlercode',target:0x20,index:0x1B,format:v=>'0x'+v.toString(16).padStart(4,'0').toUpperCase()+' ('+v+')'},
                     {name:'Controller-Alarmcode',target:0x20,index:0x1C,format:v=>'0x'+v.toString(16).padStart(4,'0').toUpperCase()+' ('+v+')'},
+                    {name:'Controller-Statusflags (Rohwert)',target:0x20,index:0x1D,format:v=>'0x'+v.toString(16).padStart(4,'0').toUpperCase()},
+                    {name:'Restreichweite (Ist)',target:0x20,index:0x24,format:v=>(v/100).toFixed(2)+' km'},
+                    {name:'Restreichweite (Prognose)',target:0x20,index:0x25,format:v=>(v/100).toFixed(2)+' km'},
+                    {name:'Aktuelle Geschwindigkeit (experimentelles Register)',target:0x20,index:0x26,format:v=>(v/10).toFixed(1)+' km/h'},
                     {name:'Controller-Temperatur',target:0x20,index:0x3E,format:v=>(v/10).toFixed(1)+' °C'},
                     {name:'Controller-Versorgungsspannung',target:0x20,index:0x47,format:v=>(v/100).toFixed(2)+' V'},
                     {name:'Durchschnittsgeschwindigkeit',target:0x20,index:0x65,format:v=>(v/10).toFixed(1)+' km/h'},
                     {name:'BMS-Akkustand',target:0x22,index:0x32,format:v=>v+' %'},
                     {name:'BMS-Strom',target:0x22,index:0x33,format:v=>((v&0x8000?v-0x10000:v)/100).toFixed(2)+' A'},
-                    {name:'BMS-Spannung',target:0x22,index:0x34,format:v=>(v/100).toFixed(2)+' V'}
+                    {name:'BMS-Spannung',target:0x22,index:0x34,format:v=>(v/100).toFixed(2)+' V'},
+                    {name:'BMS-Restkapazität',target:0x22,index:0x31,format:v=>v+' mAh'},
+                    {name:'BMS-Gesundheit',target:0x22,index:0x3B,format:v=>v+' %'}
                   ];
                   try{
                     notifyChar.addEventListener('characteristicvaluechanged',onTelemetryNotify);rxListeners.push({ch:notifyChar,fn:onTelemetryNotify});
@@ -365,19 +375,29 @@
                     const mileageHigh=await readOne(0x20,0x2A,2);
                     const mileage=(mileageLow[0]|(mileageLow[1]<<8))+((mileageHigh[0]|(mileageHigh[1]<<8))*65536);
                     rows.push('Kilometerstand gesamt: '+(mileage/1000).toFixed(1)+' km · Register 0x29/0x2A');
+                    if(prePairOnly){
+                      g30PrePairProbeReport='Vorab-Lesetest ohne PAIR abgeschlossen.\n'+rows.join(String.fromCharCode(10))+'\n\nEs wurden ausschließlich drei CMD_READ-Abfragen gesendet (Temperatur 0x3E sowie Kilometerzähler 0x29/0x2A). Kein PAIR und keine Schreib-/Fahrbefehle.';
+                      telemetryResult.textContent=g30PrePairProbeReport;
+                      const preReport=el('vwG30PrePairProbeResult');if(preReport)preReport.textContent=g30PrePairProbeReport;
+                      log('G30 Vorab-Lesetest ohne PAIR',g30PrePairProbeReport.replace(/\n/g,' · '));
+                      telemetryButton.textContent='Vorab-Lesetest abgeschlossen';
+                      return;
+                    }
+                    const trip=await readU16(0x20,0xB9);
+                    rows.push('Tages-/Einzelfahrtstrecke: '+(trip.value/100).toFixed(2)+' km · Register 0xB9');
                     const batteryTemp=await readU16(0x22,0x35);
                     rows.push('BMS-Temperaturen: '+((batteryTemp.value&255)-20)+' °C / '+(((batteryTemp.value>>>8)&255)-20)+' °C · Rohwert '+batteryTemp.value+' · HEX '+hex(batteryTemp.bytes));
-                    g30TelemetryReport='Lesetest abgeschlossen.\n'+rows.join(String.fromCharCode(10))+'\n\nHinweis: Werte stammen aus dokumentierten Ninebot-Registern; Plausibilität und Skalierung müssen am konkreten SHU-G30 noch anhand der Fahrzeugdaten bestätigt werden. Empfangs-CRC wurde nicht unabhängig geprüft. Es wurden ausschließlich CMD_READ (0x01)-Abfragen gesendet; keine Schreib-/Fahrbefehle.';
+                    g30TelemetryReport='Lesetest abgeschlossen.\n'+rows.join(String.fromCharCode(10))+'\n\nHinweis: Werte stammen aus dokumentierten Ninebot-Registern. Die Skalierung der experimentellen Geschwindigkeits- und Reichweitenregister muss am konkreten G30 plausibilisiert werden. Empfangs-CRC wurde nicht unabhängig geprüft. Es wurden ausschließlich CMD_READ (0x01)-Abfragen gesendet; keine Schreib-/Fahrbefehle.';
                     telemetryResult.textContent=g30TelemetryReport;
                     log('G30 Telemetrie-Lesetest','Alle '+(safeReadSet.length+3)+' Registerabfragen beantwortet.');
                     const reportOut=el('vwG30TelemetryResult');if(reportOut)reportOut.textContent=g30TelemetryReport;
                     telemetryButton.textContent='Lesetest abgeschlossen';
                   }catch(error){
-                    g30TelemetryReport='Lesetest abgebrochen: '+(error.message||String(error))+'\nBisherige Antworten:\n'+rows.join(String.fromCharCode(10))+'\nKeine Wiederholung automatisch gesendet.';
-                    telemetryResult.textContent=g30TelemetryReport;
-                    const reportOut=el('vwG30TelemetryResult');if(reportOut)reportOut.textContent=g30TelemetryReport;
-                    log('G30 Telemetrie-Lesetest abgebrochen',g30TelemetryReport.replace(/\n/g,' · '));
-                    telemetryButton.disabled=false;telemetryButton.textContent='Lesetest erneut manuell starten';
+                    const failure='Lesetest abgebrochen: '+(error.message||String(error))+'\nBisherige Antworten:\n'+rows.join(String.fromCharCode(10))+'\nKeine Wiederholung automatisch gesendet.';
+                    if(prePairOnly){g30PrePairProbeReport='Vorab-Lesetest ohne PAIR: '+failure;const preReport=el('vwG30PrePairProbeResult');if(preReport)preReport.textContent=g30PrePairProbeReport;log('G30 Vorab-Lesetest abgebrochen',g30PrePairProbeReport.replace(/\n/g,' · '));}
+                    else{g30TelemetryReport=failure;const reportOut=el('vwG30TelemetryResult');if(reportOut)reportOut.textContent=g30TelemetryReport;log('G30 Telemetrie-Lesetest abgebrochen',g30TelemetryReport.replace(/\n/g,' · '));}
+                    telemetryResult.textContent=prePairOnly?g30PrePairProbeReport:g30TelemetryReport;
+                    telemetryButton.disabled=false;telemetryButton.textContent=prePairOnly?'Vorab-Lesetest erneut manuell starten':'Lesetest erneut manuell starten';
                   }finally{
                     rxListeners.forEach(({ch,fn})=>{try{ch.removeEventListener('characteristicvaluechanged',fn);}catch(_){}});
                   }
@@ -829,6 +849,10 @@
       }else if(pingReply.index===0){
         g30HandshakeReport='INIT bestätigt. PING-Antwort mit Index 0 erkannt. Der Roller fordert den Pairing-Schritt an. Noch kein PAIR gesendet.';
         if(pairSerial?.length===14){
+          g30PrePairProbeAction=makeG30TelemetryAction({write,encryptPacket,cryptoFirst,cryptoNext,notifyChar,prePairOnly:true});
+          const prePairButton=el('vwG30PrePairProbeButton');if(prePairButton){prePairButton.disabled=false;prePairButton.textContent='Vorab-Lesetest ohne PAIR starten';}
+          g30PrePairProbeReport='INIT/PING Index 0 erkannt. Optionaler, experimenteller Nur-Lese-Test freigegeben. Kein PAIR wird gesendet.';
+          const prePairResult=el('vwG30PrePairProbeResult');if(prePairResult)prePairResult.textContent=g30PrePairProbeReport;
           g30PairReport='PAIR bereit: 14-Byte-Gerätekennung liegt nur im Arbeitsspeicher. Noch nicht gesendet.';
           g30PairAction=async(pairButton,pairResult)=>{
             if(pairButton.disabled)return;
@@ -1057,7 +1081,7 @@
       const handshakeHint=targetDoc.createElement('div');handshakeHint.style.cssText='font-size:11px;color:#a9bdc4;line-height:1.5;margin:6px 0 9px';handshakeHint.textContent='Sendet INIT und maximal drei verschlüsselte PING-Versuche. PAIR wird niemals automatisch gesendet; der Pairing-Schritt braucht eine separate manuelle Bestätigung.';handshakePanel.appendChild(handshakeHint);
       const handshakeButton=targetDoc.createElement('button');handshakeButton.type='button';handshakeButton.textContent='G30 INIT + max. 3 PING testen';handshakeButton.style.cssText='padding:8px 10px;font-size:11px';
       const handshakeResult=targetDoc.createElement('div');handshakeResult.id='vwG30InitPingResult';handshakeResult.style.cssText='font:11px monospace;white-space:pre-wrap;overflow-wrap:anywhere;color:#9ce7c0;margin-top:8px';handshakeResult.textContent='Noch nicht getestet.';
-      handshakeButton.addEventListener('click',()=>{g30PairAction=null;g30TelemetryAction=null;g30TelemetryReport='Noch nicht getestet. Telemetrie wird erst nach bestätigtem PAIR in derselben Sitzung freigegeben.';const tb=el('vwG30TelemetryButton');if(tb){tb.disabled=true;tb.textContent='Wartet auf bestätigtes PAIR';}const pb=el('vwG30PairButton');if(pb){pb.disabled=true;pb.textContent='Wartet auf PING-Antwort';}runG30InitPingProbe(uartTx?.characteristic,uartRx?.characteristic,handshakeButton,handshakeResult);});
+      handshakeButton.addEventListener('click',()=>{g30PairAction=null;g30TelemetryAction=null;g30TelemetryReport='Noch nicht getestet. Telemetrie wird erst nach bestätigtem PAIR in derselben Sitzung freigegeben.';g30PrePairProbeAction=null;g30PrePairProbeReport='Noch nicht getestet. Optionaler, experimenteller CMD_READ-Test ohne PAIR.';const pre=el('vwG30PrePairProbeButton');if(pre){pre.disabled=true;pre.textContent='Wartet auf INIT/PING Index 0';}const preOut=el('vwG30PrePairProbeResult');if(preOut)preOut.textContent=g30PrePairProbeReport;const tb=el('vwG30TelemetryButton');if(tb){tb.disabled=true;tb.textContent='Wartet auf bestätigtes PAIR';}const pb=el('vwG30PairButton');if(pb){pb.disabled=true;pb.textContent='Wartet auf PING-Antwort';}runG30InitPingProbe(uartTx?.characteristic,uartRx?.characteristic,handshakeButton,handshakeResult);});
       const pairPanel=targetDoc.createElement('div');pairPanel.id='vwG30PairPanel';pairPanel.style.cssText='margin-top:10px;padding:10px;border:1px solid #8a6530;border-radius:10px;background:#211b12';
       const pairTitle=targetDoc.createElement('b');pairTitle.textContent='G30 · Pairing manuell bestätigen';pairPanel.appendChild(pairTitle);
       const pairHint=targetDoc.createElement('div');pairHint.style.cssText='font-size:11px;color:#f0d8a8;line-height:1.5;margin:6px 0 9px';pairHint.textContent='Eine Pairing-Bestätigung kann die Gerätebindung ändern. Erst wenn der Roller nach PING Index 0 dazu auffordert: Powertaste am Roller einmal drücken und anschließend den PAIR-Befehl hier bewusst einmalig senden. Keine automatische Wiederholung.';pairPanel.appendChild(pairHint);
@@ -1067,6 +1091,11 @@
       pairPanel.append(pairButton,pairResult);
       const telemetryPanel=targetDoc.createElement('div');telemetryPanel.id='vwG30TelemetryPanel';telemetryPanel.style.cssText='margin-top:10px;padding:10px;border:1px solid #29424b;border-radius:10px;background:#101b22';
       const telemetryTitle=targetDoc.createElement('b');telemetryTitle.textContent='G30 · Fahrzeugdaten (nur lesend)';telemetryPanel.appendChild(telemetryTitle);
+      const prePairHint=targetDoc.createElement('div');prePairHint.style.cssText='font-size:11px;color:#f0d8a8;line-height:1.5;margin:6px 0 9px';prePairHint.textContent='NEU: Experimenteller Vorab-Lesetest bei PING Index 0 – ohne PAIR. Prüft Temperatur und Gesamtkilometer. Wenn der Roller vor Authentifizierung keine Register freigibt, wird nach der ersten fehlenden Antwort abgebrochen. Kein PAIR, keine Schreib-/Fahrbefehle.';telemetryPanel.appendChild(prePairHint);
+      const prePairButton=targetDoc.createElement('button');prePairButton.id='vwG30PrePairProbeButton';prePairButton.type='button';prePairButton.disabled=true;prePairButton.textContent='Wartet auf INIT/PING Index 0';prePairButton.style.cssText='padding:8px 10px;font-size:11px;margin-bottom:8px';
+      const prePairResult=targetDoc.createElement('div');prePairResult.id='vwG30PrePairProbeResult';prePairResult.style.cssText='font:11px monospace;white-space:pre-wrap;overflow-wrap:anywhere;color:#f0d8a8;margin-top:8px';prePairResult.textContent='Noch nicht getestet. Kein PAIR wird gesendet.';
+      prePairButton.addEventListener('click',()=>{const action=g30PrePairProbeAction;if(typeof action!=='function'){prePairResult.textContent='Vorab-Lesetest nicht freigegeben. Erst INIT/PING Index 0 ausführen.';return;}action(prePairButton,prePairResult).catch(error=>{g30PrePairProbeReport='Vorab-Lesetest fehlgeschlagen: '+(error.message||String(error));prePairResult.textContent=g30PrePairProbeReport;prePairButton.disabled=false;});});
+      telemetryPanel.append(prePairButton,prePairResult);
       const telemetryHint=targetDoc.createElement('div');telemetryHint.style.cssText='font-size:11px;color:#a9bdc4;line-height:1.5;margin:6px 0 9px';telemetryHint.textContent='Nach bestätigtem PAIR können dokumentierte Controller- und BMS-Statusregister einmalig nacheinander gelesen werden. Keine Schreib-/Fahrbefehle, keine Seriennummern oder Pairing-Geheimnisse.';telemetryPanel.appendChild(telemetryHint);
       const telemetryButton=targetDoc.createElement('button');telemetryButton.id='vwG30TelemetryButton';telemetryButton.type='button';telemetryButton.disabled=true;telemetryButton.textContent='Wartet auf bestätigtes PAIR';telemetryButton.style.cssText='padding:8px 10px;font-size:11px';
       const telemetryResult=targetDoc.createElement('div');telemetryResult.id='vwG30TelemetryResult';telemetryResult.style.cssText='font:11px monospace;white-space:pre-wrap;overflow-wrap:anywhere;color:#9ce7c0;margin-top:8px';telemetryResult.textContent='Noch nicht freigegeben. Erst INIT/PING und PAIR in derselben Sitzung bestätigen.';

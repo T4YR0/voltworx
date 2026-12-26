@@ -10,6 +10,7 @@ test("production entry point still opens the current app shell", async () => {
   const html = await read("index.html");
   assert.match(html, /app-v47-test\.html/);
   await access(resolve(root, "app-v47-test.html"));
+  await access(resolve(root, "app-v48-test.html"));
 });
 
 
@@ -306,6 +307,34 @@ test("G30 telemetry module is gated behind confirmed PAIR and performs bounded r
   assert.match(bridge, /Keine Wiederholung automatisch gesendet/);
   assert.match(bridge, /G30-TELEMETRIE-LESETEST/);
   assert.doesNotMatch(bridge.slice(bridge.indexOf("g30TelemetryAction=async"), bridge.indexOf("const runG30SafeGattAnalysis=")), /0x02|0x03|0x07|0x0A/);
+});
+
+
+test("G30 exposes an experimental read-only pre-PAIR probe only after PING index 0", async () => {
+  const bridge = await read("connect.js");
+  assert.match(bridge, /prePairOnly=false/);
+  assert.match(bridge, /prePairOnly:true/);
+  assert.match(bridge, /vwG30PrePairProbeButton/);
+  assert.match(bridge, /Vorab-Lesetest ohne PAIR/);
+  const indexZeroStart = bridge.indexOf("}else if(pingReply.index===0)");
+  const pairStart = bridge.indexOf("g30PairAction=async", indexZeroStart);
+  assert.ok(indexZeroStart >= 0 && pairStart > indexZeroStart);
+  assert.match(bridge.slice(indexZeroStart, pairStart), /g30PrePairProbeAction=/);
+  assert.match(bridge, /if\(prePairOnly\)/);
+  assert.match(bridge, /Es wurden ausschließlich drei CMD_READ-Abfragen gesendet/);
+});
+
+test("G30 full read-only telemetry includes range, experimental speed, BMS capacity and health and trip mileage", async () => {
+  const bridge = await read("connect.js");
+  for (const register of ["index:0x24","index:0x25","index:0x26","index:0x3E","index:0x47","index:0x65","index:0x31","index:0x3B"]) {
+    assert.ok(bridge.includes(register), "missing "+register);
+  }
+  assert.match(bridge, /Controller-Temperatur/);
+  assert.match(bridge, /Kilometerstand gesamt/);
+  assert.match(bridge, /BMS-Gesundheit/);
+  assert.ok(bridge.includes("Tages-/Einzelfahrtstrecke"));
+  assert.match(bridge, /readU16\(0x20,0xB9\)/);
+  assert.match(bridge, /Es wurden ausschließlich CMD_READ/);
 });
 
 test("G30 telemetry is also enabled for an already paired PING index 1 session without sending PAIR", async () => {
