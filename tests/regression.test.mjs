@@ -228,7 +228,7 @@ test("G30 local PING frame audit verifies structure, counter, chained CRC method
   assert.match(bridge, /PING-Klartextstruktur/);
   assert.match(bridge, /Verschlüsselter Frame/);
   assert.match(bridge, /Counter im Frame/);
-  assert.match(bridge, /4-Byte-Chained-CRC/);
+  assert.match(bridge, /CRC-Selbstvergleich/);
   assert.match(bridge, /erwartete Aufteilung/);
   assert.match(bridge, /App-Key, Sitzungsschlüssel und verschlüsselte Nutzdaten nicht ausgegeben/);
   assert.match(bridge, /Zusatzbefehle durch diese Prüfung: keine/);
