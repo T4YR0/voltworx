@@ -103,3 +103,14 @@ test("G3 probe does not re-subscribe to active Notify channels and cannot hang i
   assert.doesNotMatch(probe, /startNotifications\(/);
   assert.match(probe, /buttonEl\.disabled=false/);
 });
+
+
+test("G30 FE95 passive monitor exposes RX channel without sending commands", async () => {
+  const bridge = await read("connect.js");
+  assert.match(bridge, /Ninebot G30 · Passiver Datenempfang/);
+  assert.match(bridge, /0000fe95-0000-1000-8000-00805f9b34fb/);
+  assert.match(bridge, /00000001-0000-1000-8000-00805f9b34fb/);
+  assert.match(bridge, /updateG30Monitor\(\)/);
+  assert.match(bridge, /GATT ist getrennt/);
+  assert.match(bridge, /gattserverdisconnected/);
+});
