@@ -199,7 +199,7 @@ test("G30 standard info analysis resolves optional standard services and include
 });
 
 
-test("G30 INIT then one counter-based PING validates a reply without retries or PAIR", async () => {
+test("G30 INIT then at most three counter-based PING attempts validate a reply without PAIR", async () => {
   const bridge = await read("connect.js");
   const probe = bridge.slice(bridge.indexOf("const runG30InitPingProbe="), bridge.indexOf("const runG30SafeGattAnalysis="));
   assert.match(bridge, /G30 · Verschlüsselten Verbindungsaufbau prüfen/);
