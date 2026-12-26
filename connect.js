@@ -431,7 +431,7 @@
       const deviceName=device.name||'NBScooter2020';
       const fwData=Uint8Array.from([0x97,0xCF,0xB8,0x02,0x84,0x41,0x43,0xDE,0x56,0x00,0x2B,0x3B,0x34,0x78,0x0A,0x5D]);
       const nameBytes=new TextEncoder().encode(deviceName).slice(0,16);
-      let bleData=new Uint8Array(16),shaKey;
+      let bleData=new Uint8Array(16),shaKey,outgoingCounter=0,appData=new Uint8Array(16);
       const derive=async(first,second)=>{
         const input=new Uint8Array(32);input.set(first.slice(0,16),0);input.set(second.slice(0,16),16);
         return new Uint8Array(await subtle.digest('SHA-1',input)).slice(0,16);
@@ -461,13 +461,37 @@
         }
         return out;
       };
-      const encryptFirstPacket=async(plain)=>{
-        const payload=plain.slice(3),encrypted=await cryptoFirst(payload);
-        const out=new Uint8Array(plain.length+6);out.set(plain.slice(0,3));out.set(encrypted,3);
-        let sum=0;for(const byte of payload)sum+=(byte>127?byte-256:byte);
-        const crc=(~sum)&0xFFFF;out[plain.length]=0;out[plain.length+1]=0;
-        out[plain.length+2]=crc&255;out[plain.length+3]=(crc>>>8)&255;
-        out[plain.length+4]=0;out[plain.length+5]=0;return out;
+      const xor16=(a,b)=>{const out=new Uint8Array(16);for(let i=0;i<16;i++)out[i]=a[i]^b[i];return out;};
+      const crcNext=async(plain,counter)=>{
+        const state=counterBlock(counter);state[0]=0x59;state[15]=plain.length-3;
+        let chain=await aesBlock(state,shaKey);
+        let block=new Uint8Array(16);block.set(plain.slice(0,3));
+        chain=await aesBlock(xor16(block,chain),shaKey);
+        let offset=3,remaining=plain.length-3;
+        while(remaining>0){
+          const count=Math.min(16,remaining);block=new Uint8Array(16);block.set(plain.slice(offset,offset+count));
+          chain=await aesBlock(xor16(block,chain),shaKey);offset+=count;remaining-=count;
+        }
+        const tailState=counterBlock(counter);tailState[0]=0x01;tailState[15]=0;
+        const tail=await aesBlock(tailState,shaKey);
+        return Uint8Array.from([tail[0]^chain[0],tail[1]^chain[1],tail[2]^chain[2],tail[3]^chain[3]]);
+      };
+      const encryptPacket=async(plain)=>{
+        const payload=plain.slice(3),out=new Uint8Array(plain.length+6);out.set(plain.slice(0,3));
+        if(outgoingCounter===0){
+          const encrypted=await cryptoFirst(payload);out.set(encrypted,3);
+          let sum=0;for(const byte of payload)sum+=(byte>127?byte-256:byte);
+          const crc=(~sum)&0xFFFF;out[plain.length]=0;out[plain.length+1]=0;
+          out[plain.length+2]=crc&255;out[plain.length+3]=(crc>>>8)&255;
+          out[plain.length+4]=0;out[plain.length+5]=0;outgoingCounter=1;
+        }else{
+          outgoingCounter++;
+          const encrypted=await cryptoNext(payload,outgoingCounter),crc=await crcNext(plain,outgoingCounter);
+          out.set(encrypted,3);out.set(crc,plain.length);
+          out[plain.length+4]=(outgoingCounter>>>8)&255;out[plain.length+5]=outgoingCounter&255;
+        }
+        if(plain.length>=23&&plain[0]===0x5A&&plain[1]===0xA5&&plain[2]===0x10&&plain[3]===0x3E&&plain[4]===0x21&&plain[5]===0x5C&&plain[6]===0x00)appData.set(plain.slice(7,23));
+        return out;
       };
       const decryptInit=async(packet)=>{
         if(packet.length<13||packet[0]!==0x5A||packet[1]!==0xA5)return false;
@@ -485,7 +509,8 @@
         const plainPayload=counter===0?await cryptoFirst(payload):await cryptoNext(payload,counter);
         const plain=new Uint8Array(packet.length-6);plain.set(packet.slice(0,3));plain.set(plainPayload,3);
         if(plain.length>=7&&plain[0]===0x5A&&plain[1]===0xA5&&plain[3]===0x21&&plain[4]===0x3E&&plain[5]===0x5C){
-          return {index:plain[6],counter};
+          if(plain[2]===0x00&&plain[6]===0x01)shaKey=await derive(appData,bleData);
+          return {index:plain[6],counter,plainLength:plain.length};
         }
         return null;
       };
@@ -514,23 +539,27 @@
       notifyChar.addEventListener('characteristicvaluechanged',onNotify);listeners.push({ch:notifyChar,fn:onNotify});
       const write=async(bytes)=>{
         const method=writeChar.properties?.writeWithoutResponse&&typeof writeChar.writeValueWithoutResponse==='function'?'writeValueWithoutResponse':'writeValue';
+        let chunks=0;
         for(let offset=0;offset<bytes.length;offset+=20){
           if(!device?.gatt?.connected)throw new Error('GATT wurde während des Handshakes getrennt.');
           const chunk=bytes.slice(offset,offset+20);
-          await withTimeout(writeChar[method](chunk),4000,'UART-Schreiben hängt');
+          await withTimeout(writeChar[method](chunk),4000,'UART-Schreiben hängt');chunks++;
           if(offset+20<bytes.length)await sleep(30);
         }
+        return {bytes:bytes.length,chunks,method};
       };
       resultEl.textContent='Schritt 1/2: Sende einmalig INIT und warte auf die verschlüsselte Antwort …';
       const initWait=waitForInit(5000);
       const initPlain=Uint8Array.from([0x5A,0xA5,0x00,0x3E,0x21,0x5B,0x00]);
-      await write(await encryptFirstPacket(initPlain));
+      const initTx=await write(await encryptPacket(initPlain));
+      log('G30 TX INIT','Schreibvorgang erfolgreich · '+initTx.bytes+' Bytes · '+initTx.chunks+' BLE-Schreibvorgang(e)');
       if(!await initWait)throw new Error('INIT-Antwort blieb aus (5 s). Es wurde kein PING und kein PAIR gesendet.');
       resultEl.textContent='INIT bestätigt. Schritt 2/2: Sende genau einen PING; keine Wiederholung und kein PAIR …';
       const appKey=Uint8Array.from([0x4A,0xEE,0xBD,0x73,0xE2,0x16,0x1C,0x11,0x2D,0x06,0x5A,0x49,0xCC,0x6E,0x8B,0xB7]);
       const pingPlain=new Uint8Array(23);pingPlain.set([0x5A,0xA5,0x10,0x3E,0x21,0x5C,0x00]);pingPlain.set(appKey,7);
       const pingWait=waitForPing(5000);
-      await write(await encryptFirstPacket(pingPlain));
+      const pingTx=await write(await encryptPacket(pingPlain));
+      log('G30 TX PING','Schreibvorgang erfolgreich · '+pingTx.bytes+' Bytes · '+pingTx.chunks+' BLE-Schreibvorgang(e) · Sitzungszähler '+outgoingCounter);
       const pingReply=await pingWait;
       if(!pingReply){
         g30HandshakeReport='INIT bestätigt. Einmaliger PING gesendet, aber innerhalb von 5 s keine bestätigte PING-Antwort erkannt. Es wurde kein PAIR gesendet.';
