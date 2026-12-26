@@ -440,3 +440,10 @@ test("G30 BMS workshop diagnosis stores local measurement history and compares c
   assert.match(bridge, /deviceKey/);
   assert.doesNotMatch(bridge, /localStorage|sessionStorage/);
 });
+
+test("G30 BMS diagnosis parses SOC and health fields and does not grade incomplete cell sets", async () => {
+  const bridge = await read("connect.js");
+  assert.match(bridge, /BMS-Akkustand:\\s\*\\(\\d\+\\)\\s\*%/);
+  assert.match(bridge, /BMS-Gesundheit:\\s\*\\(\\d\+\\)\\s\*%/);
+  assert.match(bridge, /valid\.length<10\?'Teilwerte – Bewertung noch nicht belastbar'/);
+});
