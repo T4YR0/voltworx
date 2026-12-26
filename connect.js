@@ -682,7 +682,6 @@
         g30CryptoDiagnosticReport=pingChecks.join(String.fromCharCode(10));
         const auditOutput=el('vwG30CryptoAuditResult');if(auditOutput)auditOutput.textContent=g30CryptoDiagnosticReport;
         log('G30 lokale PING-Frameprüfung',g30CryptoDiagnosticReport.replace(/\n/g,' · '));
-        log('G30 TX PING','Schreibvorgang erfolgreich · '+pingTx.bytes+' Bytes · '+pingTx.chunks+' BLE-Schreibvorgang(e) · Sitzungszähler '+outgoingCounter);
   
         }
         log('G30 TX PING','Versuch '+attempt+'/3 · Schreibvorgang erfolgreich · '+pingTx.bytes+' Bytes · '+pingTx.chunks+' BLE-Schreibvorgang(e) · Sitzungszähler '+outgoingCounter);
