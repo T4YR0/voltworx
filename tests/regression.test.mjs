@@ -196,3 +196,20 @@ test("G30 standard info analysis resolves optional standard services and include
   assert.match(bridge, /Keine lesbaren Standard-Geräteinfos gefunden/);
   assert.match(bridge, /G30 Standard-Geräteinfo-Analyse/);
 });
+
+
+test("G30 INIT/PING probe performs SHU-compatible encrypted handshake and never sends PAIR or vehicle commands", async () => {
+  const bridge = await read("connect.js");
+  const probe = bridge.slice(bridge.indexOf("const runG30InitPingProbe="), bridge.indexOf("const runG30SafeGattAnalysis="));
+  assert.match(bridge, /G30 · Verschlüsselten Verbindungsaufbau prüfen/);
+  assert.match(bridge, /G30 INIT\/PING ohne Pairing testen/);
+  assert.match(probe, /0x5B/);
+  assert.match(probe, /0x5C/);
+  assert.match(probe, /0x4A,0xEE,0xBD,0x73/);
+  assert.match(probe, /G30 INIT-Antwort erkannt/);
+  assert.match(probe, /G30 PING-Antwort erkannt/);
+  assert.match(probe, /Kein PAIR-Befehl wurde gesendet/);
+  assert.doesNotMatch(probe, /0x5D|pairPacket|CMD_PAIR|0x70|0x71/);
+  assert.match(probe, /writeValueWithoutResponse/);
+  assert.match(bridge, /G30-INIT-PING-VERBINDUNGSTEST/);
+});
