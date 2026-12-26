@@ -2,6 +2,7 @@
 (() => {
   let targetWin=null,targetDoc=null,device=null,active=[],busy=false;
   const packets=[],events=[];
+  let lastGattList=[];
   const protocolBuffers=new Map(),protocolFrames=[];
   const protocolStats={ninebot:0,legacy:0,invalid:0};
   let g30Variant='auto';
@@ -114,6 +115,57 @@
         };
       });
     }catch(_){}
+  };
+  const compactDiagnosticReport=()=>{
+    const lines=[
+      'VOLT WORX · KOMPAKTER BLE-DIAGNOSEBERICHT',
+      'Erstellt: '+new Date().toISOString(),
+      'Gerät: '+(device?.name||device?.id||'unbekannt'),
+      'GATT verbunden: '+(device?.gatt?.connected?'ja':'nein'),
+      'Notify-Kanäle aktiv: '+active.length,
+      'Testprofil: '+(g30Variant==='auto'?'Automatisch':g30Variant),
+      '',
+      'DIENSTE / CHARACTERISTICS'
+    ];
+    (lastGattList||[]).forEach((s,i)=>{
+      lines.push('Dienst '+(i+1)+': '+s.uuid);
+      (s.characteristics||[]).forEach(ch=>lines.push('  '+ch.uuid+' ['+propertyNames(ch.properties).join(', ')+']'));
+    });
+    lines.push('','G30-FRAMEZÄHLER',
+      '5A A5: '+protocolStats.ninebot+' · 55 AA: '+protocolStats.legacy+' · Prüfsummenfehler: '+protocolStats.invalid,
+      'Erkannte Frames: '+protocolFrames.slice(-12).map(f=>f.label+' / '+f.detail).join(' | ')||'keine',
+      '','LETZTE BLE-PAKETE (max. 40)');
+    packets.slice(-40).forEach(p=>lines.push(p.time+' '+p.direction+' '+p.service+' '+p.characteristic+' ['+p.length+' B] '+p.hex));
+    lines.push('','LETZTE EREIGNISSE (max. 20)');
+    events.slice(0,20).forEach(e=>lines.push(e.time+' '+e.label+': '+e.value));
+    lines.push('','Hinweis: Mitschnitt enthält nur lokal erfasste BLE-Metadaten und Pakete. Keine Authentifizierung oder Schlüsselwerte werden exportiert.');
+    return lines.join('\n');
+  };
+  const copyCompactReport=async()=>{
+    const report=compactDiagnosticReport();
+    try{
+      const clipboard=window.navigator?.clipboard||targetWin?.navigator?.clipboard;
+      if(clipboard?.writeText)await clipboard.writeText(report);
+      else throw new Error('Clipboard API nicht verfügbar');
+      status('Kompakter Diagnosebericht kopiert · '+report.length.toLocaleString()+' Zeichen. Jetzt hier im Chat einfügen.','#7fe0a2');
+    }catch(error){
+      try{
+        const area=targetDoc.createElement('textarea');area.value=report;
+        area.style.cssText='position:fixed;left:-9999px;top:0;opacity:0';
+        targetDoc.body.appendChild(area);area.focus();area.select();
+        const ok=targetDoc.execCommand('copy');area.remove();
+        if(!ok)throw new Error('Kopieren wurde vom Browser blockiert.');
+        status('Kompakter Diagnosebericht kopiert · '+report.length.toLocaleString()+' Zeichen. Jetzt hier im Chat einfügen.','#7fe0a2');
+      }catch(fallbackError){status('Kopieren nicht möglich: '+(fallbackError.message||String(fallbackError))+' · Bitte TXT speichern verwenden.','#f0d18a');}
+    }
+  };
+  const downloadCompactReport=()=>{
+    const report=compactDiagnosticReport();
+    const blob=new Blob([report],{type:'text/plain;charset=utf-8'});
+    const url=URL.createObjectURL(blob),a=targetDoc.createElement('a');
+    a.href=url;a.download='VOLT-WORX-Diagnose-'+new Date().toISOString().replace(/[:.]/g,'-')+'.txt';
+    targetDoc.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),2000);
+    status('Kompakter Diagnosebericht als TXT gespeichert · '+report.length.toLocaleString()+' Zeichen.','#7fe0a2');
   };
   const csvCell=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
   const download=(kind)=>{
@@ -344,6 +396,7 @@
   };
   const render=list=>{
     const root=infoRoot();if(!root)return;
+    lastGattList=list||[];
     root.replaceChildren();
     const title=targetDoc.createElement('div');title.style.cssText='padding:12px;border:1px solid #29424b;border-radius:12px;margin-top:12px';
     const heading=targetDoc.createElement('b');heading.textContent='Erkannte BLE-Dienste';title.appendChild(heading);
@@ -429,6 +482,14 @@
       [['SHU DRV-Compat','SHU DRV-Compat'],['XiaoDash-Firmware','XiaoDash-Firmware'],['Automatisch','auto']].forEach(([label,value])=>{const b=targetDoc.createElement('button');b.type='button';b.textContent=label;b.style.cssText='padding:7px 9px;font-size:11px';b.addEventListener('click',()=>{g30Variant=value;updateG30FramePanel();log('G30-Testprofil gewählt',value);});profileButtons.appendChild(b);});
       const frameState=targetDoc.createElement('div');frameState.id='vwG30FrameState';frameState.style.cssText='font:11px monospace;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere;color:#9ce7c0';framePanel.appendChild(frameState);
       root.appendChild(framePanel);updateG30FramePanel();
+    const exportPanel=targetDoc.createElement('section');exportPanel.id='vwCompactDiagnosticExport';
+    exportPanel.style.cssText='margin-top:10px;padding:12px;border:1px solid #39dce5;border-radius:12px;background:#102027';
+    const exportTitle=targetDoc.createElement('b');exportTitle.textContent='Diagnosedaten kompakt teilen';exportPanel.appendChild(exportTitle);
+    const exportHint=targetDoc.createElement('div');exportHint.style.cssText='font-size:11px;color:#a9bdc4;margin:6px 0 10px';exportHint.textContent='Erstellt einen kurzen TXT-Bericht mit BLE-Diensten, Eigenschaften, RX/TX-Paketen, Frame-Zählern und den letzten Ereignissen. Maximal 40 Pakete – keine Schlüssel- oder Bindungsfelder.';exportPanel.appendChild(exportHint);
+    const exportActions=targetDoc.createElement('div');exportActions.style.cssText='display:flex;flex-wrap:wrap;gap:8px';
+    const copyReport=targetDoc.createElement('button');copyReport.type='button';copyReport.textContent='Diagnosebericht kopieren';copyReport.style.cssText='padding:9px 11px;font-size:12px';copyReport.addEventListener('click',copyCompactReport);
+    const saveReport=targetDoc.createElement('button');saveReport.type='button';saveReport.textContent='TXT speichern';saveReport.style.cssText='padding:9px 11px;font-size:12px';saveReport.addEventListener('click',downloadCompactReport);
+    exportActions.append(copyReport,saveReport);exportPanel.appendChild(exportActions);root.appendChild(exportPanel);
     const live=targetDoc.createElement('section');live.id='vwConnectLivePackets';live.style.cssText='margin-top:10px;padding:11px;border:1px solid #29424b;border-radius:10px';
     const lh=targetDoc.createElement('b');lh.textContent='Live-Empfang (RX)';live.appendChild(lh);
     const lp=targetDoc.createElement('div');lp.id='vwConnectLivePacketList';lp.style.cssText='font:11px monospace;overflow-wrap:anywhere;margin-top:7px;color:#9ce7c0';lp.textContent='Noch keine Notify-Daten empfangen.';live.appendChild(lp);root.appendChild(live);
