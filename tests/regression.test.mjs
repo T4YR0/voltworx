@@ -158,7 +158,8 @@ test("G30 manual compatibility labels are session-only and never write to the sc
   assert.doesNotMatch(bridge, /localStorage|sessionStorage/);
 });
 
-\ntest("Connect exposes a compact copyable TXT diagnostic report with bounded packet history", async () => {
+
+test("Connect exposes a compact copyable TXT diagnostic report with bounded packet history", async () => {
   const bridge = await read("connect.js");
   assert.match(bridge, /Diagnosedaten kompakt teilen/);
   assert.match(bridge, /Diagnosebericht kopieren/);
