@@ -4,6 +4,7 @@
   const packets=[],events=[];
   let lastGattList=[];
   let safeGattReport='Noch nicht geprüft.';
+  let g30SerialNumber='',g30SerialReport='Noch nicht ermittelt. Seriennummer erscheint nach erfolgreicher INIT-Antwort oder über den standardisierten GATT-Wert 2A25.';
   let g30HandshakeReport='Noch nicht getestet.';
   let g30CryptoDiagnosticReport='Noch nicht geprüft. Die lokale Frameprüfung erscheint nach einem INIT/PING-Test.';
   let g30InitCryptoAuditReport='Noch nicht geprüft. Die INIT-Antwort wurde noch nicht ausgewertet.';
@@ -87,6 +88,13 @@
   const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const hex=v=>Array.from(new Uint8Array(v.buffer||v)).map(x=>x.toString(16).padStart(2,'0')).join(' ').toUpperCase();
   const localTime=iso=>new Date(iso).toLocaleString();
+  const setG30Serial=(value,source)=>{
+    const serial=String(value||'').replace(/[\\x00-\\x1F\\x7F]/g,'').trim();
+    if(!/^[A-Za-z0-9-]{8,20}$/.test(serial)){
+      g30SerialNumber='';g30SerialReport='Gerätekennung empfangen, aber nicht als lesbare Seriennummer bestätigt ('+source+').';
+    }else{g30SerialNumber=serial;g30SerialReport='Seriennummer: '+serial+' · Quelle: '+source;}
+    const out=el('vwG30SerialResult');if(out)out.textContent=g30SerialReport;
+  };
   const log=(label,value)=>{
     events.unshift({time:new Date().toISOString(),label:String(label),value:String(value)});
     if(events.length>80)events.length=80;
@@ -134,6 +142,7 @@
       'Notify-Kanäle aktiv: '+active.length,
       'Testprofil: '+(g30Variant==='auto'?'Automatisch':g30Variant),
       '', 'G30-STANDARD-GERÄTEINFO-ANALYSE', safeGattReport,
+      '', 'G30-SERIENNUMMER', g30SerialReport,
       '', 'G30-INIT-PING-VERBINDUNGSTEST', g30HandshakeReport,
       '', 'G30-PAIRING-VERBINDUNGSTEST', g30PairReport,
       '', 'G30-TELEMETRIE-LESETEST', g30TelemetryReport,
@@ -659,6 +668,7 @@
           const initialKeyMatches=sameBytes(initialKeyRecheck,initialShaKey);
           const responseRandom=plain.slice(7,23);
           pairSerial=plain.slice(23,37);
+          setG30Serial(new TextDecoder('ascii').decode(pairSerial),'Ninebot INIT-Antwort');
           bleData.set(responseRandom);
           shaKey=await derive(nameBytes,bleData);
           const sessionKeyRecheck=await derive(nameBytes,responseRandom);
@@ -678,7 +688,7 @@
             'Initialer SHA-1-Schlüssel: SHA1(Name[16, nullaufgefüllt] || FW-Daten[16])[0..15] · Wiederholung '+(initialKeyMatches?'OK':'ABWEICHUNG'),
             'Sitzungsschlüssel: SHA1(Name[16, nullaufgefüllt] || BLE-Zufallsblock[16])[0..15] · Wiederholung '+(sessionKeyMatches?'OK':'ABWEICHUNG'),
             'AES-Blockmodus: AES-ECB entspricht dem ersten AES-CBC-Block mit Null-IV · Schlüsselwerte nicht ausgegeben.',
-            'Seriennummern-/Restdaten im INIT-Antwortkörper: nicht exportiert.',
+            'Seriennummer aus INIT-Antwort: '+(g30SerialNumber||'nicht als lesbarer Text bestätigt')+'.',
             'Hinweis: Die Referenzimplementierung prüft in diesem INIT-Pfad ebenfalls den Counter und entschlüsselt bei Counter 0 mit CryptoFirst; der empfangene CRC wird hier nicht als verifiziert ausgewiesen.'
           ];
           g30InitCryptoAuditReport=lines.join(String.fromCharCode(10));
@@ -897,7 +907,7 @@
       if(!device?.gatt?.connected)throw new Error('GATT ist nicht verbunden.');
       const allowed=new Map([
         ['00002a00','Gerätename'],['00002a24','Modellkennung'],
-        ['00002a26','Firmware-Revision'],['00002a27','Hardware-Revision'],
+        ['00002a25','Seriennummer'],['00002a26','Firmware-Revision'],['00002a27','Hardware-Revision'],
         ['00002a28','Software-Revision'],['00002a29','Hersteller']
       ]);
       const candidates=new Map();
@@ -914,7 +924,7 @@
           }
         }catch(error){rows.push(label+'-Dienst: nicht verfügbar · '+(error.message||String(error)));}
       }
-      if(!candidates.size)rows.push('Keine lesbaren Standard-Geräteinfos gefunden. Der Browser stellt aktuell weder 2A00 noch beschreibende 2A24/2A26/2A27/2A28/2A29 bereit.');
+      if(!candidates.size)rows.push('Keine lesbaren Standard-Geräteinfos gefunden. Der Browser stellt aktuell weder 2A00 noch beschreibende 2A24/2A25/2A26/2A27/2A28/2A29 bereit.');
       for(const item of candidates.values()){
         if(!device?.gatt?.connected)throw new Error('Verbindung während der Leseanalyse getrennt.');
         try{
@@ -923,6 +933,7 @@
           const decoded=new TextDecoder('utf-8').decode(bytes).replace(/\\0/g,'').trim();
           const textValue=decoded.replace(/[\\x00-\\x1F\\x7F]/g,' ').replace(/\\s+/g,' ').trim();
           rows.push(item.label+': '+(textValue||'(kein Text)')+' · HEX '+(hex(value)||'—'));
+          if(item.label==='Seriennummer')setG30Serial(textValue,'GATT 2A25');
         }catch(error){rows.push(item.label+': FEHLER · '+(error.message||String(error)));}
       }
       safeGattReport=rows.join(String.fromCharCode(10));
@@ -1018,7 +1029,7 @@
       root.appendChild(profile);
       const safePanel=targetDoc.createElement('section');safePanel.id='vwG30SafeGattAnalysis';safePanel.style.cssText='margin-top:10px;padding:12px;border:1px solid #29424b;border-radius:12px;background:#111b23';
       const safeTitle=targetDoc.createElement('b');safeTitle.textContent='G30 · Sichere Geräteinfo-Analyse';safePanel.appendChild(safeTitle);
-      const safeHint=targetDoc.createElement('div');safeHint.style.cssText='font-size:11px;color:#a9bdc4;margin:6px 0 9px';safeHint.textContent='Liest ausschließlich standardisierte, beschreibende GATT-Informationen (Gerätename, Modell sowie Firmware-/Hardware-/Software-Revision und Hersteller), sofern vorhanden. Keine Seriennummer und keine unbekannten FE95-Felder.';safePanel.appendChild(safeHint);
+      const safeHint=targetDoc.createElement('div');safeHint.style.cssText='font-size:11px;color:#a9bdc4;margin:6px 0 9px';safeHint.textContent='Liest standardisierte GATT-Informationen einschließlich Seriennummer 2A25, sofern der Roller diesen Wert bereitstellt. Unbekannte FE95-Felder bleiben gesperrt.';safePanel.appendChild(safeHint);
       const safeRead=targetDoc.createElement('button');safeRead.type='button';safeRead.textContent='Standard-Geräteinfos lesend prüfen';safeRead.style.cssText='padding:8px 10px;font-size:11px';
       const safeResult=targetDoc.createElement('div');safeResult.id='vwG30SafeGattResult';safeResult.style.cssText='font:11px monospace;white-space:pre-wrap;overflow-wrap:anywhere;color:#9ce7c0;margin-top:8px';safeResult.textContent='Noch nicht geprüft.';
       safeRead.addEventListener('click',()=>runG30SafeGattAnalysis(list,safeRead,safeResult));safePanel.append(safeRead,safeResult);
@@ -1040,6 +1051,9 @@
       const uartRx=nus.characteristics.find(c=>String(c.uuid).toLowerCase().includes('6e400003'));
       const handshakePanel=targetDoc.createElement('section');handshakePanel.id='vwG30InitPingProbe';handshakePanel.style.cssText='margin-top:10px;padding:12px;border:1px solid #39aeb7;border-radius:12px;background:#111b23';
       const handshakeTitle=targetDoc.createElement('b');handshakeTitle.textContent='G30 · Verschlüsselten Verbindungsaufbau prüfen';handshakePanel.appendChild(handshakeTitle);
+       const serialPanel=targetDoc.createElement('div');serialPanel.style.cssText='margin:8px 0;padding:10px;border:1px solid #39dce5;border-radius:9px;background:#102027';
+       const serialTitle=targetDoc.createElement('b');serialTitle.textContent='Seriennummer';serialPanel.appendChild(serialTitle);
+       const serialResult=targetDoc.createElement('div');serialResult.id='vwG30SerialResult';serialResult.style.cssText='font:12px monospace;overflow-wrap:anywhere;color:#9ce7c0;margin-top:5px';serialResult.textContent=g30SerialReport;serialPanel.appendChild(serialResult);handshakePanel.appendChild(serialPanel);
       const handshakeHint=targetDoc.createElement('div');handshakeHint.style.cssText='font-size:11px;color:#a9bdc4;line-height:1.5;margin:6px 0 9px';handshakeHint.textContent='Sendet INIT und maximal drei verschlüsselte PING-Versuche. PAIR wird niemals automatisch gesendet; der Pairing-Schritt braucht eine separate manuelle Bestätigung.';handshakePanel.appendChild(handshakeHint);
       const handshakeButton=targetDoc.createElement('button');handshakeButton.type='button';handshakeButton.textContent='G30 INIT + max. 3 PING testen';handshakeButton.style.cssText='padding:8px 10px;font-size:11px';
       const handshakeResult=targetDoc.createElement('div');handshakeResult.id='vwG30InitPingResult';handshakeResult.style.cssText='font:11px monospace;white-space:pre-wrap;overflow-wrap:anywhere;color:#9ce7c0;margin-top:8px';handshakeResult.textContent='Noch nicht getestet.';
