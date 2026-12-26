@@ -19,7 +19,7 @@ test("Connect is featured once near the top of the home screen", async () => {
   assert.equal((app.match(/id="vwHomeConnect"/g) || []).length, 1);
   assert.ok(app.indexOf('id="vwHomeConnect"') < app.indexOf('<div class="vwJobCenter"'));
   assert.ok(!app.includes('vwQuick vwHomeConnectTile'));
-  assert.match(wrapper, /connect\.js\?v=20261226-g30-analysis-report-results01/);
+  assert.match(wrapper, /connect\.js\?v=20261226-g30-init-only-diagnostic01/);
 });
 
 test("wrapper chain keeps all referenced app layers available", async () => {
@@ -199,18 +199,17 @@ test("G30 standard info analysis resolves optional standard services and include
 });
 
 
-test("G30 INIT/PING probe performs SHU-compatible encrypted handshake and never sends PAIR or vehicle commands", async () => {
+test("G30 INIT-only diagnostic validates the encrypted INIT response and sends no PING or PAIR", async () => {
   const bridge = await read("connect.js");
   const probe = bridge.slice(bridge.indexOf("const runG30InitPingProbe="), bridge.indexOf("const runG30SafeGattAnalysis="));
   assert.match(bridge, /G30 · Verschlüsselten Verbindungsaufbau prüfen/);
-  assert.match(bridge, /G30 INIT\/PING ohne Pairing testen/);
+  assert.match(bridge, /G30 INIT ohne PING\\/PAIR testen/);
   assert.match(probe, /0x5B/);
-  assert.match(probe, /0x5C/);
-  assert.match(probe, /0x4A,0xEE,0xBD,0x73/);
-  assert.match(probe, /G30 INIT-Antwort erkannt/);
-  assert.match(probe, /G30 PING-Antwort erkannt/);
-  assert.match(probe, /Kein PAIR-Befehl wurde gesendet/);
-  assert.doesNotMatch(probe, /pairPacket|CMD_PAIR|0x3E,0x20,0x02,0x70|0x3E,0x20,0x02,0x71/);
-  assert.match(probe, /writeValueWithoutResponse/);
-  assert.match(bridge, /G30-INIT-PING-VERBINDUNGSTEST/);
+  assert.match(probe, /decryptInit/);
+  assert.match(probe, /verschlüsselte Ninebot-Antwort bestätigt/);
+  assert.match(probe, /kein PING, kein PAIR/i);
+  assert.doesNotMatch(probe, /0x5C|0x4A,0xEE,0xBD,0x73|pingPacket|CMD_PAIR|pairPacket/);
+  assert.match(bridge, /13\+buf\[2\]/);
+  assert.match(bridge, /g30EncryptedEnvelopes/);
+  assert.match(bridge, /G30-INIT-VERBINDUNGSTEST/);
 });
