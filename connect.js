@@ -11,6 +11,8 @@
   const protocolBuffers=new Map(),protocolFrames=[];
   const protocolStats={ninebot:0,legacy:0,invalid:0};
   let g30Variant='auto';
+  let g30PairAction=null,g30PairReport='Noch nicht freigegeben. PAIR wird erst nach manueller Bestätigung gesendet.';
+  let suppressSensitiveTxCapture=false;
   const MAX_PACKETS=10000;
   const services=[
     '00001800-0000-1000-8000-00805f9b34fb',
@@ -90,6 +92,7 @@
     renderLive();
   };
   const recordPacket=(svc,ch,value,direction='RX')=>{
+    if(direction==='TX'&&suppressSensitiveTxCapture)return;
     const source=value instanceof ArrayBuffer?new Uint8Array(value):new Uint8Array(value.buffer,value.byteOffset,value.byteLength);
     const bytes=Array.from(source);
     const time=new Date().toISOString();
@@ -131,6 +134,7 @@
       'Testprofil: '+(g30Variant==='auto'?'Automatisch':g30Variant),
       '', 'G30-STANDARD-GERÄTEINFO-ANALYSE', safeGattReport,
       '', 'G30-INIT-PING-VERBINDUNGSTEST', g30HandshakeReport,
+      '', 'G30-PAIRING-VERBINDUNGSTEST', g30PairReport,
       '', 'G30-INIT-SCHLÜSSELABLEITUNG', g30InitCryptoAuditReport,
       '', 'G30-LOKALE-PING-FRAMEPRÜFUNG', g30CryptoDiagnosticReport,
       'Verschlüsselte UART-Hüllen erkannt: '+g30EncryptedEnvelopes,
@@ -415,7 +419,7 @@
     if(buttonEl.disabled)return;
     buttonEl.disabled=true;buttonEl.textContent='INIT + PING wird geprüft …';
     const listeners=[];let rxBuffer=new Uint8Array(0),rxChain=Promise.resolve();
-    let resolveInit=null,resolvePing=null;
+    let resolveInit=null,resolvePing=null,pairSerial=null;
     const waitForInit=ms=>new Promise(resolve=>{
       const timer=setTimeout(()=>{resolveInit=null;resolve(false);},ms);
       resolveInit=value=>{clearTimeout(timer);resolveInit=null;resolve(value);};
@@ -424,6 +428,11 @@
       const timer=setTimeout(()=>{resolvePing=null;resolve(null);},ms);
       resolvePing=value=>{clearTimeout(timer);resolvePing=null;resolve(value);};
     });
+    const waitForPair=ms=>new Promise(resolve=>{
+      const timer=setTimeout(()=>{resolvePair=null;resolve(null);},ms);
+      resolvePair=value=>{clearTimeout(timer);resolvePair=null;resolve(value);};
+    });
+    let resolvePair=null;
     const concat=(a,b)=>{const out=new Uint8Array(a.length+b.length);out.set(a);out.set(b,a.length);return out;};
     try{
       if(!device?.gatt?.connected)throw new Error('GATT ist nicht verbunden.');
@@ -545,17 +554,14 @@
       const decryptInit=async(packet)=>{
         if(packet.length<13||packet[0]!==0x5A||packet[1]!==0xA5)return false;
         const trailerCounter=((packet[packet.length-2]&255)<<8)|(packet[packet.length-1]&255);
-        if(trailerCounter!==0){
-          g30InitCryptoAuditReport='INIT-Antwort nicht als Erstnachricht entschlüsselt: Counter '+trailerCounter+' statt erwartetem Counter 0. Keine Schlüsselableitung ausgeführt.';
-          const out=el('vwG30InitCryptoAuditResult');if(out)out.textContent=g30InitCryptoAuditReport;
-          return false;
-        }
+        if(trailerCounter!==0)return false;
         const payload=packet.slice(3,packet.length-6),plainPayload=await cryptoFirst(payload);
         const plain=new Uint8Array(packet.length-6);plain.set(packet.slice(0,3));plain.set(plainPayload,3);
         if(plain.length>=23&&plain[0]===0x5A&&plain[1]===0xA5&&plain[2]===0x1E&&plain[3]===0x21&&plain[4]===0x3E&&plain[5]===0x5B){
           const initialKeyRecheck=await derive(nameBytes,fwData);
           const initialKeyMatches=sameBytes(initialKeyRecheck,initialShaKey);
           const responseRandom=plain.slice(7,23);
+          pairSerial=plain.slice(23,37);
           bleData.set(responseRandom);
           shaKey=await derive(nameBytes,bleData);
           const sessionKeyRecheck=await derive(nameBytes,responseRandom);
@@ -597,6 +603,16 @@
         }
         return null;
       };
+      const decryptPair=async(packet)=>{
+        if(packet.length<13||packet[0]!==0x5A||packet[1]!==0xA5)return null;
+        const payload=packet.slice(3,packet.length-6);
+        const counter=((packet[packet.length-2]&255)<<8)|(packet[packet.length-1]&255);
+        const plainPayload=counter===0?await cryptoFirst(payload):await cryptoNext(payload,counter);
+        const plain=new Uint8Array(packet.length-6);plain.set(packet.slice(0,3));plain.set(plainPayload,3);
+        if(plain.length>=7&&plain[0]===0x5A&&plain[1]===0xA5&&plain[3]===0x21&&plain[4]===0x3E&&plain[5]===0x5D)
+          return {index:plain[6],counter};
+        return null;
+      };
       const onNotify=event=>{
         const dv=event.target.value,incoming=new Uint8Array(dv.buffer,dv.byteOffset,dv.byteLength);
         rxChain=rxChain.then(async()=>{
@@ -615,7 +631,11 @@
             if(ping){
               const detail='PING-Antwort erkannt · Index '+ping.index+' · Counter '+ping.counter+' · kein PAIR gesendet';
               log('G30 PING-Antwort',detail);resolvePing?.(ping);
-            }else log('G30 UART-Antwort','verschlüsselte Antwort empfangen, aber nicht als INIT/PING bestätigt');
+            }else{
+              const pair=await decryptPair(frame);
+              if(pair){log('G30 PAIR-Antwort','PAIR-Antwort erkannt · Index '+pair.index+' · Counter '+pair.counter);resolvePair?.(pair);}
+              else log('G30 UART-Antwort','verschlüsselte Antwort empfangen, aber nicht als INIT/PING/PAIR bestätigt');
+            }
           }
         }).catch(error=>log('G30 RX-Verarbeitung',error.message||String(error)));
       };
@@ -693,9 +713,65 @@
         resultEl.textContent=g30HandshakeReport;log('G30 INIT/PING-Test',g30HandshakeReport);return;
       }
       if(pingReply.index===1){
-        g30HandshakeReport='INIT bestätigt. PING-Antwort mit Index 1 erkannt. Sitzung antwortet auf den PING. Test beendet; kein PAIR und keine Fahr-/Konfigurationsbefehle gesendet.';
+        g30HandshakeReport='INIT bestätigt. PING-Antwort mit Index 1 erkannt. Sitzung antwortet auf den PING. Test beendet; kein PAIR gesendet.';
       }else if(pingReply.index===0){
-        g30HandshakeReport='INIT bestätigt. PING-Antwort mit Index 0 erkannt (weitere Pairing-Bestätigung angefordert). Test bewusst beendet; kein PAIR wurde gesendet.';
+        g30HandshakeReport='INIT bestätigt. PING-Antwort mit Index 0 erkannt. Der Roller fordert den Pairing-Schritt an. Noch kein PAIR gesendet.';
+        if(pairSerial?.length===14){
+          g30PairReport='PAIR bereit: 14-Byte-Gerätekennung liegt nur im Arbeitsspeicher. Noch nicht gesendet.';
+          g30PairAction=async(pairButton,pairResult)=>{
+            if(pairButton.disabled)return;
+            if(!device?.gatt?.connected)throw new Error('GATT ist nicht verbunden. Bitte frisch verbinden und INIT/PING erneut ausführen.');
+            if(pairSerial?.length!==14)throw new Error('Die Gerätekennung aus INIT ist nicht vollständig verfügbar.');
+            pairButton.disabled=true;pairButton.textContent='PAIR wird einmalig gesendet …';
+            pairResult.textContent='Sende genau einen verschlüsselten PAIR-Befehl. Die Gerätekennung wird weder angezeigt noch in den Diagnosebericht übernommen.';
+            const pairPlain=new Uint8Array(21);pairPlain.set([0x5A,0xA5,0x0E,0x3E,0x21,0x5D,0x00]);pairPlain.set(pairSerial,7);
+            let pairRxBuffer=new Uint8Array(0),pairRxChain=Promise.resolve();
+            const onPairNotify=event=>{
+              const dv=event.target.value,incoming=new Uint8Array(dv.buffer,dv.byteOffset,dv.byteLength);
+              pairRxChain=pairRxChain.then(async()=>{
+                const joined=new Uint8Array(pairRxBuffer.length+incoming.length);joined.set(pairRxBuffer);joined.set(incoming,pairRxBuffer.length);pairRxBuffer=joined;
+                while(pairRxBuffer.length>=3){
+                  let start=-1;for(let i=0;i<pairRxBuffer.length-1;i++){if(pairRxBuffer[i]===0x5A&&pairRxBuffer[i+1]===0xA5){start=i;break;}}
+                  if(start<0){pairRxBuffer=pairRxBuffer.slice(Math.max(0,pairRxBuffer.length-1));return;}
+                  if(start)pairRxBuffer=pairRxBuffer.slice(start);
+                  const total=13+pairRxBuffer[2];if(pairRxBuffer.length<total)return;
+                  const frame=pairRxBuffer.slice(0,total);pairRxBuffer=pairRxBuffer.slice(total);
+                  const response=await decryptPair(frame);
+                  if(response)resolvePair?.(response);
+                }
+              }).catch(error=>log('G30 PAIR-RX-Verarbeitung',error.message||String(error)));
+            };
+            notifyChar.addEventListener('characteristicvaluechanged',onPairNotify);
+            try{
+              const pairWait=waitForPair(7000);
+              const encryptedPair=await encryptPacket(pairPlain);
+              suppressSensitiveTxCapture=true;
+              try{const tx=await write(encryptedPair);log('G30 TX PAIR','Einmaliger Schreibvorgang erfolgreich · '+tx.bytes+' verschlüsselte Bytes · Nutzdaten/Seriennummer nicht protokolliert.');}
+              finally{suppressSensitiveTxCapture=false;}
+              const response=await pairWait;
+              if(response&&response.index===1){
+                g30PairReport='PAIR bestätigt · Antwortindex 1. Gerätebindung vom Roller bestätigt. Keine Fahr- oder Konfigurationsbefehle gesendet.';
+                pairResult.textContent=g30PairReport;log('G30 Pairing bestätigt',g30PairReport);
+                pairButton.textContent='Pairing bestätigt';
+              }else if(response){
+                g30PairReport='PAIR-Antwort erkannt · Index '+response.index+'. Keine weiteren Pairing-Versuche gesendet.';
+                pairResult.textContent=g30PairReport;pairButton.textContent='PAIR-Antwort erhalten';
+              }else{
+                g30PairReport='Ein PAIR wurde gesendet, aber innerhalb von 7 Sekunden nicht bestätigt. Kein automatischer Wiederholungsversuch.';
+                pairResult.textContent=g30PairReport;pairButton.textContent='PAIR einmal gesendet';
+              }
+            }catch(error){
+              suppressSensitiveTxCapture=false;
+              g30PairReport='PAIR-Schritt fehlgeschlagen: '+(error.message||String(error));pairResult.textContent=g30PairReport;pairButton.disabled=false;pairButton.textContent='PAIR erneut manuell starten';
+              log('G30 PAIR fehlgeschlagen',g30PairReport);
+            }finally{
+              notifyChar.removeEventListener('characteristicvaluechanged',onPairNotify);
+              if(pairButton.textContent==='PAIR bestätigt'||pairButton.textContent==='PAIR-Antwort erhalten'||pairButton.textContent==='PAIR einmal gesendet')pairButton.disabled=true;
+            }
+          };
+          const pairButton=el('vwG30PairButton');if(pairButton){pairButton.disabled=false;pairButton.textContent='PAIR jetzt einmalig senden';}
+          const pairResult=el('vwG30PairResult');if(pairResult)pairResult.textContent='Pairing-Schritt bereit. Roller-Powertaste einmal drücken, dann „PAIR jetzt einmalig senden“ antippen.';
+        }
       }else{
         g30HandshakeReport='INIT bestätigt. PING-Antwort erkannt (Index '+pingReply.index+'). Test beendet; kein PAIR wurde gesendet.';
       }
@@ -860,10 +936,17 @@
       const uartRx=nus.characteristics.find(c=>String(c.uuid).toLowerCase().includes('6e400003'));
       const handshakePanel=targetDoc.createElement('section');handshakePanel.id='vwG30InitPingProbe';handshakePanel.style.cssText='margin-top:10px;padding:12px;border:1px solid #39aeb7;border-radius:12px;background:#111b23';
       const handshakeTitle=targetDoc.createElement('b');handshakeTitle.textContent='G30 · Verschlüsselten Verbindungsaufbau prüfen';handshakePanel.appendChild(handshakeTitle);
-      const handshakeHint=targetDoc.createElement('div');handshakeHint.style.cssText='font-size:11px;color:#a9bdc4;line-height:1.5;margin:6px 0 9px';handshakeHint.textContent='Sendet nach bestätigtem INIT genau einen verschlüsselten PING und wartet bis zu 5 Sekunden auf die Antwort. Keine Wiederholung, kein PAIR und keine Fahr- oder Konfigurationsbefehle.';handshakePanel.appendChild(handshakeHint);
-      const handshakeButton=targetDoc.createElement('button');handshakeButton.type='button';handshakeButton.textContent='G30 INIT + einmal PING testen';handshakeButton.style.cssText='padding:8px 10px;font-size:11px';
+      const handshakeHint=targetDoc.createElement('div');handshakeHint.style.cssText='font-size:11px;color:#a9bdc4;line-height:1.5;margin:6px 0 9px';handshakeHint.textContent='Sendet INIT und maximal drei verschlüsselte PING-Versuche. PAIR wird niemals automatisch gesendet; der Pairing-Schritt braucht eine separate manuelle Bestätigung.';handshakePanel.appendChild(handshakeHint);
+      const handshakeButton=targetDoc.createElement('button');handshakeButton.type='button';handshakeButton.textContent='G30 INIT + max. 3 PING testen';handshakeButton.style.cssText='padding:8px 10px;font-size:11px';
       const handshakeResult=targetDoc.createElement('div');handshakeResult.id='vwG30InitPingResult';handshakeResult.style.cssText='font:11px monospace;white-space:pre-wrap;overflow-wrap:anywhere;color:#9ce7c0;margin-top:8px';handshakeResult.textContent='Noch nicht getestet.';
-      handshakeButton.addEventListener('click',()=>runG30InitPingProbe(uartTx?.characteristic,uartRx?.characteristic,handshakeButton,handshakeResult));
+      handshakeButton.addEventListener('click',()=>{g30PairAction=null;g30PairReport='Noch nicht freigegeben. PAIR wird erst nach manueller Bestätigung gesendet.';const pb=el('vwG30PairButton');if(pb){pb.disabled=true;pb.textContent='Wartet auf PING-Antwort';}runG30InitPingProbe(uartTx?.characteristic,uartRx?.characteristic,handshakeButton,handshakeResult);});
+      const pairPanel=targetDoc.createElement('div');pairPanel.id='vwG30PairPanel';pairPanel.style.cssText='margin-top:10px;padding:10px;border:1px solid #8a6530;border-radius:10px;background:#211b12';
+      const pairTitle=targetDoc.createElement('b');pairTitle.textContent='G30 · Pairing manuell bestätigen';pairPanel.appendChild(pairTitle);
+      const pairHint=targetDoc.createElement('div');pairHint.style.cssText='font-size:11px;color:#f0d8a8;line-height:1.5;margin:6px 0 9px';pairHint.textContent='Eine Pairing-Bestätigung kann die Gerätebindung ändern. Erst wenn der Roller nach PING Index 0 dazu auffordert: Powertaste am Roller einmal drücken und anschließend den PAIR-Befehl hier bewusst einmalig senden. Keine automatische Wiederholung.';pairPanel.appendChild(pairHint);
+      const pairButton=targetDoc.createElement('button');pairButton.id='vwG30PairButton';pairButton.type='button';pairButton.disabled=true;pairButton.textContent='Wartet auf PING-Antwort';pairButton.style.cssText='padding:8px 10px;font-size:11px';
+      const pairResult=targetDoc.createElement('div');pairResult.id='vwG30PairResult';pairResult.style.cssText='font:11px monospace;white-space:pre-wrap;overflow-wrap:anywhere;color:#f0d8a8;margin-top:8px';pairResult.textContent='Noch nicht freigegeben. Kein PAIR wurde gesendet.';
+      pairButton.addEventListener('click',()=>{const action=g30PairAction;if(typeof action!=='function'){pairResult.textContent='PAIR ist noch nicht freigegeben. Erst INIT/PING ausführen und eine Index-0-Antwort erhalten.';return;}action(pairButton,pairResult).catch(error=>{pairResult.textContent='PAIR fehlgeschlagen: '+(error.message||String(error));pairButton.disabled=false;});});
+      pairPanel.append(pairButton,pairResult);handshakePanel.append(pairPanel);
       const initAudit=targetDoc.createElement('details');initAudit.style.cssText='margin-top:9px;padding:9px;border:1px solid #29424b;border-radius:9px';
       const initSummary=targetDoc.createElement('summary');initSummary.style.cssText='cursor:pointer;font-size:11px;color:#39dce5';initSummary.textContent='INIT-Antwort & Schlüsselableitung prüfen';initAudit.appendChild(initSummary);
       const initResult=targetDoc.createElement('div');initResult.id='vwG30InitCryptoAuditResult';initResult.style.cssText='font:11px monospace;white-space:pre-wrap;overflow-wrap:anywhere;color:#b9d8dc;margin-top:8px';initResult.textContent=g30InitCryptoAuditReport;initAudit.appendChild(initResult);
@@ -909,7 +992,7 @@
       status('Bluetooth-Geräteauswahl wird geöffnet. Bitte einen Roller auswählen …');
       // No await or other asynchronous step before requestDevice: the tap's user activation is preserved.
       const chosen=await bt.requestDevice({acceptAllDevices:true,optionalServices:services});
-      device=chosen;
+      device=chosen;g30PairAction=null;g30PairReport='Noch nicht freigegeben. PAIR wird erst nach manueller Bestätigung gesendet.';
       status('Ausgewählt: '+(device.name||'Unbekanntes Gerät')+'. GATT-Verbindung wird aufgebaut …');
       if(!device.gatt)throw new Error('Das ausgewählte Gerät bietet keine GATT-Verbindung.');
       const server=await device.gatt.connect();
