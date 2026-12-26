@@ -249,3 +249,22 @@ test("G30 INIT audit checks reference counter, decrypted response shape and SHA-
   assert.match(bridge, /G30-INIT-SCHLÜSSELABLEITUNG', g30InitCryptoAuditReport/);
   assert.doesNotMatch(bridge, /g30InitCryptoAuditReport[^;]*bleData\.join|g30InitCryptoAuditReport[^;]*shaKey\.join/s);
 });
+
+
+test("G30 PING audit independently ports NinebotCrypto.cpp CryptoNext and CalcCrcNextMsg and compares the complete frame locally", async () => {
+  const bridge = await read("connect.js");
+  const reference = bridge.slice(bridge.indexOf("const referenceCryptoNext="), bridge.indexOf("const encryptPacket="));
+  assert.match(reference, /const referenceCryptoNext=async/);
+  assert.match(reference, /state\[15\]=\(state\[15\]\+1\)&255/);
+  assert.match(reference, /const referenceCrcNext=async/);
+  assert.match(reference, /state\[0\]=89/);
+  assert.match(reference, /payloadLength=plain\.length-3/);
+  assert.match(bridge, /referenceEncryptedPayload=await referenceCryptoNext/);
+  assert.match(bridge, /referenceCrc=await referenceCrcNext/);
+  assert.match(bridge, /referenceFrameMatches/);
+  assert.match(bridge, /Referenzvergleich CryptoNext/);
+  assert.match(bridge, /Referenzvergleich CRCNext/);
+  assert.match(bridge, /Gesamter PING-Frame gegen Referenz/);
+  assert.doesNotMatch(reference, /writeChar|writeValue|PAIR|0x5D/);
+  assert.match(bridge, /keine Schlüssel- oder Framewerte exportiert/);
+});
