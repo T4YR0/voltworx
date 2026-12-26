@@ -482,6 +482,49 @@
         const tail=await aesBlock(tailState,shaKey);
         return Uint8Array.from([tail[0]^chain[0],tail[1]^chain[1],tail[2]^chain[2],tail[3]^chain[3]]);
       };
+      // Independent, line-by-line port of scooterhacking/NinebotCrypto C++ CryptoNext.
+      // Kept separate from cryptoNext so the audit can catch implementation drift.
+      const referenceCryptoNext=async(data,counter)=>{
+        const state=new Uint8Array(16);
+        state[0]=1;
+        state[1]=(counter>>>24)&255;state[2]=(counter>>>16)&255;
+        state[3]=(counter>>>8)&255;state[4]=counter&255;
+        state.set(bleData.slice(0,8),5);
+        state[15]=0;
+        const out=new Uint8Array(data.length);
+        for(let offset=0;offset<data.length;offset+=16){
+          state[15]=(state[15]+1)&255;
+          const stream=await aesBlock(state,shaKey),count=Math.min(16,data.length-offset);
+          for(let i=0;i<count;i++)out[offset+i]=data[offset+i]^stream[i];
+        }
+        return out;
+      };
+      // Independent port of NinebotCrypto.cpp CalcCrcNextMsg (including the
+      // 0x59 seed block, header block, zero-padded payload blocks and final XOR).
+      const referenceCrcNext=async(plain,counter)=>{
+        const state=new Uint8Array(16);
+        const payloadLength=plain.length-3;
+        state[0]=89;
+        state[1]=(counter>>>24)&255;state[2]=(counter>>>16)&255;
+        state[3]=(counter>>>8)&255;state[4]=counter&255;
+        state.set(bleData.slice(0,8),5);
+        state[15]=payloadLength&255;
+        let chain=await aesBlock(state,shaKey);
+        let block=new Uint8Array(16);block.set(plain.slice(0,3));
+        chain=await aesBlock(xor16(block,chain),shaKey);
+        for(let offset=3;offset<plain.length;offset+=16){
+          block=new Uint8Array(16);
+          block.set(plain.slice(offset,offset+16));
+          chain=await aesBlock(xor16(block,chain),shaKey);
+        }
+        const tailState=new Uint8Array(16);
+        tailState[0]=1;
+        tailState[1]=(counter>>>24)&255;tailState[2]=(counter>>>16)&255;
+        tailState[3]=(counter>>>8)&255;tailState[4]=counter&255;
+        tailState.set(bleData.slice(0,8),5);
+        const tail=await aesBlock(tailState,shaKey);
+        return Uint8Array.from([tail[0]^chain[0],tail[1]^chain[1],tail[2]^chain[2],tail[3]^chain[3]]);
+      };
       const encryptPacket=async(plain)=>{
         const payload=plain.slice(3),out=new Uint8Array(plain.length+6);out.set(plain.slice(0,3));
         if(outgoingCounter===0){
@@ -605,6 +648,18 @@
       const independentlyRecomputedCrc=await crcNext(pingPlain,2);
       const crcFromFrame=encryptedPing.slice(pingPlain.length,pingPlain.length+4);
       const crcMatches=independentlyRecomputedCrc.every((byte,index)=>byte===crcFromFrame[index]);
+      // Build the expected PING with the separately ported reference routines.
+      const referenceEncryptedPayload=await referenceCryptoNext(pingPlain.slice(3),2);
+      const referenceCrc=await referenceCrcNext(pingPlain,2);
+      const referenceFrame=new Uint8Array(pingPlain.length+6);
+      referenceFrame.set(pingPlain.slice(0,3),0);
+      referenceFrame.set(referenceEncryptedPayload,3);
+      referenceFrame.set(referenceCrc,pingPlain.length);
+      referenceFrame[pingPlain.length+4]=0;
+      referenceFrame[pingPlain.length+5]=2;
+      const referencePayloadMatches=referenceEncryptedPayload.every((byte,index)=>byte===encryptedPing[index+3]);
+      const referenceCrcMatches=referenceCrc.every((byte,index)=>byte===crcFromFrame[index]);
+      const referenceFrameMatches=referenceFrame.length===encryptedPing.length&&referenceFrame.every((byte,index)=>byte===encryptedPing[index]);
       const pingChecks=[
         'INIT-Sitzungsschlüssel lokal abgeleitet: ja',
         'PING-Klartextstruktur: '+(pingPlain.length===23&&pingPlain[0]===0x5A&&pingPlain[1]===0xA5&&pingPlain[2]===0x10&&pingPlain[3]===0x3E&&pingPlain[4]===0x21&&pingPlain[5]===0x5C&&pingPlain[6]===0x00&&pingPlain.length-7===16?'OK':'ABWEICHUNG'),
@@ -613,6 +668,10 @@
         'Verschlüsselungsverfahren: '+(outgoingCounter===2?'CryptoNext · Sitzungszähler 2':'unerwarteter Sitzungszähler '+outgoingCounter),
         'Counter im Frame: '+encodedCounter+' · Bytes '+encryptedPing[encryptedPing.length-2].toString(16).padStart(2,'0').toUpperCase()+' '+encryptedPing[encryptedPing.length-1].toString(16).padStart(2,'0').toUpperCase()+' · '+(encodedCounter===2?'OK':'ABWEICHUNG'),
         'CRC-Selbstvergleich: '+(crcMatches?'OK · Frame-CRC stimmt mit erneuter lokaler Berechnung überein':'ABWEICHUNG · Frame-CRC weicht von erneuter lokaler Berechnung ab')+' · CRC-/AES-Werte werden nicht exportiert.',
+        'Referenzvergleich CryptoNext (separate Portierung NinebotCrypto.cpp): '+(referencePayloadMatches?'OK · Nutzdaten stimmen bytegenau überein':'ABWEICHUNG · Nutzdaten weichen ab'),
+        'Referenzvergleich CRCNext (separate Portierung NinebotCrypto.cpp): '+(referenceCrcMatches?'OK · CRC stimmt bytegenau überein':'ABWEICHUNG · CRC weicht ab'),
+        'Gesamter PING-Frame gegen Referenz: '+(referenceFrameMatches?'OK · Header, Nutzdaten, CRC und Counter stimmen bytegenau':'ABWEICHUNG · mindestens ein Frame-Bereich weicht ab'),
+        'Referenzdetails: CryptoNext-Counter 2 · CRC-Nutzdatenlänge '+(pingPlain.length-3)+' Bytes · keine Schlüssel- oder Framewerte exportiert.',
         'BLE-Transport: '+pingTx.bytes+' Bytes in '+pingTx.chunks+' Schreibvorgang(en) · erwartete Aufteilung '+expectedChunks+' · '+(pingTx.bytes===encryptedPing.length&&pingTx.chunks===expectedChunks?'OK':'ABWEICHUNG'),
         'Datengeheimnisse: App-Key, Sitzungsschlüssel und verschlüsselte Nutzdaten nicht ausgegeben.',
         'Zusatzbefehle durch diese Prüfung: keine; sie wertet nur den ohnehin erzeugten PING-Frame aus.'
