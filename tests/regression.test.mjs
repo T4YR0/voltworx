@@ -175,8 +175,8 @@ test("G30 safe GATT analysis reads only standard descriptive fields and never to
   const bridge = await read("connect.js");
   assert.match(bridge, /G30 · Sichere Geräteinfo-Analyse/);
   assert.match(bridge, /Standard-Geräteinfos lesend prüfen/);
-  assert.match(bridge, /00002a00-0000-1000-8000-00805f9b34fb/);
-  assert.match(bridge, /00002a26-0000-1000-8000-00805f9b34fb/);
+  assert.match(bridge, /\['00002a00','Gerätename'\]/);
+  assert.match(bridge, /\['00002a26','Firmware-Revision'\]/);
   assert.match(bridge, /Keine Seriennummer und keine unbekannten FE95-Felder/);
   assert.match(bridge, /15 Sekunden passiv beobachten/);
   assert.match(bridge, /Neue FE95\/0001-Pakete/);
@@ -188,7 +188,7 @@ test("G30 safe GATT analysis reads only standard descriptive fields and never to
 
 test("G30 standard info analysis resolves optional standard services and includes result in compact report", async () => {
   const bridge = await read("connect.js");
-  assert.match(bridge, /device\\.gatt\\.getPrimaryService\\(serviceId\\)/);
+  assert.match(bridge, /device\.gatt\.getPrimaryService\(serviceId\)/);
   assert.match(bridge, /generic_access/);
   assert.match(bridge, /device_information/);
   assert.match(bridge, /G30-STANDARD-GERÄTEINFO-ANALYSE/);
