@@ -6,6 +6,7 @@
   let safeGattReport='Noch nicht geprüft.';
   let g30HandshakeReport='Noch nicht getestet.';
   let g30CryptoDiagnosticReport='Noch nicht geprüft. Die lokale Frameprüfung erscheint nach einem INIT/PING-Test.';
+  let g30InitCryptoAuditReport='Noch nicht geprüft. Die INIT-Antwort wurde noch nicht ausgewertet.';
   let g30EncryptedEnvelopes=0;
   const protocolBuffers=new Map(),protocolFrames=[];
   const protocolStats={ninebot:0,legacy:0,invalid:0};
@@ -130,6 +131,7 @@
       'Testprofil: '+(g30Variant==='auto'?'Automatisch':g30Variant),
       '', 'G30-STANDARD-GERÄTEINFO-ANALYSE', safeGattReport,
       '', 'G30-INIT-PING-VERBINDUNGSTEST', g30HandshakeReport,
+      '', 'G30-INIT-SCHLÜSSELABLEITUNG', g30InitCryptoAuditReport,
       '', 'G30-LOKALE-PING-FRAMEPRÜFUNG', g30CryptoDiagnosticReport,
       'Verschlüsselte UART-Hüllen erkannt: '+g30EncryptedEnvelopes,
       '',
@@ -439,6 +441,8 @@
         return new Uint8Array(await subtle.digest('SHA-1',input)).slice(0,16);
       };
       shaKey=await derive(nameBytes,fwData);
+      const initialShaKey=shaKey.slice();
+      const sameBytes=(a,b)=>a.length===b.length&&a.every((v,i)=>v===b[i]);
       const aesBlock=async(block,key)=>{
         const imported=await subtle.importKey('raw',key,{name:'AES-CBC'},false,['encrypt']);
         const encrypted=new Uint8Array(await subtle.encrypt({name:'AES-CBC',iv:new Uint8Array(16)},imported,block));
@@ -497,10 +501,44 @@
       };
       const decryptInit=async(packet)=>{
         if(packet.length<13||packet[0]!==0x5A||packet[1]!==0xA5)return false;
+        const trailerCounter=((packet[packet.length-2]&255)<<8)|(packet[packet.length-1]&255);
+        if(trailerCounter!==0){
+          g30InitCryptoAuditReport='INIT-Antwort nicht als Erstnachricht entschlüsselt: Counter '+trailerCounter+' statt erwartetem Counter 0. Keine Schlüsselableitung ausgeführt.';
+          const out=el('vwG30InitCryptoAuditResult');if(out)out.textContent=g30InitCryptoAuditReport;
+          return false;
+        }
         const payload=packet.slice(3,packet.length-6),plainPayload=await cryptoFirst(payload);
         const plain=new Uint8Array(packet.length-6);plain.set(packet.slice(0,3));plain.set(plainPayload,3);
         if(plain.length>=23&&plain[0]===0x5A&&plain[1]===0xA5&&plain[2]===0x1E&&plain[3]===0x21&&plain[4]===0x3E&&plain[5]===0x5B){
-          bleData.set(plain.slice(7,23));shaKey=await derive(nameBytes,bleData);return true;
+          const initialKeyRecheck=await derive(nameBytes,fwData);
+          const initialKeyMatches=sameBytes(initialKeyRecheck,initialShaKey);
+          const responseRandom=plain.slice(7,23);
+          bleData.set(responseRandom);
+          shaKey=await derive(nameBytes,bleData);
+          const sessionKeyRecheck=await derive(nameBytes,responseRandom);
+          const sessionKeyMatches=sameBytes(sessionKeyRecheck,shaKey);
+          const expectedFrameLength=13+packet[2];
+          const responseBodyLength=plain.length-7;
+          const argumentValid=plain[6]===0x00||plain[6]===0x01;
+          const lines=[
+            'Referenzschema: NinebotCrypto · Legacy 5A A5 · INIT 3E 21 5B 00',
+            'INIT-Rahmen: '+packet.length+' Bytes · Längenfeld '+packet[2]+' · Soll '+expectedFrameLength+' Bytes · '+(packet.length===expectedFrameLength?'OK':'ABWEICHUNG'),
+            'Trailer-Counter: 0 · '+(trailerCounter===0?'OK · CryptoFirst-Pfad wie Referenz':'ABWEICHUNG'),
+            'Verschlüsselte Nutzdatenlänge: '+payload.length+' Bytes · Referenz-Schnitt Data.size - 9: '+(packet.length-9)+' · '+(payload.length===packet.length-9?'OK':'ABWEICHUNG'),
+            'Entschlüsselter INIT-Befehl: 21 3E 5B · '+(plain[3]===0x21&&plain[4]===0x3E&&plain[5]===0x5B?'OK':'ABWEICHUNG'),
+            'Antwortargument: '+(argumentValid?'0x'+plain[6].toString(16).padStart(2,'0').toUpperCase()+' · gültiger 00/01-Wert':'ABWEICHUNG'),
+            'Antwortdaten nach Argument: '+responseBodyLength+' Bytes · Referenz erwartet 30 Bytes · '+(responseBodyLength===30?'OK':'ABWEICHUNG'),
+            'BLE-Zufallsblock: 16 Bytes aus Antwortoffset 7 extrahiert · Inhalt nicht ausgegeben.',
+            'Initialer SHA-1-Schlüssel: SHA1(Name[16, nullaufgefüllt] || FW-Daten[16])[0..15] · Wiederholung '+(initialKeyMatches?'OK':'ABWEICHUNG'),
+            'Sitzungsschlüssel: SHA1(Name[16, nullaufgefüllt] || BLE-Zufallsblock[16])[0..15] · Wiederholung '+(sessionKeyMatches?'OK':'ABWEICHUNG'),
+            'AES-Blockmodus: AES-ECB entspricht dem ersten AES-CBC-Block mit Null-IV · Schlüsselwerte nicht ausgegeben.',
+            'Seriennummern-/Restdaten im INIT-Antwortkörper: nicht exportiert.',
+            'Hinweis: Die Referenzimplementierung prüft in diesem INIT-Pfad ebenfalls den Counter und entschlüsselt bei Counter 0 mit CryptoFirst; der empfangene CRC wird hier nicht als verifiziert ausgewiesen.'
+          ];
+          g30InitCryptoAuditReport=lines.join(String.fromCharCode(10));
+          const out=el('vwG30InitCryptoAuditResult');if(out)out.textContent=g30InitCryptoAuditReport;
+          log('G30 INIT-Schlüsselableitung',g30InitCryptoAuditReport.replace(/\n/g,' · '));
+          return true;
         }
         return false;
       };
@@ -760,10 +798,13 @@
       const handshakeButton=targetDoc.createElement('button');handshakeButton.type='button';handshakeButton.textContent='G30 INIT + einmal PING testen';handshakeButton.style.cssText='padding:8px 10px;font-size:11px';
       const handshakeResult=targetDoc.createElement('div');handshakeResult.id='vwG30InitPingResult';handshakeResult.style.cssText='font:11px monospace;white-space:pre-wrap;overflow-wrap:anywhere;color:#9ce7c0;margin-top:8px';handshakeResult.textContent='Noch nicht getestet.';
       handshakeButton.addEventListener('click',()=>runG30InitPingProbe(uartTx?.characteristic,uartRx?.characteristic,handshakeButton,handshakeResult));
+      const initAudit=targetDoc.createElement('details');initAudit.style.cssText='margin-top:9px;padding:9px;border:1px solid #29424b;border-radius:9px';
+      const initSummary=targetDoc.createElement('summary');initSummary.style.cssText='cursor:pointer;font-size:11px;color:#39dce5';initSummary.textContent='INIT-Antwort & Schlüsselableitung prüfen';initAudit.appendChild(initSummary);
+      const initResult=targetDoc.createElement('div');initResult.id='vwG30InitCryptoAuditResult';initResult.style.cssText='font:11px monospace;white-space:pre-wrap;overflow-wrap:anywhere;color:#b9d8dc;margin-top:8px';initResult.textContent=g30InitCryptoAuditReport;initAudit.appendChild(initResult);
       const cryptoAudit=targetDoc.createElement('details');cryptoAudit.style.cssText='margin-top:9px;padding:9px;border:1px solid #29424b;border-radius:9px';
       const cryptoSummary=targetDoc.createElement('summary');cryptoSummary.style.cssText='cursor:pointer;font-size:11px;color:#39dce5';cryptoSummary.textContent='Lokale PING-Frameprüfung (sendet nichts)';cryptoAudit.appendChild(cryptoSummary);
       const cryptoResult=targetDoc.createElement('div');cryptoResult.id='vwG30CryptoAuditResult';cryptoResult.style.cssText='font:11px monospace;white-space:pre-wrap;overflow-wrap:anywhere;color:#b9d8dc;margin-top:8px';cryptoResult.textContent=g30CryptoDiagnosticReport;cryptoAudit.appendChild(cryptoResult);
-      handshakePanel.append(handshakeButton,handshakeResult,cryptoAudit);root.prepend(handshakePanel);
+      handshakePanel.append(handshakeButton,handshakeResult,initAudit,cryptoAudit);root.prepend(handshakePanel);
     }
       const framePanel=targetDoc.createElement('section');framePanel.id='vwG30FrameDecoder';framePanel.style.cssText='margin-top:10px;padding:12px;border:1px solid #29424b;border-radius:12px;background:#111b23';
       const frameTitle=targetDoc.createElement('b');frameTitle.textContent='G30 · Passiver Protokoll-Frameparser';framePanel.appendChild(frameTitle);
