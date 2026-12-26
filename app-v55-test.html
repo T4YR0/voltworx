@@ -1064,7 +1064,7 @@ function install(){
     var section=d.createElement("section");section.id="connect";section.className="page";
     section.innerHTML='<div id="vwConnectPage"><div class="vwConnectEyebrow">VOLT WORX · BLUETOOTH</div><h1>Connect</h1><p>Die zentrale Verbindung zu deinem E-Scooter – markenübergreifend.</p><div class="vwConnectCard"><div class="vwConnectEyebrow">GERÄTEVERBINDUNG</div><h2>Roller verbinden</h2><p>Öffne die Bluetooth-Geräteauswahl und wähle deinen E-Scooter. Die Geräteauswahl wird vom Browser bereitgestellt.</p><button type="button" class="vwConnectAction" id="vwConnectScan">Bluetooth-Geräte suchen</button><div class="vwConnectStatus" id="vwConnectStatus" role="status">Bereit. Tippe auf „Bluetooth-Geräte suchen“.</div><div id="vwConnectDeviceInfo"></div><p style="font-size:12px;color:#8da5ad">Die Bluetooth-Auswahl hängt von Browser und Gerät ab. Eine BLE-Verbindung allein bedeutet noch nicht, dass alle Rollerwerte ausgelesen werden können.</p></div></div>';
     var back=d.getElementById("vwBackBar");main.insertBefore(section,back?back.nextSibling:main.firstChild);
-    var scan=d.getElementById("vwConnectScan");scan.onclick=function(){d.getElementById("vwConnectStatus").textContent="Die Bluetooth-Gerätesuche ist in dieser älteren Testoberfläche noch nicht aktiv.";};
+    // Legacy placeholder handler removed; the shared Web Bluetooth bridge owns this button.
    }
    var home=d.getElementById("home"),quick=null;
    if(home){quick=home.querySelector?home.querySelector(".vwQuickGrid"):null;}
@@ -3684,6 +3684,16 @@ appFrame.addEventListener("load",()=>{if(appFrame.dataset.vwReady!=="1")return;t
     const back=d.getElementById("vwBackBar");main.insertBefore(section,back?back.nextSibling:main.firstChild);
     section.querySelector("#vwConnectScan").addEventListener("click",()=>{if(typeof w.vwConnectScan==="function")w.vwConnectScan();else section.querySelector("#vwConnectStatus").textContent="Bluetooth-Schnittstelle wird geladen. Bitte erneut versuchen.";});
     section.querySelector("#vwConnectBack").addEventListener("click",()=>{if(typeof w.vwConnectBack==="function")w.vwConnectBack();});
+   }
+   const scanButton=d.getElementById("vwConnectScan");
+   if(scanButton&&scanButton.dataset.vwStableScanBound!=="1"){
+    scanButton.dataset.vwStableScanBound="1";
+    scanButton.addEventListener("click",()=>{
+     const scan=w.vwConnectScan||window.vwConnectScan;
+     const statusNode=d.getElementById("vwConnectStatus");
+     if(typeof scan==="function")scan();
+     else if(statusNode)statusNode.textContent="Bluetooth-Schnittstelle wird geladen. Bitte kurz warten und erneut versuchen.";
+    });
    }
    const home=d.getElementById("home"),quick=home?.querySelector(".vwDashQuick,.vwQuickGrid");
    if(quick&&!d.getElementById("vwHomeConnect")){
