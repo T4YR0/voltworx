@@ -466,3 +466,17 @@ test("G30 printable report is user-triggered and does not send additional scoote
   assert.doesNotMatch(report, /writeValue|writeChar|PAIR|CMD_READ/);
   assert.match(report, /currentG30BmsHistory/);
 });
+
+
+test("G30 BMS history is isolated by serial number and never falls back to a shared scooter name", async () => {
+  const bridge = await read("connect.js");
+  assert.match(bridge, /const serial=String\(g30SerialNumber\|\|'\'\)\.trim\(\)/);
+  assert.match(bridge, /const deviceKey=serial\|\|\(device\?\.id\?'BLE:'\+device\.id:'SESSION:'\+Date\.now\(\)\)/);
+  assert.match(bridge, /const identityLabel=serial\?'Seriennummer '\+serial/);
+  assert.match(bridge, /const measurement=\{deviceKey,serial,identityLabel,deviceName:/);
+  assert.doesNotMatch(bridge, /device\?\.id\|\|device\?\.name\|\|'G30-unbekannt'/);
+  assert.match(bridge, /safe\(m\.serial\|\|'Nicht ermittelt'\)/);
+  assert.match(bridge, /Messverlaufs-Zuordnung:/);
+  assert.match(bridge, /device=chosen;g30SerialNumber='';g30SerialReport='Noch nicht ermittelt/);
+  assert.match(bridge, /all\.filter\(x=>x\.deviceKey===deviceKey\)/);
+});
