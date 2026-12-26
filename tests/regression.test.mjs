@@ -389,7 +389,7 @@ test("BLE app-switch recovery preserves diagnostic reports and records lifecycle
 
 test("G30 pre-PAIR BMS probe reads ten documented 10S cell-voltage registers and renders turquoise diagnostics", async () => {
   const bridge = await read("connect.js");
-  for (const register of ["0x40+cell","readU16(0x22,register,true)","BMS-Zellspannung ","renderG30CellVoltageCard","VOLT WORX · BMS-Zellspannungen","Differenz"]) {
+  for (const register of ["0x40+cell","readU16(0x22,register,true)","BMS-Zellspannung ","renderG30CellVoltageCard","VOLT WORX · BMS-WERKSTATTDIAGNOSE","Differenz"]) {
     assert.ok(bridge.includes(register), "missing cell-voltage feature: "+register);
   }
   assert.match(bridge, /Zellspannungen 0x40–0x49/);
@@ -422,4 +422,28 @@ test("G30 cell voltage card can display partial valid cell results", async () =>
   assert.match(card, /if\(!valid\.length\)/);
   assert.match(card, /valid\.length\+'\/10/);
   assert.match(card, /Teilwerte/);
+});
+
+test("G30 BMS workshop diagnosis stores local measurement history and compares cell spread over time", async () => {
+  const bridge = await read("connect.js");
+  assert.match(bridge, /BMS-WERKSTATTDIAGNOSE/);
+  assert.match(bridge, /Minimum/);
+  assert.match(bridge, /Maximum/);
+  assert.match(bridge, /Differenz/);
+  assert.match(bridge, /Geringe Abweichung/);
+  assert.match(bridge, /Beobachten – Zellen weichen merklich ab/);
+  assert.match(bridge, /Deutliche Abweichung – Akku weiter prüfen/);
+  assert.match(bridge, /voltworx-g30-bms-history/);
+  assert.match(bridge, /saveG30BmsMeasurement/);
+  assert.match(bridge, /loadG30BmsHistory/);
+  assert.match(bridge, /Änderung zur letzten Messung/);
+  assert.match(bridge, /deviceKey/);
+  assert.doesNotMatch(bridge, /localStorage|sessionStorage/);
+});
+
+test("G30 BMS diagnosis parses SOC and health fields and does not grade incomplete cell sets", async () => {
+  const bridge = await read("connect.js");
+  assert.ok(bridge.includes("BMS-Akkustand:"));
+  assert.ok(bridge.includes("BMS-Gesundheit:"));
+  assert.match(bridge, /valid\.length<10\?'Teilwerte – Bewertung noch nicht belastbar'/);
 });
