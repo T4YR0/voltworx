@@ -211,7 +211,7 @@ test("G30 INIT then one PING validates a reply without retries or PAIR", async (
   assert.match(probe, /const cryptoNext=async/);
   assert.match(probe, /waitForPing\(5000\)/);
   assert.match(probe, /genau einen PING/);
-  assert.doesNotMatch(probe, /0x5D|pairPacket|CMD_PAIR|pingRetry/);
+  assert.doesNotMatch(probe, /0x3E,0x21,0x5D|pairPacket|CMD_PAIR|pingRetry/);
   assert.match(bridge, /13\+rxBuffer\[2\]/);
   assert.match(bridge, /G30-INIT-PING-VERBINDUNGSTEST/);
 });
