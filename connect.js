@@ -91,6 +91,7 @@
     if(events.length>80)events.length=80;
     renderLive();
     const live=el('vwConnectLivePacketList');if(live){const lines=packets.filter(p=>p.direction==='RX').slice(-8).reverse().map(p=>localTime(p.time)+' · '+p.characteristic+' · '+p.hex);live.textContent=lines.join('\\n')||'Noch keine Notify-Daten empfangen.';}
+    updateG30Monitor();
   };
   const patchedWritePrototypes=new WeakSet();
   const installWriteTap=win=>{
@@ -268,6 +269,13 @@
       buttonEl.disabled=false;buttonEl.textContent='G3-Protokoll sicher prüfen';
     }
   }
+  const rootStatusDisconnected=()=>{const root=infoRoot();if(!root)return;root.querySelectorAll('button').forEach(b=>{if(b.textContent.includes('Wert lesend')||b.textContent.includes('Erneut lesend'))b.disabled=true;});};
+  const updateG30Monitor=()=>{
+    const out=el('vwG30MonitorState');if(!out)return;
+    const channel='00000001-0000-1000-8000-00805f9b34fb';
+    const received=packets.filter(p=>p.direction==='RX'&&p.characteristic.toLowerCase()===channel);
+    out.textContent=(device?.gatt?.connected?'Verbunden · ':'Nicht verbunden · ')+received.length+' RX-Pakete auf FE95 / 00000001'+(received.length?' · zuletzt '+localTime(received[received.length-1].time)+' · '+received[received.length-1].hex:' · bisher kein Datenempfang');
+  };
   const render=list=>{
     const root=infoRoot();if(!root)return;
     root.replaceChildren();
@@ -297,7 +305,7 @@
           const value=targetDoc.createElement('div');value.style.cssText='font:11px monospace;overflow-wrap:anywhere;color:#9ce7c0;margin-top:5px';
           read.addEventListener('click',async()=>{
             read.disabled=true;read.textContent='Lese …';
-            try{const v=await c.characteristic.readValue();const bytes=hex(v);let ascii='';for(let k=0;k<v.byteLength;k++){const n=v.getUint8(k);ascii+=n>=32&&n<=126?String.fromCharCode(n):'.';}value.textContent='HEX: '+(bytes||'—')+' · TEXT: '+ascii;log('Read '+c.uuid,bytes||'(leer)');}
+            try{if(!device?.gatt?.connected)throw new Error('GATT ist getrennt. Bitte den Roller erneut verbinden.');const v=await c.characteristic.readValue();const bytes=hex(v);let ascii='';for(let k=0;k<v.byteLength;k++){const n=v.getUint8(k);ascii+=n>=32&&n<=126?String.fromCharCode(n):'.';}value.textContent='HEX: '+(bytes||'—')+' · TEXT: '+ascii;log('Read '+c.uuid,bytes||'(leer)');}
             catch(e){value.textContent='Lesen fehlgeschlagen: '+(e.message||String(e));}
             finally{read.disabled=false;read.textContent='Erneut lesend abrufen';}
           });
@@ -320,6 +328,15 @@
       const probeResult=targetDoc.createElement('div');probeResult.style.cssText='font-size:11px;line-height:1.5;overflow-wrap:anywhere;margin-top:8px;color:#9ce7c0';
       probeButton.addEventListener('click',()=>runG3PreCommProbe(g3Write,g3NotifyChars,probeButton,probeResult).catch(e=>{probeResult.textContent='Protokollprüfung fehlgeschlagen: '+(e.message||String(e));status('G3-Protokollprüfung fehlgeschlagen: '+(e.message||String(e)),'#ff9b9b');probeButton.disabled=false;probeButton.textContent='G3-Protokoll sicher prüfen';}));
       probe.append(probeButton,probeResult);root.appendChild(probe);
+    }
+    const fe95=list.find(s=>s.uuid.toLowerCase()==='0000fe95-0000-1000-8000-00805f9b34fb');
+    if(fe95){
+      const rx=fe95.characteristics.find(c=>c.uuid.toLowerCase()==='00000001-0000-1000-8000-00805f9b34fb');
+      const monitor=targetDoc.createElement('section');monitor.id='vwG30PassiveMonitor';monitor.style.cssText='margin-top:10px;padding:12px;border:1px solid #39dce5;border-radius:12px;background:#102027';
+      const mh=targetDoc.createElement('b');mh.textContent='Ninebot G30 · Passiver Datenempfang';monitor.appendChild(mh);
+      const copy=targetDoc.createElement('div');copy.style.cssText='font-size:11px;color:#a9bdc4;margin:6px 0';copy.textContent='Überwacht ausschließlich den FE95-Empfangskanal 00000001. VOLT WORX sendet hier keine Daten und verändert keine Einstellungen.';monitor.appendChild(copy);
+      const state=targetDoc.createElement('div');state.id='vwG30MonitorState';state.style.cssText='font:11px monospace;line-height:1.6;overflow-wrap:anywhere;color:#9ce7c0';state.textContent=rx&&rx.properties?.notify?'Notify-Kanal erkannt · Empfang wird passiv beobachtet.':'FE95-Dienst erkannt, aber der erwartete Notify-Kanal fehlt.';monitor.appendChild(state);
+      root.appendChild(monitor);updateG30Monitor();
     }
     const live=targetDoc.createElement('section');live.id='vwConnectLivePackets';live.style.cssText='margin-top:10px;padding:11px;border:1px solid #29424b;border-radius:10px';
     const lh=targetDoc.createElement('b');lh.textContent='Live-Empfang (RX)';live.appendChild(lh);
@@ -381,7 +398,7 @@
       render(list);button('vwConnectBack',true);if(window.VWG3Probe?.mount)window.VWG3Probe.mount({device,server,doc:targetDoc});
       const detailText=list.map((s,i)=>'Dienst '+(i+1)+': '+s.uuid+'\\n'+s.characteristics.map(c=>'  '+c.uuid+' ['+propertyNames(c.properties).join(', ')+']').join('\\n')).join('\\n');
        status((list.length?'Verbunden mit '+(device.name||'Roller')+' · '+list.length+' BLE-Dienste gefunden.':'Verbunden mit '+(device.name||'Roller')+' · keine BLE-Dienste vom Browser geliefert.')+(detailText?'\\n\\n'+detailText:''),'#'+(list.length?'7fe0a2':'f0d18a'));
-      device.addEventListener('gattserverdisconnected',()=>{status('Verbindung getrennt. Du kannst erneut suchen oder zur Geräteliste zurückkehren.','#f0d18a');button('vwConnectBack',true);});
+      device.addEventListener('gattserverdisconnected',()=>{active=[];status('Verbindung getrennt. Bitte erneut Bluetooth-Geräte suchen. Alte Leseaktionen sind nicht mehr verfügbar.','#f0d18a');button('vwConnectBack',true);updateG30Monitor();rootStatusDisconnected();});
     }catch(e){
       const name=e?.name||'';
       if(name==='NotFoundError')status('Kein Gerät ausgewählt. Tippe erneut auf „Bluetooth-Geräte suchen“.','#f0d18a');
