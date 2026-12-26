@@ -2,6 +2,8 @@
 (() => {
   let targetWin=null,targetDoc=null,device=null,active=[],busy=false;
   const packets=[],events=[];
+  const protocolBuffers=new Map(),protocolFrames=[];
+  const protocolStats={ninebot:0,encrypted:0,invalid:0};
   const MAX_PACKETS=10000;
   const services=[
     '00001800-0000-1000-8000-00805f9b34fb',
@@ -91,6 +93,7 @@
     if(events.length>80)events.length=80;
     renderLive();
     const live=el('vwConnectLivePacketList');if(live){const lines=packets.filter(p=>p.direction==='RX').slice(-8).reverse().map(p=>localTime(p.time)+' · '+p.characteristic+' · '+p.hex);live.textContent=lines.join('\\n')||'Noch keine Notify-Daten empfangen.';}
+    analyzeG30Packet(svc,ch,Uint8Array.from(bytes));
     updateG30Monitor();
   };
   const patchedWritePrototypes=new WeakSet();
@@ -270,6 +273,57 @@
     }
   }
   const rootStatusDisconnected=()=>{const root=infoRoot();if(!root)return;root.querySelectorAll('button').forEach(b=>{if(b.textContent.includes('Wert lesend')||b.textContent.includes('Erneut lesend'))b.disabled=true;});};
+  const byteHex=n=>'0x'+n.toString(16).padStart(2,'0').toUpperCase();
+  const updateG30FramePanel=()=>{
+    const out=el('vwG30FrameState');if(!out)return;
+    const recent=protocolFrames.slice(-4).reverse();
+    out.textContent='Erkannte Ninebot-Frames: '+protocolStats.ninebot+' · verschlüsselte UART-Hüllen: '+protocolStats.encrypted+' · Prüfsummenfehler: '+protocolStats.invalid+
+      (recent.length?'\\n'+recent.map(f=>f.label+' · '+f.detail).join('\\n'):'\\nNoch keine passenden Protokollframes empfangen.');
+  };
+  const analyzeG30Packet=(svc,ch,incoming)=>{
+    const uuid=(ch?.uuid||'').toLowerCase();
+    if(uuid!=='00000001-0000-1000-8000-00805f9b34fb'&&uuid!=='6e400003-b5a3-f393-e0a9-e50e24dcca9e')return;
+    const key=uuid;
+    let buf=protocolBuffers.get(key)||new Uint8Array(0);
+    const joined=new Uint8Array(buf.length+incoming.length);joined.set(buf);joined.set(incoming,buf.length);buf=joined;
+    let guard=0;
+    while(buf.length>=2&&guard++<128){
+      let offset=-1,kind='';
+      for(let i=0;i<buf.length-1;i++){
+        if(buf[i]===0x5A&&buf[i+1]===0xA5){offset=i;kind='ninebot';break;}
+        if(buf[i]===0x55&&buf[i+1]===0xAB){offset=i;kind='encrypted';break;}
+      }
+      if(offset<0){buf=buf.slice(Math.max(0,buf.length-1));break;}
+      if(offset)buf=buf.slice(offset);
+      if(kind==='ninebot'){
+        if(buf.length<3)break;
+        const payloadLength=buf[2],total=9+payloadLength;
+        if(buf.length<total)break;
+        const frame=buf.slice(0,total);
+        let sum=0;for(let i=3;i<7+payloadLength;i++)sum=(sum+frame[i])&0xFFFF;
+        const expected=(~sum)&0xFFFF,actual=frame[7+payloadLength]|(frame[8+payloadLength]<<8);
+        if(expected===actual){
+          protocolStats.ninebot++;
+          protocolFrames.push({label:'Ninebot 5A A5',detail:'SRC '+byteHex(frame[3])+' → DST '+byteHex(frame[4])+' · CMD '+byteHex(frame[5])+' · ARG '+byteHex(frame[6])+' · '+payloadLength+' Nutzdatenbyte(s)'});
+        }else{
+          protocolStats.invalid++;
+          protocolFrames.push({label:'5A A5 · Prüfsumme passt nicht',detail:'erwartet '+byteHex(expected&0xFF)+' '+byteHex(expected>>8)+' · empfangen '+byteHex(actual&0xFF)+' '+byteHex(actual>>8)});
+        }
+        buf=buf.slice(total);
+      }else{
+        if(buf.length<4)break;
+        const length=buf[2]|(buf[3]<<8),total=6+length;
+        if(length>4096){buf=buf.slice(2);continue;}
+        if(buf.length<total)break;
+        protocolStats.encrypted++;
+        protocolFrames.push({label:'Verschlüsselte UART-Hülle 55 AB',detail:length+' Byte Ciphertext · CRC vorhanden, hier nicht verifiziert oder entschlüsselt'});
+        buf=buf.slice(total);
+      }
+      if(protocolFrames.length>20)protocolFrames.shift();
+    }
+    protocolBuffers.set(key,buf.slice(-4096));
+    updateG30FramePanel();
+  };
   const updateG30Monitor=()=>{
     const out=el('vwG30MonitorState');if(!out)return;
     const fe95='00000001-0000-1000-8000-00805f9b34fb';
@@ -357,6 +411,11 @@
       const note=targetDoc.createElement('div');note.style.cssText='font-size:10px;color:#f0d18a;line-height:1.5;margin-top:7px';note.textContent='Sicherheitsmodus: nur Erkennung und Empfang. Kein Pairing, keine Authentifizierung, keine Schreibzugriffe und keine Änderung einer bestehenden Kopplung.';profile.appendChild(note);
       root.appendChild(profile);
     }
+      const framePanel=targetDoc.createElement('section');framePanel.id='vwG30FrameDecoder';framePanel.style.cssText='margin-top:10px;padding:12px;border:1px solid #29424b;border-radius:12px;background:#111b23';
+      const frameTitle=targetDoc.createElement('b');frameTitle.textContent='G30 · Passiver Protokoll-Frameparser';framePanel.appendChild(frameTitle);
+      const frameCopy=targetDoc.createElement('div');frameCopy.style.cssText='font-size:11px;color:#a9bdc4;margin:6px 0 9px';frameCopy.textContent='Prüft eingehende FE95- und UART-Daten auf dokumentierte Ninebot-Frames (5A A5) und verschlüsselte UART-Hüllen (55 AB). Keine Entschlüsselung, kein Login und keine Schreibbefehle.';framePanel.appendChild(frameCopy);
+      const frameState=targetDoc.createElement('div');frameState.id='vwG30FrameState';frameState.style.cssText='font:11px monospace;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere;color:#9ce7c0';framePanel.appendChild(frameState);
+      root.appendChild(framePanel);updateG30FramePanel();
     const live=targetDoc.createElement('section');live.id='vwConnectLivePackets';live.style.cssText='margin-top:10px;padding:11px;border:1px solid #29424b;border-radius:10px';
     const lh=targetDoc.createElement('b');lh.textContent='Live-Empfang (RX)';live.appendChild(lh);
     const lp=targetDoc.createElement('div');lp.id='vwConnectLivePacketList';lp.style.cssText='font:11px monospace;overflow-wrap:anywhere;margin-top:7px;color:#9ce7c0';lp.textContent='Noch keine Notify-Daten empfangen.';live.appendChild(lp);root.appendChild(live);
@@ -383,7 +442,7 @@
       if(!device.gatt)throw new Error('Das ausgewählte Gerät bietet keine GATT-Verbindung.');
       const server=await device.gatt.connect();
       status('Verbunden mit '+(device.name||'E-Scooter')+'. Prüfe verfügbare Datenkanäle …','#7fe0a2');
-      const list=[];active=[];let gatt=[],primaryError='';
+      const list=[];active=[];protocolBuffers.clear();protocolFrames.length=0;protocolStats.ninebot=0;protocolStats.encrypted=0;protocolStats.invalid=0;let gatt=[],primaryError='';
       try{gatt=await server.getPrimaryServices();}catch(e){primaryError=e?.message||String(e);}
       // Some iOS Web Bluetooth wrappers return an empty primary-service list even
       // though a service can be resolved by its explicitly authorized UUID.
