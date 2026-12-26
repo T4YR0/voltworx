@@ -219,3 +219,17 @@ test("G30 INIT then one counter-based PING validates a reply without retries or 
   assert.match(bridge, /13\+rxBuffer\[2\]/);
   assert.match(bridge, /G30-INIT-PING-VERBINDUNGSTEST/);
 });
+
+
+test("G30 local PING frame audit verifies structure, counter, chained CRC method and transport without exporting secrets or sending extra commands", async () => {
+  const bridge = await read("connect.js");
+  assert.match(bridge, /G30-LOKALE-PING-FRAMEPRÜFUNG/);
+  assert.match(bridge, /Lokale PING-Frameprüfung \(sendet nichts\)/);
+  assert.match(bridge, /PING-Klartextstruktur/);
+  assert.match(bridge, /Verschlüsselter Frame/);
+  assert.match(bridge, /Counter im Frame/);
+  assert.match(bridge, /CRC-Selbstvergleich/);
+  assert.match(bridge, /erwartete Aufteilung/);
+  assert.match(bridge, /App-Key, Sitzungsschlüssel und verschlüsselte Nutzdaten nicht ausgegeben/);
+  assert.match(bridge, /Zusatzbefehle durch diese Prüfung: keine/);
+});

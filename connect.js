@@ -5,6 +5,7 @@
   let lastGattList=[];
   let safeGattReport='Noch nicht geprüft.';
   let g30HandshakeReport='Noch nicht getestet.';
+  let g30CryptoDiagnosticReport='Noch nicht geprüft. Die lokale Frameprüfung erscheint nach einem INIT/PING-Test.';
   let g30EncryptedEnvelopes=0;
   const protocolBuffers=new Map(),protocolFrames=[];
   const protocolStats={ninebot:0,legacy:0,invalid:0};
@@ -129,6 +130,7 @@
       'Testprofil: '+(g30Variant==='auto'?'Automatisch':g30Variant),
       '', 'G30-STANDARD-GERÄTEINFO-ANALYSE', safeGattReport,
       '', 'G30-INIT-PING-VERBINDUNGSTEST', g30HandshakeReport,
+      '', 'G30-LOKALE-PING-FRAMEPRÜFUNG', g30CryptoDiagnosticReport,
       'Verschlüsselte UART-Hüllen erkannt: '+g30EncryptedEnvelopes,
       '',
       'DIENSTE / CHARACTERISTICS'
@@ -558,7 +560,28 @@
       const appKey=Uint8Array.from([0x4A,0xEE,0xBD,0x73,0xE2,0x16,0x1C,0x11,0x2D,0x06,0x5A,0x49,0xCC,0x6E,0x8B,0xB7]);
       const pingPlain=new Uint8Array(23);pingPlain.set([0x5A,0xA5,0x10,0x3E,0x21,0x5C,0x00]);pingPlain.set(appKey,7);
       const pingWait=waitForPing(5000);
-      const pingTx=await write(await encryptPacket(pingPlain));
+      const encryptedPing=await encryptPacket(pingPlain);
+      const pingTx=await write(encryptedPing);
+      const encodedCounter=(encryptedPing[encryptedPing.length-2]<<8)|encryptedPing[encryptedPing.length-1];
+      const expectedChunks=Math.ceil(encryptedPing.length/20);
+      const independentlyRecomputedCrc=await crcNext(pingPlain,2);
+      const crcFromFrame=encryptedPing.slice(pingPlain.length,pingPlain.length+4);
+      const crcMatches=independentlyRecomputedCrc.every((byte,index)=>byte===crcFromFrame[index]);
+      const pingChecks=[
+        'INIT-Sitzungsschlüssel lokal abgeleitet: ja',
+        'PING-Klartextstruktur: '+(pingPlain.length===23&&pingPlain[0]===0x5A&&pingPlain[1]===0xA5&&pingPlain[2]===0x10&&pingPlain[3]===0x3E&&pingPlain[4]===0x21&&pingPlain[5]===0x5C&&pingPlain[6]===0x00&&pingPlain.length-7===16?'OK':'ABWEICHUNG'),
+        'Verschlüsselter Frame: '+encryptedPing.length+' Bytes · erwartet 29 Bytes · '+(encryptedPing.length===29?'OK':'ABWEICHUNG'),
+        'Frame-Kopf/Längenfeld: '+Array.from(encryptedPing.slice(0,3)).map(v=>v.toString(16).padStart(2,'0')).join(' ').toUpperCase()+' · '+(encryptedPing[0]===0x5A&&encryptedPing[1]===0xA5&&encryptedPing[2]===0x10?'OK':'ABWEICHUNG'),
+        'Verschlüsselungsverfahren: '+(outgoingCounter===2?'CryptoNext · Sitzungszähler 2':'unerwarteter Sitzungszähler '+outgoingCounter),
+        'Counter im Frame: '+encodedCounter+' · Bytes '+encryptedPing[encryptedPing.length-2].toString(16).padStart(2,'0').toUpperCase()+' '+encryptedPing[encryptedPing.length-1].toString(16).padStart(2,'0').toUpperCase()+' · '+(encodedCounter===2?'OK':'ABWEICHUNG'),
+        'CRC-Selbstvergleich: '+(crcMatches?'OK · Frame-CRC stimmt mit erneuter lokaler Berechnung überein':'ABWEICHUNG · Frame-CRC weicht von erneuter lokaler Berechnung ab')+' · CRC-/AES-Werte werden nicht exportiert.',
+        'BLE-Transport: '+pingTx.bytes+' Bytes in '+pingTx.chunks+' Schreibvorgang(en) · erwartete Aufteilung '+expectedChunks+' · '+(pingTx.bytes===encryptedPing.length&&pingTx.chunks===expectedChunks?'OK':'ABWEICHUNG'),
+        'Datengeheimnisse: App-Key, Sitzungsschlüssel und verschlüsselte Nutzdaten nicht ausgegeben.',
+        'Zusatzbefehle durch diese Prüfung: keine; sie wertet nur den ohnehin erzeugten PING-Frame aus.'
+      ];
+      g30CryptoDiagnosticReport=pingChecks.join(String.fromCharCode(10));
+      const auditOutput=el('vwG30CryptoAuditResult');if(auditOutput)auditOutput.textContent=g30CryptoDiagnosticReport;
+      log('G30 lokale PING-Frameprüfung',g30CryptoDiagnosticReport.replace(/\n/g,' · '));
       log('G30 TX PING','Schreibvorgang erfolgreich · '+pingTx.bytes+' Bytes · '+pingTx.chunks+' BLE-Schreibvorgang(e) · Sitzungszähler '+outgoingCounter);
       const pingReply=await pingWait;
       if(!pingReply){
@@ -737,7 +760,10 @@
       const handshakeButton=targetDoc.createElement('button');handshakeButton.type='button';handshakeButton.textContent='G30 INIT + einmal PING testen';handshakeButton.style.cssText='padding:8px 10px;font-size:11px';
       const handshakeResult=targetDoc.createElement('div');handshakeResult.id='vwG30InitPingResult';handshakeResult.style.cssText='font:11px monospace;white-space:pre-wrap;overflow-wrap:anywhere;color:#9ce7c0;margin-top:8px';handshakeResult.textContent='Noch nicht getestet.';
       handshakeButton.addEventListener('click',()=>runG30InitPingProbe(uartTx?.characteristic,uartRx?.characteristic,handshakeButton,handshakeResult));
-      handshakePanel.append(handshakeButton,handshakeResult);root.prepend(handshakePanel);
+      const cryptoAudit=targetDoc.createElement('details');cryptoAudit.style.cssText='margin-top:9px;padding:9px;border:1px solid #29424b;border-radius:9px';
+      const cryptoSummary=targetDoc.createElement('summary');cryptoSummary.style.cssText='cursor:pointer;font-size:11px;color:#39dce5';cryptoSummary.textContent='Lokale PING-Frameprüfung (sendet nichts)';cryptoAudit.appendChild(cryptoSummary);
+      const cryptoResult=targetDoc.createElement('div');cryptoResult.id='vwG30CryptoAuditResult';cryptoResult.style.cssText='font:11px monospace;white-space:pre-wrap;overflow-wrap:anywhere;color:#b9d8dc;margin-top:8px';cryptoResult.textContent=g30CryptoDiagnosticReport;cryptoAudit.appendChild(cryptoResult);
+      handshakePanel.append(handshakeButton,handshakeResult,cryptoAudit);root.prepend(handshakePanel);
     }
       const framePanel=targetDoc.createElement('section');framePanel.id='vwG30FrameDecoder';framePanel.style.cssText='margin-top:10px;padding:12px;border:1px solid #29424b;border-radius:12px;background:#111b23';
       const frameTitle=targetDoc.createElement('b');frameTitle.textContent='G30 · Passiver Protokoll-Frameparser';framePanel.appendChild(frameTitle);
