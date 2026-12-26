@@ -19,7 +19,7 @@ test("Connect is featured once near the top of the home screen", async () => {
   assert.equal((app.match(/id="vwHomeConnect"/g) || []).length, 1);
   assert.ok(app.indexOf('id="vwHomeConnect"') < app.indexOf('<div class="vwJobCenter"'));
   assert.ok(!app.includes('vwQuick vwHomeConnectTile'));
-  assert.match(wrapper, /connect\.js\?v=20261226-g3-probe-timeouts-concurrent-rx01/);
+  assert.match(wrapper, /connect\.js\?v=20261226-g30-passive-monitor01/);
 });
 
 test("wrapper chain keeps all referenced app layers available", async () => {
@@ -102,4 +102,15 @@ test("G3 probe does not re-subscribe to active Notify channels and cannot hang i
   assert.match(probe, /Promise\.race\(\[framePromise,sleep\(2500\)/);
   assert.doesNotMatch(probe, /startNotifications\(/);
   assert.match(probe, /buttonEl\.disabled=false/);
+});
+
+
+test("G30 FE95 passive monitor exposes RX channel without sending commands", async () => {
+  const bridge = await read("connect.js");
+  assert.match(bridge, /Ninebot G30 · Passiver Datenempfang/);
+  assert.match(bridge, /0000fe95-0000-1000-8000-00805f9b34fb/);
+  assert.match(bridge, /00000001-0000-1000-8000-00805f9b34fb/);
+  assert.match(bridge, /updateG30Monitor\(\)/);
+  assert.match(bridge, /GATT ist getrennt/);
+  assert.match(bridge, /gattserverdisconnected/);
 });
