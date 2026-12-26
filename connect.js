@@ -564,6 +564,9 @@
       const pingTx=await write(encryptedPing);
       const encodedCounter=(encryptedPing[encryptedPing.length-2]<<8)|encryptedPing[encryptedPing.length-1];
       const expectedChunks=Math.ceil(encryptedPing.length/20);
+      const independentlyRecomputedCrc=await crcNext(pingPlain,2);
+      const crcFromFrame=encryptedPing.slice(pingPlain.length,pingPlain.length+4);
+      const crcMatches=independentlyRecomputedCrc.every((byte,index)=>byte===crcFromFrame[index]);
       const pingChecks=[
         'INIT-Sitzungsschlüssel lokal abgeleitet: ja',
         'PING-Klartextstruktur: '+(pingPlain.length===23&&pingPlain[0]===0x5A&&pingPlain[1]===0xA5&&pingPlain[2]===0x10&&pingPlain[3]===0x3E&&pingPlain[4]===0x21&&pingPlain[5]===0x5C&&pingPlain[6]===0x00&&pingPlain.length-7===16?'OK':'ABWEICHUNG'),
@@ -571,14 +574,14 @@
         'Frame-Kopf/Längenfeld: '+Array.from(encryptedPing.slice(0,3)).map(v=>v.toString(16).padStart(2,'0')).join(' ').toUpperCase()+' · '+(encryptedPing[0]===0x5A&&encryptedPing[1]===0xA5&&encryptedPing[2]===0x10?'OK':'ABWEICHUNG'),
         'Verschlüsselungsverfahren: '+(outgoingCounter===2?'CryptoNext · Sitzungszähler 2':'unerwarteter Sitzungszähler '+outgoingCounter),
         'Counter im Frame: '+encodedCounter+' · Bytes '+encryptedPing[encryptedPing.length-2].toString(16).padStart(2,'0').toUpperCase()+' '+encryptedPing[encryptedPing.length-1].toString(16).padStart(2,'0').toUpperCase()+' · '+(encodedCounter===2?'OK':'ABWEICHUNG'),
-        'CRC: 4-Byte-Chained-CRC über PING-Klartext berechnet; CRC-/AES-Werte werden nicht exportiert.',
+        'CRC-Selbstvergleich: '+(crcMatches?'OK · Frame-CRC stimmt mit erneuter lokaler Berechnung überein':'ABWEICHUNG · Frame-CRC weicht von erneuter lokaler Berechnung ab')+' · CRC-/AES-Werte werden nicht exportiert.',
         'BLE-Transport: '+pingTx.bytes+' Bytes in '+pingTx.chunks+' Schreibvorgang(en) · erwartete Aufteilung '+expectedChunks+' · '+(pingTx.bytes===encryptedPing.length&&pingTx.chunks===expectedChunks?'OK':'ABWEICHUNG'),
         'Datengeheimnisse: App-Key, Sitzungsschlüssel und verschlüsselte Nutzdaten nicht ausgegeben.',
         'Zusatzbefehle durch diese Prüfung: keine; sie wertet nur den ohnehin erzeugten PING-Frame aus.'
       ];
       g30CryptoDiagnosticReport=pingChecks.join(String.fromCharCode(10));
       const auditOutput=el('vwG30CryptoAuditResult');if(auditOutput)auditOutput.textContent=g30CryptoDiagnosticReport;
-      log('G30 lokale PING-Frameprüfung',g30CryptoDiagnosticReport.replace(/\\n/g,' · '));
+      log('G30 lokale PING-Frameprüfung',g30CryptoDiagnosticReport.replace(/\n/g,' · '));
       log('G30 TX PING','Schreibvorgang erfolgreich · '+pingTx.bytes+' Bytes · '+pingTx.chunks+' BLE-Schreibvorgang(e) · Sitzungszähler '+outgoingCounter);
       const pingReply=await pingWait;
       if(!pingReply){
