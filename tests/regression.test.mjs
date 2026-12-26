@@ -333,7 +333,7 @@ test("G30 full read-only telemetry includes range, experimental speed, BMS capac
   assert.match(bridge, /Kilometerstand gesamt/);
   assert.match(bridge, /BMS-Gesundheit/);
   assert.ok(bridge.includes("Tages-/Einzelfahrtstrecke"));
-  assert.match(bridge, /readU16\\(0x20,0xB9\\)/);
+  assert.match(bridge, /readU16\(0x20,0xB9\)/);
   assert.match(bridge, /Es wurden ausschließlich CMD_READ/);
 });
 
