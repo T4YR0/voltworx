@@ -295,7 +295,7 @@ test("G30 telemetry module is gated behind confirmed PAIR and performs bounded r
   const bridge = await read("connect.js");
   assert.match(bridge, /G30 · Fahrzeugdaten \(nur lesend\)/);
   assert.match(bridge, /G30 Fahrzeugdaten lesend abrufen/);
-  assert.match(bridge, /g30TelemetryAction=async/);
+  assert.match(bridge, /const makeG30TelemetryAction=/);
   assert.match(bridge, /CMD_READ|0x01/);
   assert.match(bridge, /readOne\(0x20,0x29,2\)/);
   assert.match(bridge, /readOne\(0x20,0x2A,2\)/);
