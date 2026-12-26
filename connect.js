@@ -158,6 +158,100 @@
     const eventList=box.querySelector('[data-vw-events]');
     if(eventList){eventList.innerHTML='';events.slice(0,30).forEach(e=>{const row=targetDoc.createElement('div');row.style.cssText='font-size:11px;overflow-wrap:anywhere;border-top:1px solid #29424b;padding:6px 0';row.textContent=localTime(e.time)+' · '+e.label+': '+e.value;eventList.appendChild(row);});}
   };
+  const propertyNames=p=>['broadcast','read','writeWithoutResponse','write','notify','indicate','authenticatedSignedWrites','reliableWrite','writableAuxiliaries'].filter(k=>p?.[k]);
+  const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+  const aesEcbZeroBlock=async(subtle,keyBytes)=>{
+    const key=await subtle.importKey('raw',keyBytes,{name:'AES-CBC'},false,['encrypt']);
+    const encrypted=await subtle.encrypt({name:'AES-CBC',iv:new Uint8Array(16)},key,new Uint8Array(16));
+    return new Uint8Array(encrypted).slice(0,16);
+  };
+  const deriveG3ProbeKey=async(name)=>{
+    const subtle=targetWin?.crypto?.subtle||window.crypto?.subtle;
+    if(!subtle)throw new Error('WebCrypto/AES ist in diesem Browser nicht verfügbar.');
+    const seed=new Uint8Array(32);
+    const nameBytes=new TextEncoder().encode(name||'');
+    seed.set(nameBytes.slice(0,16),0);
+    const digest=new Uint8Array(await subtle.digest('SHA-1',seed));
+    return {subtle,key:digest.slice(0,16)};
+  };
+  const buildG3PreComm=async(name,board)=>{
+    const {subtle,key}=await deriveG3ProbeKey(name);
+    const stream=await aesEcbZeroBlock(subtle,key);
+    const plain=[0x5A,0xB5,0x00,0x3E,board,0x5B,0x00];
+    const payload=plain.slice(3);
+    const encrypted=payload.map((v,i)=>v^stream[i%16]);
+    const checksum=(~payload.reduce((a,b)=>a+b,0))&0xFFFF;
+    return new Uint8Array([...plain.slice(0,3),...encrypted,0x00,0x00,checksum&0xFF,(checksum>>8)&0xFF,0x00,0x00]);
+  };
+  const decodeG3PreComm=async(raw,name)=>{
+    if(raw.length<13||raw[0]!==0x5A||raw[1]!==0xB5) return null;
+    const length=raw[2],total=13+length;
+    if(raw.length<total)return null;
+    const {subtle,key}=await deriveG3ProbeKey(name);
+    const stream=await aesEcbZeroBlock(subtle,key);
+    const plain=raw.slice(0,total);
+    for(let i=0;i<4+length;i++)plain[3+i]^=stream[i%16];
+    if(plain[5]!==0x5B)return null;
+    return {board:plain[3],index:plain[6],payloadLength:length};
+  };
+  async function runG3PreCommProbe(writeChar,notifyChar,buttonEl,resultEl){
+    if(!device?.gatt?.connected)throw new Error('Der Roller ist nicht mehr verbunden.');
+    if(!writeChar||!notifyChar)throw new Error('Der Ninebot-Datenkanal 0002/0004 wurde nicht vollständig gefunden.');
+    if(!(writeChar.properties?.write||writeChar.properties?.writeWithoutResponse))throw new Error('Der Schreibkanal meldet keine unterstützte Schreibfunktion.');
+    const name=device.name||'';
+    if(!name)throw new Error('Der Bluetooth-Gerätename fehlt; daraus wird der nicht geheime PRE_COMM-Schlüssel abgeleitet.');
+    buttonEl.disabled=true;buttonEl.textContent='Protokoll wird geprüft …';
+    resultEl.textContent='Sende ausschließlich PRE_COMM (0x5B). Keine Authentifizierung, keine Kopplung, keine Fahr- oder Einstellbefehle.';
+    try{
+      const modes=[];
+      if(writeChar.properties.writeWithoutResponse)modes.push({label:'ohne Antwort',method:'writeValueWithoutResponse'});
+      if(writeChar.properties.write)modes.push({label:'mit Antwort',method:'writeValueWithResponse'});
+      if(!modes.length)throw new Error('Kein kompatibler Schreibmodus verfügbar.');
+      const boards=[{id:0x04,label:'BLE-Board 0x04'},{id:0x21,label:'klassisches BLE-Board 0x21'}];
+      for(const mode of modes){
+        for(const board of boards){
+          let buffer=new Uint8Array(0),settled=false,timer=null,resolveFrame;
+          const framePromise=new Promise(resolve=>{resolveFrame=resolve;});
+          const onValue=async event=>{
+            try{
+              const incoming=new Uint8Array(event.target.value.buffer,event.target.value.byteOffset,event.target.value.byteLength);
+              const merged=new Uint8Array(buffer.length+incoming.length);merged.set(buffer);merged.set(incoming,buffer.length);buffer=merged;
+              let start=-1;for(let i=0;i<buffer.length-1;i++){if(buffer[i]===0x5A&&(buffer[i+1]===0xA5||buffer[i+1]===0xB5)){start=i;break;}}
+              if(start<0){buffer=buffer.slice(Math.max(0,buffer.length-1));return;}
+              if(start)buffer=buffer.slice(start);
+              if(buffer.length<3)return;
+              const total=13+buffer[2];if(buffer.length<total)return;
+              const frame=await decodeG3PreComm(buffer.slice(0,total),name);
+              if(frame&&!settled){settled=true;resolveFrame(frame);}
+            }catch(_){}
+          };
+          notifyChar.addEventListener('characteristicvaluechanged',onValue);
+          try{
+            const request=await buildG3PreComm(name,board.id);
+            const method=writeChar[mode.method];
+            if(typeof method!=='function')continue;
+            await method.call(writeChar,request);
+            log('G3 PRE_COMM gesendet',board.label+' · '+mode.label);
+            const frame=await Promise.race([framePromise,sleep(1800).then(()=>null)]);
+            if(frame){
+              resultEl.textContent='PRE_COMM-Antwort erkannt! Generation Gen3 (5A B5), Antwort von Board 0x'+frame.board.toString(16).padStart(2,'0').toUpperCase()+'. Antwortdaten: '+frame.payloadLength+' Bytes. Es wurden weder Passwort noch Authentifizierung noch Einstellungen verändert.';
+              status('Ninebot-G3-Protokoll erkannt · PRE_COMM erfolgreich.','#7fe0a2');
+              log('G3 PRE_COMM bestätigt','Board 0x'+frame.board.toString(16).padStart(2,'0').toUpperCase()+' · '+frame.payloadLength+' Antwortbytes');
+              return true;
+            }
+          } finally {
+            notifyChar.removeEventListener('characteristicvaluechanged',onValue);
+            if(timer)clearTimeout(timer);
+          }
+        }
+      }
+      resultEl.textContent='Keine PRE_COMM-Antwort auf den geprüften Gen3-Kanälen erhalten. Es wurden keine weiteren Befehle gesendet.';
+      status('G3-Protokollprüfung ohne Antwort · keine Authentifizierung ausgeführt.','#f0d18a');
+      return false;
+    } finally {
+      buttonEl.disabled=false;buttonEl.textContent='G3-Protokoll sicher prüfen';
+    }
+  }
   const render=list=>{
     const root=infoRoot();if(!root)return;
     root.replaceChildren();
@@ -180,7 +274,7 @@
         const row=targetDoc.createElement('div');row.style.cssText='padding:9px 0 2px;margin-top:7px;border-top:1px solid #263a42';
         const id=targetDoc.createElement('div');id.style.cssText='font-size:11px;overflow-wrap:anywhere';id.textContent=c.uuid;row.appendChild(id);
         const props=targetDoc.createElement('div');props.style.cssText='font-size:10px;color:#a9bdc4;margin-top:4px';
-        const flags=Object.entries(c.properties||{}).filter(([,v])=>v).map(([k])=>k);
+        const flags=propertyNames(c.properties);
         props.textContent=flags.join(' · ')||'Keine Eigenschaften gemeldet';row.appendChild(props);
         if(c.properties?.read){
           const read=targetDoc.createElement('button');read.type='button';read.textContent='Wert lesend abrufen';read.style.cssText='margin-top:7px;padding:6px 9px;font-size:11px';
@@ -199,6 +293,18 @@
       });
       root.appendChild(card);
     });
+    const customSvc=list.find(s=>s.uuid.toLowerCase()==='6e400001-0000-0000-006e-696e65626f74');
+    const g3Write=customSvc?.characteristics.find(c=>c.uuid.toLowerCase()==='6e400002-0000-0000-006e-696e65626f74')?.characteristic;
+    const g3Notify=customSvc?.characteristics.find(c=>c.uuid.toLowerCase()==='6e400004-0000-0000-006e-696e65626f74')?.characteristic;
+    if(g3Write&&g3Notify){
+      const probe=targetDoc.createElement('section');probe.style.cssText='margin-top:10px;padding:12px;border:1px solid #39dce5;border-radius:12px';
+      const probeTitle=targetDoc.createElement('b');probeTitle.textContent='Ninebot G3 · Protokollprüfung';probe.appendChild(probeTitle);
+      const probeCopy=targetDoc.createElement('div');probeCopy.style.cssText='font-size:11px;color:#a9bdc4;margin:6px 0 9px';probeCopy.textContent='Prüft nur den PRE_COMM-Verbindungsdialog. Keine Passwortübertragung, keine Kopplung und keine Fahrzeugsteuerung.';probe.appendChild(probeCopy);
+      const probeButton=targetDoc.createElement('button');probeButton.type='button';probeButton.textContent='G3-Protokoll sicher prüfen';probeButton.style.cssText='padding:8px 11px;font-size:12px';
+      const probeResult=targetDoc.createElement('div');probeResult.style.cssText='font-size:11px;line-height:1.5;overflow-wrap:anywhere;margin-top:8px;color:#9ce7c0';
+      probeButton.addEventListener('click',()=>runG3PreCommProbe(g3Write,g3Notify,probeButton,probeResult).catch(e=>{probeResult.textContent='Protokollprüfung fehlgeschlagen: '+(e.message||String(e));status('G3-Protokollprüfung fehlgeschlagen: '+(e.message||String(e)),'#ff9b9b');probeButton.disabled=false;probeButton.textContent='G3-Protokoll sicher prüfen';}));
+      probe.append(probeButton,probeResult);root.appendChild(probe);
+    }
     const live=targetDoc.createElement('section');live.id='vwConnectLivePackets';live.style.cssText='margin-top:10px;padding:11px;border:1px solid #29424b;border-radius:10px';
     const lh=targetDoc.createElement('b');lh.textContent='Live-Empfang (RX)';live.appendChild(lh);
     const lp=targetDoc.createElement('div');lp.id='vwConnectLivePacketList';lp.style.cssText='font:11px monospace;overflow-wrap:anywhere;margin-top:7px;color:#9ce7c0';lp.textContent='Noch keine Notify-Daten empfangen.';live.appendChild(lp);root.appendChild(live);
@@ -257,7 +363,7 @@
         }
       }
       render(list);button('vwConnectBack',true);if(window.VWG3Probe?.mount)window.VWG3Probe.mount({device,server,doc:targetDoc});
-      const detailText=list.map((s,i)=>'Dienst '+(i+1)+': '+s.uuid+'\\n'+s.characteristics.map(c=>'  '+c.uuid+' ['+Object.entries(c.properties||{}).filter(([,v])=>v).map(([k])=>k).join(', ')+']').join('\\n')).join('\\n');
+      const detailText=list.map((s,i)=>'Dienst '+(i+1)+': '+s.uuid+'\\n'+s.characteristics.map(c=>'  '+c.uuid+' ['+propertyNames(c.properties).join(', ')+']').join('\\n')).join('\\n');
        status((list.length?'Verbunden mit '+(device.name||'Roller')+' · '+list.length+' BLE-Dienste gefunden.':'Verbunden mit '+(device.name||'Roller')+' · keine BLE-Dienste vom Browser geliefert.')+(detailText?'\\n\\n'+detailText:''),'#'+(list.length?'7fe0a2':'f0d18a'));
       device.addEventListener('gattserverdisconnected',()=>{status('Verbindung getrennt. Du kannst erneut suchen oder zur Geräteliste zurückkehren.','#f0d18a');button('vwConnectBack',true);});
     }catch(e){
