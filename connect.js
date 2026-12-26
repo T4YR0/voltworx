@@ -787,10 +787,10 @@
                   };
                   const readOne=async(target,index,length=2)=>{
                     if(!device?.gatt?.connected)throw new Error('Verbindung während der Diagnose getrennt.');
-                    let settle;
+                    let timer=null;
                     const responseWait=new Promise((resolve,reject)=>{
-                      const timer=setTimeout(()=>{resolveRead=null;reject(new Error('Keine Antwort auf Register 0x'+index.toString(16).toUpperCase().padStart(2,'0')+' innerhalb von 3,5 Sekunden.'));},3500);
-                      resolveRead=value=>{clearTimeout(timer);resolveRead=null;resolve(value);};
+                      timer=setTimeout(()=>{resolveRead=null;reject(new Error('Keine Antwort auf Register 0x'+index.toString(16).toUpperCase().padStart(2,'0')+' innerhalb von 3,5 Sekunden.'));},3500);
+                      resolveRead=value=>{clearTimeout(timer);timer=null;resolveRead=null;resolve(value);};
                     });
                     const plain=Uint8Array.from([0x5A,0xA5,0x01,0x3E,target,0x01,index,length]);
                     try{
@@ -801,7 +801,8 @@
                       if(response.source!==target||response.target!==0x3E||response.index!==index||response.data.length!==length)
                         throw new Error('Antwort passt nicht zur angefragten Board-/Registerkennung.');
                       return response.data;
-                    }finally{resolveRead=null;}
+                    }catch(error){if(timer)clearTimeout(timer);resolveRead=null;throw error;}
+                    finally{resolveRead=null;}
                   };
                   const readU16=async(target,index)=>{const d=await readOne(target,index,2);return {value:d[0]|(d[1]<<8),bytes:d};};
                   const rows=[];
