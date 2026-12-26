@@ -28,6 +28,9 @@
     targetDoc.querySelectorAll('[data-vw-live]').forEach(n=>{n.hidden=true;n.style.display='none';});
     const matches=[...targetDoc.querySelectorAll('div,section,article,aside')].filter(n=>{
       const t=(n.textContent||'').toLowerCase();
+      // Never hide the GATT inspector (or an ancestor containing it) while removing
+      // the separate XiaoDash protocol panel.
+      if(n.id==='vwConnectDeviceInfo'||n.querySelector('#vwConnectDeviceInfo')||t.includes('erkannte ble-dienste'))return false;
       return t.includes('xiaodash-protokollanalyse')&&t.includes('passiver mitschnitt');
     }).sort((x,y)=>(x.textContent||'').length-(y.textContent||'').length);
     if(matches[0]){matches[0].hidden=true;matches[0].style.display='none';}
@@ -213,7 +216,7 @@
       const bt=window.navigator?.bluetooth||targetWin?.navigator?.bluetooth;
       if(!targetWin?.isSecureContext&&!window.isSecureContext)throw new Error('Keine sichere HTTPS-Verbindung erkannt. Bitte volt-worx.de direkt in Bluefy öffnen.');
       if(!bt?.requestDevice)throw new Error('Web Bluetooth ist in diesem Browserfenster nicht freigegeben. Bitte Bluefy verwenden und Bluetooth-Zugriff erlauben.');
-      const root=infoRoot();if(root)root.innerHTML='';
+      const root=infoRoot();if(root){root.hidden=false;root.style.display='block';root.innerHTML='';}
       status('Bluetooth-Geräteauswahl wird geöffnet. Bitte einen Roller auswählen …');
       // No await or other asynchronous step before requestDevice: the tap's user activation is preserved.
       const chosen=await bt.requestDevice({acceptAllDevices:true,optionalServices:services});
