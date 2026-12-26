@@ -310,17 +310,20 @@ test("G30 telemetry module is gated behind confirmed PAIR and performs bounded r
 });
 
 
-test("G30 exposes an experimental read-only pre-PAIR probe only after PING index 0", async () => {
+test("G30 exposes a clearly labelled read-only pre-PAIR probe after PING index 0 without requiring a PAIR serial", async () => {
   const bridge = await read("connect.js");
   assert.match(bridge, /prePairOnly=false/);
   assert.match(bridge, /prePairOnly:true/);
   assert.match(bridge, /vwG30PrePairProbeButton/);
-  assert.match(bridge, /Vorab-Lesetest ohne PAIR/);
+  assert.match(bridge, /Vorab-Lesetest ohne PAIR starten/);
+  assert.match(bridge, /prePairButton\\.disabled=true;prePairButton\\.textContent='Vorab-Lesetest ohne PAIR starten'/);
   const indexZeroStart = bridge.indexOf("}else if(pingReply.index===0)");
-  const pairStart = bridge.indexOf("g30PairAction=async", indexZeroStart);
+  const pairStart = bridge.indexOf("if(pairSerial?.length===14)", indexZeroStart);
   assert.ok(indexZeroStart >= 0 && pairStart > indexZeroStart);
-  assert.match(bridge.slice(indexZeroStart, pairStart), /g30PrePairProbeAction=/);
-  assert.match(bridge, /if\(prePairOnly\)/);
+  const prePairRelease = bridge.slice(indexZeroStart, pairStart);
+  assert.match(prePairRelease, /g30PrePairProbeAction=makeG30TelemetryAction/);
+  assert.match(prePairRelease, /prePairButton\\)\\{prePairButton\\.disabled=false/);
+  assert.match(bridge, /if\\(prePairOnly\\)/);
   assert.match(bridge, /Es wurden ausschließlich drei CMD_READ-Abfragen gesendet/);
 });
 
