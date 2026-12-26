@@ -67,7 +67,7 @@
   };
   const el=id=>{if(!targetDoc)bind();return targetDoc?.getElementById(id)||null;};
   const infoRoot=()=>{let root=el('vwConnectDeviceInfo');if(root)return root;const statusNode=el('vwConnectStatus');if(!statusNode||!targetDoc)return null;root=targetDoc.createElement('div');root.id='vwConnectDeviceInfo';statusNode.insertAdjacentElement('afterend',root);return root;};
-  const status=(s,color='#d9eef0')=>{const n=el('vwConnectStatus');if(n){n.textContent=s;n.style.color=color;}};
+  const status=(s,color='#d9eef0')=>{const n=el('vwConnectStatus');if(n){n.textContent=s;n.style.color=color;n.style.whiteSpace='pre-wrap';n.style.overflowWrap='anywhere';}};
   const button=(id,visible)=>{const n=el(id);if(n)n.style.display=visible?'inline-flex':'none';};
   const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const hex=v=>Array.from(new Uint8Array(v.buffer||v)).map(x=>x.toString(16).padStart(2,'0')).join(' ').toUpperCase();
@@ -254,7 +254,8 @@
         }
       }
       render(list);button('vwConnectBack',true);if(window.VWG3Probe?.mount)window.VWG3Probe.mount({device,server,doc:targetDoc});
-      status(list.length?'Verbunden mit '+(device.name||'Roller')+' · '+list.length+' BLE-Dienste gefunden.':'Verbunden mit '+(device.name||'Roller')+' · keine BLE-Dienste vom Browser geliefert.','#'+(list.length?'7fe0a2':'f0d18a'));
+      const detailText=list.map((s,i)=>'Dienst '+(i+1)+': '+s.uuid+'\\n'+s.characteristics.map(c=>'  '+c.uuid+' ['+Object.entries(c.properties||{}).filter(([,v])=>v).map(([k])=>k).join(', ')+']').join('\\n')).join('\\n');
+       status((list.length?'Verbunden mit '+(device.name||'Roller')+' · '+list.length+' BLE-Dienste gefunden.':'Verbunden mit '+(device.name||'Roller')+' · keine BLE-Dienste vom Browser geliefert.')+(detailText?'\\n\\n'+detailText:''),'#'+(list.length?'7fe0a2':'f0d18a'));
       device.addEventListener('gattserverdisconnected',()=>{status('Verbindung getrennt. Du kannst erneut suchen oder zur Geräteliste zurückkehren.','#f0d18a');button('vwConnectBack',true);});
     }catch(e){
       const name=e?.name||'';
