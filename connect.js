@@ -228,7 +228,7 @@
       const characteristic=await service.getCharacteristic('device_name');
       const value=await characteristic.readValue();
       const bytes=new Uint8Array(value.buffer,value.byteOffset,value.byteLength);
-      const name=new TextDecoder('utf-8').decode(bytes).replace(/\\0/g,'').trim();
+      const name=new TextDecoder('utf-8').decode(bytes).replaceAll(String.fromCharCode(0),'').trim();
       if(name)return name;
     }catch(e){log('GATT-Gerätename nicht lesbar',e.message||String(e));}
     return device.name||'';
@@ -430,7 +430,7 @@
           rows.push(item.label+': '+detail);log('G30 Standard-Read · '+item.label,detail);
         }catch(error){rows.push(item.label+': FEHLER · '+(error.message||String(error)));log('G30 Standard-Read fehlgeschlagen · '+item.label,error.message||String(error));}
       }
-      resultEl.textContent=rows.join('\\n');
+      resultEl.textContent=rows.join(String.fromCharCode(10));
     }catch(error){resultEl.textContent='Analyse nicht möglich: '+(error.message||String(error));}
     finally{buttonEl.disabled=false;buttonEl.textContent='Standard-Geräteinfos lesend prüfen';}
   };
@@ -459,7 +459,10 @@
         const props=targetDoc.createElement('div');props.style.cssText='font-size:10px;color:#a9bdc4;margin-top:4px';
         const flags=propertyNames(c.properties);
         props.textContent=flags.join(' · ')||'Keine Eigenschaften gemeldet';row.appendChild(props);
-        if(c.properties?.read){
+        const protectedFe95=s.uuid.toLowerCase()==='0000fe95-0000-1000-8000-00805f9b34fb'&&c.properties?.read;
+        if(protectedFe95){
+          const note=targetDoc.createElement('div');note.style.cssText='font-size:10px;color:#f0d18a;margin-top:6px';note.textContent='FE95-Lesefeld bleibt im Sicherheitsmodus gesperrt; Rolle nicht ausreichend dokumentiert.';row.appendChild(note);
+        } else if(c.properties?.read){
           const read=targetDoc.createElement('button');read.type='button';read.textContent='Wert lesend abrufen';read.style.cssText='margin-top:7px;padding:6px 9px;font-size:11px';
           const value=targetDoc.createElement('div');value.style.cssText='font:11px monospace;overflow-wrap:anywhere;color:#9ce7c0;margin-top:5px';
           read.addEventListener('click',async()=>{
