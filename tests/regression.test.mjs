@@ -370,7 +370,7 @@ test("G30 serial number is shown only from INIT payload or standard Device Infor
 
 test("BLE app-switch recovery preserves diagnostic reports and records lifecycle/disconnect state", async () => {
   const bridge = await read("connect.js");
-  assert.match(bridge, /const recoveryStorageKey='vw_ble_recovery_v1'/);
+  assert.match(bridge, /let lastRecoverySnapshot=null/);
   assert.match(bridge, /persistRecoverySnapshot/);
   assert.match(bridge, /restoreRecoveryNotice/);
   assert.match(bridge, /document\.addEventListener\('visibilitychange'/);
