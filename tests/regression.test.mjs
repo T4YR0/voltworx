@@ -19,7 +19,7 @@ test("Connect is featured once near the top of the home screen", async () => {
   assert.equal((app.match(/id="vwHomeConnect"/g) || []).length, 1);
   assert.ok(app.indexOf('id="vwHomeConnect"') < app.indexOf('<div class="vwJobCenter"'));
   assert.ok(!app.includes('vwQuick vwHomeConnectTile'));
-  assert.match(wrapper, /connect\.js\?v=20261226-g30-pair-audit02/);
+  assert.match(wrapper, /connect\.js\?v=20261226-g30-serial-live01/);
 });
 
 test("wrapper chain keeps all referenced app layers available", async () => {
@@ -172,17 +172,17 @@ test("Connect exposes a compact copyable TXT diagnostic report with bounded pack
 });
 
 
-test("G30 safe GATT analysis reads only standard descriptive fields and never touches FE95 or serial data", async () => {
+test("G30 safe GATT analysis reads standard descriptive fields and only the standard serial field, never unknown FE95 data", async () => {
   const bridge = await read("connect.js");
   assert.match(bridge, /G30 · Sichere Geräteinfo-Analyse/);
   assert.match(bridge, /Standard-Geräteinfos lesend prüfen/);
   assert.match(bridge, /\['00002a00','Gerätename'\]/);
   assert.match(bridge, /\['00002a26','Firmware-Revision'\]/);
-  assert.match(bridge, /Keine Seriennummer und keine unbekannten FE95-Felder/);
+  assert.match(bridge, /Seriennummer 2A25/);
   assert.match(bridge, /15 Sekunden passiv beobachten/);
   assert.match(bridge, /Neue FE95\/0001-Pakete/);
   assert.match(bridge, /Neue UART\/0003-Pakete/);
-  assert.doesNotMatch(bridge, /getCharacteristic\(['"]00002a25/);
+  assert.match(bridge, /\['00002a25','Seriennummer'\]/);
   assert.doesNotMatch(bridge, /getCharacteristic\(['"]00000014/);
 });
 
@@ -249,7 +249,7 @@ test("G30 INIT audit checks reference counter, decrypted response shape and SHA-
   assert.match(bridge, /responseRandom=plain\.slice\(7,23\)/);
   assert.match(bridge, /SHA1\(Name\[16, nullaufgefüllt\] \|\| BLE-Zufallsblock\[16\]\)\[0\.\.15\]/);
   assert.match(bridge, /sessionKeyMatches/);
-  assert.match(bridge, /Seriennummern-\/Restdaten im INIT-Antwortkörper: nicht exportiert/);
+  assert.match(bridge, /Seriennummer aus INIT-Antwort/);
   assert.match(bridge, /G30-INIT-SCHLÜSSELABLEITUNG', g30InitCryptoAuditReport/);
   assert.doesNotMatch(bridge, /g30InitCryptoAuditReport[^;]*bleData\.join|g30InitCryptoAuditReport[^;]*shaKey\.join/s);
 });
