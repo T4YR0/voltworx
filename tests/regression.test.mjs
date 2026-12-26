@@ -203,20 +203,22 @@ test("G30 INIT then at most three counter-based PING attempts validate a reply w
   const bridge = await read("connect.js");
   const probe = bridge.slice(bridge.indexOf("const runG30InitPingProbe="), bridge.indexOf("const runG30SafeGattAnalysis="));
   assert.match(bridge, /G30 · Verschlüsselten Verbindungsaufbau prüfen/);
-  assert.match(bridge, /G30 INIT \+ einmal PING testen/);
+  assert.match(bridge, /G30 INIT \\+ max\\. 3 PING testen/);
   assert.match(probe, /0x5B/);
   assert.match(probe, /0x5C/);
   assert.match(probe, /decryptInit/);
   assert.match(probe, /decryptPing/);
   assert.match(probe, /const cryptoNext=async/);
   assert.match(probe, /const crcNext=async/);
-  assert.match(probe, /outgoingCounter\+\+/);
+  assert.match(probe, /outgoingCounter\\+\\+/);
   assert.match(probe, /const encryptPacket=async/);
   assert.match(probe, /Sitzungszähler/);
-  assert.match(probe, /waitForPing\(5000\)/);
-  assert.match(probe, /genau einen PING/);
+  assert.match(probe, /for\\(let attempt=1;attempt<=3;attempt\\+\\+\\)/);
+  assert.match(probe, /waitForPing\\(attempt===1\\?1000:500\\)/);
+  assert.match(probe, /Versuch \\x27\\+attempt\\+\\x27\\/3/);
+  assert.match(probe, /Drei begrenzte PING-Versuche/);
   assert.doesNotMatch(probe, /0x3E,0x21,0x5D|pairPacket|CMD_PAIR|pingRetry/);
-  assert.match(bridge, /13\+rxBuffer\[2\]/);
+  assert.match(bridge, /13\\+rxBuffer\\[2\\]/);
   assert.match(bridge, /G30-INIT-PING-VERBINDUNGSTEST/);
 });
 
