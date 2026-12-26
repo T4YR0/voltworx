@@ -376,10 +376,10 @@
                     const mileage=(mileageLow[0]|(mileageLow[1]<<8))+((mileageHigh[0]|(mileageHigh[1]<<8))*65536);
                     rows.push('Kilometerstand gesamt: '+(mileage/1000).toFixed(1)+' km · Register 0x29/0x2A');
                     if(prePairOnly){
-                      g30PrePairProbeReport='Vorab-Lesetest ohne PAIR abgeschlossen.\\n'+rows.join(String.fromCharCode(10))+'\\n\\nEs wurden ausschließlich drei CMD_READ-Abfragen gesendet (Temperatur 0x3E sowie Kilometerzähler 0x29/0x2A). Kein PAIR und keine Schreib-/Fahrbefehle.';
+                      g30PrePairProbeReport='Vorab-Lesetest ohne PAIR abgeschlossen.\n'+rows.join(String.fromCharCode(10))+'\n\nEs wurden ausschließlich drei CMD_READ-Abfragen gesendet (Temperatur 0x3E sowie Kilometerzähler 0x29/0x2A). Kein PAIR und keine Schreib-/Fahrbefehle.';
                       telemetryResult.textContent=g30PrePairProbeReport;
                       const preReport=el('vwG30PrePairProbeResult');if(preReport)preReport.textContent=g30PrePairProbeReport;
-                      log('G30 Vorab-Lesetest ohne PAIR',g30PrePairProbeReport.replace(/\\n/g,' · '));
+                      log('G30 Vorab-Lesetest ohne PAIR',g30PrePairProbeReport.replace(/\n/g,' · '));
                       telemetryButton.textContent='Vorab-Lesetest abgeschlossen';
                       return;
                     }
@@ -393,11 +393,11 @@
                     const reportOut=el('vwG30TelemetryResult');if(reportOut)reportOut.textContent=g30TelemetryReport;
                     telemetryButton.textContent='Lesetest abgeschlossen';
                   }catch(error){
-                    g30TelemetryReport='Lesetest abgebrochen: '+(error.message||String(error))+'\nBisherige Antworten:\n'+rows.join(String.fromCharCode(10))+'\nKeine Wiederholung automatisch gesendet.';
-                    telemetryResult.textContent=g30TelemetryReport;
-                    const reportOut=el('vwG30TelemetryResult');if(reportOut)reportOut.textContent=g30TelemetryReport;
-                    log('G30 Telemetrie-Lesetest abgebrochen',g30TelemetryReport.replace(/\n/g,' · '));
-                    telemetryButton.disabled=false;telemetryButton.textContent='Lesetest erneut manuell starten';
+                    const failure='Lesetest abgebrochen: '+(error.message||String(error))+'\nBisherige Antworten:\n'+rows.join(String.fromCharCode(10))+'\nKeine Wiederholung automatisch gesendet.';
+                    if(prePairOnly){g30PrePairProbeReport='Vorab-Lesetest ohne PAIR: '+failure;const preReport=el('vwG30PrePairProbeResult');if(preReport)preReport.textContent=g30PrePairProbeReport;log('G30 Vorab-Lesetest abgebrochen',g30PrePairProbeReport.replace(/\n/g,' · '));}
+                    else{g30TelemetryReport=failure;const reportOut=el('vwG30TelemetryResult');if(reportOut)reportOut.textContent=g30TelemetryReport;log('G30 Telemetrie-Lesetest abgebrochen',g30TelemetryReport.replace(/\n/g,' · '));}
+                    telemetryResult.textContent=prePairOnly?g30PrePairProbeReport:g30TelemetryReport;
+                    telemetryButton.disabled=false;telemetryButton.textContent=prePairOnly?'Vorab-Lesetest erneut manuell starten':'Lesetest erneut manuell starten';
                   }finally{
                     rxListeners.forEach(({ch,fn})=>{try{ch.removeEventListener('characteristicvaluechanged',fn);}catch(_){}});
                   }
