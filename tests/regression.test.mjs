@@ -366,3 +366,18 @@ test("G30 serial number is shown only from INIT payload or standard Device Infor
   assert.match(bridge, /Seriennummer: '\+serial\+' · Quelle: '\+source/);
   assert.doesNotMatch(bridge, /getCharacteristic\(['"]00000014/);
 });
+
+
+test("BLE app-switch recovery preserves diagnostic reports and records lifecycle/disconnect state", async () => {
+  const bridge = await read("connect.js");
+  assert.match(bridge, /let lastRecoverySnapshot=null/);
+  assert.match(bridge, /persistRecoverySnapshot/);
+  assert.match(bridge, /restoreRecoveryNotice/);
+  assert.match(bridge, /document\.addEventListener\('visibilitychange'/);
+  assert.match(bridge, /window\.addEventListener\('pagehide'/);
+  assert.match(bridge, /lastGattDisconnectAt=new Date\(\)\.toISOString\(\)/);
+  assert.match(bridge, /Bisherige Messwerte bleiben gespeichert/);
+  const disconnect = bridge.slice(bridge.indexOf("device.addEventListener('gattserverdisconnected'"), bridge.indexOf("    }catch(e){", bridge.indexOf("device.addEventListener('gattserverdisconnected'")));
+  assert.doesNotMatch(disconnect, /g30TelemetryReport='Sitzung beendet/);
+  assert.match(bridge, /VERBINDUNGS-WIEDERAUFNAHME/);
+});

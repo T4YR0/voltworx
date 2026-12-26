@@ -12,6 +12,10 @@
   const protocolBuffers=new Map(),protocolFrames=[];
   const protocolStats={ninebot:0,legacy:0,invalid:0};
   let g30Variant='auto';
+  let lastGattDisconnectAt='';
+  let lastPageHideAt='';
+  let pageVisibility='visible';
+  let lastRecoverySnapshot=null;
   let g30PairAction=null,g30PairReport='Noch nicht freigegeben. PAIR wird erst nach manueller Bestätigung gesendet.';
   let g30TelemetryAction=null,g30TelemetryReport='Noch nicht getestet. Telemetrie wird erst nach bestätigtem PAIR in derselben Sitzung freigegeben.';
   let g30PrePairProbeAction=null,g30PrePairProbeReport='Noch nicht getestet. Optionaler, experimenteller CMD_READ-Test ohne PAIR.';
@@ -101,6 +105,7 @@
     events.unshift({time:new Date().toISOString(),label:String(label),value:String(value)});
     if(events.length>80)events.length=80;
     renderLive();
+    persistRecoverySnapshot();
   };
   const recordPacket=(svc,ch,value,direction='RX')=>{
     if(direction==='TX'&&suppressSensitiveTxCapture)return;
@@ -116,6 +121,7 @@
     const live=el('vwConnectLivePacketList');if(live){const lines=packets.filter(p=>p.direction==='RX').slice(-8).reverse().map(p=>localTime(p.time)+' · '+p.characteristic+' · '+p.hex);live.textContent=lines.join('\\n')||'Noch keine Notify-Daten empfangen.';}
     analyzeG30Packet(svc,ch,Uint8Array.from(bytes));
     updateG30Monitor();
+    persistRecoverySnapshot();
   };
   const patchedWritePrototypes=new WeakSet();
   const installWriteTap=win=>{
@@ -168,6 +174,12 @@
       '', 'G30-PAIRING-VERBINDUNGSTEST', g30PairReport,
       '', 'G30-VORAB-LESETEST-OHNE-PAIR', g30PrePairProbeReport,
       '', 'G30-TELEMETRIE-LESETEST', g30TelemetryReport,
+      '', 'VERBINDUNGS-WIEDERAUFNAHME',
+      'Aktueller GATT-Status: '+(device?.gatt?.connected?'verbunden':'getrennt'),
+      'Letzter GATT-Abbruch: '+(lastGattDisconnectAt||'keiner erfasst'),
+      'Letzter Seitenwechsel in Hintergrund: '+(lastPageHideAt||'keiner erfasst'),
+      'Seitensichtbarkeit: '+pageVisibility,
+      'Hinweis: iOS/Bluefy kann BLE im Hintergrund pausieren; diese Sicherung hält Bluetooth nicht künstlich offen.',
       '', 'G30-INIT-SCHLÜSSELABLEITUNG', g30InitCryptoAuditReport,
       '', 'G30-LOKALE-PING-FRAMEPRÜFUNG', g30CryptoDiagnosticReport,
       'Verschlüsselte UART-Hüllen erkannt: '+g30EncryptedEnvelopes,
@@ -187,6 +199,10 @@
     events.slice(0,20).forEach(e=>lines.push(e.time+' '+e.label+': '+e.value));
     lines.push('','Hinweis: Mitschnitt enthält nur lokal erfasste BLE-Metadaten und Pakete. Keine Authentifizierung oder Schlüsselwerte werden exportiert.');
     return lines.join('\n');
+  };
+  const persistRecoverySnapshot=()=>{lastRecoverySnapshot={savedAt:new Date().toISOString(),report:compactDiagnosticReport(),disconnectAt:lastGattDisconnectAt};};
+  const restoreRecoveryNotice=()=>{
+    try{const snap=lastRecoverySnapshot;if(!snap?.report)return;const root=el('vwG30CompactSummary');if(!root||root.querySelector('[data-vw-recovery-note]'))return;const note=targetDoc.createElement('div');note.dataset.vwRecoveryNote='1';note.style.cssText='grid-column:1/-1;padding:8px 10px;border:1px solid #45616a;border-radius:8px;color:#b9d8dc;font-size:10px;line-height:1.45';note.textContent='Letzter Diagnosebericht im aktuellen VOLT-WORX-Fenster gesichert · '+new Date(snap.savedAt).toLocaleString()+(snap.disconnectAt?' · Verbindung zuvor getrennt':'')+'. Bereits erfasste Daten bleiben erhalten.';root.appendChild(note);}catch(_){}
   };
   const copyCompactReport=async()=>{
     const report=compactDiagnosticReport();
@@ -1100,7 +1116,7 @@
       const handshakeTitle=targetDoc.createElement('b');handshakeTitle.textContent='G30 · Verschlüsselten Verbindungsaufbau prüfen';handshakePanel.appendChild(handshakeTitle);
        const compactSummary=targetDoc.createElement('section');compactSummary.id='vwG30CompactSummary';compactSummary.style.cssText='display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:10px 0;padding:10px;border:1px solid #39dce5;border-radius:11px;background:#102027';
        compactSummary.innerHTML='<div style="grid-column:1/-1;font-size:11px;font-weight:800;letter-spacing:.7px;color:#39dce5">G30 · FAHRZEUGÜBERSICHT</div>';
-       handshakePanel.appendChild(compactSummary);updateG30Summary();
+       handshakePanel.appendChild(compactSummary);updateG30Summary();restoreRecoveryNotice();
        const serialPanel=targetDoc.createElement('div');serialPanel.style.cssText='margin:8px 0;padding:10px;border:1px solid #39dce5;border-radius:9px;background:#102027';
        const serialTitle=targetDoc.createElement('b');serialTitle.textContent='Seriennummer';serialPanel.appendChild(serialTitle);
        const serialResult=targetDoc.createElement('div');serialResult.id='vwG30SerialResult';serialResult.style.cssText='font:12px monospace;overflow-wrap:anywhere;color:#9ce7c0;margin-top:5px';serialResult.textContent=g30SerialReport;serialPanel.appendChild(serialResult);handshakePanel.appendChild(serialPanel);
@@ -1211,7 +1227,7 @@
       render(list);button('vwConnectBack',true);if(window.VWG3Probe?.mount)window.VWG3Probe.mount({device,server,doc:targetDoc});
       const detailText=list.map((s,i)=>'Dienst '+(i+1)+': '+s.uuid+'\\n'+s.characteristics.map(c=>'  '+c.uuid+' ['+propertyNames(c.properties).join(', ')+']').join('\\n')).join('\\n');
        status((list.length?'Verbunden mit '+(device.name||'Roller')+' · '+list.length+' BLE-Dienste gefunden.':'Verbunden mit '+(device.name||'Roller')+' · keine BLE-Dienste vom Browser geliefert.')+(detailText?'\\n\\n'+detailText:''),'#'+(list.length?'7fe0a2':'f0d18a'));
-      device.addEventListener('gattserverdisconnected',()=>{active=[];g30PairAction=null;g30TelemetryAction=null;g30TelemetryReport='Sitzung beendet. Für neue Leseabfragen INIT/PING und PAIR erneut ausführen.';status('Verbindung getrennt. Bitte erneut Bluetooth-Geräte suchen. Alte Leseaktionen sind nicht mehr verfügbar.','#f0d18a');button('vwConnectBack',true);updateG30Monitor();rootStatusDisconnected();});
+      device.addEventListener('gattserverdisconnected',()=>{lastGattDisconnectAt=new Date().toISOString();active=[];g30PairAction=null;g30TelemetryAction=null;g30PrePairProbeAction=null;log('GATT-Verbindung unterbrochen','Bisherige Messwerte und Diagnoseberichte bleiben erhalten. Für neue Abfragen erneut verbinden und INIT/PING starten.');status('Bluetooth-Verbindung unterbrochen. Bisherige Messwerte bleiben gespeichert. Zum Fortsetzen erneut verbinden und INIT/PING starten.','#f0d18a');button('vwConnectBack',true);updateG30Monitor();rootStatusDisconnected();persistRecoverySnapshot();});
     }catch(e){
       const name=e?.name||'';
       if(name==='NotFoundError')status('Kein Gerät ausgewählt. Tippe erneut auf „Bluetooth-Geräte suchen“.','#f0d18a');
@@ -1234,6 +1250,11 @@
     button('vwConnectBack',false);
     scan();
   }
+  const notePageLifecycle=()=>{pageVisibility=targetDoc?.visibilityState||document.visibilityState||'unbekannt';if(pageVisibility==='hidden'){lastPageHideAt=new Date().toISOString();persistRecoverySnapshot();}else{log('VOLT WORX wieder aktiv','Sichtbarkeit: '+pageVisibility+' · GATT '+(device?.gatt?.connected?'weiter verbunden':'nicht verbunden'));restoreRecoveryNotice();}};
+  document.addEventListener('visibilitychange',notePageLifecycle);
+  targetDoc?.addEventListener('visibilitychange',notePageLifecycle);
+  window.addEventListener('pagehide',()=>{lastPageHideAt=new Date().toISOString();persistRecoverySnapshot();});
+  window.addEventListener('pageshow',()=>{pageVisibility='visible';restoreRecoveryNotice();});
   let tries=0;
   const timer=setInterval(()=>{if(bind()||++tries>240)clearInterval(timer);},250);
   bind();
