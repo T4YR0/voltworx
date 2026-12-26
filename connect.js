@@ -341,7 +341,7 @@
                   if(telemetryButton.disabled)return;
                   if(!device?.gatt?.connected)throw new Error('GATT ist nicht verbunden. Bitte erneut verbinden und den Handshake ausführen.');
                   telemetryButton.disabled=true;telemetryButton.textContent='Lese Fahrzeugdaten …';
-                  telemetryResult.textContent=prePairOnly?'Experimenteller Vorabtest ohne PAIR: zuerst Controller-Temperatur, danach Kilometerzähler. Nur CMD_READ; bei der ersten fehlenden Antwort wird abgebrochen.':'Starte begrenzte, ausschließlich lesende Registerabfragen. Keine Schreib-/Fahrbefehle.';
+                  telemetryResult.textContent=prePairOnly?'Vorabtest ohne PAIR: Controller, BMS und Zellspannungen. Nicht beantwortete Register werden einzeln übersprungen; keine automatische Wiederholung.':'Starte begrenzte, ausschließlich lesende Registerabfragen. Keine Schreib-/Fahrbefehle.';
                   const rxListeners=[];
                   let rxBuffer=new Uint8Array(0),rxChain=Promise.resolve(),resolveRead=null;
                   const concatRx=(a,b)=>{const out=new Uint8Array(a.length+b.length);out.set(a);out.set(b,a.length);return out;};
