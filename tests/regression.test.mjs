@@ -123,7 +123,7 @@ test("G30 protocol profile is read-only and monitors both RX channels", async ()
   assert.match(bridge, /RX UART\/00000003/);
   assert.match(bridge, /RX FE95\/00000001/);
   assert.match(bridge, /wird aus Sicherheitsgründen nicht gelesen/);
-  assert.match(bridge, /Kein Pairing, keine Authentifizierung, keine Schreibzugriffe/);
+  assert.match(bridge, /Die Profilanalyse bleibt passiv/);
 });
 
 // Cache token assertion updated for the G30 protocol profile build.
