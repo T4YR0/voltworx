@@ -324,7 +324,7 @@ test("G30 exposes a clearly labelled read-only pre-PAIR probe after PING index 0
   assert.match(prePairRelease, /g30PrePairProbeAction=makeG30TelemetryAction/);
   assert.ok(prePairRelease.includes("if(prePairButton){prePairButton.disabled=false"));
   assert.ok(bridge.includes("if(prePairOnly)"));
-  assert.ok(bridge.includes("Es wurden ausschließlich '+(safeReadSet.length+12)+' CMD_READ-Abfragen gesendet"), "pre-PAIR report must state the dynamic CMD_READ count");
+  assert.match(bridge, /Es wurden ausschließlich CMD_READ-Abfragen gesendet/);
   for (const register of ["index:0x31","index:0x32","index:0x33","index:0x34","index:0x35","index:0x3B"]) assert.ok(bridge.includes(register), "missing pre-PAIR BMS "+register);
 });
 
@@ -389,10 +389,38 @@ test("BLE app-switch recovery preserves diagnostic reports and records lifecycle
 
 test("G30 pre-PAIR BMS probe reads ten documented 10S cell-voltage registers and renders turquoise diagnostics", async () => {
   const bridge = await read("connect.js");
-  for (const register of ["0x40+cell","readU16(0x22,register)","BMS-Zellspannung ","renderG30CellVoltageCard","VOLT WORX · BMS-Zellspannungen","Differenz"]) {
+  for (const register of ["0x40+cell","readU16(0x22,register,true)","BMS-Zellspannung ","renderG30CellVoltageCard","VOLT WORX · BMS-Zellspannungen","Differenz"]) {
     assert.ok(bridge.includes(register), "missing cell-voltage feature: "+register);
   }
   assert.match(bridge, /safeReadSet\.length\+12/);
   assert.match(bridge, /Zellspannungen 0x40–0x49/);
   assert.match(bridge, /Keine Schreib-\/Fahrbefehle/);
+});
+
+
+test("G30 pre-PAIR read test skips a missing register and continues through remaining BMS and cell registers", async () => {
+  const bridge = await read("connect.js");
+  const probe = bridge.slice(bridge.indexOf("const makeG30TelemetryAction="), bridge.indexOf("async function runG3PreCommProbe"));
+  assert.match(probe, /const timeoutMs=2200/);
+  assert.match(probe, /allowTimeout&&\/Keine Antwort auf Register/);
+  assert.match(probe, /fahre ohne automatische Wiederholung fort/);
+  assert.match(probe, /readU16\(item\.target,item\.index,prePairOnly\)/);
+  assert.match(probe, /if\(result\)rows\.push/);
+  assert.match(probe, /readU16\(0x22,register,true\)/);
+  assert.match(probe, /Nicht beantwortete Register wurden übersprungen/);
+  assert.match(bridge, /Nicht beantwortete Register werden einzeln übersprungen/);
+});
+
+test("G30 read response matcher ignores late or unrelated register replies", async () => {
+  const bridge = await read("connect.js");
+  assert.match(bridge, /value\.source!==target\|\|value\.target!==0x3D\|\|value\.index!==index\|\|value\.data\.length!==length/);
+  assert.match(bridge, /verspätete\/abweichende Registerantwort ignoriert/);
+});
+
+test("G30 cell voltage card can display partial valid cell results", async () => {
+  const bridge = await read("connect.js");
+  const card = bridge.slice(bridge.indexOf("const renderG30CellVoltageCard="), bridge.indexOf("const compactDiagnosticReport="));
+  assert.match(card, /if\(!valid\.length\)/);
+  assert.match(card, /valid\.length\+'\/10/);
+  assert.match(card, /Teilwerte/);
 });
