@@ -317,13 +317,14 @@
                       timer=setTimeout(()=>{resolveRead=null;reject(new Error('Keine Antwort auf Register 0x'+index.toString(16).toUpperCase().padStart(2,'0')+' innerhalb von 3,5 Sekunden.'));},3500);
                       resolveRead=value=>{clearTimeout(timer);timer=null;resolveRead=null;resolve(value);};
                     });
-                    const plain=Uint8Array.from([0x5A,0xA5,0x01,0x3E,target,0x01,index,length]);
+                    // Register reads use the classic Ninebot PC/master-app source ID 0x3D (as in ownbee/ninebot-ble); the 0x3E phone ID remains used by the SHU-style INIT/PING/PAIR handshake.
+                    const plain=Uint8Array.from([0x5A,0xA5,0x01,0x3D,target,0x01,index,length]);
                     try{
                       const encrypted=await encryptPacket(plain);
                       const tx=await write(encrypted);
                       log('G30 Register-Leseanfrage','Board 0x'+target.toString(16).padStart(2,'0').toUpperCase()+' · Register 0x'+index.toString(16).padStart(2,'0').toUpperCase()+' · '+tx.bytes+' Bytes');
                       const response=await responseWait;
-                      if(response.source!==target||response.target!==0x3E||response.index!==index||response.data.length!==length)
+                      if(response.source!==target||response.target!==0x3D||response.index!==index||response.data.length!==length)
                         throw new Error('Antwort passt nicht zur angefragten Board-/Registerkennung.');
                       return response.data;
                     }catch(error){if(timer)clearTimeout(timer);resolveRead=null;throw error;}
