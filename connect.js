@@ -94,7 +94,7 @@
     if(!/^[A-Za-z0-9-]{8,20}$/.test(serial)){
       g30SerialNumber='';g30SerialReport='Gerätekennung empfangen, aber nicht als lesbare Seriennummer bestätigt ('+source+').';
     }else{g30SerialNumber=serial;g30SerialReport='Seriennummer: '+serial+' · Quelle: '+source;}
-    const out=el('vwG30SerialResult');if(out)out.textContent=g30SerialReport;
+    const out=el('vwG30SerialResult');if(out)out.textContent=g30SerialReport;\n    if(typeof updateG30Summary==='function')updateG30Summary();
   };
   const log=(label,value)=>{
     events.unshift({time:new Date().toISOString(),label:String(label),value:String(value)});
@@ -1096,7 +1096,7 @@
       const handshakeTitle=targetDoc.createElement('b');handshakeTitle.textContent='G30 · Verschlüsselten Verbindungsaufbau prüfen';handshakePanel.appendChild(handshakeTitle);
        const compactSummary=targetDoc.createElement('section');compactSummary.id='vwG30CompactSummary';compactSummary.style.cssText='display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:10px 0;padding:10px;border:1px solid #39dce5;border-radius:11px;background:#102027';
        compactSummary.innerHTML='<div style="grid-column:1/-1;font-size:11px;font-weight:800;letter-spacing:.7px;color:#39dce5">G30 · FAHRZEUGÜBERSICHT</div>';
-       handshakePanel.appendChild(compactSummary);
+       handshakePanel.appendChild(compactSummary);updateG30Summary();
        const serialPanel=targetDoc.createElement('div');serialPanel.style.cssText='margin:8px 0;padding:10px;border:1px solid #39dce5;border-radius:9px;background:#102027';
        const serialTitle=targetDoc.createElement('b');serialTitle.textContent='Seriennummer';serialPanel.appendChild(serialTitle);
        const serialResult=targetDoc.createElement('div');serialResult.id='vwG30SerialResult';serialResult.style.cssText='font:12px monospace;overflow-wrap:anywhere;color:#9ce7c0;margin-top:5px';serialResult.textContent=g30SerialReport;serialPanel.appendChild(serialResult);handshakePanel.appendChild(serialPanel);
