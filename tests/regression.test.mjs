@@ -326,13 +326,14 @@ test("G30 exposes an experimental read-only pre-PAIR probe only after PING index
 
 test("G30 full read-only telemetry includes range, experimental speed, BMS capacity and health and trip mileage", async () => {
   const bridge = await read("connect.js");
-  for (const register of ["index:0x24","index:0x25","index:0x26","index:0x3E","index:0x47","index:0x65","index:0x31","index:0x3B","index:0xB9"]) {
+  for (const register of ["index:0x24","index:0x25","index:0x26","index:0x3E","index:0x47","index:0x65","index:0x31","index:0x3B"]) {
     assert.ok(bridge.includes(register), "missing "+register);
   }
   assert.match(bridge, /Controller-Temperatur/);
   assert.match(bridge, /Kilometerstand gesamt/);
   assert.match(bridge, /BMS-Gesundheit/);
   assert.ok(bridge.includes("Tages-/Einzelfahrtstrecke"));
+  assert.match(bridge, /readU16\\(0x20,0xB9\\)/);
   assert.match(bridge, /Es wurden ausschließlich CMD_READ/);
 });
 
