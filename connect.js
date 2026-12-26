@@ -458,7 +458,7 @@
                       const preResult=el('vwG30PrePairProbeResult');
                       renderG30CellVoltageCard(preResult,cellVoltages);
                       const answeredCells=cellVoltages.length;
-                      g30PrePairProbeReport='Vorab-Lesetest ohne PAIR abgeschlossen · '+answeredCells+'/10 Zellwerte empfangen.\n'+rows.join(String.fromCharCode(10))+'\n\nEs wurden ausschließlich CMD_READ-Abfragen gesendet: Controller-Temperatur, BMS-Register 0x31–0x35 und 0x3B, zehn Zellspannungen/Zellregister 0x40–0x49 sowie Kilometerzähler 0x29/0x2A. Nicht beantwortete Register wurden übersprungen; keine automatische Wiederholung. Kein PAIR und keine Schreib-/Fahrbefehle.';
+                      g30PrePairProbeReport='Vorab-Lesetest ohne PAIR abgeschlossen · '+answeredCells+'/10 Zellwerte empfangen.\n'+rows.join(String.fromCharCode(10))+'\n\nEs wurden ausschließlich CMD_READ-Abfragen gesendet: Controller-Temperatur, BMS-Register 0x31–0x35 und 0x3B, zehn Zellspannungen 0x40–0x49 (Zellregister) sowie Kilometerzähler 0x29/0x2A. Nicht beantwortete Register wurden übersprungen; keine automatische Wiederholung. Kein PAIR und keine Schreib-/Fahrbefehle.';
                       telemetryResult.textContent=g30PrePairProbeReport;
                       updateG30Summary();
                       const preReport=el('vwG30PrePairProbeResult');if(preReport)preReport.textContent=g30PrePairProbeReport;
