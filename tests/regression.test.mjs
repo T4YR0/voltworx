@@ -19,7 +19,7 @@ test("Connect is featured once near the top of the home screen", async () => {
   assert.equal((app.match(/id="vwHomeConnect"/g) || []).length, 1);
   assert.ok(app.indexOf('id="vwHomeConnect"') < app.indexOf('<div class="vwJobCenter"'));
   assert.ok(!app.includes('vwQuick vwHomeConnectTile'));
-  assert.match(wrapper, /connect\.js\?v=20261226-g30-bounded-ping-retries01/);
+  assert.match(wrapper, /connect\.js\?v=20261226-g30-manual-pairing-step01/);
 });
 
 test("wrapper chain keeps all referenced app layers available", async () => {
@@ -217,7 +217,9 @@ test("G30 INIT then at most three counter-based PING attempts validate a reply w
   assert.match(probe, /waitForPing\(attempt===1\?1000:500\)/);
   assert.match(probe, /Versuch '\+attempt\+'\/3/);
   assert.match(probe, /Drei begrenzte PING-Versuche/);
-  assert.doesNotMatch(probe, /0x3E,0x21,0x5D|pairPacket|CMD_PAIR|pingRetry/);
+  assert.match(probe, /g30PairAction=async/);
+  assert.equal(probe.includes('g30PairAction('), false);
+  assert.doesNotMatch(probe, /pairRetry|pingRetry/);
   assert.match(bridge, /13\+rxBuffer\[2\]/);
   assert.match(bridge, /G30-INIT-PING-VERBINDUNGSTEST/);
 });
@@ -269,4 +271,21 @@ test("G30 PING audit independently ports NinebotCrypto.cpp CryptoNext and CalcCr
   assert.match(bridge, /Gesamter PING-Frame gegen Referenz/);
   assert.doesNotMatch(reference, /writeChar|writeValue|PAIR|0x5D/);
   assert.match(bridge, /keine Schlüssel- oder Framewerte exportiert/);
+});
+
+
+test("G30 PAIR is only manually enabled after PING index 0, uses INIT serial in-memory, and never exports pairing payload", async () => {
+  const bridge = await read("connect.js");
+  assert.match(bridge, /G30-PAIRING-VERBINDUNGSTEST/);
+  assert.match(bridge, /pairSerial=plain\.slice\(23,37\)/);
+  assert.match(bridge, /pairSerial\?\.length===14/);
+  assert.match(bridge, /PAIR jetzt einmalig senden/);
+  assert.match(bridge, /Powertaste am Roller/);
+  assert.match(bridge, /0x5D/);
+  assert.match(bridge, /decryptPair/);
+  assert.match(bridge, /waitForPair\(7000\)/);
+  assert.match(bridge, /suppressSensitiveTxCapture=true/);
+  assert.match(bridge, /direction==='TX'&&suppressSensitiveTxCapture/);
+  assert.match(bridge, /PAIR-Antwort erkannt/);
+  assert.doesNotMatch(bridge, /pairRetry|main\.postDelayed\(.*pair/i);
 });
