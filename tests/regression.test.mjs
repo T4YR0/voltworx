@@ -19,7 +19,7 @@ test("Connect is featured once near the top of the home screen", async () => {
   assert.equal((app.match(/id="vwHomeConnect"/g) || []).length, 1);
   assert.ok(app.indexOf('id="vwHomeConnect"') < app.indexOf('<div class="vwJobCenter"'));
   assert.ok(!app.includes('vwQuick vwHomeConnectTile'));
-  assert.match(wrapper, /connect\.js\?v=20261226-g30-telemetry-source3d01/);
+  assert.match(wrapper, /connect\.js\?v=20261226-g30-pair-audit02/);
 });
 
 test("wrapper chain keeps all referenced app layers available", async () => {
@@ -317,4 +317,13 @@ test("G30 telemetry is also enabled for an already paired PING index 1 session w
   assert.match(indexOne, /vwG30TelemetryButton/);
   assert.match(indexOne, /PAIR nicht erforderlich/);
   assert.doesNotMatch(indexOne, /g30PairAction=async|0x5D|PAIR jetzt einmalig senden/);
+});
+
+
+test("G30 PAIR timeout is recorded and remains visible after a later INIT/PING retry", async () => {
+  const bridge = await read("connect.js");
+  assert.match(bridge, /keine bestätigte PAIR-Antwort/);
+  assert.match(bridge, /log\('G30 PAIR Ergebnis',g30PairReport\)/);
+  const handshakeClick = bridge.slice(bridge.indexOf("const handshakeButton=el('vwG30HandshakeButton')"), bridge.indexOf("const pairPanel="));
+  assert.doesNotMatch(handshakeClick, /g30PairReport='Noch nicht freigegeben/);
 });
