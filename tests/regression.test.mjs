@@ -447,3 +447,22 @@ test("G30 BMS diagnosis parses SOC and health fields and does not grade incomple
   assert.ok(bridge.includes("BMS-Gesundheit:"));
   assert.match(bridge, /valid\.length<10\?'Teilwerte – Bewertung noch nicht belastbar'/);
 });
+
+test("G30 BMS diagnosis offers a printable workshop report with cell chart, assessment and measurement history", async () => {
+  const bridge = await read("connect.js");
+  assert.match(bridge, /Werkstattbericht \/ PDF/);
+  assert.match(bridge, /openG30WorkshopReport/);
+  assert.match(bridge, /Zellspannungsdiagramm/);
+  assert.match(bridge, /Werkstatt-Hinweis/);
+  assert.match(bridge, /Messhistorie/);
+  assert.match(bridge, /Drucken \/ als PDF speichern/);
+  assert.match(bridge, /Nicht beantwortete Register werden nicht ergänzt/);
+});
+
+test("G30 printable report is user-triggered and does not send additional scooter commands", async () => {
+  const bridge = await read("connect.js");
+  const report = bridge.slice(bridge.indexOf("const openG30WorkshopReport="), bridge.indexOf("const compactDiagnosticReport="));
+  assert.match(report, /targetWin\?\.open/);
+  assert.doesNotMatch(report, /writeValue|writeChar|PAIR|CMD_READ/);
+  assert.match(report, /currentG30BmsHistory/);
+});
