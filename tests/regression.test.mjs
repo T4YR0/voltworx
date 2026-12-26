@@ -278,7 +278,7 @@ test("G30 PAIR is only manually enabled after PING index 0, uses INIT serial in-
   assert.match(bridge, /pairSerial=plain\.slice\(23,37\)/);
   assert.match(bridge, /pairSerial\?\.length===14/);
   assert.match(bridge, /PAIR jetzt einmalig senden/);
-  assert.match(bridge, /Roller-Powertaste einmal drücken/);
+  assert.match(bridge, /Powertaste am Roller/);
   assert.match(bridge, /0x5D/);
   assert.match(bridge, /decryptPair/);
   assert.match(bridge, /waitForPair\(7000\)/);
