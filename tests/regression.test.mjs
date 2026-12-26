@@ -19,7 +19,7 @@ test("Connect is featured once near the top of the home screen", async () => {
   assert.equal((app.match(/id="vwHomeConnect"/g) || []).length, 1);
   assert.ok(app.indexOf('id="vwHomeConnect"') < app.indexOf('<div class="vwJobCenter"'));
   assert.ok(!app.includes('vwQuick vwHomeConnectTile'));
-  assert.match(wrapper, /connect\.js\?v=20261226-g30-reference-ping-audit01/);
+  assert.match(wrapper, /connect\.js\?v=20261226-g30-bounded-ping-retries01/);
 });
 
 test("wrapper chain keeps all referenced app layers available", async () => {
@@ -199,11 +199,11 @@ test("G30 standard info analysis resolves optional standard services and include
 });
 
 
-test("G30 INIT then one counter-based PING validates a reply without retries or PAIR", async () => {
+test("G30 INIT then at most three counter-based PING attempts validate a reply without PAIR", async () => {
   const bridge = await read("connect.js");
   const probe = bridge.slice(bridge.indexOf("const runG30InitPingProbe="), bridge.indexOf("const runG30SafeGattAnalysis="));
   assert.match(bridge, /G30 · Verschlüsselten Verbindungsaufbau prüfen/);
-  assert.match(bridge, /G30 INIT \+ einmal PING testen/);
+  assert.match(bridge, /G30 INIT \+ max\. 3 PING testen/);
   assert.match(probe, /0x5B/);
   assert.match(probe, /0x5C/);
   assert.match(probe, /decryptInit/);
@@ -213,8 +213,10 @@ test("G30 INIT then one counter-based PING validates a reply without retries or 
   assert.match(probe, /outgoingCounter\+\+/);
   assert.match(probe, /const encryptPacket=async/);
   assert.match(probe, /Sitzungszähler/);
-  assert.match(probe, /waitForPing\(5000\)/);
-  assert.match(probe, /genau einen PING/);
+  assert.match(probe, /for\(let attempt=1;attempt<=3;attempt\+\+\)/);
+  assert.match(probe, /waitForPing\(attempt===1\?1000:500\)/);
+  assert.match(probe, /Versuch '\+attempt\+'\/3/);
+  assert.match(probe, /Drei begrenzte PING-Versuche/);
   assert.doesNotMatch(probe, /0x3E,0x21,0x5D|pairPacket|CMD_PAIR|pingRetry/);
   assert.match(bridge, /13\+rxBuffer\[2\]/);
   assert.match(bridge, /G30-INIT-PING-VERBINDUNGSTEST/);
