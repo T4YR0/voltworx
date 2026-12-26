@@ -327,3 +327,13 @@ test("G30 PAIR timeout is recorded and remains visible after a later INIT/PING r
   const handshakeClick = bridge.slice(bridge.indexOf("const handshakeButton=el('vwG30HandshakeButton')"), bridge.indexOf("const pairPanel="));
   assert.doesNotMatch(handshakeClick, /g30PairReport='Noch nicht freigegeben/);
 });
+
+
+test("G30 serial number is shown only from INIT payload or standard Device Information 2A25", async () => {
+  const bridge = await read("connect.js");
+  assert.match(bridge, /pairSerial=plain\.slice\(23,37\);\s*setG30Serial\(new TextDecoder\('ascii'\)\.decode\(pairSerial\),'Ninebot INIT-Antwort'\)/);
+  assert.match(bridge, /\['00002a25','Seriennummer'\]/);
+  assert.match(bridge, /vwG30SerialResult/);
+  assert.match(bridge, /Seriennummer: '\+serial\+' · Quelle: '\+source/);
+  assert.doesNotMatch(bridge, /getCharacteristic\(['"]00000014/);
+});
