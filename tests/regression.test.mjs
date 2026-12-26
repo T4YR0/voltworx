@@ -19,7 +19,7 @@ test("Connect is featured once near the top of the home screen", async () => {
   assert.equal((app.match(/id="vwHomeConnect"/g) || []).length, 1);
   assert.ok(app.indexOf('id="vwHomeConnect"') < app.indexOf('<div class="vwJobCenter"'));
   assert.ok(!app.includes('vwQuick vwHomeConnectTile'));
-  assert.match(wrapper, /connect\.js\?v=20261226-g30-manual-pairing-step01/);
+  assert.match(wrapper, /connect\.js\?v=20261226-g30-readonly-telemetry01/);
 });
 
 test("wrapper chain keeps all referenced app layers available", async () => {
@@ -288,4 +288,19 @@ test("G30 PAIR is only manually enabled after PING index 0, uses INIT serial in-
   assert.match(bridge, /direction==='TX'&&suppressSensitiveTxCapture/);
   assert.match(bridge, /PAIR-Antwort erkannt/);
   assert.doesNotMatch(bridge, /pairRetry|main\.postDelayed\(.*pair/i);
+});
+
+\ntest("G30 telemetry module is gated behind confirmed PAIR and performs bounded read-only controller/BMS register reads", async () => {
+  const bridge = await read("connect.js");
+  assert.match(bridge, /G30 · Fahrzeugdaten \(nur lesend\)/);
+  assert.match(bridge, /G30 Fahrzeugdaten lesend abrufen/);
+  assert.match(bridge, /g30TelemetryAction=async/);
+  assert.match(bridge, /CMD_READ|0x01/);
+  assert.match(bridge, /readOne\(0x20,0x29,2\)/);
+  assert.match(bridge, /readOne\(0x20,0x2A,2\)/);
+  assert.match(bridge, /readU16\(0x22,0x35\)/);
+  assert.match(bridge, /Keine Schreib-\/Fahrbefehle/);
+  assert.match(bridge, /Keine Wiederholung automatisch gesendet/);
+  assert.match(bridge, /G30-TELEMETRIE-LESETEST/);
+  assert.doesNotMatch(bridge.slice(bridge.indexOf("g30TelemetryAction=async"), bridge.indexOf("const runG30SafeGattAnalysis=")), /0x02|0x03|0x07|0x0A/);
 });
