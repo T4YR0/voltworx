@@ -19,7 +19,7 @@ test("Connect is featured once near the top of the home screen", async () => {
   assert.equal((app.match(/id="vwHomeConnect"/g) || []).length, 1);
   assert.ok(app.indexOf('id="vwHomeConnect"') < app.indexOf('<div class="vwJobCenter"'));
   assert.ok(!app.includes('vwQuick vwHomeConnectTile'));
-  assert.match(wrapper, /connect\.js\?v=20261226-g3-gatt-name-notify-sweep01/);
+  assert.match(wrapper, /connect\.js\?v=20261226-g3-probe-timeouts-concurrent-rx01/);
 });
 
 test("wrapper chain keeps all referenced app layers available", async () => {
@@ -91,4 +91,15 @@ test("G3 PRE_COMM probe reads the GATT device name and sweeps all notify channel
   assert.match(bridge, /g3NotifyChars/);
   assert.match(bridge, /startNotifications\(\)/);
   assert.match(bridge, /RX-Kanäle/);
+});
+
+
+test("G3 probe does not re-subscribe to active Notify channels and cannot hang indefinitely", async () => {
+  const bridge = await read("connect.js");
+  const probe = bridge.slice(bridge.indexOf("async function runG3PreCommProbe("), bridge.indexOf("\n  const render=list=>"));
+  assert.match(probe, /withTimeout\(readG3DeviceName\(\),5000/);
+  assert.match(probe, /withTimeout\(writeChar\[mode\.method\]\(request\),5000/);
+  assert.match(probe, /Promise\.race\(\[framePromise,sleep\(2500\)/);
+  assert.doesNotMatch(probe, /startNotifications\(/);
+  assert.match(probe, /buttonEl\.disabled=false/);
 });
