@@ -19,7 +19,7 @@ test("Connect is featured once near the top of the home screen", async () => {
   assert.equal((app.match(/id="vwHomeConnect"/g) || []).length, 1);
   assert.ok(app.indexOf('id="vwHomeConnect"') < app.indexOf('<div class="vwJobCenter"'));
   assert.ok(!app.includes('vwQuick vwHomeConnectTile'));
-  assert.match(wrapper, /connect\.js\?v=20261226-g30-analysis-panel-visible01/);
+  assert.match(wrapper, /connect\.js\?v=20261226-g30-analysis-report-results01/);
 });
 
 test("wrapper chain keeps all referenced app layers available", async () => {
@@ -183,4 +183,16 @@ test("G30 safe GATT analysis reads only standard descriptive fields and never to
   assert.match(bridge, /Neue UART\/0003-Pakete/);
   assert.doesNotMatch(bridge, /getCharacteristic\(['"]00002a25/);
   assert.doesNotMatch(bridge, /getCharacteristic\(['"]00000014/);
+});
+
+
+test("G30 standard info analysis resolves optional standard services and includes result in compact report", async () => {
+  const bridge = await read("connect.js");
+  assert.match(bridge, /device\\.gatt\\.getPrimaryService\\(serviceId\\)/);
+  assert.match(bridge, /generic_access/);
+  assert.match(bridge, /device_information/);
+  assert.match(bridge, /G30-STANDARD-GERÄTEINFO-ANALYSE/);
+  assert.match(bridge, /safeGattReport/);
+  assert.match(bridge, /Keine lesbaren Standard-Geräteinfos gefunden/);
+  assert.match(bridge, /G30 Standard-Geräteinfo-Analyse/);
 });
