@@ -320,7 +320,7 @@ test("G30 exposes an experimental read-only pre-PAIR probe only after PING index
   const pairStart = bridge.indexOf("g30PairAction=async", indexZeroStart);
   assert.ok(indexZeroStart >= 0 && pairStart > indexZeroStart);
   assert.match(bridge.slice(indexZeroStart, pairStart), /g30PrePairProbeAction=/);
-  assert.match(bridge, /if\\(prePairOnly\\)/);
+  assert.match(bridge, /if\(prePairOnly\)/);
   assert.match(bridge, /Es wurden ausschließlich drei CMD_READ-Abfragen gesendet/);
 });
 
