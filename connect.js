@@ -637,56 +637,64 @@
       const initTx=await write(await encryptPacket(initPlain));
       log('G30 TX INIT','Schreibvorgang erfolgreich · '+initTx.bytes+' Bytes · '+initTx.chunks+' BLE-Schreibvorgang(e)');
       if(!await initWait)throw new Error('INIT-Antwort blieb aus (5 s). Es wurde kein PING und kein PAIR gesendet.');
-      resultEl.textContent='INIT bestätigt. Schritt 2/2: Sende genau einen PING; keine Wiederholung und kein PAIR …';
+      resultEl.textContent='INIT bestätigt. Schritt 2/2: Sende maximal drei PING-Versuche; kein PAIR …';
       const appKey=Uint8Array.from([0x4A,0xEE,0xBD,0x73,0xE2,0x16,0x1C,0x11,0x2D,0x06,0x5A,0x49,0xCC,0x6E,0x8B,0xB7]);
       const pingPlain=new Uint8Array(23);pingPlain.set([0x5A,0xA5,0x10,0x3E,0x21,0x5C,0x00]);pingPlain.set(appKey,7);
-      const pingWait=waitForPing(5000);
-      const encryptedPing=await encryptPacket(pingPlain);
-      const pingTx=await write(encryptedPing);
-      const encodedCounter=(encryptedPing[encryptedPing.length-2]<<8)|encryptedPing[encryptedPing.length-1];
-      const expectedChunks=Math.ceil(encryptedPing.length/20);
-      const independentlyRecomputedCrc=await crcNext(pingPlain,2);
-      const crcFromFrame=encryptedPing.slice(pingPlain.length,pingPlain.length+4);
-      const crcMatches=independentlyRecomputedCrc.every((byte,index)=>byte===crcFromFrame[index]);
-      // Build the expected PING with the separately ported reference routines.
-      const referenceEncryptedPayload=await referenceCryptoNext(pingPlain.slice(3),2);
-      const referenceCrc=await referenceCrcNext(pingPlain,2);
-      const referenceFrame=new Uint8Array(pingPlain.length+6);
-      referenceFrame.set(pingPlain.slice(0,3),0);
-      referenceFrame.set(referenceEncryptedPayload,3);
-      referenceFrame.set(referenceCrc,pingPlain.length);
-      referenceFrame[pingPlain.length+4]=0;
-      referenceFrame[pingPlain.length+5]=2;
-      const referencePayloadMatches=referenceEncryptedPayload.every((byte,index)=>byte===encryptedPing[index+3]);
-      const referenceCrcMatches=referenceCrc.every((byte,index)=>byte===crcFromFrame[index]);
-      const referenceFrameMatches=referenceFrame.length===encryptedPing.length&&referenceFrame.every((byte,index)=>byte===encryptedPing[index]);
-      const pingChecks=[
-        'INIT-Sitzungsschlüssel lokal abgeleitet: ja',
-        'PING-Klartextstruktur: '+(pingPlain.length===23&&pingPlain[0]===0x5A&&pingPlain[1]===0xA5&&pingPlain[2]===0x10&&pingPlain[3]===0x3E&&pingPlain[4]===0x21&&pingPlain[5]===0x5C&&pingPlain[6]===0x00&&pingPlain.length-7===16?'OK':'ABWEICHUNG'),
-        'Verschlüsselter Frame: '+encryptedPing.length+' Bytes · erwartet 29 Bytes · '+(encryptedPing.length===29?'OK':'ABWEICHUNG'),
-        'Frame-Kopf/Längenfeld: '+Array.from(encryptedPing.slice(0,3)).map(v=>v.toString(16).padStart(2,'0')).join(' ').toUpperCase()+' · '+(encryptedPing[0]===0x5A&&encryptedPing[1]===0xA5&&encryptedPing[2]===0x10?'OK':'ABWEICHUNG'),
-        'Verschlüsselungsverfahren: '+(outgoingCounter===2?'CryptoNext · Sitzungszähler 2':'unerwarteter Sitzungszähler '+outgoingCounter),
-        'Counter im Frame: '+encodedCounter+' · Bytes '+encryptedPing[encryptedPing.length-2].toString(16).padStart(2,'0').toUpperCase()+' '+encryptedPing[encryptedPing.length-1].toString(16).padStart(2,'0').toUpperCase()+' · '+(encodedCounter===2?'OK':'ABWEICHUNG'),
-        'CRC-Selbstvergleich: '+(crcMatches?'OK · Frame-CRC stimmt mit erneuter lokaler Berechnung überein':'ABWEICHUNG · Frame-CRC weicht von erneuter lokaler Berechnung ab')+' · CRC-/AES-Werte werden nicht exportiert.',
-        'Referenzvergleich CryptoNext (separate Portierung NinebotCrypto.cpp): '+(referencePayloadMatches?'OK · Nutzdaten stimmen bytegenau überein':'ABWEICHUNG · Nutzdaten weichen ab'),
-        'Referenzvergleich CRCNext (separate Portierung NinebotCrypto.cpp): '+(referenceCrcMatches?'OK · CRC stimmt bytegenau überein':'ABWEICHUNG · CRC weicht ab'),
-        'Gesamter PING-Frame gegen Referenz: '+(referenceFrameMatches?'OK · Header, Nutzdaten, CRC und Counter stimmen bytegenau':'ABWEICHUNG · mindestens ein Frame-Bereich weicht ab'),
-        'Referenzdetails: CryptoNext-Counter 2 · CRC-Nutzdatenlänge '+(pingPlain.length-3)+' Bytes · keine Schlüssel- oder Framewerte exportiert.',
-        'BLE-Transport: '+pingTx.bytes+' Bytes in '+pingTx.chunks+' Schreibvorgang(en) · erwartete Aufteilung '+expectedChunks+' · '+(pingTx.bytes===encryptedPing.length&&pingTx.chunks===expectedChunks?'OK':'ABWEICHUNG'),
-        'Datengeheimnisse: App-Key, Sitzungsschlüssel und verschlüsselte Nutzdaten nicht ausgegeben.',
-        'Zusatzbefehle durch diese Prüfung: keine; sie wertet nur den ohnehin erzeugten PING-Frame aus.'
-      ];
-      g30CryptoDiagnosticReport=pingChecks.join(String.fromCharCode(10));
-      const auditOutput=el('vwG30CryptoAuditResult');if(auditOutput)auditOutput.textContent=g30CryptoDiagnosticReport;
-      log('G30 lokale PING-Frameprüfung',g30CryptoDiagnosticReport.replace(/\n/g,' · '));
-      log('G30 TX PING','Schreibvorgang erfolgreich · '+pingTx.bytes+' Bytes · '+pingTx.chunks+' BLE-Schreibvorgang(e) · Sitzungszähler '+outgoingCounter);
-      const pingReply=await pingWait;
+      let pingReply=null;
+      for(let attempt=1;attempt<=3;attempt++){
+        const pingWait=waitForPing(attempt===1?1000:500);
+        const encryptedPing=await encryptPacket(pingPlain);
+        const pingTx=await write(encryptedPing);
+        if(attempt===1){
+        const encodedCounter=(encryptedPing[encryptedPing.length-2]<<8)|encryptedPing[encryptedPing.length-1];
+        const expectedChunks=Math.ceil(encryptedPing.length/20);
+        const independentlyRecomputedCrc=await crcNext(pingPlain,2);
+        const crcFromFrame=encryptedPing.slice(pingPlain.length,pingPlain.length+4);
+        const crcMatches=independentlyRecomputedCrc.every((byte,index)=>byte===crcFromFrame[index]);
+        // Build the expected PING with the separately ported reference routines.
+        const referenceEncryptedPayload=await referenceCryptoNext(pingPlain.slice(3),2);
+        const referenceCrc=await referenceCrcNext(pingPlain,2);
+        const referenceFrame=new Uint8Array(pingPlain.length+6);
+        referenceFrame.set(pingPlain.slice(0,3),0);
+        referenceFrame.set(referenceEncryptedPayload,3);
+        referenceFrame.set(referenceCrc,pingPlain.length);
+        referenceFrame[pingPlain.length+4]=0;
+        referenceFrame[pingPlain.length+5]=2;
+        const referencePayloadMatches=referenceEncryptedPayload.every((byte,index)=>byte===encryptedPing[index+3]);
+        const referenceCrcMatches=referenceCrc.every((byte,index)=>byte===crcFromFrame[index]);
+        const referenceFrameMatches=referenceFrame.length===encryptedPing.length&&referenceFrame.every((byte,index)=>byte===encryptedPing[index]);
+        const pingChecks=[
+          'INIT-Sitzungsschlüssel lokal abgeleitet: ja',
+          'PING-Klartextstruktur: '+(pingPlain.length===23&&pingPlain[0]===0x5A&&pingPlain[1]===0xA5&&pingPlain[2]===0x10&&pingPlain[3]===0x3E&&pingPlain[4]===0x21&&pingPlain[5]===0x5C&&pingPlain[6]===0x00&&pingPlain.length-7===16?'OK':'ABWEICHUNG'),
+          'Verschlüsselter Frame: '+encryptedPing.length+' Bytes · erwartet 29 Bytes · '+(encryptedPing.length===29?'OK':'ABWEICHUNG'),
+          'Frame-Kopf/Längenfeld: '+Array.from(encryptedPing.slice(0,3)).map(v=>v.toString(16).padStart(2,'0')).join(' ').toUpperCase()+' · '+(encryptedPing[0]===0x5A&&encryptedPing[1]===0xA5&&encryptedPing[2]===0x10?'OK':'ABWEICHUNG'),
+          'Verschlüsselungsverfahren: '+(outgoingCounter===2?'CryptoNext · Sitzungszähler 2':'unerwarteter Sitzungszähler '+outgoingCounter),
+          'Counter im Frame: '+encodedCounter+' · Bytes '+encryptedPing[encryptedPing.length-2].toString(16).padStart(2,'0').toUpperCase()+' '+encryptedPing[encryptedPing.length-1].toString(16).padStart(2,'0').toUpperCase()+' · '+(encodedCounter===2?'OK':'ABWEICHUNG'),
+          'CRC-Selbstvergleich: '+(crcMatches?'OK · Frame-CRC stimmt mit erneuter lokaler Berechnung überein':'ABWEICHUNG · Frame-CRC weicht von erneuter lokaler Berechnung ab')+' · CRC-/AES-Werte werden nicht exportiert.',
+          'Referenzvergleich CryptoNext (separate Portierung NinebotCrypto.cpp): '+(referencePayloadMatches?'OK · Nutzdaten stimmen bytegenau überein':'ABWEICHUNG · Nutzdaten weichen ab'),
+          'Referenzvergleich CRCNext (separate Portierung NinebotCrypto.cpp): '+(referenceCrcMatches?'OK · CRC stimmt bytegenau überein':'ABWEICHUNG · CRC weicht ab'),
+          'Gesamter PING-Frame gegen Referenz: '+(referenceFrameMatches?'OK · Header, Nutzdaten, CRC und Counter stimmen bytegenau':'ABWEICHUNG · mindestens ein Frame-Bereich weicht ab'),
+          'Referenzdetails: CryptoNext-Counter 2 · CRC-Nutzdatenlänge '+(pingPlain.length-3)+' Bytes · keine Schlüssel- oder Framewerte exportiert.',
+          'BLE-Transport: '+pingTx.bytes+' Bytes in '+pingTx.chunks+' Schreibvorgang(en) · erwartete Aufteilung '+expectedChunks+' · '+(pingTx.bytes===encryptedPing.length&&pingTx.chunks===expectedChunks?'OK':'ABWEICHUNG'),
+          'Datengeheimnisse: App-Key, Sitzungsschlüssel und verschlüsselte Nutzdaten nicht ausgegeben.',
+          'Zusatzbefehle durch diese Prüfung: keine; sie wertet nur den ohnehin erzeugten PING-Frame aus.'
+        ];
+        g30CryptoDiagnosticReport=pingChecks.join(String.fromCharCode(10));
+        const auditOutput=el('vwG30CryptoAuditResult');if(auditOutput)auditOutput.textContent=g30CryptoDiagnosticReport;
+        log('G30 lokale PING-Frameprüfung',g30CryptoDiagnosticReport.replace(/\n/g,' · '));
+        log('G30 TX PING','Schreibvorgang erfolgreich · '+pingTx.bytes+' Bytes · '+pingTx.chunks+' BLE-Schreibvorgang(e) · Sitzungszähler '+outgoingCounter);
+  
+        }
+        log('G30 TX PING','Versuch '+attempt+'/3 · Schreibvorgang erfolgreich · '+pingTx.bytes+' Bytes · '+pingTx.chunks+' BLE-Schreibvorgang(e) · Sitzungszähler '+outgoingCounter);
+        pingReply=await pingWait;
+        if(pingReply)break;
+      }
       if(!pingReply){
-        g30HandshakeReport='INIT bestätigt. Einmaliger PING gesendet, aber innerhalb von 5 s keine bestätigte PING-Antwort erkannt. Es wurde kein PAIR gesendet.';
+        g30HandshakeReport='INIT bestätigt. Drei begrenzte PING-Versuche (1.000 ms, danach 500 ms Abstand) gesendet, aber keine bestätigte PING-Antwort erkannt. Kein PAIR gesendet.';
         resultEl.textContent=g30HandshakeReport;log('G30 INIT/PING-Test',g30HandshakeReport);return;
       }
       if(pingReply.index===1){
-        g30HandshakeReport='INIT bestätigt. PING-Antwort mit Index 1 erkannt. Sitzung antwortet auf den einmaligen PING. Test beendet; kein PAIR und keine Fahr-/Konfigurationsbefehle gesendet.';
+        g30HandshakeReport='INIT bestätigt. PING-Antwort mit Index 1 erkannt. Sitzung antwortet auf den PING. Test beendet; kein PAIR und keine Fahr-/Konfigurationsbefehle gesendet.';
       }else if(pingReply.index===0){
         g30HandshakeReport='INIT bestätigt. PING-Antwort mit Index 0 erkannt (weitere Pairing-Bestätigung angefordert). Test bewusst beendet; kein PAIR wurde gesendet.';
       }else{
@@ -698,7 +706,7 @@
       resultEl.textContent=g30HandshakeReport;log('G30 INIT/PING-Test',g30HandshakeReport);
     }finally{
       listeners.forEach(({ch,fn})=>{try{ch.removeEventListener('characteristicvaluechanged',fn);}catch(_){}});
-      buttonEl.disabled=false;buttonEl.textContent='G30 INIT + einmal PING testen';
+      buttonEl.disabled=false;buttonEl.textContent='G30 INIT + max. 3 PING testen';
     }
   };
   const runG30SafeGattAnalysis=async(list,buttonEl,resultEl)=>{
