@@ -445,7 +445,7 @@ inner.addEventListener("load",function(){
    setStage("Anmeldung erfolgreich – lade Werkstatt …");
    frame.dataset.vwReady="1";
    frame.addEventListener("load",()=>{frame.style.visibility="visible";if(document.getElementById("vwLoading"))document.getElementById("vwLoading").remove();},{once:true});
-   frame.src="app-v06.html?home=31&build=20261226-g3-probe-timeouts-concurrent-rx01&vwbuild=20261226-g3-probe-timeouts-concurrent-rx01";
+   frame.src="app-v06.html?home=31&build=20261226-g30-passive-monitor01&vwbuild=20261226-g30-passive-monitor01";
    setTimeout(()=>{if(document.getElementById("vwLoading"))showError("Die Werkstattseite wurde nicht rechtzeitig geladen. Bitte Browser-Kompatibilität prüfen.");},20000);
   }catch(e){showError("Anmeldung konnte nicht geprüft werden: "+(e.message||"Unbekannter Fehler"));}
  })();
@@ -1297,7 +1297,7 @@ function install(){
 })();
 </script>
 <script src="g3-probe.js"></script>
-<script src="connect.js?v=20261226-g3-probe-timeouts-concurrent-rx01"></script>
+<script src="connect.js?v=20261226-g30-passive-monitor01"></script>
 </body>
    </html>
    `);
@@ -3699,6 +3699,6 @@ appFrame.addEventListener("load",()=>{if(appFrame.dataset.vwReady!=="1")return;t
  if(frame.dataset.vwReady==="1"&&frame.contentDocument?.readyState==="complete")setTimeout(install,80);
 })();
 </script>
-<script src="connect.js?v=20261226-g3-probe-timeouts-concurrent-rx01"></script>
+<script src="connect.js?v=20261226-g30-passive-monitor01"></script>
 </body>
 </html>
