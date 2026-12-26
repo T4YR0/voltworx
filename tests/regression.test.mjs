@@ -315,8 +315,8 @@ test("G30 exposes a clearly labelled read-only pre-PAIR probe after PING index 0
   assert.match(bridge, /prePairOnly=false/);
   assert.match(bridge, /prePairOnly:true/);
   assert.match(bridge, /vwG30PrePairProbeButton/);
-  assert.match(bridge, /Vorab-Lesetest ohne PAIR starten/);
-  assert.ok(bridge.includes("prePairButton.disabled=true;prePairButton.textContent='Vorab-Lesetest ohne PAIR starten'"));
+  assert.match(bridge, /Vorab-Lesetest inkl. BMS starten/);
+  assert.ok(bridge.includes("prePairButton.disabled=true;prePairButton.textContent='Vorab-Lesetest inkl. BMS starten'"));
   const indexZeroStart = bridge.indexOf("}else if(pingReply.index===0)");
   const pairStart = bridge.indexOf("if(pairSerial?.length===14)", indexZeroStart);
   assert.ok(indexZeroStart >= 0 && pairStart > indexZeroStart);
@@ -324,7 +324,8 @@ test("G30 exposes a clearly labelled read-only pre-PAIR probe after PING index 0
   assert.match(prePairRelease, /g30PrePairProbeAction=makeG30TelemetryAction/);
   assert.ok(prePairRelease.includes("if(prePairButton){prePairButton.disabled=false"));
   assert.ok(bridge.includes("if(prePairOnly)"));
-  assert.match(bridge, /Es wurden ausschließlich drei CMD_READ-Abfragen gesendet/);
+  assert.ok(bridge.includes("Es wurden ausschließlich '+(safeReadSet.length+2)+' CMD_READ-Abfragen gesendet"), "pre-PAIR report must state the dynamic CMD_READ count");
+  for (const register of ["index:0x31","index:0x32","index:0x33","index:0x34","index:0x35","index:0x3B"]) assert.ok(bridge.includes(register), "missing pre-PAIR BMS "+register);
 });
 
 test("G30 full read-only telemetry includes range, experimental speed, BMS capacity and health and trip mileage", async () => {

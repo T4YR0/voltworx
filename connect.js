@@ -380,7 +380,13 @@
                   const readU16=async(target,index)=>{const d=await readOne(target,index,2);return {value:d[0]|(d[1]<<8),bytes:d};};
                   const rows=[];
                   const safeReadSet=prePairOnly?[
-                    {name:'Controller-Temperatur (Vorabtest)',target:0x20,index:0x3E,format:v=>(v/10).toFixed(1)+' °C'}
+                    {name:'Controller-Temperatur (Vorabtest)',target:0x20,index:0x3E,format:v=>(v/10).toFixed(1)+' °C'},
+                    {name:'BMS-Restkapazität (Vorabtest)',target:0x22,index:0x31,format:v=>v+' mAh'},
+                    {name:'BMS-Akkustand (Vorabtest)',target:0x22,index:0x32,format:v=>v+' %'},
+                    {name:'BMS-Strom (Vorabtest)',target:0x22,index:0x33,format:v=>((v&0x8000?v-0x10000:v)/100).toFixed(2)+' A'},
+                    {name:'BMS-Spannung (Vorabtest)',target:0x22,index:0x34,format:v=>(v/100).toFixed(2)+' V'},
+                    {name:'BMS-Temperaturen (Vorabtest)',target:0x22,index:0x35,format:v=>((v&255)-20)+' °C / '+(((v>>>8)&255)-20)+' °C'},
+                    {name:'BMS-Gesundheit (Vorabtest)',target:0x22,index:0x3B,format:v=>v+' %'}
                   ]:[
                     {name:'Controller-Fehlercode',target:0x20,index:0x1B,format:v=>'0x'+v.toString(16).padStart(4,'0').toUpperCase()+' ('+v+')'},
                     {name:'Controller-Alarmcode',target:0x20,index:0x1C,format:v=>'0x'+v.toString(16).padStart(4,'0').toUpperCase()+' ('+v+')'},
@@ -412,7 +418,7 @@
                     const mileage=(mileageLow[0]|(mileageLow[1]<<8))+((mileageHigh[0]|(mileageHigh[1]<<8))*65536);
                     rows.push('Kilometerstand gesamt: '+(mileage/1000).toFixed(1)+' km · Register 0x29/0x2A');
                     if(prePairOnly){
-                      g30PrePairProbeReport='Vorab-Lesetest ohne PAIR abgeschlossen.\n'+rows.join(String.fromCharCode(10))+'\n\nEs wurden ausschließlich drei CMD_READ-Abfragen gesendet (Temperatur 0x3E sowie Kilometerzähler 0x29/0x2A). Kein PAIR und keine Schreib-/Fahrbefehle.';
+                      g30PrePairProbeReport='Vorab-Lesetest ohne PAIR abgeschlossen.\n'+rows.join(String.fromCharCode(10))+'\n\nEs wurden ausschließlich '+(safeReadSet.length+2)+' CMD_READ-Abfragen gesendet: Controller-Temperatur, BMS-Register 0x31–0x35 und 0x3B sowie Kilometerzähler 0x29/0x2A. Kein PAIR und keine Schreib-/Fahrbefehle.';
                       telemetryResult.textContent=g30PrePairProbeReport;
                       updateG30Summary();
                       const preReport=el('vwG30PrePairProbeResult');if(preReport)preReport.textContent=g30PrePairProbeReport;
@@ -890,7 +896,7 @@
         // The pre-PAIR probe needs only the live INIT/PING crypto session. It must not depend on
         // the optional 14-byte serial payload used exclusively by the separate PAIR action.
         g30PrePairProbeAction=makeG30TelemetryAction({write,encryptPacket,cryptoFirst,cryptoNext,notifyChar,prePairOnly:true});
-        const prePairButton=el('vwG30PrePairProbeButton');if(prePairButton){prePairButton.disabled=false;prePairButton.textContent='Vorab-Lesetest ohne PAIR starten';}
+        const prePairButton=el('vwG30PrePairProbeButton');if(prePairButton){prePairButton.disabled=false;prePairButton.textContent='Vorab-Lesetest inkl. BMS starten';}
         g30PrePairProbeReport='INIT/PING Index 0 erkannt. Experimenteller Nur-Lese-Test freigegeben. Kein PAIR wird gesendet.';
         const prePairResult=el('vwG30PrePairProbeResult');if(prePairResult)prePairResult.textContent=g30PrePairProbeReport;
         if(pairSerial?.length===14){
@@ -1135,8 +1141,8 @@
       pairPanel.append(pairButton,pairResult);
       const telemetryPanel=targetDoc.createElement('div');telemetryPanel.id='vwG30TelemetryPanel';telemetryPanel.style.cssText='margin-top:10px;padding:10px;border:1px solid #29424b;border-radius:10px;background:#101b22';
       const telemetryTitle=targetDoc.createElement('b');telemetryTitle.textContent='G30 · Fahrzeugdaten (nur lesend)';telemetryPanel.appendChild(telemetryTitle);
-      const prePairHint=targetDoc.createElement('div');prePairHint.style.cssText='font-size:11px;color:#f0d8a8;line-height:1.5;margin:6px 0 9px';prePairHint.textContent='NEU: Experimenteller Vorab-Lesetest bei PING Index 0 – ohne PAIR. Prüft Temperatur und Gesamtkilometer. Wenn der Roller vor Authentifizierung keine Register freigibt, wird nach der ersten fehlenden Antwort abgebrochen. Kein PAIR, keine Schreib-/Fahrbefehle.';telemetryPanel.appendChild(prePairHint);
-      const prePairButton=targetDoc.createElement('button');prePairButton.id='vwG30PrePairProbeButton';prePairButton.type='button';prePairButton.disabled=true;prePairButton.textContent='Vorab-Lesetest ohne PAIR starten';prePairButton.title='Wird nach erfolgreichem INIT/PING mit Antwortindex 0 freigegeben.';prePairButton.style.cssText='padding:9px 12px;font-size:12px;font-weight:700;margin-bottom:8px;border:1px solid #39dce5;border-radius:8px;background:#0b343a;color:#dffeff';
+      const prePairHint=targetDoc.createElement('div');prePairHint.style.cssText='font-size:11px;color:#f0d8a8;line-height:1.5;margin:6px 0 9px';prePairHint.textContent='Experimenteller Vorab-Lesetest bei PING Index 0 – ohne PAIR. Prüft Controller-Temperatur, BMS-Akkudaten und Kilometerstand. Wenn ein Register nicht antwortet, wird sofort abgebrochen. Kein PAIR, keine Schreib-/Fahrbefehle.';telemetryPanel.appendChild(prePairHint);
+      const prePairButton=targetDoc.createElement('button');prePairButton.id='vwG30PrePairProbeButton';prePairButton.type='button';prePairButton.disabled=true;prePairButton.textContent='Vorab-Lesetest inkl. BMS starten';prePairButton.title='Wird nach erfolgreichem INIT/PING mit Antwortindex 0 freigegeben. Liest zusätzlich BMS-Register nur lesend.';prePairButton.style.cssText='padding:9px 12px;font-size:12px;font-weight:700;margin-bottom:8px;border:1px solid #39dce5;border-radius:8px;background:#0b343a;color:#dffeff';
       const prePairResult=targetDoc.createElement('div');prePairResult.id='vwG30PrePairProbeResult';prePairResult.style.cssText='font:11px monospace;white-space:pre-wrap;overflow-wrap:anywhere;color:#f0d8a8;margin-top:8px';prePairResult.textContent='Noch nicht getestet. Kein PAIR wird gesendet.';
       prePairButton.addEventListener('click',()=>{const action=g30PrePairProbeAction;if(typeof action!=='function'){prePairResult.textContent='Vorab-Lesetest nicht freigegeben. Erst INIT/PING Index 0 ausführen.';return;}action(prePairButton,prePairResult).catch(error=>{g30PrePairProbeReport='Vorab-Lesetest fehlgeschlagen: '+(error.message||String(error));prePairResult.textContent=g30PrePairProbeReport;prePairButton.disabled=false;});});
       telemetryPanel.append(prePairButton,prePairResult);
