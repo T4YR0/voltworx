@@ -132,7 +132,7 @@ test("G30 passive frame parser validates Ninebot frames and recognizes encrypted
   assert.match(bridge, /G30 · Passiver Protokoll-Frameparser/);
   assert.match(bridge, /0x5A&&buf\[i\+1\]===0xA5/);
   assert.match(bridge, /const expected=\(~sum\)&0xFFFF/);
-  assert.match(bridge, /Legacy Ninebot\\/Xiaomi 55 AA/);
+  assert.ok(bridge.includes("Legacy Ninebot/Xiaomi 55 AA"));
   assert.match(bridge, /Prüft eingehende FE95- und UART-Daten auf Ninebot 5A A5 sowie Legacy 55 AA inklusive Prüfsumme/);
   assert.match(bridge, /sendet aber keine Anfrage und entschlüsselt nichts/);
   assert.match(bridge, /analyzeG30Packet\(svc,ch,Uint8Array\.from\(bytes\)\)/);
@@ -144,7 +144,7 @@ test("G30 frame parser recognizes documented 5A A5 and legacy 55 AA frames with 
   assert.match(bridge, /0x55&&buf\[i\+1\]===0xAA/);
   assert.match(bridge, /const length=buf\[2\],total=5\+length/);
   assert.match(bridge, /const expected=\(sum\^0xFFFF\)&0xFFFF/);
-  assert.match(bridge, /Legacy Ninebot\/Xiaomi 55 AA/);
+  assert.ok(bridge.includes("Legacy Ninebot/Xiaomi 55 AA"));
   assert.match(bridge, /Ninebot 5A A5/);
   assert.doesNotMatch(bridge, /Verschlüsselte UART-Hülle 55 AB/);
 });
