@@ -491,7 +491,7 @@
       probeButton.addEventListener('click',()=>runG3PreCommProbe(g3Write,g3NotifyChars,probeButton,probeResult).catch(e=>{probeResult.textContent='Protokollprüfung fehlgeschlagen: '+(e.message||String(e));status('G3-Protokollprüfung fehlgeschlagen: '+(e.message||String(e)),'#ff9b9b');probeButton.disabled=false;probeButton.textContent='G3-Protokoll sicher prüfen';}));
       probe.append(probeButton,probeResult);root.appendChild(probe);
     }
-    const fe95=list.find(s=>s.uuid.toLowerCase()==='0000fe95-0000-1000-8000-00805f9b34fb');
+    const fe95=list.find(s=>String(s.uuid).toLowerCase().includes('fe95'));
     if(fe95){
       const rx=fe95.characteristics.find(c=>c.uuid.toLowerCase()==='00000001-0000-1000-8000-00805f9b34fb');
       const monitor=targetDoc.createElement('section');monitor.id='vwG30PassiveMonitor';monitor.style.cssText='margin-top:10px;padding:12px;border:1px solid #39dce5;border-radius:12px;background:#102027';
@@ -500,7 +500,7 @@
       const state=targetDoc.createElement('div');state.id='vwG30MonitorState';state.style.cssText='font:11px monospace;line-height:1.6;overflow-wrap:anywhere;color:#9ce7c0';state.textContent=rx&&rx.properties?.notify?'Notify-Kanal erkannt · Empfang wird passiv beobachtet.':'FE95-Dienst erkannt, aber der erwartete Notify-Kanal fehlt.';monitor.appendChild(state);
       root.appendChild(monitor);updateG30Monitor();
     }
-    const nus=list.find(s=>s.uuid.toLowerCase()==='6e400001-b5a3-f393-e0a9-e50e24dcca9e');
+    const nus=list.find(s=>String(s.uuid).toLowerCase().includes('6e400001')&&String(s.uuid).toLowerCase().includes('b5a3'));
     if(fe95&&nus){
       const profile=targetDoc.createElement('section');profile.id='vwG30ProtocolProfile';profile.style.cssText='margin-top:10px;padding:12px;border:1px solid #29424b;border-radius:12px;background:#111b23';
       const ph=targetDoc.createElement('b');ph.textContent='G30 · BLE-Profilanalyse';profile.appendChild(ph);
@@ -535,7 +535,7 @@
         log('G30 passives 15-s-Fenster','FE95 +'+(after.fe95-before.fe95)+' · UART +'+(after.uart-before.uart));
         observe.disabled=false;observe.textContent='15 Sekunden passiv beobachten';
       });
-      safePanel.appendChild(observe);root.appendChild(safePanel);
+      safePanel.appendChild(observe);root.prepend(safePanel);
     }
       const framePanel=targetDoc.createElement('section');framePanel.id='vwG30FrameDecoder';framePanel.style.cssText='margin-top:10px;padding:12px;border:1px solid #29424b;border-radius:12px;background:#111b23';
       const frameTitle=targetDoc.createElement('b');frameTitle.textContent='G30 · Passiver Protokoll-Frameparser';framePanel.appendChild(frameTitle);
