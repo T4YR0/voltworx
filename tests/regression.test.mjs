@@ -290,7 +290,8 @@ test("G30 PAIR is only manually enabled after PING index 0, uses INIT serial in-
   assert.doesNotMatch(bridge, /pairRetry|main\.postDelayed\(.*pair/i);
 });
 
-\ntest("G30 telemetry module is gated behind confirmed PAIR and performs bounded read-only controller/BMS register reads", async () => {
+
+test("G30 telemetry module is gated behind confirmed PAIR and performs bounded read-only controller/BMS register reads", async () => {
   const bridge = await read("connect.js");
   assert.match(bridge, /G30 · Fahrzeugdaten \(nur lesend\)/);
   assert.match(bridge, /G30 Fahrzeugdaten lesend abrufen/);
