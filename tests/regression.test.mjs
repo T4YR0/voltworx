@@ -19,7 +19,7 @@ test("Connect is featured once near the top of the home screen", async () => {
   assert.equal((app.match(/id="vwHomeConnect"/g) || []).length, 1);
   assert.ok(app.indexOf('id="vwHomeConnect"') < app.indexOf('<div class="vwJobCenter"'));
   assert.ok(!app.includes('vwQuick vwHomeConnectTile'));
-  assert.match(wrapper, /connect\.js\?v=20261226-g3-gatt-inspector01/);
+  assert.match(wrapper, /connect\.js\?v=20261226-g3-precomm-probe01/);
 });
 
 test("wrapper chain keeps all referenced app layers available", async () => {
@@ -36,6 +36,14 @@ test("wrapper chain keeps all referenced app layers available", async () => {
     assert.ok(html.includes(target), `${source} must still load ${target}`);
     await access(resolve(root, target));
   }
+});
+
+test("G3 protocol probe is PRE_COMM-only and renders actual GATT properties", async () => {
+  const bridge = await read("connect.js");
+  assert.match(bridge, /G3-Protokoll sicher prüfen/);
+  assert.match(bridge, /CMD|0x5B/);
+  assert.match(bridge, /propertyNames/);
+  assert.doesNotMatch(bridge, /0x5C|0x5D|SET_PWD|CMD_AUTH|PAIR/);
 });
 
 test("Connect page exposes the bridge IDs expected by connect.js", async () => {
