@@ -394,6 +394,46 @@
     const fe95Count=count(fe95),nusCount=count(nus);
     out.textContent=(device?.gatt?.connected?'Verbunden':'Nicht verbunden')+' · RX FE95/00000001: '+fe95Count+' · RX UART/00000003: '+nusCount;
   };
+  const runG30SafeGattAnalysis=async(list,buttonEl,resultEl)=>{
+    if(buttonEl.disabled)return;
+    buttonEl.disabled=true;buttonEl.textContent='Lese Standard-Geräteinfos …';
+    const rows=[];
+    try{
+      if(!device?.gatt?.connected)throw new Error('GATT ist nicht verbunden.');
+      // Only standard, descriptive GATT fields. Never read serial number (2A25)
+      // or the unknown FE95 characteristics (including possible binding/key data).
+      const allowed=new Map([
+        ['00002a00-0000-1000-8000-00805f9b34fb','Gerätename'],
+        ['00002a24-0000-1000-8000-00805f9b34fb','Modellkennung'],
+        ['00002a26-0000-1000-8000-00805f9b34fb','Firmware-Revision'],
+        ['00002a27-0000-1000-8000-00805f9b34fb','Hardware-Revision'],
+        ['00002a28-0000-1000-8000-00805f9b34fb','Software-Revision'],
+        ['00002a29-0000-1000-8000-00805f9b34fb','Hersteller']
+      ]);
+      const candidates=[];
+      for(const service of list){
+        for(const item of service.characteristics||[]){
+          const label=allowed.get(item.uuid.toLowerCase());
+          if(label&&item.properties?.read)candidates.push({label,characteristic:item.characteristic});
+        }
+      }
+      if(!candidates.length)throw new Error('Keine freigegebenen Standard-Geräteinfos mit Leserecht gefunden.');
+      for(const item of candidates){
+        if(!device?.gatt?.connected)throw new Error('Verbindung während der Leseanalyse getrennt.');
+        try{
+          const value=await withTimeout(item.characteristic.readValue(),4000,'Zeitlimit beim Lesen: '+item.label);
+          const bytes=new Uint8Array(value.buffer,value.byteOffset,value.byteLength);
+          const hexValue=hex(value);
+          const decoded=new TextDecoder('utf-8').decode(bytes).replace(/\\0/g,'').trim();
+          const textValue=decoded.replace(/[\\x00-\\x1F\\x7F]/g,' ').replace(/\\s+/g,' ').trim();
+          const detail=(textValue||'(kein Text)')+' · HEX '+(hexValue||'—');
+          rows.push(item.label+': '+detail);log('G30 Standard-Read · '+item.label,detail);
+        }catch(error){rows.push(item.label+': FEHLER · '+(error.message||String(error)));log('G30 Standard-Read fehlgeschlagen · '+item.label,error.message||String(error));}
+      }
+      resultEl.textContent=rows.join('\\n');
+    }catch(error){resultEl.textContent='Analyse nicht möglich: '+(error.message||String(error));}
+    finally{buttonEl.disabled=false;buttonEl.textContent='Standard-Geräteinfos lesend prüfen';}
+  };
   const render=list=>{
     const root=infoRoot();if(!root)return;
     lastGattList=list||[];
@@ -473,6 +513,26 @@
       rows.forEach(([label,detail])=>{const row=targetDoc.createElement('div');row.style.cssText='border-top:1px solid #263a42;padding:7px 0;font-size:11px;overflow-wrap:anywhere';const name=targetDoc.createElement('b');name.textContent=label+' · ';row.appendChild(name);row.appendChild(targetDoc.createTextNode(detail));profile.appendChild(row);});
       const note=targetDoc.createElement('div');note.style.cssText='font-size:10px;color:#f0d18a;line-height:1.5;margin-top:7px';note.textContent='Sicherheitsmodus: nur Erkennung und Empfang. Kein Pairing, keine Authentifizierung, keine Schreibzugriffe und keine Änderung einer bestehenden Kopplung.';profile.appendChild(note);
       root.appendChild(profile);
+      const safePanel=targetDoc.createElement('section');safePanel.id='vwG30SafeGattAnalysis';safePanel.style.cssText='margin-top:10px;padding:12px;border:1px solid #29424b;border-radius:12px;background:#111b23';
+      const safeTitle=targetDoc.createElement('b');safeTitle.textContent='G30 · Sichere Geräteinfo-Analyse';safePanel.appendChild(safeTitle);
+      const safeHint=targetDoc.createElement('div');safeHint.style.cssText='font-size:11px;color:#a9bdc4;margin:6px 0 9px';safeHint.textContent='Liest ausschließlich standardisierte, beschreibende GATT-Informationen (Gerätename, Modell sowie Firmware-/Hardware-/Software-Revision und Hersteller), sofern vorhanden. Keine Seriennummer und keine unbekannten FE95-Felder.';safePanel.appendChild(safeHint);
+      const safeRead=targetDoc.createElement('button');safeRead.type='button';safeRead.textContent='Standard-Geräteinfos lesend prüfen';safeRead.style.cssText='padding:8px 10px;font-size:11px';
+      const safeResult=targetDoc.createElement('div');safeResult.id='vwG30SafeGattResult';safeResult.style.cssText='font:11px monospace;white-space:pre-wrap;overflow-wrap:anywhere;color:#9ce7c0;margin-top:8px';safeResult.textContent='Noch nicht geprüft.';
+      safeRead.addEventListener('click',()=>runG30SafeGattAnalysis(list,safeRead,safeResult));safePanel.append(safeRead,safeResult);
+      const observe=targetDoc.createElement('button');observe.type='button';observe.textContent='15 Sekunden passiv beobachten';observe.style.cssText='padding:8px 10px;font-size:11px;margin:7px 0 0 7px';
+      observe.addEventListener('click',async()=>{
+        if(observe.disabled)return;
+        if(!device?.gatt?.connected){safeResult.textContent='GATT ist nicht verbunden.';return;}
+        observe.disabled=true;observe.textContent='Beobachte …';
+        const before={fe95:packets.filter(p=>p.direction==='RX'&&p.characteristic.toLowerCase()==='00000001-0000-1000-8000-00805f9b34fb').length,uart:packets.filter(p=>p.direction==='RX'&&p.characteristic.toLowerCase()==='6e400003-b5a3-f393-e0a9-e50e24dcca9e').length};
+        const started=Date.now();safeResult.textContent='15 Sekunden passiver Empfangstest laufen. VOLT WORX sendet nichts.';
+        await sleep(15000);
+        const after={fe95:packets.filter(p=>p.direction==='RX'&&p.characteristic.toLowerCase()==='00000001-0000-1000-8000-00805f9b34fb').length,uart:packets.filter(p=>p.direction==='RX'&&p.characteristic.toLowerCase()==='6e400003-b5a3-f393-e0a9-e50e24dcca9e').length};
+        safeResult.textContent='Passiv beobachtet: '+Math.round((Date.now()-started)/1000)+' s\\nNeue FE95/0001-Pakete: '+(after.fe95-before.fe95)+'\\nNeue UART/0003-Pakete: '+(after.uart-before.uart)+'\\nGesamt RX: FE95 '+after.fe95+' · UART '+after.uart;
+        log('G30 passives 15-s-Fenster','FE95 +'+(after.fe95-before.fe95)+' · UART +'+(after.uart-before.uart));
+        observe.disabled=false;observe.textContent='15 Sekunden passiv beobachten';
+      });
+      safePanel.appendChild(observe);root.appendChild(safePanel);
     }
       const framePanel=targetDoc.createElement('section');framePanel.id='vwG30FrameDecoder';framePanel.style.cssText='margin-top:10px;padding:12px;border:1px solid #29424b;border-radius:12px;background:#111b23';
       const frameTitle=targetDoc.createElement('b');frameTitle.textContent='G30 · Passiver Protokoll-Frameparser';framePanel.appendChild(frameTitle);
