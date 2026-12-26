@@ -672,7 +672,7 @@
         ['UART / 00000003','Nordic-UART RX · Notify aktiv; Empfang wird separat gezählt.']
       ];
       rows.forEach(([label,detail])=>{const row=targetDoc.createElement('div');row.style.cssText='border-top:1px solid #263a42;padding:7px 0;font-size:11px;overflow-wrap:anywhere';const name=targetDoc.createElement('b');name.textContent=label+' · ';row.appendChild(name);row.appendChild(targetDoc.createTextNode(detail));profile.appendChild(row);});
-      const note=targetDoc.createElement('div');note.style.cssText='font-size:10px;color:#f0d18a;line-height:1.5;margin-top:7px';note.textContent='Sicherheitsmodus: nur Erkennung und Empfang. Kein Pairing, keine Authentifizierung, keine Schreibzugriffe und keine Änderung einer bestehenden Kopplung.';profile.appendChild(note);
+      const note=targetDoc.createElement('div');note.style.cssText='font-size:10px;color:#f0d18a;line-height:1.5;margin-top:7px';note.textContent='Die Profilanalyse bleibt passiv. Der separate INIT/PING-Test sendet nur Handshake-Pakete; kein Pairing, keine Seriennummer, keine Fahr- oder Einstellungsbefehle.';profile.appendChild(note);
       root.appendChild(profile);
       const safePanel=targetDoc.createElement('section');safePanel.id='vwG30SafeGattAnalysis';safePanel.style.cssText='margin-top:10px;padding:12px;border:1px solid #29424b;border-radius:12px;background:#111b23';
       const safeTitle=targetDoc.createElement('b');safeTitle.textContent='G30 · Sichere Geräteinfo-Analyse';safePanel.appendChild(safeTitle);
