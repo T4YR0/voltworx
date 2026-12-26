@@ -385,3 +385,14 @@ test("BLE app-switch recovery preserves diagnostic reports and records lifecycle
   assert.doesNotMatch(disconnect, /g30TelemetryReport='Sitzung beendet/);
   assert.match(bridge, /VERBINDUNGS-WIEDERAUFNAHME/);
 });
+
+
+test("G30 pre-PAIR BMS probe reads ten documented 10S cell-voltage registers and renders turquoise diagnostics", async () => {
+  const bridge = await read("connect.js");
+  for (const register of ["0x40+cell","readU16(0x22,register)","BMS-Zellspannung ","renderG30CellVoltageCard","VOLT WORX · BMS-Zellspannungen","Differenz"]) {
+    assert.ok(bridge.includes(register), "missing cell-voltage feature: "+register);
+  }
+  assert.match(bridge, /safeReadSet\.length\+12/);
+  assert.match(bridge, /Zellspannungen 0x40–0x49/);
+  assert.match(bridge, /Keine Schreib-\/Fahrbefehle/);
+});
