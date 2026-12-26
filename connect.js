@@ -746,7 +746,7 @@
               const pairWait=waitForPair(7000);
               const encryptedPair=await encryptPacket(pairPlain);
               suppressSensitiveTxCapture=true;
-              try{const tx=await write(encryptedPair);log('G30 TX PAIR','Einmaliger Schreibvorgang erfolgreich · '+tx.bytes+' verschlüsselte Bytes · Nutzdaten/Seriennummer nicht protokolliert.');}
+              try{const tx=await write(encryptedPair);pairResult.textContent='PAIR wurde einmalig gesendet. Drücke jetzt die Powertaste am Roller genau einmal und warte auf die Bestätigung.';log('G30 TX PAIR','Einmaliger Schreibvorgang erfolgreich · '+tx.bytes+' verschlüsselte Bytes · Nutzdaten/Seriennummer nicht protokolliert.');}
               finally{suppressSensitiveTxCapture=false;}
               const response=await pairWait;
               if(response&&response.index===1){
@@ -770,7 +770,7 @@
             }
           };
           const pairButton=el('vwG30PairButton');if(pairButton){pairButton.disabled=false;pairButton.textContent='PAIR jetzt einmalig senden';}
-          const pairResult=el('vwG30PairResult');if(pairResult)pairResult.textContent='Pairing-Schritt bereit. Roller-Powertaste einmal drücken, dann „PAIR jetzt einmalig senden“ antippen.';
+          const pairResult=el('vwG30PairResult');if(pairResult)pairResult.textContent='Pairing-Schritt bereit. Tippe auf „PAIR jetzt einmalig senden“; drücke danach die Powertaste am Roller einmal, sobald VOLT WORX dazu auffordert.';
         }
       }else{
         g30HandshakeReport='INIT bestätigt. PING-Antwort erkannt (Index '+pingReply.index+'). Test beendet; kein PAIR wurde gesendet.';
