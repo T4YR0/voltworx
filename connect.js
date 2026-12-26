@@ -95,6 +95,7 @@
       g30SerialNumber='';g30SerialReport='Gerätekennung empfangen, aber nicht als lesbare Seriennummer bestätigt ('+source+').';
     }else{g30SerialNumber=serial;g30SerialReport='Seriennummer: '+serial+' · Quelle: '+source;}
     const out=el('vwG30SerialResult');if(out)out.textContent=g30SerialReport;
+    if(typeof updateG30Summary==='function')updateG30Summary();
   };
   const log=(label,value)=>{
     events.unshift({time:new Date().toISOString(),label:String(label),value:String(value)});
@@ -133,6 +134,25 @@
         };
       });
     }catch(_){}
+  };
+  const g30SummaryValues=()=>{
+    const source=[safeGattReport,g30PrePairProbeReport,g30TelemetryReport].join('\n');
+    const pick=(pattern)=>{const m=source.match(pattern);return m?m[1]:'Nicht verfügbar';};
+    return {
+      serial:g30SerialNumber||'Nicht verfügbar',
+      temperature:pick(/Controller-Temperatur(?: \(Vorabtest\))?: ([0-9]+(?:[.,][0-9]+)? °C)/i),
+      mileage:pick(/Kilometerstand gesamt: ([0-9]+(?:[.,][0-9]+)? km)/i),
+      battery:pick(/BMS-Akkustand: ([0-9]+ %)/i),
+      voltage:pick(/BMS-Spannung: ([0-9]+(?:[.,][0-9]+)? V)/i),
+      batteryTemp:pick(/BMS-Temperaturen: ([^\n]+)/i)
+    };
+  };
+  const updateG30Summary=()=>{
+    const out=el('vwG30CompactSummary');if(!out)return;
+    const v=g30SummaryValues();
+    const rows=[['Seriennummer',v.serial],['Controller',v.temperature],['Kilometerstand',v.mileage],['Akku',v.battery],['Akku-Spannung',v.voltage],['Akku-Temperatur',v.batteryTemp]];
+    out.innerHTML=rows.map(([label,value])=>'<div style="min-width:0;padding:9px 10px;border:1px solid #29424b;border-radius:9px;background:#0d171d"><small style="display:block;color:#9bb2ba;font-size:10px;margin-bottom:4px">'+esc(label)+'</small><b style="display:block;color:'+(value==='Nicht verfügbar'?'#9bb2ba':'#9ce7c0')+';font:600 13px/1.35 monospace;overflow-wrap:anywhere">'+esc(value)+'</b></div>').join('');
+    out.dataset.updated=String(Date.now());
   };
   const compactDiagnosticReport=()=>{
     const lines=[
@@ -378,6 +398,7 @@
                     if(prePairOnly){
                       g30PrePairProbeReport='Vorab-Lesetest ohne PAIR abgeschlossen.\n'+rows.join(String.fromCharCode(10))+'\n\nEs wurden ausschließlich drei CMD_READ-Abfragen gesendet (Temperatur 0x3E sowie Kilometerzähler 0x29/0x2A). Kein PAIR und keine Schreib-/Fahrbefehle.';
                       telemetryResult.textContent=g30PrePairProbeReport;
+                      updateG30Summary();
                       const preReport=el('vwG30PrePairProbeResult');if(preReport)preReport.textContent=g30PrePairProbeReport;
                       log('G30 Vorab-Lesetest ohne PAIR',g30PrePairProbeReport.replace(/\n/g,' · '));
                       telemetryButton.textContent='Vorab-Lesetest abgeschlossen';
@@ -389,6 +410,7 @@
                     rows.push('BMS-Temperaturen: '+((batteryTemp.value&255)-20)+' °C / '+(((batteryTemp.value>>>8)&255)-20)+' °C · Rohwert '+batteryTemp.value+' · HEX '+hex(batteryTemp.bytes));
                     g30TelemetryReport='Lesetest abgeschlossen.\n'+rows.join(String.fromCharCode(10))+'\n\nHinweis: Werte stammen aus dokumentierten Ninebot-Registern. Die Skalierung der experimentellen Geschwindigkeits- und Reichweitenregister muss am konkreten G30 plausibilisiert werden. Empfangs-CRC wurde nicht unabhängig geprüft. Es wurden ausschließlich CMD_READ (0x01)-Abfragen gesendet; keine Schreib-/Fahrbefehle.';
                     telemetryResult.textContent=g30TelemetryReport;
+                    updateG30Summary();
                     log('G30 Telemetrie-Lesetest','Alle '+(safeReadSet.length+3)+' Registerabfragen beantwortet.');
                     const reportOut=el('vwG30TelemetryResult');if(reportOut)reportOut.textContent=g30TelemetryReport;
                     telemetryButton.textContent='Lesetest abgeschlossen';
@@ -397,6 +419,7 @@
                     if(prePairOnly){g30PrePairProbeReport='Vorab-Lesetest ohne PAIR: '+failure;const preReport=el('vwG30PrePairProbeResult');if(preReport)preReport.textContent=g30PrePairProbeReport;log('G30 Vorab-Lesetest abgebrochen',g30PrePairProbeReport.replace(/\n/g,' · '));}
                     else{g30TelemetryReport=failure;const reportOut=el('vwG30TelemetryResult');if(reportOut)reportOut.textContent=g30TelemetryReport;log('G30 Telemetrie-Lesetest abgebrochen',g30TelemetryReport.replace(/\n/g,' · '));}
                     telemetryResult.textContent=prePairOnly?g30PrePairProbeReport:g30TelemetryReport;
+                    updateG30Summary();
                     telemetryButton.disabled=false;telemetryButton.textContent=prePairOnly?'Vorab-Lesetest erneut manuell starten':'Lesetest erneut manuell starten';
                   }finally{
                     rxListeners.forEach(({ch,fn})=>{try{ch.removeEventListener('characteristicvaluechanged',fn);}catch(_){}});
@@ -1075,6 +1098,9 @@
       const uartRx=nus.characteristics.find(c=>String(c.uuid).toLowerCase().includes('6e400003'));
       const handshakePanel=targetDoc.createElement('section');handshakePanel.id='vwG30InitPingProbe';handshakePanel.style.cssText='margin-top:10px;padding:12px;border:1px solid #39aeb7;border-radius:12px;background:#111b23';
       const handshakeTitle=targetDoc.createElement('b');handshakeTitle.textContent='G30 · Verschlüsselten Verbindungsaufbau prüfen';handshakePanel.appendChild(handshakeTitle);
+       const compactSummary=targetDoc.createElement('section');compactSummary.id='vwG30CompactSummary';compactSummary.style.cssText='display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:10px 0;padding:10px;border:1px solid #39dce5;border-radius:11px;background:#102027';
+       compactSummary.innerHTML='<div style="grid-column:1/-1;font-size:11px;font-weight:800;letter-spacing:.7px;color:#39dce5">G30 · FAHRZEUGÜBERSICHT</div>';
+       handshakePanel.appendChild(compactSummary);updateG30Summary();
        const serialPanel=targetDoc.createElement('div');serialPanel.style.cssText='margin:8px 0;padding:10px;border:1px solid #39dce5;border-radius:9px;background:#102027';
        const serialTitle=targetDoc.createElement('b');serialTitle.textContent='Seriennummer';serialPanel.appendChild(serialTitle);
        const serialResult=targetDoc.createElement('div');serialResult.id='vwG30SerialResult';serialResult.style.cssText='font:12px monospace;overflow-wrap:anywhere;color:#9ce7c0;margin-top:5px';serialResult.textContent=g30SerialReport;serialPanel.appendChild(serialResult);handshakePanel.appendChild(serialPanel);
