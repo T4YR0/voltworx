@@ -87,6 +87,7 @@
     events.unshift({time,label:(direction==='TX'?'Gesendet':'Empfangen')+' · '+ch.uuid,value:hexValue||'(leeres Paket)'});
     if(events.length>80)events.length=80;
     renderLive();
+    const live=el('vwConnectLivePacketList');if(live){const lines=packets.filter(p=>p.direction==='RX').slice(-8).reverse().map(p=>localTime(p.time)+' · '+p.characteristic+' · '+p.hex);live.textContent=lines.join('\\n')||'Noch keine Notify-Daten empfangen.';}
   };
   const patchedWritePrototypes=new WeakSet();
   const installWriteTap=win=>{
@@ -156,7 +157,43 @@
   };
   const render=list=>{
     const root=infoRoot();if(!root)return;
-    root.innerHTML='<div class="vwConnectStatus"><b>Erkannte BLE-Dienste</b>'+list.map(s=>'<div style="padding:8px 0;border-top:1px solid #29424b"><b style="font-size:11px;overflow-wrap:anywhere">'+esc(s.uuid)+'</b>'+(s.characteristics||[]).map(c=>'<div style="font-size:10px;color:#a9bdc4;margin:5px 0 0 8px;overflow-wrap:anywhere">'+esc(c.uuid)+' · '+esc(Object.entries(c.properties||{}).filter(([,v])=>v).map(([k])=>k).join(', '))+'</div>').join('')+'</div>').join('')+'</div>';
+    root.replaceChildren();
+    const title=targetDoc.createElement('div');title.style.cssText='padding:12px;border:1px solid #29424b;border-radius:12px;margin-top:12px';
+    const heading=targetDoc.createElement('b');heading.textContent='Erkannte BLE-Dienste';title.appendChild(heading);
+    const summary=targetDoc.createElement('div');summary.style.cssText='font-size:12px;color:#a9bdc4;margin-top:5px';
+    const totalChars=list.reduce((n,s)=>n+s.characteristics.length,0);
+    summary.textContent=list.length+' Dienste · '+totalChars+' Characteristics · '+active.length+' Notify-Kanäle aktiv';
+    title.appendChild(summary);root.appendChild(title);
+    list.forEach((s,index)=>{
+      const card=targetDoc.createElement('section');card.style.cssText='margin-top:9px;padding:11px;border:1px solid #29424b;border-radius:10px;background:#111b23';
+      const sh=targetDoc.createElement('div');sh.style.cssText='font-size:12px;font-weight:700;overflow-wrap:anywhere;color:#39dce5';
+      sh.textContent='Dienst '+(index+1)+' · '+s.uuid;card.appendChild(sh);
+      s.characteristics.forEach((c,j)=>{
+        const row=targetDoc.createElement('div');row.style.cssText='padding:9px 0 2px;margin-top:7px;border-top:1px solid #263a42';
+        const id=targetDoc.createElement('div');id.style.cssText='font-size:11px;overflow-wrap:anywhere';id.textContent=c.uuid;row.appendChild(id);
+        const props=targetDoc.createElement('div');props.style.cssText='font-size:10px;color:#a9bdc4;margin-top:4px';
+        const flags=Object.entries(c.properties||{}).filter(([,v])=>v).map(([k])=>k);
+        props.textContent=flags.join(' · ')||'Keine Eigenschaften gemeldet';row.appendChild(props);
+        if(c.properties?.read){
+          const read=targetDoc.createElement('button');read.type='button';read.textContent='Wert lesend abrufen';read.style.cssText='margin-top:7px;padding:6px 9px;font-size:11px';
+          const value=targetDoc.createElement('div');value.style.cssText='font:11px monospace;overflow-wrap:anywhere;color:#9ce7c0;margin-top:5px';
+          read.addEventListener('click',async()=>{
+            read.disabled=true;read.textContent='Lese …';
+            try{const v=await c.characteristic.readValue();const bytes=hex(v);let ascii='';for(let k=0;k<v.byteLength;k++){const n=v.getUint8(k);ascii+=n>=32&&n<=126?String.fromCharCode(n):'.';}value.textContent='HEX: '+(bytes||'—')+' · TEXT: '+ascii;log('Read '+c.uuid,bytes||'(leer)');}
+            catch(e){value.textContent='Lesen fehlgeschlagen: '+(e.message||String(e));}
+            finally{read.disabled=false;read.textContent='Erneut lesend abrufen';}
+          });
+          row.append(read,value);
+        } else if(c.properties?.notify||c.properties?.indicate){
+          const note=targetDoc.createElement('div');note.style.cssText='font-size:10px;color:#7fe0a2;margin-top:6px';note.textContent='Empfangskanal · wartet auf Notify-Daten';row.appendChild(note);
+        }
+        card.appendChild(row);
+      });
+      root.appendChild(card);
+    });
+    const live=targetDoc.createElement('section');live.id='vwConnectLivePackets';live.style.cssText='margin-top:10px;padding:11px;border:1px solid #29424b;border-radius:10px';
+    const lh=targetDoc.createElement('b');lh.textContent='Live-Empfang (RX)';live.appendChild(lh);
+    const lp=targetDoc.createElement('div');lp.id='vwConnectLivePacketList';lp.style.cssText='font:11px monospace;overflow-wrap:anywhere;margin-top:7px;color:#9ce7c0';lp.textContent='Noch keine Notify-Daten empfangen.';live.appendChild(lp);root.appendChild(live);
     renderLive();
   };
   async function scan(){
@@ -183,7 +220,7 @@
       const list=[],gatt=await server.getPrimaryServices();active=[];
       for(const svc of gatt){
         const chars=await svc.getCharacteristics();
-        list.push({uuid:svc.uuid,characteristics:chars.map(c=>({uuid:c.uuid,properties:c.properties}))});
+        list.push({uuid:svc.uuid,service:svc,characteristics:chars.map(c=>({uuid:c.uuid,properties:c.properties,characteristic:c}))});
         for(const ch of chars){
           if(ch.properties.notify||ch.properties.indicate){
             try{
