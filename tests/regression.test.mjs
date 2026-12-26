@@ -19,7 +19,7 @@ test("Connect is featured once near the top of the home screen", async () => {
   assert.equal((app.match(/id="vwHomeConnect"/g) || []).length, 1);
   assert.ok(app.indexOf('id="vwHomeConnect"') < app.indexOf('<div class="vwJobCenter"'));
   assert.ok(!app.includes('vwQuick vwHomeConnectTile'));
-  assert.match(wrapper, /connect\.js\?v=20261226-connect-compact-diagnostic-export01/);
+  assert.match(wrapper, /connect\.js\?v=20261226-g30-safe-gatt-analysis01/);
 });
 
 test("wrapper chain keeps all referenced app layers available", async () => {
@@ -168,4 +168,19 @@ test("Connect exposes a compact copyable TXT diagnostic report with bounded pack
   assert.match(bridge, /events\.slice\(0,20\)/);
   assert.match(bridge, /clipboard\.writeText\(report\)/);
   assert.match(bridge, /VOLT-WORX-Diagnose-/);
+});
+
+
+test("G30 safe GATT analysis reads only standard descriptive fields and never touches FE95 or serial data", async () => {
+  const bridge = await read("connect.js");
+  assert.match(bridge, /G30 · Sichere Geräteinfo-Analyse/);
+  assert.match(bridge, /Standard-Geräteinfos lesend prüfen/);
+  assert.match(bridge, /00002a00-0000-1000-8000-00805f9b34fb/);
+  assert.match(bridge, /00002a26-0000-1000-8000-00805f9b34fb/);
+  assert.match(bridge, /Keine Seriennummer und keine unbekannten FE95-Felder/);
+  assert.match(bridge, /15 Sekunden passiv beobachten/);
+  assert.match(bridge, /Neue FE95\/0001-Pakete/);
+  assert.match(bridge, /Neue UART\/0003-Pakete/);
+  assert.doesNotMatch(bridge, /getCharacteristic\(['"]00002a25/);
+  assert.doesNotMatch(bridge, /getCharacteristic\(['"]00000014/);
 });
