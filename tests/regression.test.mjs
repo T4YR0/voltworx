@@ -218,7 +218,7 @@ test("G30 INIT then at most three counter-based PING attempts validate a reply w
   assert.match(probe, /Versuch '\+attempt\+'\/3/);
   assert.match(probe, /Drei begrenzte PING-Versuche/);
   assert.match(probe, /g30PairAction=async/);
-  assert.doesNotMatch(probe, /g30PairAction\\(/);
+  assert.equal(probe.includes('g30PairAction('), false);
   assert.doesNotMatch(probe, /pairRetry|pingRetry/);
   assert.match(bridge, /13\+rxBuffer\[2\]/);
   assert.match(bridge, /G30-INIT-PING-VERBINDUNGSTEST/);
