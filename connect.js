@@ -89,7 +89,7 @@
   const hex=v=>Array.from(new Uint8Array(v.buffer||v)).map(x=>x.toString(16).padStart(2,'0')).join(' ').toUpperCase();
   const localTime=iso=>new Date(iso).toLocaleString();
   const setG30Serial=(value,source)=>{
-    const serial=String(value||'').replace(/[\\x00-\\x1F\\x7F]/g,'').trim();
+    const serial=String(value||'').replace(/[\x00-\x1F\x7F]/g,'').trim();
     if(!/^[A-Za-z0-9-]{8,20}$/.test(serial)){
       g30SerialNumber='';g30SerialReport='Gerätekennung empfangen, aber nicht als lesbare Seriennummer bestätigt ('+source+').';
     }else{g30SerialNumber=serial;g30SerialReport='Seriennummer: '+serial+' · Quelle: '+source;}
