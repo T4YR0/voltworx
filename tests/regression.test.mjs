@@ -43,7 +43,7 @@ test("G3 protocol probe is PRE_COMM-only and renders actual GATT properties", as
   assert.match(bridge, /G3-Protokoll sicher prüfen/);
   assert.match(bridge, /CMD|0x5B/);
   assert.match(bridge, /propertyNames/);
-  const g3Probe = bridge.slice(bridge.indexOf("async function runG3PreCommProbe("), bridge.indexOf("const runG30InitPingProbe="));
+  const g3Probe = bridge.slice(bridge.indexOf("async function runG3PreCommProbe("), bridge.indexOf("const rootStatusDisconnected="));
   assert.doesNotMatch(g3Probe, /0x5C|0x5D|SET_PWD|CMD_AUTH|PAIR/);
 });
 
