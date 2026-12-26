@@ -3,7 +3,8 @@
   let targetWin=null,targetDoc=null,device=null,active=[],busy=false;
   const packets=[],events=[];
   const protocolBuffers=new Map(),protocolFrames=[];
-  const protocolStats={ninebot:0,encrypted:0,invalid:0};
+  const protocolStats={ninebot:0,legacy:0,invalid:0};
+  let g30Variant='auto';
   const MAX_PACKETS=10000;
   const services=[
     '00001800-0000-1000-8000-00805f9b34fb',
@@ -276,8 +277,9 @@
   const byteHex=n=>'0x'+n.toString(16).padStart(2,'0').toUpperCase();
   const updateG30FramePanel=()=>{
     const out=el('vwG30FrameState');if(!out)return;
-    const recent=protocolFrames.slice(-4).reverse();
-    out.textContent='Erkannte Ninebot-Frames: '+protocolStats.ninebot+' · verschlüsselte UART-Hüllen: '+protocolStats.encrypted+' · Prüfsummenfehler: '+protocolStats.invalid+
+    const recent=protocolFrames.slice(-6).reverse();
+    const variant=g30Variant==='auto'?'Profil: automatisch / nicht festgelegt':'Profil manuell: '+g30Variant;
+    out.textContent=variant+'\\nNinebot 5A A5: '+protocolStats.ninebot+' · Legacy 55 AA: '+protocolStats.legacy+' · Prüfsummenfehler: '+protocolStats.invalid+
       (recent.length?'\\n'+recent.map(f=>f.label+' · '+f.detail).join('\\n'):'\\nNoch keine passenden Protokollframes empfangen.');
   };
   const analyzeG30Packet=(svc,ch,incoming)=>{
@@ -291,7 +293,7 @@
       let offset=-1,kind='';
       for(let i=0;i<buf.length-1;i++){
         if(buf[i]===0x5A&&buf[i+1]===0xA5){offset=i;kind='ninebot';break;}
-        if(buf[i]===0x55&&buf[i+1]===0xAB){offset=i;kind='encrypted';break;}
+        if(buf[i]===0x55&&buf[i+1]===0xAA){offset=i;kind='legacy';break;}
       }
       if(offset<0){buf=buf.slice(Math.max(0,buf.length-1));break;}
       if(offset)buf=buf.slice(offset);
@@ -307,19 +309,27 @@
           protocolFrames.push({label:'Ninebot 5A A5',detail:'SRC '+byteHex(frame[3])+' → DST '+byteHex(frame[4])+' · CMD '+byteHex(frame[5])+' · ARG '+byteHex(frame[6])+' · '+payloadLength+' Nutzdatenbyte(s)'});
         }else{
           protocolStats.invalid++;
-          protocolFrames.push({label:'5A A5 · Prüfsumme passt nicht',detail:'erwartet '+byteHex(expected&0xFF)+' '+byteHex(expected>>8)+' · empfangen '+byteHex(actual&0xFF)+' '+byteHex(actual>>8)});
+          protocolFrames.push({label:'5A A5 · Prüfsumme fehlerhaft',detail:'erwartet '+byteHex(expected&0xFF)+' '+byteHex(expected>>8)+' · empfangen '+byteHex(actual&0xFF)+' '+byteHex(actual>>8)});
         }
         buf=buf.slice(total);
       }else{
-        if(buf.length<4)break;
-        const length=buf[2]|(buf[3]<<8),total=6+length;
-        if(length>4096){buf=buf.slice(2);continue;}
+        if(buf.length<3)break;
+        const length=buf[2],total=5+length;
+        if(length<2||length>240){buf=buf.slice(2);continue;}
         if(buf.length<total)break;
-        protocolStats.encrypted++;
-        protocolFrames.push({label:'Verschlüsselte UART-Hülle 55 AB',detail:length+' Byte Ciphertext · CRC vorhanden, hier nicht verifiziert oder entschlüsselt'});
+        const frame=buf.slice(0,total);
+        let sum=0;for(let i=2;i<3+length;i++)sum=(sum+frame[i])&0xFFFF;
+        const expected=(sum^0xFFFF)&0xFFFF,actual=frame[3+length]|(frame[4+length]<<8);
+        if(expected===actual){
+          protocolStats.legacy++;
+          protocolFrames.push({label:'Legacy Ninebot/Xiaomi 55 AA',detail:'Adresse '+byteHex(frame[3])+' · CMD '+byteHex(frame[4])+' · ARG '+byteHex(frame[5])+' · '+Math.max(0,length-2)+' Nutzdatenbyte(s)'});
+        }else{
+          protocolStats.invalid++;
+          protocolFrames.push({label:'55 AA · Prüfsumme fehlerhaft',detail:'erwartet '+byteHex(expected&0xFF)+' '+byteHex(expected>>8)+' · empfangen '+byteHex(actual&0xFF)+' '+byteHex(actual>>8)});
+        }
         buf=buf.slice(total);
       }
-      if(protocolFrames.length>20)protocolFrames.shift();
+      if(protocolFrames.length>30)protocolFrames.shift();
     }
     protocolBuffers.set(key,buf.slice(-4096));
     updateG30FramePanel();
@@ -413,7 +423,10 @@
     }
       const framePanel=targetDoc.createElement('section');framePanel.id='vwG30FrameDecoder';framePanel.style.cssText='margin-top:10px;padding:12px;border:1px solid #29424b;border-radius:12px;background:#111b23';
       const frameTitle=targetDoc.createElement('b');frameTitle.textContent='G30 · Passiver Protokoll-Frameparser';framePanel.appendChild(frameTitle);
-      const frameCopy=targetDoc.createElement('div');frameCopy.style.cssText='font-size:11px;color:#a9bdc4;margin:6px 0 9px';frameCopy.textContent='Prüft eingehende FE95- und UART-Daten auf dokumentierte Ninebot-Frames (5A A5) und verschlüsselte UART-Hüllen (55 AB). Keine Entschlüsselung, kein Login und keine Schreibbefehle.';framePanel.appendChild(frameCopy);
+      const frameCopy=targetDoc.createElement('div');frameCopy.style.cssText='font-size:11px;color:#a9bdc4;margin:6px 0 9px';frameCopy.textContent='Prüft eingehende FE95- und UART-Daten auf Ninebot 5A A5 sowie Legacy 55 AA inklusive Prüfsumme. Erkennt Formate, sendet aber keine Anfrage und entschlüsselt nichts.';framePanel.appendChild(frameCopy);
+      const profileLabel=targetDoc.createElement('div');profileLabel.style.cssText='font-size:11px;color:#a9bdc4;margin:8px 0 5px';profileLabel.textContent='Testprofil manuell kennzeichnen (ändert nichts am Roller):';framePanel.appendChild(profileLabel);
+      const profileButtons=targetDoc.createElement('div');profileButtons.style.cssText='display:flex;flex-wrap:wrap;gap:7px';framePanel.appendChild(profileButtons);
+      [['SHU DRV-Compat','SHU DRV-Compat'],['XiaoDash-Firmware','XiaoDash-Firmware'],['Automatisch','auto']].forEach(([label,value])=>{const b=targetDoc.createElement('button');b.type='button';b.textContent=label;b.style.cssText='padding:7px 9px;font-size:11px';b.addEventListener('click',()=>{g30Variant=value;updateG30FramePanel();log('G30-Testprofil gewählt',value);});profileButtons.appendChild(b);});
       const frameState=targetDoc.createElement('div');frameState.id='vwG30FrameState';frameState.style.cssText='font:11px monospace;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere;color:#9ce7c0';framePanel.appendChild(frameState);
       root.appendChild(framePanel);updateG30FramePanel();
     const live=targetDoc.createElement('section');live.id='vwConnectLivePackets';live.style.cssText='margin-top:10px;padding:11px;border:1px solid #29424b;border-radius:10px';
@@ -442,7 +455,7 @@
       if(!device.gatt)throw new Error('Das ausgewählte Gerät bietet keine GATT-Verbindung.');
       const server=await device.gatt.connect();
       status('Verbunden mit '+(device.name||'E-Scooter')+'. Prüfe verfügbare Datenkanäle …','#7fe0a2');
-      const list=[];active=[];protocolBuffers.clear();protocolFrames.length=0;protocolStats.ninebot=0;protocolStats.encrypted=0;protocolStats.invalid=0;let gatt=[],primaryError='';
+      const list=[];active=[];protocolBuffers.clear();protocolFrames.length=0;protocolStats.ninebot=0;protocolStats.legacy=0;protocolStats.invalid=0;g30Variant='auto';let gatt=[],primaryError='';
       try{gatt=await server.getPrimaryServices();}catch(e){primaryError=e?.message||String(e);}
       // Some iOS Web Bluetooth wrappers return an empty primary-service list even
       // though a service can be resolved by its explicitly authorized UUID.
