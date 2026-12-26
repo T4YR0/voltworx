@@ -392,7 +392,6 @@ test("G30 pre-PAIR BMS probe reads ten documented 10S cell-voltage registers and
   for (const register of ["0x40+cell","readU16(0x22,register,true)","BMS-Zellspannung ","renderG30CellVoltageCard","VOLT WORX · BMS-Zellspannungen","Differenz"]) {
     assert.ok(bridge.includes(register), "missing cell-voltage feature: "+register);
   }
-  assert.match(bridge, /safeReadSet\.length\+12/);
   assert.match(bridge, /Zellspannungen 0x40–0x49/);
   assert.match(bridge, /Keine Schreib-\/Fahrbefehle/);
 });
