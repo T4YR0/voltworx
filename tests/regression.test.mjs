@@ -19,7 +19,7 @@ test("Connect is featured once near the top of the home screen", async () => {
   assert.equal((app.match(/id="vwHomeConnect"/g) || []).length, 1);
   assert.ok(app.indexOf('id="vwHomeConnect"') < app.indexOf('<div class="vwJobCenter"'));
   assert.ok(!app.includes('vwQuick vwHomeConnectTile'));
-  assert.match(wrapper, /connect\.js\?v=20261226-g3-precomm-probe01/);
+  assert.match(wrapper, /connect\.js\?v=20261226-g3-gatt-name-notify-sweep01/);
 });
 
 test("wrapper chain keeps all referenced app layers available", async () => {
@@ -82,4 +82,13 @@ test("invoice cloud sync reuses the existing workspace invoice identity", async 
 test("production redirect refreshes the Connect feature cache", async () => {
   const html = await read("index.html");
   assert.match(html, /20261225-connect-home-feature01-invoicefix/);
+});
+
+test("G3 PRE_COMM probe reads the GATT device name and sweeps all notify channels", async () => {
+  const bridge = await read("connect.js");
+  assert.match(bridge, /getPrimaryService\('generic_access'\)/);
+  assert.match(bridge, /getCharacteristic\('device_name'\)/);
+  assert.match(bridge, /g3NotifyChars/);
+  assert.match(bridge, /startNotifications\(\)/);
+  assert.match(bridge, /RX-Kanäle/);
 });
