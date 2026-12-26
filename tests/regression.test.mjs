@@ -19,7 +19,7 @@ test("Connect is featured once near the top of the home screen", async () => {
   assert.equal((app.match(/id="vwHomeConnect"/g) || []).length, 1);
   assert.ok(app.indexOf('id="vwHomeConnect"') < app.indexOf('<div class="vwJobCenter"'));
   assert.ok(!app.includes('vwQuick vwHomeConnectTile'));
-  assert.match(wrapper, /connect\.js\?v=20261226-g30-protocol-profile01/);
+  assert.match(wrapper, /connect\.js\?v=20261226-g30-passive-frame-parser01/);
 });
 
 test("wrapper chain keeps all referenced app layers available", async () => {
