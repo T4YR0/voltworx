@@ -3,6 +3,7 @@
   let targetWin=null,targetDoc=null,device=null,active=[],busy=false;
   const packets=[],events=[];
   let lastGattList=[];
+  let safeGattReport='Noch nicht geprüft.';
   const protocolBuffers=new Map(),protocolFrames=[];
   const protocolStats={ninebot:0,legacy:0,invalid:0};
   let g30Variant='auto';
@@ -124,6 +125,7 @@
       'GATT verbunden: '+(device?.gatt?.connected?'ja':'nein'),
       'Notify-Kanäle aktiv: '+active.length,
       'Testprofil: '+(g30Variant==='auto'?'Automatisch':g30Variant),
+      '', 'G30-STANDARD-GERÄTEINFO-ANALYSE', safeGattReport,
       '',
       'DIENSTE / CHARACTERISTICS'
     ];
@@ -398,41 +400,47 @@
     if(buttonEl.disabled)return;
     buttonEl.disabled=true;buttonEl.textContent='Lese Standard-Geräteinfos …';
     const rows=[];
+    safeGattReport='Analyse läuft …';resultEl.textContent=safeGattReport;
     try{
       if(!device?.gatt?.connected)throw new Error('GATT ist nicht verbunden.');
-      // Only standard, descriptive GATT fields. Never read serial number (2A25)
-      // or the unknown FE95 characteristics (including possible binding/key data).
       const allowed=new Map([
-        ['00002a00-0000-1000-8000-00805f9b34fb','Gerätename'],
-        ['00002a24-0000-1000-8000-00805f9b34fb','Modellkennung'],
-        ['00002a26-0000-1000-8000-00805f9b34fb','Firmware-Revision'],
-        ['00002a27-0000-1000-8000-00805f9b34fb','Hardware-Revision'],
-        ['00002a28-0000-1000-8000-00805f9b34fb','Software-Revision'],
-        ['00002a29-0000-1000-8000-00805f9b34fb','Hersteller']
+        ['00002a00','Gerätename'],['00002a24','Modellkennung'],
+        ['00002a26','Firmware-Revision'],['00002a27','Hardware-Revision'],
+        ['00002a28','Software-Revision'],['00002a29','Hersteller']
       ]);
-      const candidates=[];
-      for(const service of list){
-        for(const item of service.characteristics||[]){
-          const label=allowed.get(item.uuid.toLowerCase());
-          if(label&&item.properties?.read)candidates.push({label,characteristic:item.characteristic});
-        }
+      const candidates=new Map();
+      // Resolve only the standard Generic Access and Device Information services,
+      // even when a mobile browser omits them from getPrimaryServices().
+      for(const [serviceId,label] of [['generic_access','Generic Access'],['device_information','Device Information']]){
+        try{
+          const service=await withTimeout(device.gatt.getPrimaryService(serviceId),4000,'Dienst nicht erreichbar: '+label);
+          const chars=await withTimeout(service.getCharacteristics(),4000,'Characteristics nicht erreichbar: '+label);
+          for(const characteristic of chars){
+            const shortId=characteristic.uuid.toLowerCase().slice(0,8);
+            const field=allowed.get(shortId);
+            if(field&&characteristic.properties?.read)candidates.set(shortId,{label:field,characteristic});
+          }
+        }catch(error){rows.push(label+'-Dienst: nicht verfügbar · '+(error.message||String(error)));}
       }
-      if(!candidates.length)throw new Error('Keine freigegebenen Standard-Geräteinfos mit Leserecht gefunden.');
-      for(const item of candidates){
+      if(!candidates.size)rows.push('Keine lesbaren Standard-Geräteinfos gefunden. Der Browser stellt aktuell weder 2A00 noch beschreibende 2A24/2A26/2A27/2A28/2A29 bereit.');
+      for(const item of candidates.values()){
         if(!device?.gatt?.connected)throw new Error('Verbindung während der Leseanalyse getrennt.');
         try{
           const value=await withTimeout(item.characteristic.readValue(),4000,'Zeitlimit beim Lesen: '+item.label);
           const bytes=new Uint8Array(value.buffer,value.byteOffset,value.byteLength);
-          const hexValue=hex(value);
           const decoded=new TextDecoder('utf-8').decode(bytes).replace(/\\0/g,'').trim();
           const textValue=decoded.replace(/[\\x00-\\x1F\\x7F]/g,' ').replace(/\\s+/g,' ').trim();
-          const detail=(textValue||'(kein Text)')+' · HEX '+(hexValue||'—');
-          rows.push(item.label+': '+detail);log('G30 Standard-Read · '+item.label,detail);
-        }catch(error){rows.push(item.label+': FEHLER · '+(error.message||String(error)));log('G30 Standard-Read fehlgeschlagen · '+item.label,error.message||String(error));}
+          rows.push(item.label+': '+(textValue||'(kein Text)')+' · HEX '+(hex(value)||'—'));
+        }catch(error){rows.push(item.label+': FEHLER · '+(error.message||String(error)));}
       }
-      resultEl.textContent=rows.join(String.fromCharCode(10));
-    }catch(error){resultEl.textContent='Analyse nicht möglich: '+(error.message||String(error));}
-    finally{buttonEl.disabled=false;buttonEl.textContent='Standard-Geräteinfos lesend prüfen';}
+      safeGattReport=rows.join(String.fromCharCode(10));
+      resultEl.textContent=safeGattReport;
+      log('G30 Standard-Geräteinfo-Analyse',safeGattReport.replace(/\\n/g,' · '));
+    }catch(error){
+      safeGattReport='Analyse nicht möglich: '+(error.message||String(error));
+      resultEl.textContent=safeGattReport;
+      log('G30 Standard-Geräteinfo-Analyse fehlgeschlagen',safeGattReport);
+    }finally{buttonEl.disabled=false;buttonEl.textContent='Standard-Geräteinfos lesend prüfen';}
   };
   const render=list=>{
     const root=infoRoot();if(!root)return;
