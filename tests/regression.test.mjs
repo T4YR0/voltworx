@@ -96,10 +96,10 @@ test("G3 PRE_COMM probe reads the GATT device name and sweeps all notify channel
 
 test("G3 probe does not re-subscribe to active Notify channels and cannot hang indefinitely", async () => {
   const bridge = await read("connect.js");
-  const probe = bridge.slice(bridge.indexOf("async function runG3PreCommProbe("), bridge.indexOf("\\n  const render=list=>"));
-  assert.match(probe, /withTimeout\\(readG3DeviceName\\(\\),5000/);
-  assert.match(probe, /withTimeout\\(writeChar\\[mode\\.method\\]\\(request\\),5000/);
-  assert.match(probe, /Promise\\.race\\(\\[framePromise,sleep\\(2500\\)/);
-  assert.doesNotMatch(probe, /startNotifications\\(/);
-  assert.match(probe, /buttonEl\\.disabled=false/);
+  const probe = bridge.slice(bridge.indexOf("async function runG3PreCommProbe("), bridge.indexOf("\n  const render=list=>"));
+  assert.match(probe, /withTimeout\(readG3DeviceName\(\),5000/);
+  assert.match(probe, /withTimeout\(writeChar\[mode\.method\]\(request\),5000/);
+  assert.match(probe, /Promise\.race\(\[framePromise,sleep\(2500\)/);
+  assert.doesNotMatch(probe, /startNotifications\(/);
+  assert.match(probe, /buttonEl\.disabled=false/);
 });
