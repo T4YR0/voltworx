@@ -4,6 +4,7 @@
   const packets=[],events=[];
   let lastGattList=[];
   let safeGattReport='Noch nicht geprüft.';
+  let g30HandshakeReport='Noch nicht getestet.';
   const protocolBuffers=new Map(),protocolFrames=[];
   const protocolStats={ninebot:0,legacy:0,invalid:0};
   let g30Variant='auto';
@@ -126,6 +127,7 @@
       'Notify-Kanäle aktiv: '+active.length,
       'Testprofil: '+(g30Variant==='auto'?'Automatisch':g30Variant),
       '', 'G30-STANDARD-GERÄTEINFO-ANALYSE', safeGattReport,
+      '', 'G30-INIT-PING-VERBINDUNGSTEST', g30HandshakeReport,
       '',
       'DIENSTE / CHARACTERISTICS'
     ];
@@ -396,6 +398,154 @@
     const fe95Count=count(fe95),nusCount=count(nus);
     out.textContent=(device?.gatt?.connected?'Verbunden':'Nicht verbunden')+' · RX FE95/00000001: '+fe95Count+' · RX UART/00000003: '+nusCount;
   };
+  // SHU-compatible Ninebot G30 INIT/PING transport. This deliberately stops before PAIR.
+  const runG30InitPingProbe=async(writeChar,notifyChar,buttonEl,resultEl)=>{
+    if(buttonEl.disabled)return;
+    buttonEl.disabled=true;buttonEl.textContent='INIT/PING wird geprüft …';
+    const listeners=[];let rxBuffer=new Uint8Array(0),rxChain=Promise.resolve();
+    let resolveInit=null,resolvePing=null;
+    const waitFor=(kind,ms)=>new Promise((resolve,reject)=>{
+      const timer=setTimeout(()=>{if(kind==='init')resolveInit=null;else resolvePing=null;reject(new Error(kind.toUpperCase()+'-Antwort blieb aus ('+Math.round(ms/1000)+' s).'));},ms);
+      const done=value=>{clearTimeout(timer);if(kind==='init')resolveInit=null;else resolvePing=null;resolve(value);};
+      if(kind==='init')resolveInit=done;else resolvePing=done;
+    });
+    const concat=(a,b)=>{const out=new Uint8Array(a.length+b.length);out.set(a);out.set(b,a.length);return out;};
+    const xor=(a,b)=>a.map((v,i)=>v^b[i]);
+    try{
+      if(!device?.gatt?.connected)throw new Error('GATT ist nicht verbunden.');
+      if(!writeChar||!notifyChar)throw new Error('Nordic-UART TX/RX wurde nicht vollständig gefunden.');
+      if(!(writeChar.properties?.write||writeChar.properties?.writeWithoutResponse))throw new Error('UART-TX unterstützt kein Schreiben.');
+      if(!notifyChar.properties?.notify)throw new Error('UART-RX Notify ist nicht aktiv.');
+      const subtle=targetWin?.crypto?.subtle||window.crypto?.subtle;
+      if(!subtle)throw new Error('WebCrypto/AES ist in diesem Browser nicht verfügbar.');
+      const deviceName=device.name||'NBScooter2020';
+      const fwData=Uint8Array.from([0x97,0xCF,0xB8,0x02,0x84,0x41,0x43,0xDE,0x56,0x00,0x2B,0x3B,0x34,0x78,0x0A,0x5D]);
+      const nameBytes=new TextEncoder().encode(deviceName).slice(0,16);
+      let bleData=new Uint8Array(16),appData=new Uint8Array(16),counter=0;
+      const derive=async(first,second)=>{
+        const input=new Uint8Array(32);input.set(first.slice(0,16),0);input.set(second.slice(0,16),16);
+        return new Uint8Array(await subtle.digest('SHA-1',input)).slice(0,16);
+      };
+      let shaKey=await derive(nameBytes,fwData);
+      const aesBlock=async(block,key)=>{
+        const imported=await subtle.importKey('raw',key,{name:'AES-CBC'},false,['encrypt']);
+        const encrypted=new Uint8Array(await subtle.encrypt({name:'AES-CBC',iv:new Uint8Array(16)},imported,block));
+        return encrypted.slice(0,16);
+      };
+      const counterBlock=value=>{
+        const out=new Uint8Array(16);out[0]=1;
+        out[1]=(value>>>24)&255;out[2]=(value>>>16)&255;out[3]=(value>>>8)&255;out[4]=value&255;
+        out.set(bleData.slice(0,8),5);return out;
+      };
+      const cryptoFirst=async(data)=>{
+        const stream=await aesBlock(fwData,shaKey),out=new Uint8Array(data.length);
+        for(let i=0;i<data.length;i++)out[i]=data[i]^stream[i%16];
+        return out;
+      };
+      const cryptoNext=async(data,value)=>{
+        const out=new Uint8Array(data.length),ctr=counterBlock(value);ctr[15]=0;
+        for(let offset=0;offset<data.length;offset+=16){
+          ctr[15]=(ctr[15]+1)&255;
+          const stream=await aesBlock(ctr,shaKey),n=Math.min(16,data.length-offset);
+          for(let i=0;i<n;i++)out[offset+i]=data[offset+i]^stream[i];
+        }
+        return out;
+      };
+      const crcNext=async(plain,value)=>{
+        const state=counterBlock(value),remaining=plain.length-3;
+        state[0]=0x59;state[15]=remaining;
+        let chain=await aesBlock(state,shaKey);
+        let block=new Uint8Array(16);block.set(plain.slice(0,3));
+        chain=await aesBlock(xor(block,chain),shaKey);
+        for(let offset=3;offset<plain.length;offset+=16){
+          block=new Uint8Array(16);block.set(plain.slice(offset,offset+16));
+          chain=await aesBlock(xor(block,chain),shaKey);
+        }
+        state[0]=1;state[15]=0;
+        const tail=await aesBlock(state,shaKey);
+        return Uint8Array.from([tail[0]^chain[0],tail[1]^chain[1],tail[2]^chain[2],tail[3]^chain[3]]);
+      };
+      const encrypt=async(plain)=>{
+        const payload=plain.slice(3),out=new Uint8Array(plain.length+6);out.set(plain.slice(0,3));
+        let encrypted,crc;
+        if(counter===0){
+          encrypted=await cryptoFirst(payload);
+          let sum=0;for(const byte of payload)sum+=(byte>127?byte-256:byte);
+          const value=(~sum)&0xFFFF;crc=Uint8Array.from([value&255,(value>>>8)&255]);
+          out.set(encrypted,3);const end=plain.length;out[end+2]=crc[0];out[end+3]=crc[1];counter=1;
+        }else{
+          counter++;
+          crc=await crcNext(plain,counter);encrypted=await cryptoNext(payload,counter);
+          out.set(encrypted,3);out.set(crc,plain.length);out[plain.length+4]=(counter>>>8)&255;out[plain.length+5]=counter&255;
+        }
+        if(plain.length>=23&&plain[0]===0x5A&&plain[1]===0xA5&&plain[2]===0x10&&plain[5]===0x5C)appData.set(plain.slice(7,23));
+        return out;
+      };
+      const decrypt=async(packet)=>{
+        if(packet.length<13||packet[0]!==0x5A||packet[1]!==0xA5)return null;
+        const received=((counter&0xFFFF0000)|((packet[packet.length-2]<<8)|packet[packet.length-1]));
+        const payload=packet.slice(3,packet.length-6);
+        const plainPayload=received===0?await cryptoFirst(payload):await cryptoNext(payload,received);
+        const plain=new Uint8Array(packet.length-6);plain.set(packet.slice(0,3));plain.set(plainPayload,3);
+        if(plain.length>=23&&plain[0]===0x5A&&plain[1]===0xA5&&plain[2]===0x1E&&plain[3]===0x21&&plain[4]===0x3E&&plain[5]===0x5B){
+          bleData.set(plain.slice(7,23));shaKey=await derive(nameBytes,bleData);return{kind:'init',plain};
+        }
+        if(plain.length>=7&&plain[0]===0x5A&&plain[1]===0xA5&&plain[2]===0x00&&plain[3]===0x21&&plain[4]===0x3E&&plain[5]===0x5C&&plain[6]===0x01){
+          shaKey=await derive(appData,bleData);
+          if(counter>received)counter=received;else counter++;
+          return{kind:'ping',plain};
+        }
+        if(counter>received)counter=received;else counter++;
+        return{kind:'other',plain};
+      };
+      const onNotify=event=>{
+        const dv=event.target.value,incoming=new Uint8Array(dv.buffer,dv.byteOffset,dv.byteLength);
+        rxChain=rxChain.then(async()=>{
+          rxBuffer=concat(rxBuffer,incoming);
+          while(rxBuffer.length>=3){
+            let start=-1;for(let i=0;i<rxBuffer.length-1;i++){if(rxBuffer[i]===0x5A&&rxBuffer[i+1]===0xA5){start=i;break;}}
+            if(start<0){rxBuffer=rxBuffer.slice(Math.max(0,rxBuffer.length-1));return;}
+            if(start)rxBuffer=rxBuffer.slice(start);
+            const total=13+rxBuffer[2];if(rxBuffer.length<total)return;
+            const frame=rxBuffer.slice(0,total);rxBuffer=rxBuffer.slice(total);
+            const decoded=await decrypt(frame);
+            if(decoded?.kind==='init'){log('G30 INIT-Antwort erkannt','verschlüsselte Ninebot-Antwort bestätigt');resolveInit?.(true);}
+            if(decoded?.kind==='ping'){log('G30 PING-Antwort erkannt','Handshake ohne Pairing bestätigt');resolvePing?.(true);}
+          }
+        }).catch(error=>log('G30 RX-Verarbeitung',error.message||String(error)));
+      };
+      notifyChar.addEventListener('characteristicvaluechanged',onNotify);listeners.push({ch:notifyChar,fn:onNotify});
+      const write=async(bytes)=>{
+        const method=writeChar.properties?.writeWithoutResponse&&typeof writeChar.writeValueWithoutResponse==='function'?'writeValueWithoutResponse':'writeValue';
+        for(let offset=0;offset<bytes.length;offset+=20){
+          if(!device?.gatt?.connected)throw new Error('GATT wurde während des Handshakes getrennt.');
+          const chunk=bytes.slice(offset,offset+20);
+          await withTimeout(writeChar[method](chunk),4000,'UART-Schreiben hängt');
+          if(offset+20<bytes.length)await sleep(30);
+        }
+      };
+      resultEl.textContent='Sende einmalig den verschlüsselten INIT-Handshake. Kein Pairing.';
+      const initWait=waitFor('init',5000);
+      await write(await encrypt(Uint8Array.from([0x5A,0xA5,0x00,0x3E,0x21,0x5B,0x00])));
+      await initWait;
+      resultEl.textContent='INIT bestätigt. Sende einmalig PING – ohne PAIR/Pairing.';
+      const pingWait=waitFor('ping',5000);
+      const appKey=Uint8Array.from([0x4A,0xEE,0xBD,0x73,0xE2,0x16,0x1C,0x11,0x2D,0x06,0x5A,0x49,0xCC,0x6E,0x8B,0xB7]);
+      const pingPlain=new Uint8Array(23);pingPlain.set([0x5A,0xA5,0x10,0x3E,0x21,0x5C,0x00]);pingPlain.set(appKey,7);
+      await write(await encrypt(pingPlain));
+      await pingWait;
+      g30HandshakeReport='Erfolgreich: INIT- und PING-Antwort erkannt. Kein PAIR-Befehl gesendet.';
+      resultEl.textContent='Erfolgreich: INIT und PING beantwortet. Kein Pairing ausgeführt.';
+      log('G30 INIT/PING-Test',g30HandshakeReport);
+    }catch(error){
+      g30HandshakeReport='Nicht bestätigt: '+(error.message||String(error))+' Kein PAIR-Befehl wurde gesendet.';
+      resultEl.textContent=g30HandshakeReport;
+      log('G30 INIT/PING-Test',g30HandshakeReport);
+    }finally{
+      listeners.forEach(({ch,fn})=>{try{ch.removeEventListener('characteristicvaluechanged',fn);}catch(_){}});
+      buttonEl.disabled=false;buttonEl.textContent='G30 INIT/PING ohne Pairing testen';
+    }
+  };
   const runG30SafeGattAnalysis=async(list,buttonEl,resultEl)=>{
     if(buttonEl.disabled)return;
     buttonEl.disabled=true;buttonEl.textContent='Lese Standard-Geräteinfos …';
@@ -544,6 +694,15 @@
         observe.disabled=false;observe.textContent='15 Sekunden passiv beobachten';
       });
       safePanel.appendChild(observe);root.prepend(safePanel);
+      const uartTx=nus.characteristics.find(c=>String(c.uuid).toLowerCase().includes('6e400002'));
+      const uartRx=nus.characteristics.find(c=>String(c.uuid).toLowerCase().includes('6e400003'));
+      const handshakePanel=targetDoc.createElement('section');handshakePanel.id='vwG30InitPingProbe';handshakePanel.style.cssText='margin-top:10px;padding:12px;border:1px solid #39aeb7;border-radius:12px;background:#111b23';
+      const handshakeTitle=targetDoc.createElement('b');handshakeTitle.textContent='G30 · Verschlüsselten Verbindungsaufbau prüfen';handshakePanel.appendChild(handshakeTitle);
+      const handshakeHint=targetDoc.createElement('div');handshakeHint.style.cssText='font-size:11px;color:#a9bdc4;line-height:1.5;margin:6px 0 9px';handshakeHint.textContent='Sendet genau einen SHU-kompatiblen INIT- und danach einen PING-Handshake über Nordic UART. Wartet auf verschlüsselte Antworten. Kein PAIR-Befehl, keine Seriennummer, keine Fahr- oder Einstellungsbefehle.';handshakePanel.appendChild(handshakeHint);
+      const handshakeButton=targetDoc.createElement('button');handshakeButton.type='button';handshakeButton.textContent='G30 INIT/PING ohne Pairing testen';handshakeButton.style.cssText='padding:8px 10px;font-size:11px';
+      const handshakeResult=targetDoc.createElement('div');handshakeResult.id='vwG30InitPingResult';handshakeResult.style.cssText='font:11px monospace;white-space:pre-wrap;overflow-wrap:anywhere;color:#9ce7c0;margin-top:8px';handshakeResult.textContent='Noch nicht getestet.';
+      handshakeButton.addEventListener('click',()=>runG30InitPingProbe(uartTx?.characteristic,uartRx?.characteristic,handshakeButton,handshakeResult));
+      handshakePanel.append(handshakeButton,handshakeResult);root.prepend(handshakePanel);
     }
       const framePanel=targetDoc.createElement('section');framePanel.id='vwG30FrameDecoder';framePanel.style.cssText='margin-top:10px;padding:12px;border:1px solid #29424b;border-radius:12px;background:#111b23';
       const frameTitle=targetDoc.createElement('b');frameTitle.textContent='G30 · Passiver Protokoll-Frameparser';framePanel.appendChild(frameTitle);
