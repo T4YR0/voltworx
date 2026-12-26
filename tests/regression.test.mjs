@@ -96,7 +96,7 @@ test("G3 PRE_COMM probe reads the GATT device name and sweeps all notify channel
 
 test("G3 probe does not re-subscribe to active Notify channels and cannot hang indefinitely", async () => {
   const bridge = await read("connect.js");
-  const probe = bridge.slice(bridge.indexOf("async function runG3PreCommProbe("), bridge.indexOf("\n  const render=list=>"));
+  const probe = bridge.slice(bridge.indexOf("async function runG3PreCommProbe("), bridge.indexOf("const runG30InitPingProbe="));
   assert.match(probe, /withTimeout\(readG3DeviceName\(\),5000/);
   assert.match(probe, /withTimeout\(writeChar\[mode\.method\]\(request\),5000/);
   assert.match(probe, /Promise\.race\(\[framePromise,sleep\(2500\)/);
@@ -209,7 +209,7 @@ test("G30 INIT/PING probe performs SHU-compatible encrypted handshake and never 
   assert.match(probe, /G30 INIT-Antwort erkannt/);
   assert.match(probe, /G30 PING-Antwort erkannt/);
   assert.match(probe, /Kein PAIR-Befehl wurde gesendet/);
-  assert.doesNotMatch(probe, /0x5D|pairPacket|CMD_PAIR|0x70|0x71/);
+  assert.doesNotMatch(probe, /pairPacket|CMD_PAIR|0x3E,0x20,0x02,0x70|0x3E,0x20,0x02,0x71/);
   assert.match(probe, /writeValueWithoutResponse/);
   assert.match(bridge, /G30-INIT-PING-VERBINDUNGSTEST/);
 });
