@@ -278,6 +278,100 @@
     return {board:plain[3],index:plain[6],payloadLength:length};
   };
   const withTimeout=(promise,ms,label)=>Promise.race([promise,new Promise((_,reject)=>setTimeout(()=>reject(new Error(label+' (Zeitlimit '+Math.round(ms/1000)+' s)')),ms))]);
+  const makeG30TelemetryAction=({write,encryptPacket,cryptoFirst,cryptoNext,notifyChar})=>async(telemetryButton,telemetryResult)=>{
+                  if(telemetryButton.disabled)return;
+                  if(!device?.gatt?.connected)throw new Error('GATT ist nicht verbunden. Bitte erneut verbinden und den Handshake ausführen.');
+                  telemetryButton.disabled=true;telemetryButton.textContent='Lese Fahrzeugdaten …';
+                  telemetryResult.textContent='Starte begrenzte, ausschließlich lesende Registerabfragen. Keine Schreib-/Fahrbefehle.';
+                  const rxListeners=[];
+                  let rxBuffer=new Uint8Array(0),rxChain=Promise.resolve(),resolveRead=null;
+                  const concatRx=(a,b)=>{const out=new Uint8Array(a.length+b.length);out.set(a);out.set(b,a.length);return out;};
+                  const decryptReadResponse=async(frame)=>{
+                    if(frame.length<13||frame[0]!==0x5A||frame[1]!==0xA5)return null;
+                    const counter=((frame[frame.length-2]&255)<<8)|(frame[frame.length-1]&255);
+                    const payload=frame.slice(3,frame.length-6);
+                    const clear=counter===0?await cryptoFirst(payload):await cryptoNext(payload,counter);
+                    const plain=new Uint8Array(frame.length-6);plain.set(frame.slice(0,3));plain.set(clear,3);
+                    if(plain.length<9||plain[0]!==0x5A||plain[1]!==0xA5||plain[5]!==0x04)return null;
+                    return {source:plain[3],target:plain[4],command:plain[5],index:plain[6],data:plain.slice(7,7+plain[2]),counter};
+                  };
+                  const onTelemetryNotify=event=>{
+                    const dv=event.target.value,incoming=new Uint8Array(dv.buffer,dv.byteOffset,dv.byteLength);
+                    rxChain=rxChain.then(async()=>{
+                      rxBuffer=concatRx(rxBuffer,incoming);
+                      while(rxBuffer.length>=3){
+                        let start=-1;for(let i=0;i<rxBuffer.length-1;i++){if(rxBuffer[i]===0x5A&&rxBuffer[i+1]===0xA5){start=i;break;}}
+                        if(start<0){rxBuffer=rxBuffer.slice(Math.max(0,rxBuffer.length-1));return;}
+                        if(start)rxBuffer=rxBuffer.slice(start);
+                        const total=13+rxBuffer[2];if(rxBuffer.length<total)return;
+                        const frame=rxBuffer.slice(0,total);rxBuffer=rxBuffer.slice(total);
+                        const response=await decryptReadResponse(frame);
+                        if(response&&resolveRead)resolveRead(response);
+                      }
+                    }).catch(error=>log('G30 Telemetrie RX-Verarbeitung',error.message||String(error)));
+                  };
+                  const readOne=async(target,index,length=2)=>{
+                    if(!device?.gatt?.connected)throw new Error('Verbindung während der Diagnose getrennt.');
+                    let timer=null;
+                    const responseWait=new Promise((resolve,reject)=>{
+                      timer=setTimeout(()=>{resolveRead=null;reject(new Error('Keine Antwort auf Register 0x'+index.toString(16).toUpperCase().padStart(2,'0')+' innerhalb von 3,5 Sekunden.'));},3500);
+                      resolveRead=value=>{clearTimeout(timer);timer=null;resolveRead=null;resolve(value);};
+                    });
+                    const plain=Uint8Array.from([0x5A,0xA5,0x01,0x3E,target,0x01,index,length]);
+                    try{
+                      const encrypted=await encryptPacket(plain);
+                      const tx=await write(encrypted);
+                      log('G30 Register-Leseanfrage','Board 0x'+target.toString(16).padStart(2,'0').toUpperCase()+' · Register 0x'+index.toString(16).padStart(2,'0').toUpperCase()+' · '+tx.bytes+' Bytes');
+                      const response=await responseWait;
+                      if(response.source!==target||response.target!==0x3E||response.index!==index||response.data.length!==length)
+                        throw new Error('Antwort passt nicht zur angefragten Board-/Registerkennung.');
+                      return response.data;
+                    }catch(error){if(timer)clearTimeout(timer);resolveRead=null;throw error;}
+                    finally{resolveRead=null;}
+                  };
+                  const readU16=async(target,index)=>{const d=await readOne(target,index,2);return {value:d[0]|(d[1]<<8),bytes:d};};
+                  const rows=[];
+                  const safeReadSet=[
+                    {name:'Controller-Fehlercode',target:0x20,index:0x1B,format:v=>'0x'+v.toString(16).padStart(4,'0').toUpperCase()+' ('+v+')'},
+                    {name:'Controller-Alarmcode',target:0x20,index:0x1C,format:v=>'0x'+v.toString(16).padStart(4,'0').toUpperCase()+' ('+v+')'},
+                    {name:'Controller-Temperatur',target:0x20,index:0x3E,format:v=>(v/10).toFixed(1)+' °C'},
+                    {name:'Controller-Versorgungsspannung',target:0x20,index:0x47,format:v=>(v/100).toFixed(2)+' V'},
+                    {name:'Durchschnittsgeschwindigkeit',target:0x20,index:0x65,format:v=>(v/10).toFixed(1)+' km/h'},
+                    {name:'BMS-Akkustand',target:0x22,index:0x32,format:v=>v+' %'},
+                    {name:'BMS-Strom',target:0x22,index:0x33,format:v=>((v&0x8000?v-0x10000:v)/100).toFixed(2)+' A'},
+                    {name:'BMS-Spannung',target:0x22,index:0x34,format:v=>(v/100).toFixed(2)+' V'}
+                  ];
+                  try{
+                    notifyChar.addEventListener('characteristicvaluechanged',onTelemetryNotify);rxListeners.push({ch:notifyChar,fn:onTelemetryNotify});
+                    telemetryResult.textContent='Lese 8 dokumentierte Statusregister nacheinander …';
+                    for(const item of safeReadSet){
+                      const result=await readU16(item.target,item.index);
+                      rows.push(item.name+': '+item.format(result.value)+' · Rohwert '+result.value+' · HEX '+hex(result.bytes));
+                      telemetryResult.textContent=rows.join(String.fromCharCode(10));
+                    }
+                    // Mileage uses two adjacent 16-bit registers; each read remains a separate read-only request.
+                    const mileageLow=await readOne(0x20,0x29,2);
+                    rows.push('Kilometerstand · Teil 1: '+(mileageLow[0]|(mileageLow[1]<<8))+' · HEX '+hex(mileageLow));
+                    const mileageHigh=await readOne(0x20,0x2A,2);
+                    const mileage=(mileageLow[0]|(mileageLow[1]<<8))+((mileageHigh[0]|(mileageHigh[1]<<8))*65536);
+                    rows.push('Kilometerstand gesamt: '+(mileage/1000).toFixed(1)+' km · Register 0x29/0x2A');
+                    const batteryTemp=await readU16(0x22,0x35);
+                    rows.push('BMS-Temperaturen: '+((batteryTemp.value&255)-20)+' °C / '+(((batteryTemp.value>>>8)&255)-20)+' °C · Rohwert '+batteryTemp.value+' · HEX '+hex(batteryTemp.bytes));
+                    g30TelemetryReport='Lesetest abgeschlossen.\n'+rows.join(String.fromCharCode(10))+'\n\nHinweis: Werte stammen aus dokumentierten Ninebot-Registern; Plausibilität und Skalierung müssen am konkreten SHU-G30 noch anhand der Fahrzeugdaten bestätigt werden. Empfangs-CRC wurde nicht unabhängig geprüft. Es wurden ausschließlich CMD_READ (0x01)-Abfragen gesendet; keine Schreib-/Fahrbefehle.';
+                    telemetryResult.textContent=g30TelemetryReport;
+                    log('G30 Telemetrie-Lesetest','Alle '+(safeReadSet.length+3)+' Registerabfragen beantwortet.');
+                    const reportOut=el('vwG30TelemetryResult');if(reportOut)reportOut.textContent=g30TelemetryReport;
+                    telemetryButton.textContent='Lesetest abgeschlossen';
+                  }catch(error){
+                    g30TelemetryReport='Lesetest abgebrochen: '+(error.message||String(error))+'\nBisherige Antworten:\n'+rows.join(String.fromCharCode(10))+'\nKeine Wiederholung automatisch gesendet.';
+                    telemetryResult.textContent=g30TelemetryReport;
+                    const reportOut=el('vwG30TelemetryResult');if(reportOut)reportOut.textContent=g30TelemetryReport;
+                    log('G30 Telemetrie-Lesetest abgebrochen',g30TelemetryReport.replace(/\n/g,' · '));
+                    telemetryButton.disabled=false;telemetryButton.textContent='Lesetest erneut manuell starten';
+                  }finally{
+                    rxListeners.forEach(({ch,fn})=>{try{ch.removeEventListener('characteristicvaluechanged',fn);}catch(_){}});
+                  }
+                };
   async function runG3PreCommProbe(writeChar,notifyChars,buttonEl,resultEl){
     buttonEl.disabled=true;buttonEl.textContent='Protokoll wird geprüft …';
     resultEl.textContent='Starte sichere G3-Prüfung. Keine Authentifizierung oder Passwortübertragung.';
@@ -716,6 +810,11 @@
       }
       if(pingReply.index===1){
         g30HandshakeReport='INIT bestätigt. PING-Antwort mit Index 1 erkannt. Sitzung antwortet auf den PING. Test beendet; kein PAIR gesendet.';
+        g30PairReport='PAIR nicht erforderlich · PING-Antwortindex 1 zeigt eine bereits bestätigte Gerätebindung.';
+        g30TelemetryReport='Noch nicht gestartet. Die Sitzung ist bereits gepairt; der lesende Diagnosetest ist freigegeben.';
+        g30TelemetryAction=makeG30TelemetryAction({write,encryptPacket,cryptoFirst,cryptoNext,notifyChar});
+        const telemetryButton=el('vwG30TelemetryButton');if(telemetryButton){telemetryButton.disabled=false;telemetryButton.textContent='G30 Fahrzeugdaten lesend abrufen';}
+        const telemetryResult=el('vwG30TelemetryResult');if(telemetryResult)telemetryResult.textContent=g30TelemetryReport;
       }else if(pingReply.index===0){
         g30HandshakeReport='INIT bestätigt. PING-Antwort mit Index 0 erkannt. Der Roller fordert den Pairing-Schritt an. Noch kein PAIR gesendet.';
         if(pairSerial?.length===14){
@@ -753,100 +852,7 @@
               const response=await pairWait;
               if(response&&response.index===1){
                 g30PairReport='PAIR bestätigt · Antwortindex 1. Gerätebindung vom Roller bestätigt. Keine Fahr- oder Konfigurationsbefehle gesendet.';
-                g30TelemetryAction=async(telemetryButton,telemetryResult)=>{
-                  if(telemetryButton.disabled)return;
-                  if(!device?.gatt?.connected)throw new Error('GATT ist nicht verbunden. Bitte erneut verbinden und den Handshake ausführen.');
-                  telemetryButton.disabled=true;telemetryButton.textContent='Lese Fahrzeugdaten …';
-                  telemetryResult.textContent='Starte begrenzte, ausschließlich lesende Registerabfragen. Keine Schreib-/Fahrbefehle.';
-                  const rxListeners=[];
-                  let rxBuffer=new Uint8Array(0),rxChain=Promise.resolve(),resolveRead=null;
-                  const concatRx=(a,b)=>{const out=new Uint8Array(a.length+b.length);out.set(a);out.set(b,a.length);return out;};
-                  const decryptReadResponse=async(frame)=>{
-                    if(frame.length<13||frame[0]!==0x5A||frame[1]!==0xA5)return null;
-                    const counter=((frame[frame.length-2]&255)<<8)|(frame[frame.length-1]&255);
-                    const payload=frame.slice(3,frame.length-6);
-                    const clear=counter===0?await cryptoFirst(payload):await cryptoNext(payload,counter);
-                    const plain=new Uint8Array(frame.length-6);plain.set(frame.slice(0,3));plain.set(clear,3);
-                    if(plain.length<9||plain[0]!==0x5A||plain[1]!==0xA5||plain[5]!==0x04)return null;
-                    return {source:plain[3],target:plain[4],command:plain[5],index:plain[6],data:plain.slice(7,7+plain[2]),counter};
-                  };
-                  const onTelemetryNotify=event=>{
-                    const dv=event.target.value,incoming=new Uint8Array(dv.buffer,dv.byteOffset,dv.byteLength);
-                    rxChain=rxChain.then(async()=>{
-                      rxBuffer=concatRx(rxBuffer,incoming);
-                      while(rxBuffer.length>=3){
-                        let start=-1;for(let i=0;i<rxBuffer.length-1;i++){if(rxBuffer[i]===0x5A&&rxBuffer[i+1]===0xA5){start=i;break;}}
-                        if(start<0){rxBuffer=rxBuffer.slice(Math.max(0,rxBuffer.length-1));return;}
-                        if(start)rxBuffer=rxBuffer.slice(start);
-                        const total=13+rxBuffer[2];if(rxBuffer.length<total)return;
-                        const frame=rxBuffer.slice(0,total);rxBuffer=rxBuffer.slice(total);
-                        const response=await decryptReadResponse(frame);
-                        if(response&&resolveRead)resolveRead(response);
-                      }
-                    }).catch(error=>log('G30 Telemetrie RX-Verarbeitung',error.message||String(error)));
-                  };
-                  const readOne=async(target,index,length=2)=>{
-                    if(!device?.gatt?.connected)throw new Error('Verbindung während der Diagnose getrennt.');
-                    let timer=null;
-                    const responseWait=new Promise((resolve,reject)=>{
-                      timer=setTimeout(()=>{resolveRead=null;reject(new Error('Keine Antwort auf Register 0x'+index.toString(16).toUpperCase().padStart(2,'0')+' innerhalb von 3,5 Sekunden.'));},3500);
-                      resolveRead=value=>{clearTimeout(timer);timer=null;resolveRead=null;resolve(value);};
-                    });
-                    const plain=Uint8Array.from([0x5A,0xA5,0x01,0x3E,target,0x01,index,length]);
-                    try{
-                      const encrypted=await encryptPacket(plain);
-                      const tx=await write(encrypted);
-                      log('G30 Register-Leseanfrage','Board 0x'+target.toString(16).padStart(2,'0').toUpperCase()+' · Register 0x'+index.toString(16).padStart(2,'0').toUpperCase()+' · '+tx.bytes+' Bytes');
-                      const response=await responseWait;
-                      if(response.source!==target||response.target!==0x3E||response.index!==index||response.data.length!==length)
-                        throw new Error('Antwort passt nicht zur angefragten Board-/Registerkennung.');
-                      return response.data;
-                    }catch(error){if(timer)clearTimeout(timer);resolveRead=null;throw error;}
-                    finally{resolveRead=null;}
-                  };
-                  const readU16=async(target,index)=>{const d=await readOne(target,index,2);return {value:d[0]|(d[1]<<8),bytes:d};};
-                  const rows=[];
-                  const safeReadSet=[
-                    {name:'Controller-Fehlercode',target:0x20,index:0x1B,format:v=>'0x'+v.toString(16).padStart(4,'0').toUpperCase()+' ('+v+')'},
-                    {name:'Controller-Alarmcode',target:0x20,index:0x1C,format:v=>'0x'+v.toString(16).padStart(4,'0').toUpperCase()+' ('+v+')'},
-                    {name:'Controller-Temperatur',target:0x20,index:0x3E,format:v=>(v/10).toFixed(1)+' °C'},
-                    {name:'Controller-Versorgungsspannung',target:0x20,index:0x47,format:v=>(v/100).toFixed(2)+' V'},
-                    {name:'Durchschnittsgeschwindigkeit',target:0x20,index:0x65,format:v=>(v/10).toFixed(1)+' km/h'},
-                    {name:'BMS-Akkustand',target:0x22,index:0x32,format:v=>v+' %'},
-                    {name:'BMS-Strom',target:0x22,index:0x33,format:v=>((v&0x8000?v-0x10000:v)/100).toFixed(2)+' A'},
-                    {name:'BMS-Spannung',target:0x22,index:0x34,format:v=>(v/100).toFixed(2)+' V'}
-                  ];
-                  try{
-                    notifyChar.addEventListener('characteristicvaluechanged',onTelemetryNotify);rxListeners.push({ch:notifyChar,fn:onTelemetryNotify});
-                    telemetryResult.textContent='Lese 8 dokumentierte Statusregister nacheinander …';
-                    for(const item of safeReadSet){
-                      const result=await readU16(item.target,item.index);
-                      rows.push(item.name+': '+item.format(result.value)+' · Rohwert '+result.value+' · HEX '+hex(result.bytes));
-                      telemetryResult.textContent=rows.join(String.fromCharCode(10));
-                    }
-                    // Mileage uses two adjacent 16-bit registers; each read remains a separate read-only request.
-                    const mileageLow=await readOne(0x20,0x29,2);
-                    rows.push('Kilometerstand · Teil 1: '+(mileageLow[0]|(mileageLow[1]<<8))+' · HEX '+hex(mileageLow));
-                    const mileageHigh=await readOne(0x20,0x2A,2);
-                    const mileage=(mileageLow[0]|(mileageLow[1]<<8))+((mileageHigh[0]|(mileageHigh[1]<<8))*65536);
-                    rows.push('Kilometerstand gesamt: '+(mileage/1000).toFixed(1)+' km · Register 0x29/0x2A');
-                    const batteryTemp=await readU16(0x22,0x35);
-                    rows.push('BMS-Temperaturen: '+((batteryTemp.value&255)-20)+' °C / '+(((batteryTemp.value>>>8)&255)-20)+' °C · Rohwert '+batteryTemp.value+' · HEX '+hex(batteryTemp.bytes));
-                    g30TelemetryReport='Lesetest abgeschlossen.\n'+rows.join(String.fromCharCode(10))+'\n\nHinweis: Werte stammen aus dokumentierten Ninebot-Registern; Plausibilität und Skalierung müssen am konkreten SHU-G30 noch anhand der Fahrzeugdaten bestätigt werden. Empfangs-CRC wurde nicht unabhängig geprüft. Es wurden ausschließlich CMD_READ (0x01)-Abfragen gesendet; keine Schreib-/Fahrbefehle.';
-                    telemetryResult.textContent=g30TelemetryReport;
-                    log('G30 Telemetrie-Lesetest','Alle '+(safeReadSet.length+3)+' Registerabfragen beantwortet.');
-                    const reportOut=el('vwG30TelemetryResult');if(reportOut)reportOut.textContent=g30TelemetryReport;
-                    telemetryButton.textContent='Lesetest abgeschlossen';
-                  }catch(error){
-                    g30TelemetryReport='Lesetest abgebrochen: '+(error.message||String(error))+'\nBisherige Antworten:\n'+rows.join(String.fromCharCode(10))+'\nKeine Wiederholung automatisch gesendet.';
-                    telemetryResult.textContent=g30TelemetryReport;
-                    const reportOut=el('vwG30TelemetryResult');if(reportOut)reportOut.textContent=g30TelemetryReport;
-                    log('G30 Telemetrie-Lesetest abgebrochen',g30TelemetryReport.replace(/\n/g,' · '));
-                    telemetryButton.disabled=false;telemetryButton.textContent='Lesetest erneut manuell starten';
-                  }finally{
-                    rxListeners.forEach(({ch,fn})=>{try{ch.removeEventListener('characteristicvaluechanged',fn);}catch(_){}});
-                  }
-                };
+                g30TelemetryAction=makeG30TelemetryAction({write,encryptPacket,cryptoFirst,cryptoNext,notifyChar});
                 const telemetryButton=el('vwG30TelemetryButton');if(telemetryButton){telemetryButton.disabled=false;telemetryButton.textContent='G30 Fahrzeugdaten lesend abrufen';}
                 pairResult.textContent=g30PairReport;log('G30 Pairing bestätigt',g30PairReport);
                 pairButton.textContent='Pairing bestätigt';
