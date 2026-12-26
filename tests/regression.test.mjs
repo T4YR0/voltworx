@@ -19,7 +19,7 @@ test("Connect is featured once near the top of the home screen", async () => {
   assert.equal((app.match(/id="vwHomeConnect"/g) || []).length, 1);
   assert.ok(app.indexOf('id="vwHomeConnect"') < app.indexOf('<div class="vwJobCenter"'));
   assert.ok(!app.includes('vwQuick vwHomeConnectTile'));
-  assert.match(wrapper, /connect\.js\?v=20261226-g30-passive-monitor01/);
+  assert.match(wrapper, /connect\.js\?v=20261226-g30-protocol-profile01/);
 });
 
 test("wrapper chain keeps all referenced app layers available", async () => {
@@ -114,3 +114,15 @@ test("G30 FE95 passive monitor exposes RX channel without sending commands", asy
   assert.match(bridge, /GATT ist getrennt/);
   assert.match(bridge, /gattserverdisconnected/);
 });
+
+
+test("G30 protocol profile is read-only and monitors both RX channels", async () => {
+  const bridge = await read("connect.js");
+  assert.match(bridge, /G30 · BLE-Profilanalyse/);
+  assert.match(bridge, /RX UART\/00000003/);
+  assert.match(bridge, /RX FE95\/00000001/);
+  assert.match(bridge, /wird aus Sicherheitsgründen nicht gelesen/);
+  assert.match(bridge, /Kein Pairing, keine Authentifizierung, keine Schreibzugriffe/);
+});
+
+// Cache token assertion updated for the G30 protocol profile build.
