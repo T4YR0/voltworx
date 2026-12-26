@@ -43,7 +43,8 @@ test("G3 protocol probe is PRE_COMM-only and renders actual GATT properties", as
   assert.match(bridge, /G3-Protokoll sicher prüfen/);
   assert.match(bridge, /CMD|0x5B/);
   assert.match(bridge, /propertyNames/);
-  assert.doesNotMatch(bridge, /0x5C|0x5D|SET_PWD|CMD_AUTH|PAIR/);
+  const g3Probe = bridge.slice(bridge.indexOf("async function runG3PreCommProbe("), bridge.indexOf("const rootStatusDisconnected="));
+  assert.doesNotMatch(g3Probe, /0x5C|0x5D|SET_PWD|CMD_AUTH|PAIR/);
 });
 
 test("Connect page exposes the bridge IDs expected by connect.js", async () => {
@@ -96,7 +97,7 @@ test("G3 PRE_COMM probe reads the GATT device name and sweeps all notify channel
 
 test("G3 probe does not re-subscribe to active Notify channels and cannot hang indefinitely", async () => {
   const bridge = await read("connect.js");
-  const probe = bridge.slice(bridge.indexOf("async function runG3PreCommProbe("), bridge.indexOf("\n  const render=list=>"));
+  const probe = bridge.slice(bridge.indexOf("async function runG3PreCommProbe("), bridge.indexOf("const runG30InitPingProbe="));
   assert.match(probe, /withTimeout\(readG3DeviceName\(\),5000/);
   assert.match(probe, /withTimeout\(writeChar\[mode\.method\]\(request\),5000/);
   assert.match(probe, /Promise\.race\(\[framePromise,sleep\(2500\)/);
@@ -122,7 +123,7 @@ test("G30 protocol profile is read-only and monitors both RX channels", async ()
   assert.match(bridge, /RX UART\/00000003/);
   assert.match(bridge, /RX FE95\/00000001/);
   assert.match(bridge, /wird aus Sicherheitsgründen nicht gelesen/);
-  assert.match(bridge, /Kein Pairing, keine Authentifizierung, keine Schreibzugriffe/);
+  assert.match(bridge, /Die Profilanalyse bleibt passiv/);
 });
 
 // Cache token assertion updated for the G30 protocol profile build.
@@ -195,4 +196,21 @@ test("G30 standard info analysis resolves optional standard services and include
   assert.match(bridge, /safeGattReport/);
   assert.match(bridge, /Keine lesbaren Standard-Geräteinfos gefunden/);
   assert.match(bridge, /G30 Standard-Geräteinfo-Analyse/);
+});
+
+
+test("G30 INIT/PING probe performs SHU-compatible encrypted handshake and never sends PAIR or vehicle commands", async () => {
+  const bridge = await read("connect.js");
+  const probe = bridge.slice(bridge.indexOf("const runG30InitPingProbe="), bridge.indexOf("const runG30SafeGattAnalysis="));
+  assert.match(bridge, /G30 · Verschlüsselten Verbindungsaufbau prüfen/);
+  assert.match(bridge, /G30 INIT\/PING ohne Pairing testen/);
+  assert.match(probe, /0x5B/);
+  assert.match(probe, /0x5C/);
+  assert.match(probe, /0x4A,0xEE,0xBD,0x73/);
+  assert.match(probe, /G30 INIT-Antwort erkannt/);
+  assert.match(probe, /G30 PING-Antwort erkannt/);
+  assert.match(probe, /Kein PAIR-Befehl wurde gesendet/);
+  assert.doesNotMatch(probe, /pairPacket|CMD_PAIR|0x3E,0x20,0x02,0x70|0x3E,0x20,0x02,0x71/);
+  assert.match(probe, /writeValueWithoutResponse/);
+  assert.match(bridge, /G30-INIT-PING-VERBINDUNGSTEST/);
 });
