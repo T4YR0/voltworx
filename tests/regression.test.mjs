@@ -132,9 +132,9 @@ test("G30 passive frame parser validates Ninebot frames and recognizes encrypted
   assert.match(bridge, /G30 · Passiver Protokoll-Frameparser/);
   assert.match(bridge, /0x5A&&buf\[i\+1\]===0xA5/);
   assert.match(bridge, /const expected=\(~sum\)&0xFFFF/);
-  assert.match(bridge, /Verschlüsselte UART-Hülle 55 AB/);
-  assert.match(bridge, /CRC vorhanden, hier nicht verifiziert oder entschlüsselt/);
-  assert.match(bridge, /Keine Entschlüsselung, kein Login und keine Schreibbefehle/);
+  assert.match(bridge, /Legacy Ninebot\\/Xiaomi 55 AA/);
+  assert.match(bridge, /Prüft eingehende FE95- und UART-Daten auf Ninebot 5A A5 sowie Legacy 55 AA inklusive Prüfsumme/);
+  assert.match(bridge, /sendet aber keine Anfrage und entschlüsselt nichts/);
   assert.match(bridge, /analyzeG30Packet\(svc,ch,Uint8Array\.from\(bytes\)\)/);
 });
 
