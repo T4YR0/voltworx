@@ -1,6 +1,7 @@
 /* VOLT WORX Web Bluetooth bridge. Read-only diagnostics plus an explicitly user-confirmed, one-shot G30 pairing action; no driving or configuration writes. */
 (() => {
   let targetWin=null,targetDoc=null,device=null,active=[],busy=false;
+  const clickBoundDocuments=new WeakSet();
   const packets=[],events=[];
   let lastGattList=[];
   let safeGattReport='Noch nicht geprüft.';
@@ -62,6 +63,18 @@
     installWriteTap(window);installWriteTap(targetWin);
     targetWin.vwConnectScan=scan;
     targetWin.vwConnectBack=backToPicker;
+    // Capture the scan click at document level. This survives DOM replacement and
+    // does not depend on inline handlers or the order in which the app builds Connect.
+    if(!clickBoundDocuments.has(targetDoc)){
+      clickBoundDocuments.add(targetDoc);
+      targetDoc.addEventListener('click',event=>{
+        const button=event.target?.closest?.('#vwConnectScan');
+        if(!button)return;
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        scan(event);
+      },true);
+    }
     // The existing Connect page is inside the app iframe. Rebind if its DOM is rebuilt.
     const bindButtons=()=>{
       const scanButton=targetDoc?.getElementById('vwConnectScan');
