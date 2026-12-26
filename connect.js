@@ -12,6 +12,7 @@
   const protocolStats={ninebot:0,legacy:0,invalid:0};
   let g30Variant='auto';
   let g30PairAction=null,g30PairReport='Noch nicht freigegeben. PAIR wird erst nach manueller Bestätigung gesendet.';
+  let g30TelemetryAction=null,g30TelemetryReport='Noch nicht getestet. Telemetrie wird erst nach bestätigtem PAIR in derselben Sitzung freigegeben.';
   let suppressSensitiveTxCapture=false;
   const MAX_PACKETS=10000;
   const services=[
@@ -135,6 +136,7 @@
       '', 'G30-STANDARD-GERÄTEINFO-ANALYSE', safeGattReport,
       '', 'G30-INIT-PING-VERBINDUNGSTEST', g30HandshakeReport,
       '', 'G30-PAIRING-VERBINDUNGSTEST', g30PairReport,
+      '', 'G30-TELEMETRIE-LESETEST', g30TelemetryReport,
       '', 'G30-INIT-SCHLÜSSELABLEITUNG', g30InitCryptoAuditReport,
       '', 'G30-LOKALE-PING-FRAMEPRÜFUNG', g30CryptoDiagnosticReport,
       'Verschlüsselte UART-Hüllen erkannt: '+g30EncryptedEnvelopes,
@@ -751,6 +753,101 @@
               const response=await pairWait;
               if(response&&response.index===1){
                 g30PairReport='PAIR bestätigt · Antwortindex 1. Gerätebindung vom Roller bestätigt. Keine Fahr- oder Konfigurationsbefehle gesendet.';
+                g30TelemetryAction=async(telemetryButton,telemetryResult)=>{
+                  if(telemetryButton.disabled)return;
+                  if(!device?.gatt?.connected)throw new Error('GATT ist nicht verbunden. Bitte erneut verbinden und den Handshake ausführen.');
+                  telemetryButton.disabled=true;telemetryButton.textContent='Lese Fahrzeugdaten …';
+                  telemetryResult.textContent='Starte begrenzte, ausschließlich lesende Registerabfragen. Keine Schreib-/Fahrbefehle.';
+                  const rxListeners=[];
+                  let rxBuffer=new Uint8Array(0),rxChain=Promise.resolve(),resolveRead=null;
+                  const concatRx=(a,b)=>{const out=new Uint8Array(a.length+b.length);out.set(a);out.set(b,a.length);return out;};
+                  const decryptReadResponse=async(frame)=>{
+                    if(frame.length<13||frame[0]!==0x5A||frame[1]!==0xA5)return null;
+                    const counter=((frame[frame.length-2]&255)<<8)|(frame[frame.length-1]&255);
+                    const payload=frame.slice(3,frame.length-6);
+                    const clear=counter===0?await cryptoFirst(payload):await cryptoNext(payload,counter);
+                    const plain=new Uint8Array(frame.length-6);plain.set(frame.slice(0,3));plain.set(clear,3);
+                    if(plain.length<9||plain[0]!==0x5A||plain[1]!==0xA5||plain[5]!==0x04)return null;
+                    return {source:plain[3],target:plain[4],command:plain[5],index:plain[6],data:plain.slice(7,7+plain[2]),counter};
+                  };
+                  const onTelemetryNotify=event=>{
+                    const dv=event.target.value,incoming=new Uint8Array(dv.buffer,dv.byteOffset,dv.byteLength);
+                    rxChain=rxChain.then(async()=>{
+                      rxBuffer=concatRx(rxBuffer,incoming);
+                      while(rxBuffer.length>=3){
+                        let start=-1;for(let i=0;i<rxBuffer.length-1;i++){if(rxBuffer[i]===0x5A&&rxBuffer[i+1]===0xA5){start=i;break;}}
+                        if(start<0){rxBuffer=rxBuffer.slice(Math.max(0,rxBuffer.length-1));return;}
+                        if(start)rxBuffer=rxBuffer.slice(start);
+                        const total=13+rxBuffer[2];if(rxBuffer.length<total)return;
+                        const frame=rxBuffer.slice(0,total);rxBuffer=rxBuffer.slice(total);
+                        const response=await decryptReadResponse(frame);
+                        if(response&&resolveRead)resolveRead(response);
+                      }
+                    }).catch(error=>log('G30 Telemetrie RX-Verarbeitung',error.message||String(error)));
+                  };
+                  const readOne=async(target,index,length=2)=>{
+                    if(!device?.gatt?.connected)throw new Error('Verbindung während der Diagnose getrennt.');
+                    let timer=null;
+                    const responseWait=new Promise((resolve,reject)=>{
+                      timer=setTimeout(()=>{resolveRead=null;reject(new Error('Keine Antwort auf Register 0x'+index.toString(16).toUpperCase().padStart(2,'0')+' innerhalb von 3,5 Sekunden.'));},3500);
+                      resolveRead=value=>{clearTimeout(timer);timer=null;resolveRead=null;resolve(value);};
+                    });
+                    const plain=Uint8Array.from([0x5A,0xA5,0x01,0x3E,target,0x01,index,length]);
+                    try{
+                      const encrypted=await encryptPacket(plain);
+                      const tx=await write(encrypted);
+                      log('G30 Register-Leseanfrage','Board 0x'+target.toString(16).padStart(2,'0').toUpperCase()+' · Register 0x'+index.toString(16).padStart(2,'0').toUpperCase()+' · '+tx.bytes+' Bytes');
+                      const response=await responseWait;
+                      if(response.source!==target||response.target!==0x3E||response.index!==index||response.data.length!==length)
+                        throw new Error('Antwort passt nicht zur angefragten Board-/Registerkennung.');
+                      return response.data;
+                    }catch(error){if(timer)clearTimeout(timer);resolveRead=null;throw error;}
+                    finally{resolveRead=null;}
+                  };
+                  const readU16=async(target,index)=>{const d=await readOne(target,index,2);return {value:d[0]|(d[1]<<8),bytes:d};};
+                  const rows=[];
+                  const safeReadSet=[
+                    {name:'Controller-Fehlercode',target:0x20,index:0x1B,format:v=>'0x'+v.toString(16).padStart(4,'0').toUpperCase()+' ('+v+')'},
+                    {name:'Controller-Alarmcode',target:0x20,index:0x1C,format:v=>'0x'+v.toString(16).padStart(4,'0').toUpperCase()+' ('+v+')'},
+                    {name:'Controller-Temperatur',target:0x20,index:0x3E,format:v=>(v/10).toFixed(1)+' °C'},
+                    {name:'Controller-Versorgungsspannung',target:0x20,index:0x47,format:v=>(v/100).toFixed(2)+' V'},
+                    {name:'Durchschnittsgeschwindigkeit',target:0x20,index:0x65,format:v=>(v/10).toFixed(1)+' km/h'},
+                    {name:'BMS-Akkustand',target:0x22,index:0x32,format:v=>v+' %'},
+                    {name:'BMS-Strom',target:0x22,index:0x33,format:v=>((v&0x8000?v-0x10000:v)/100).toFixed(2)+' A'},
+                    {name:'BMS-Spannung',target:0x22,index:0x34,format:v=>(v/100).toFixed(2)+' V'}
+                  ];
+                  try{
+                    notifyChar.addEventListener('characteristicvaluechanged',onTelemetryNotify);rxListeners.push({ch:notifyChar,fn:onTelemetryNotify});
+                    telemetryResult.textContent='Lese 8 dokumentierte Statusregister nacheinander …';
+                    for(const item of safeReadSet){
+                      const result=await readU16(item.target,item.index);
+                      rows.push(item.name+': '+item.format(result.value)+' · Rohwert '+result.value+' · HEX '+hex(result.bytes));
+                      telemetryResult.textContent=rows.join(String.fromCharCode(10));
+                    }
+                    // Mileage uses two adjacent 16-bit registers; each read remains a separate read-only request.
+                    const mileageLow=await readOne(0x20,0x29,2);
+                    rows.push('Kilometerstand · Teil 1: '+(mileageLow[0]|(mileageLow[1]<<8))+' · HEX '+hex(mileageLow));
+                    const mileageHigh=await readOne(0x20,0x2A,2);
+                    const mileage=(mileageLow[0]|(mileageLow[1]<<8))+((mileageHigh[0]|(mileageHigh[1]<<8))*65536);
+                    rows.push('Kilometerstand gesamt: '+(mileage/1000).toFixed(1)+' km · Register 0x29/0x2A');
+                    const batteryTemp=await readU16(0x22,0x35);
+                    rows.push('BMS-Temperaturen: '+((batteryTemp.value&255)-20)+' °C / '+(((batteryTemp.value>>>8)&255)-20)+' °C · Rohwert '+batteryTemp.value+' · HEX '+hex(batteryTemp.bytes));
+                    g30TelemetryReport='Lesetest abgeschlossen.\n'+rows.join(String.fromCharCode(10))+'\n\nHinweis: Werte stammen aus dokumentierten Ninebot-Registern; Plausibilität und Skalierung müssen am konkreten SHU-G30 noch anhand der Fahrzeugdaten bestätigt werden. Empfangs-CRC wurde nicht unabhängig geprüft. Es wurden ausschließlich CMD_READ (0x01)-Abfragen gesendet; keine Schreib-/Fahrbefehle.';
+                    telemetryResult.textContent=g30TelemetryReport;
+                    log('G30 Telemetrie-Lesetest','Alle '+(safeReadSet.length+3)+' Registerabfragen beantwortet.');
+                    const reportOut=el('vwG30TelemetryResult');if(reportOut)reportOut.textContent=g30TelemetryReport;
+                    telemetryButton.textContent='Lesetest abgeschlossen';
+                  }catch(error){
+                    g30TelemetryReport='Lesetest abgebrochen: '+(error.message||String(error))+'\nBisherige Antworten:\n'+rows.join(String.fromCharCode(10))+'\nKeine Wiederholung automatisch gesendet.';
+                    telemetryResult.textContent=g30TelemetryReport;
+                    const reportOut=el('vwG30TelemetryResult');if(reportOut)reportOut.textContent=g30TelemetryReport;
+                    log('G30 Telemetrie-Lesetest abgebrochen',g30TelemetryReport.replace(/\n/g,' · '));
+                    telemetryButton.disabled=false;telemetryButton.textContent='Lesetest erneut manuell starten';
+                  }finally{
+                    rxListeners.forEach(({ch,fn})=>{try{ch.removeEventListener('characteristicvaluechanged',fn);}catch(_){}});
+                  }
+                };
+                const telemetryButton=el('vwG30TelemetryButton');if(telemetryButton){telemetryButton.disabled=false;telemetryButton.textContent='G30 Fahrzeugdaten lesend abrufen';}
                 pairResult.textContent=g30PairReport;log('G30 Pairing bestätigt',g30PairReport);
                 pairButton.textContent='Pairing bestätigt';
               }else if(response){
@@ -939,14 +1036,21 @@
       const handshakeHint=targetDoc.createElement('div');handshakeHint.style.cssText='font-size:11px;color:#a9bdc4;line-height:1.5;margin:6px 0 9px';handshakeHint.textContent='Sendet INIT und maximal drei verschlüsselte PING-Versuche. PAIR wird niemals automatisch gesendet; der Pairing-Schritt braucht eine separate manuelle Bestätigung.';handshakePanel.appendChild(handshakeHint);
       const handshakeButton=targetDoc.createElement('button');handshakeButton.type='button';handshakeButton.textContent='G30 INIT + max. 3 PING testen';handshakeButton.style.cssText='padding:8px 10px;font-size:11px';
       const handshakeResult=targetDoc.createElement('div');handshakeResult.id='vwG30InitPingResult';handshakeResult.style.cssText='font:11px monospace;white-space:pre-wrap;overflow-wrap:anywhere;color:#9ce7c0;margin-top:8px';handshakeResult.textContent='Noch nicht getestet.';
-      handshakeButton.addEventListener('click',()=>{g30PairAction=null;g30PairReport='Noch nicht freigegeben. PAIR wird erst nach manueller Bestätigung gesendet.';const pb=el('vwG30PairButton');if(pb){pb.disabled=true;pb.textContent='Wartet auf PING-Antwort';}runG30InitPingProbe(uartTx?.characteristic,uartRx?.characteristic,handshakeButton,handshakeResult);});
+      handshakeButton.addEventListener('click',()=>{g30PairAction=null;g30TelemetryAction=null;g30TelemetryReport='Noch nicht getestet. Telemetrie wird erst nach bestätigtem PAIR in derselben Sitzung freigegeben.';const tb=el('vwG30TelemetryButton');if(tb){tb.disabled=true;tb.textContent='Wartet auf bestätigtes PAIR';}g30PairReport='Noch nicht freigegeben. PAIR wird erst nach manueller Bestätigung gesendet.';const pb=el('vwG30PairButton');if(pb){pb.disabled=true;pb.textContent='Wartet auf PING-Antwort';}runG30InitPingProbe(uartTx?.characteristic,uartRx?.characteristic,handshakeButton,handshakeResult);});
       const pairPanel=targetDoc.createElement('div');pairPanel.id='vwG30PairPanel';pairPanel.style.cssText='margin-top:10px;padding:10px;border:1px solid #8a6530;border-radius:10px;background:#211b12';
       const pairTitle=targetDoc.createElement('b');pairTitle.textContent='G30 · Pairing manuell bestätigen';pairPanel.appendChild(pairTitle);
       const pairHint=targetDoc.createElement('div');pairHint.style.cssText='font-size:11px;color:#f0d8a8;line-height:1.5;margin:6px 0 9px';pairHint.textContent='Eine Pairing-Bestätigung kann die Gerätebindung ändern. Erst wenn der Roller nach PING Index 0 dazu auffordert: Powertaste am Roller einmal drücken und anschließend den PAIR-Befehl hier bewusst einmalig senden. Keine automatische Wiederholung.';pairPanel.appendChild(pairHint);
       const pairButton=targetDoc.createElement('button');pairButton.id='vwG30PairButton';pairButton.type='button';pairButton.disabled=true;pairButton.textContent='Wartet auf PING-Antwort';pairButton.style.cssText='padding:8px 10px;font-size:11px';
       const pairResult=targetDoc.createElement('div');pairResult.id='vwG30PairResult';pairResult.style.cssText='font:11px monospace;white-space:pre-wrap;overflow-wrap:anywhere;color:#f0d8a8;margin-top:8px';pairResult.textContent='Noch nicht freigegeben. Kein PAIR wurde gesendet.';
       pairButton.addEventListener('click',()=>{const action=g30PairAction;if(typeof action!=='function'){pairResult.textContent='PAIR ist noch nicht freigegeben. Erst INIT/PING ausführen und eine Index-0-Antwort erhalten.';return;}action(pairButton,pairResult).catch(error=>{pairResult.textContent='PAIR fehlgeschlagen: '+(error.message||String(error));pairButton.disabled=false;});});
-      pairPanel.append(pairButton,pairResult);handshakePanel.append(pairPanel);
+      pairPanel.append(pairButton,pairResult);
+      const telemetryPanel=targetDoc.createElement('div');telemetryPanel.id='vwG30TelemetryPanel';telemetryPanel.style.cssText='margin-top:10px;padding:10px;border:1px solid #29424b;border-radius:10px;background:#101b22';
+      const telemetryTitle=targetDoc.createElement('b');telemetryTitle.textContent='G30 · Fahrzeugdaten (nur lesend)';telemetryPanel.appendChild(telemetryTitle);
+      const telemetryHint=targetDoc.createElement('div');telemetryHint.style.cssText='font-size:11px;color:#a9bdc4;line-height:1.5;margin:6px 0 9px';telemetryHint.textContent='Nach bestätigtem PAIR können dokumentierte Controller- und BMS-Statusregister einmalig nacheinander gelesen werden. Keine Schreib-/Fahrbefehle, keine Seriennummern oder Pairing-Geheimnisse.';telemetryPanel.appendChild(telemetryHint);
+      const telemetryButton=targetDoc.createElement('button');telemetryButton.id='vwG30TelemetryButton';telemetryButton.type='button';telemetryButton.disabled=true;telemetryButton.textContent='Wartet auf bestätigtes PAIR';telemetryButton.style.cssText='padding:8px 10px;font-size:11px';
+      const telemetryResult=targetDoc.createElement('div');telemetryResult.id='vwG30TelemetryResult';telemetryResult.style.cssText='font:11px monospace;white-space:pre-wrap;overflow-wrap:anywhere;color:#9ce7c0;margin-top:8px';telemetryResult.textContent='Noch nicht freigegeben. Erst INIT/PING und PAIR in derselben Sitzung bestätigen.';
+      telemetryButton.addEventListener('click',()=>{const action=g30TelemetryAction;if(typeof action!=='function'){telemetryResult.textContent='Lesetest noch nicht freigegeben. Bitte INIT/PING und PAIR erfolgreich durchführen.';return;}action(telemetryButton,telemetryResult).catch(error=>{telemetryResult.textContent='Lesetest fehlgeschlagen: '+(error.message||String(error));telemetryButton.disabled=false;});});
+      telemetryPanel.append(telemetryButton,telemetryResult);pairPanel.appendChild(telemetryPanel);handshakePanel.append(pairPanel);
       const initAudit=targetDoc.createElement('details');initAudit.style.cssText='margin-top:9px;padding:9px;border:1px solid #29424b;border-radius:9px';
       const initSummary=targetDoc.createElement('summary');initSummary.style.cssText='cursor:pointer;font-size:11px;color:#39dce5';initSummary.textContent='INIT-Antwort & Schlüsselableitung prüfen';initAudit.appendChild(initSummary);
       const initResult=targetDoc.createElement('div');initResult.id='vwG30InitCryptoAuditResult';initResult.style.cssText='font:11px monospace;white-space:pre-wrap;overflow-wrap:anywhere;color:#b9d8dc;margin-top:8px';initResult.textContent=g30InitCryptoAuditReport;initAudit.appendChild(initResult);
@@ -1031,7 +1135,7 @@
       render(list);button('vwConnectBack',true);if(window.VWG3Probe?.mount)window.VWG3Probe.mount({device,server,doc:targetDoc});
       const detailText=list.map((s,i)=>'Dienst '+(i+1)+': '+s.uuid+'\\n'+s.characteristics.map(c=>'  '+c.uuid+' ['+propertyNames(c.properties).join(', ')+']').join('\\n')).join('\\n');
        status((list.length?'Verbunden mit '+(device.name||'Roller')+' · '+list.length+' BLE-Dienste gefunden.':'Verbunden mit '+(device.name||'Roller')+' · keine BLE-Dienste vom Browser geliefert.')+(detailText?'\\n\\n'+detailText:''),'#'+(list.length?'7fe0a2':'f0d18a'));
-      device.addEventListener('gattserverdisconnected',()=>{active=[];status('Verbindung getrennt. Bitte erneut Bluetooth-Geräte suchen. Alte Leseaktionen sind nicht mehr verfügbar.','#f0d18a');button('vwConnectBack',true);updateG30Monitor();rootStatusDisconnected();});
+      device.addEventListener('gattserverdisconnected',()=>{active=[];g30PairAction=null;g30TelemetryAction=null;g30TelemetryReport='Sitzung beendet. Für neue Leseabfragen INIT/PING und PAIR erneut ausführen.';status('Verbindung getrennt. Bitte erneut Bluetooth-Geräte suchen. Alte Leseaktionen sind nicht mehr verfügbar.','#f0d18a');button('vwConnectBack',true);updateG30Monitor();rootStatusDisconnected();});
     }catch(e){
       const name=e?.name||'';
       if(name==='NotFoundError')status('Kein Gerät ausgewählt. Tippe erneut auf „Bluetooth-Geräte suchen“.','#f0d18a');
