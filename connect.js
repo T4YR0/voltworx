@@ -172,12 +172,14 @@
   const saveG30BmsMeasurement=async measurement=>{
     g30BmsHistoryMemory.push(measurement);
     if(g30BmsHistoryMemory.length>30)g30BmsHistoryMemory.shift();
-    const db=await g30BmsHistoryDb();
-    await new Promise((resolve,reject)=>{
-      const tx=db.transaction('measurements','readwrite'),store=tx.objectStore('measurements');
-      store.add(measurement);tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error||new Error('BMS-Messung konnte nicht gespeichert werden'));
-    });
-    db.close();
+    try{
+      const db=await g30BmsHistoryDb();
+      await new Promise((resolve,reject)=>{
+        const tx=db.transaction('measurements','readwrite'),store=tx.objectStore('measurements');
+        store.add(measurement);tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error||new Error('BMS-Messung konnte nicht gespeichert werden'));
+      });
+      db.close();return true;
+    }catch(_){return false;}
   };
   const loadG30BmsHistory=async deviceKey=>{
     try{
@@ -201,15 +203,15 @@
     const report=reportRows.join('\n');
     const read=(re)=>{const m=report.match(re);return m?m[1]:null;};
     const deviceKey=String(g30SerialNumber||device?.id||device?.name||'G30-unbekannt');
-    const measurement={deviceKey,at:new Date().toISOString(),cells:valid.map(x=>({n:x.n,mv:x.mv})),min,max,delta,avg:Math.round(avg),soc:Number(read(/BMS-Akkustand:\\s*(\\d+)\\s*%/i)),packVoltage:read(/BMS-Spannung:\\s*([0-9]+(?:[.,][0-9]+)?)\\s*V/i),health:Number(read(/BMS-Gesundheit:\\s*(\\d+)\\s*%/i))};
+    const measurement={deviceKey,at:new Date().toISOString(),cells:valid.map(x=>({n:x.n,mv:x.mv})),min,max,delta,avg:Math.round(avg),soc:Number(read(/BMS-Akkustand:\s*(\\d+)\s*%/i)),packVoltage:read(/BMS-Spannung:\s*([0-9]+(?:[.,][0-9]+)?)\s*V/i),health:Number(read(/BMS-Gesundheit:\s*(\\d+)\s*%/i))};
     card.innerHTML='<div style="display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap"><b style="color:#39dce5;font-size:13px">VOLT WORX · BMS-WERKSTATTDIAGNOSE</b><span style="font:10px monospace;color:#9bb2ba">'+valid.length+'/10 · 10S</span></div><div style="font-size:10px;color:#b9d8dc;margin-top:4px">'+(valid.length===10?'Alle zehn Zellwerte empfangen.':'Teilwerte · fehlende Zellen werden nicht geschätzt.')+'</div><div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:10px 0 8px"><div style="padding:8px;border:1px solid #24515a;border-radius:8px"><small style="color:#9bb2ba">Minimum</small><b style="display:block;color:#bfffff;font:600 12px monospace">'+(min/1000).toFixed(3)+' V</b><small style="color:#9bb2ba">Zelle '+valid.find(x=>x.mv===min).n+'</small></div><div style="padding:8px;border:1px solid #24515a;border-radius:8px"><small style="color:#9bb2ba">Maximum</small><b style="display:block;color:#bfffff;font:600 12px monospace">'+(max/1000).toFixed(3)+' V</b><small style="color:#9bb2ba">Zelle '+valid.find(x=>x.mv===max).n+'</small></div><div style="padding:8px;border:1px solid #24515a;border-radius:8px"><small style="color:#9bb2ba">Differenz</small><b style="display:block;color:'+deltaColor+';font:600 12px monospace">'+delta+' mV</b><small style="color:#9bb2ba">Min. bis Max.</small></div></div><div style="padding:8px 10px;border-left:3px solid '+deltaColor+';background:#0d171d;border-radius:6px;color:'+deltaColor+';font-size:11px;font-weight:700">'+assessment+'</div><div style="font-size:10px;color:#9bb2ba;margin:9px 0 5px">Zellspannungen · Millivolt-Rohwerte in Volt dargestellt</div>'+rows+'<div style="font-size:10px;color:#9bb2ba;margin-top:8px">Mittelwert: '+(avg/1000).toFixed(3)+' V · Bewertung ist ein Werkstatt-Hinweis, keine automatische Akku-Gesundheitsdiagnose.</div><div id="vwG30BmsHistory" style="margin-top:12px;padding-top:10px;border-top:1px solid #29424b"><b style="font-size:12px;color:#39dce5">Messverlauf & Vergleich</b><div style="font-size:10px;color:#9bb2ba;margin-top:5px">Speichert Messungen lokal auf diesem Gerät. Vergleich nur bei gleichem Roller/Seriennummer.</div><div id="vwG30BmsHistoryBody" style="font-size:11px;color:#b9d8dc;margin-top:7px">Messung wird gespeichert …</div></div>';
     const historyBody=card.querySelector('#vwG30BmsHistoryBody');
-    saveG30BmsMeasurement(measurement).then(()=>loadG30BmsHistory(deviceKey)).then(history=>{
+    saveG30BmsMeasurement(measurement).then(saved=>loadG30BmsHistory(deviceKey).then(history=>({saved,history}))).then(({saved,history})=>{
       if(!historyBody?.isConnected)return;
       const previous=history.find(x=>x.at!==measurement.at);
       const change=previous?' · Änderung zur letzten Messung: '+(delta-previous.delta>0?'+':'')+(delta-previous.delta)+' mV':'';
       const bars=history.slice().reverse().map(x=>'<div style="display:flex;align-items:center;gap:8px;margin:6px 0"><small style="width:92px;color:#9bb2ba">'+new Date(x.at).toLocaleString()+'</small><div style="height:7px;flex:1;background:#23363d;border-radius:8px;overflow:hidden"><div style="height:100%;width:'+Math.min(100,x.delta/200*100)+'%;background:'+(x.delta<=30?'#39dce5':x.delta<=80?'#f0d18a':'#ff9b83')+'"></div></div><b style="width:48px;text-align:right;font:11px monospace">'+x.delta+' mV</b></div>').join('');
-      historyBody.innerHTML='<div style="font-size:10px;color:'+(previous?'#f0d18a':'#9ce7c0')+';margin-bottom:6px">'+(previous?'Vorherige Messung: '+previous.delta+' mV'+change:'Erste gespeicherte Messung – beim nächsten Test erscheint hier der Vergleich.')+'</div>'+bars+'<div style="font-size:10px;color:#829ba3;margin-top:6px">'+(history.length)+' Messung(en) für dieses Gerät'+(window.indexedDB?' · lokal gespeichert':' · nur in dieser Sitzung verfügbar')+'</div>';
+      historyBody.innerHTML='<div style="font-size:10px;color:'+(previous?'#f0d18a':'#9ce7c0')+';margin-bottom:6px">'+(previous?'Vorherige Messung: '+previous.delta+' mV'+change:'Erste gespeicherte Messung – beim nächsten Test erscheint hier der Vergleich.')+'</div>'+bars+'<div style="font-size:10px;color:#829ba3;margin-top:6px">'+(history.length)+' Messung(en) für dieses Gerät'+(saved?' · lokal gespeichert':' · nur in dieser Sitzung verfügbar')+'</div>';
     }).catch(()=>{if(historyBody)historyBody.textContent='Messung angezeigt; dauerhafte Speicherung ist in diesem Browser nicht verfügbar.';});
   };
   const compactDiagnosticReport=()=>{
@@ -1088,7 +1090,7 @@
           const value=await withTimeout(item.characteristic.readValue(),4000,'Zeitlimit beim Lesen: '+item.label);
           const bytes=new Uint8Array(value.buffer,value.byteOffset,value.byteLength);
           const decoded=new TextDecoder('utf-8').decode(bytes).replace(/\\0/g,'').trim();
-          const textValue=decoded.replace(/[\\x00-\\x1F\\x7F]/g,' ').replace(/\\s+/g,' ').trim();
+          const textValue=decoded.replace(/[\\x00-\\x1F\\x7F]/g,' ').replace(/\s+/g,' ').trim();
           rows.push(item.label+': '+(textValue||'(kein Text)')+' · HEX '+(hex(value)||'—'));
           if(item.label==='Seriennummer')setG30Serial(textValue,'GATT 2A25');
         }catch(error){rows.push(item.label+': FEHLER · '+(error.message||String(error)));}
