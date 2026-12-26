@@ -233,3 +233,19 @@ test("G30 local PING frame audit verifies structure, counter, chained CRC method
   assert.match(bridge, /App-Key, Sitzungsschlüssel und verschlüsselte Nutzdaten nicht ausgegeben/);
   assert.match(bridge, /Zusatzbefehle durch diese Prüfung: keine/);
 });
+
+
+test("G30 INIT audit checks reference counter, decrypted response shape and SHA-1 key derivation without exposing secrets", async () => {
+  const bridge = await read("connect.js");
+  assert.match(bridge, /G30-INIT-SCHLÜSSELABLEITUNG/);
+  assert.match(bridge, /INIT-Antwort & Schlüsselableitung prüfen/);
+  assert.match(bridge, /trailerCounter!==0/);
+  assert.match(bridge, /CryptoFirst-Pfad wie Referenz/);
+  assert.match(bridge, /packet\.length-9/);
+  assert.match(bridge, /responseRandom=plain\.slice\(7,23\)/);
+  assert.match(bridge, /SHA1\(Name\[16, nullaufgefüllt\] \|\| BLE-Zufallsblock\[16\]\)\[0\.\.15\]/);
+  assert.match(bridge, /sessionKeyMatches/);
+  assert.match(bridge, /Seriennummern-\/Restdaten im INIT-Antwortkörper: nicht exportiert/);
+  assert.match(bridge, /G30-INIT-SCHLÜSSELABLEITUNG', g30InitCryptoAuditReport/);
+  assert.doesNotMatch(bridge, /g30InitCryptoAuditReport[^;]*bleData\.join|g30InitCryptoAuditReport[^;]*shaKey\.join/s);
+});
