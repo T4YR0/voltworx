@@ -1,4 +1,4 @@
-/* VOLT WORX Web Bluetooth bridge. Read-only diagnostics; no controller writes. */
+/* VOLT WORX Web Bluetooth bridge. Read-only diagnostics plus an explicitly user-confirmed, one-shot G30 pairing action; no driving or configuration writes. */
 (() => {
   let targetWin=null,targetDoc=null,device=null,active=[],busy=false;
   const packets=[],events=[];
@@ -414,7 +414,7 @@
     const fe95Count=count(fe95),nusCount=count(nus);
     out.textContent=(device?.gatt?.connected?'Verbunden':'Nicht verbunden')+' · RX FE95/00000001: '+fe95Count+' · RX UART/00000003: '+nusCount;
   };
-  // G30 INIT-only diagnostic. Stops after the INIT response; deliberately sends no PING or PAIR.
+  // G30 bounded INIT/PING handshake. PAIR is exposed only as a separate, manually confirmed one-shot action.
   const runG30InitPingProbe=async(writeChar,notifyChar,buttonEl,resultEl)=>{
     if(buttonEl.disabled)return;
     buttonEl.disabled=true;buttonEl.textContent='INIT + PING wird geprüft …';
