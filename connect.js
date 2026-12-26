@@ -164,6 +164,11 @@
     const totalChars=list.reduce((n,s)=>n+s.characteristics.length,0);
     summary.textContent=list.length+' Dienste · '+totalChars+' Characteristics · '+active.length+' Notify-Kanäle aktiv';
     title.appendChild(summary);root.appendChild(title);
+    if(!list.length){
+      const empty=targetDoc.createElement('div');empty.style.cssText='margin-top:9px;padding:13px;border:1px solid #8a6530;border-radius:10px;background:#211b12;color:#f1d8a4;font-size:12px;line-height:1.5';
+      empty.textContent='GATT-Verbindung steht, aber Bluefy hat keine freigegebenen Dienste geliefert. Bitte Verbindung trennen und erneut verbinden. Wenn das wieder passiert, brauchen wir einen BLE-Diagnoseexport. '+(primaryError?'Erste Abfrage: '+primaryError:'');
+      root.appendChild(empty);
+    }
     list.forEach((s,index)=>{
       const card=targetDoc.createElement('section');card.style.cssText='margin-top:9px;padding:11px;border:1px solid #29424b;border-radius:10px;background:#111b23';
       const sh=targetDoc.createElement('div');sh.style.cssText='font-size:12px;font-weight:700;overflow-wrap:anywhere;color:#39dce5';
@@ -217,7 +222,16 @@
       if(!device.gatt)throw new Error('Das ausgewählte Gerät bietet keine GATT-Verbindung.');
       const server=await device.gatt.connect();
       status('Verbunden mit '+(device.name||'E-Scooter')+'. Prüfe verfügbare Datenkanäle …','#7fe0a2');
-      const list=[],gatt=await server.getPrimaryServices();active=[];
+      const list=[];active=[];let gatt=[],primaryError='';
+      try{gatt=await server.getPrimaryServices();}catch(e){primaryError=e?.message||String(e);}
+      // Some iOS Web Bluetooth wrappers return an empty primary-service list even
+      // though a service can be resolved by its explicitly authorized UUID.
+      if(!gatt.length){
+        for(const uuid of services){
+          try{const svc=await server.getPrimaryService(uuid);if(!gatt.some(x=>x.uuid===svc.uuid))gatt.push(svc);}
+          catch(e){log('Dienst nicht verfügbar '+uuid,e?.message||String(e));}
+        }
+      }
       for(const svc of gatt){
         const chars=await svc.getCharacteristics();
         list.push({uuid:svc.uuid,service:svc,characteristics:chars.map(c=>({uuid:c.uuid,properties:c.properties,characteristic:c}))});
@@ -240,7 +254,7 @@
         }
       }
       render(list);button('vwConnectBack',true);if(window.VWG3Probe?.mount)window.VWG3Probe.mount({device,server,doc:targetDoc});
-      status('Bluetooth-Verbindung steht. '+(device.name||'Roller')+' ist verbunden.','#7fe0a2');
+      status(list.length?'Verbunden mit '+(device.name||'Roller')+' · '+list.length+' BLE-Dienste gefunden.':'Verbunden mit '+(device.name||'Roller')+' · keine BLE-Dienste vom Browser geliefert.','#'+(list.length?'7fe0a2':'f0d18a'));
       device.addEventListener('gattserverdisconnected',()=>{status('Verbindung getrennt. Du kannst erneut suchen oder zur Geräteliste zurückkehren.','#f0d18a');button('vwConnectBack',true);});
     }catch(e){
       const name=e?.name||'';
