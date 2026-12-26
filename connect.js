@@ -139,7 +139,7 @@
     lines.push('','LETZTE EREIGNISSE (max. 20)');
     events.slice(0,20).forEach(e=>lines.push(e.time+' '+e.label+': '+e.value));
     lines.push('','Hinweis: Mitschnitt enthält nur lokal erfasste BLE-Metadaten und Pakete. Keine Authentifizierung oder Schlüsselwerte werden exportiert.');
-    return lines.join('\\n');
+    return lines.join('\n');
   };
   const copyCompactReport=async()=>{
     const report=compactDiagnosticReport();
