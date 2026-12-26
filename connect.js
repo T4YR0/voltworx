@@ -165,13 +165,23 @@
     const encrypted=await subtle.encrypt({name:'AES-CBC',iv:new Uint8Array(16)},key,new Uint8Array(16));
     return new Uint8Array(encrypted).slice(0,16);
   };
+  const readG3DeviceName=async()=>{
+    try{
+      const service=await device.gatt.getPrimaryService('generic_access');
+      const characteristic=await service.getCharacteristic('device_name');
+      const value=await characteristic.readValue();
+      const bytes=new Uint8Array(value.buffer,value.byteOffset,value.byteLength);
+      const name=new TextDecoder('utf-8').decode(bytes).replace(/\\0/g,'').trim();
+      if(name)return name;
+    }catch(e){log('GATT-Gerätename nicht lesbar',e.message||String(e));}
+    return device.name||'';
+  };
   const deriveG3ProbeKey=async(name)=>{
     const subtle=targetWin?.crypto?.subtle||window.crypto?.subtle;
     if(!subtle)throw new Error('WebCrypto/AES ist in diesem Browser nicht verfügbar.');
-    const seed=new Uint8Array(32);
-    const nameBytes=new TextEncoder().encode(name||'');
-    seed.set(nameBytes.slice(0,16),0);
-    const digest=new Uint8Array(await subtle.digest('SHA-1',seed));
+    const material=new Uint8Array(32);
+    material.set(new TextEncoder().encode(name||'').slice(0,16),0);
+    const digest=new Uint8Array(await subtle.digest('SHA-1',material));
     return {subtle,key:digest.slice(0,16)};
   };
   const buildG3PreComm=async(name,board)=>{
@@ -194,63 +204,65 @@
     if(plain[5]!==0x5B)return null;
     return {board:plain[3],index:plain[6],payloadLength:length};
   };
-  async function runG3PreCommProbe(writeChar,notifyChar,buttonEl,resultEl){
+  async function runG3PreCommProbe(writeChar,notifyChars,buttonEl,resultEl){
     if(!device?.gatt?.connected)throw new Error('Der Roller ist nicht mehr verbunden.');
-    if(!writeChar||!notifyChar)throw new Error('Der Ninebot-Datenkanal 0002/0004 wurde nicht vollständig gefunden.');
+    if(!writeChar||!notifyChars?.length)throw new Error('Der Ninebot-Datenkanal wurde nicht vollständig gefunden.');
     if(!(writeChar.properties?.write||writeChar.properties?.writeWithoutResponse))throw new Error('Der Schreibkanal meldet keine unterstützte Schreibfunktion.');
-    const name=device.name||'';
-    if(!name)throw new Error('Der Bluetooth-Gerätename fehlt; daraus wird der nicht geheime PRE_COMM-Schlüssel abgeleitet.');
+    const name=await readG3DeviceName();
+    if(!name)throw new Error('Der vollständige Bluetooth-Gerätename konnte nicht gelesen werden.');
     buttonEl.disabled=true;buttonEl.textContent='Protokoll wird geprüft …';
-    resultEl.textContent='Sende ausschließlich PRE_COMM (0x5B). Keine Authentifizierung, keine Kopplung, keine Fahr- oder Einstellbefehle.';
+    resultEl.textContent='Lese GATT-Gerätenamen und prüfe PRE_COMM auf allen verfügbaren Notify-Kanälen. Keine Authentifizierung oder Passwortübertragung.';
+    const subscribed=[];
     try{
+      for(const ch of notifyChars){
+        try{await ch.startNotifications();subscribed.push(ch);}
+        catch(e){log('Notify-Kanal nicht abonnierbar',ch.uuid+' · '+(e.message||String(e)));}
+      }
+      if(!subscribed.length)throw new Error('Keiner der Notify-Kanäle konnte aktiviert werden.');
       const modes=[];
       if(writeChar.properties.writeWithoutResponse)modes.push({label:'ohne Antwort',method:'writeValueWithoutResponse'});
       if(writeChar.properties.write)modes.push({label:'mit Antwort',method:'writeValueWithResponse'});
-      if(!modes.length)throw new Error('Kein kompatibler Schreibmodus verfügbar.');
       const boards=[{id:0x04,label:'BLE-Board 0x04'},{id:0x21,label:'klassisches BLE-Board 0x21'}];
       for(const mode of modes){
         for(const board of boards){
-          let buffer=new Uint8Array(0),settled=false,timer=null,resolveFrame;
-          const framePromise=new Promise(resolve=>{resolveFrame=resolve;});
-          const onValue=async event=>{
+          for(const notifyChar of subscribed){
+            let buffer=new Uint8Array(0),settled=false,resolveFrame;
+            const framePromise=new Promise(resolve=>{resolveFrame=resolve;});
+            const onValue=async event=>{
+              try{
+                const dv=event.target.value;
+                const incoming=new Uint8Array(dv.buffer,dv.byteOffset,dv.byteLength);
+                const merged=new Uint8Array(buffer.length+incoming.length);merged.set(buffer);merged.set(incoming,buffer.length);buffer=merged;
+                let offset=-1;for(let i=0;i<buffer.length-1;i++){if(buffer[i]===0x5A&&(buffer[i+1]===0xA5||buffer[i+1]===0xB5)){offset=i;break;}}
+                if(offset<0){buffer=buffer.slice(Math.max(0,buffer.length-1));return;}
+                if(offset)buffer=buffer.slice(offset);
+                if(buffer.length<3)return;
+                const total=13+buffer[2];if(buffer.length<total)return;
+                const frame=await decodeG3PreComm(buffer.slice(0,total),name);
+                if(frame&&!settled){settled=true;resolveFrame(frame);}
+              }catch(_){}
+            };
+            notifyChar.addEventListener('characteristicvaluechanged',onValue);
             try{
-              const incoming=new Uint8Array(event.target.value.buffer,event.target.value.byteOffset,event.target.value.byteLength);
-              const merged=new Uint8Array(buffer.length+incoming.length);merged.set(buffer);merged.set(incoming,buffer.length);buffer=merged;
-              let start=-1;for(let i=0;i<buffer.length-1;i++){if(buffer[i]===0x5A&&(buffer[i+1]===0xA5||buffer[i+1]===0xB5)){start=i;break;}}
-              if(start<0){buffer=buffer.slice(Math.max(0,buffer.length-1));return;}
-              if(start)buffer=buffer.slice(start);
-              if(buffer.length<3)return;
-              const total=13+buffer[2];if(buffer.length<total)return;
-              const frame=await decodeG3PreComm(buffer.slice(0,total),name);
-              if(frame&&!settled){settled=true;resolveFrame(frame);}
-            }catch(_){}
-          };
-          notifyChar.addEventListener('characteristicvaluechanged',onValue);
-          try{
-            const request=await buildG3PreComm(name,board.id);
-            const method=writeChar[mode.method];
-            if(typeof method!=='function')continue;
-            await method.call(writeChar,request);
-            log('G3 PRE_COMM gesendet',board.label+' · '+mode.label);
-            const frame=await Promise.race([framePromise,sleep(1800).then(()=>null)]);
-            if(frame){
-              resultEl.textContent='PRE_COMM-Antwort erkannt! Generation Gen3 (5A B5), Antwort von Board 0x'+frame.board.toString(16).padStart(2,'0').toUpperCase()+'. Antwortdaten: '+frame.payloadLength+' Bytes. Es wurden weder Passwort noch Authentifizierung noch Einstellungen verändert.';
-              status('Ninebot-G3-Protokoll erkannt · PRE_COMM erfolgreich.','#7fe0a2');
-              log('G3 PRE_COMM bestätigt','Board 0x'+frame.board.toString(16).padStart(2,'0').toUpperCase()+' · '+frame.payloadLength+' Antwortbytes');
-              return true;
-            }
-          } finally {
-            notifyChar.removeEventListener('characteristicvaluechanged',onValue);
-            if(timer)clearTimeout(timer);
+              const request=await buildG3PreComm(name,board.id);
+              const method=writeChar[mode.method];if(typeof method!=='function')continue;
+              await method.call(writeChar,request);
+              log('G3 PRE_COMM gesendet',board.label+' · '+mode.label+' · RX '+notifyChar.uuid);
+              const frame=await Promise.race([framePromise,sleep(2200).then(()=>null)]);
+              if(frame){
+                resultEl.textContent='PRE_COMM-Antwort erkannt! GATT-Name: '+name+' · RX: '+notifyChar.uuid+' · Board 0x'+frame.board.toString(16).padStart(2,'0').toUpperCase()+'. Antwortdaten: '+frame.payloadLength+' Bytes. Keine Authentifizierung oder Einstellungen verändert.';
+                status('Ninebot-G3-Protokoll erkannt · PRE_COMM erfolgreich.','#7fe0a2');
+                log('G3 PRE_COMM bestätigt','Board 0x'+frame.board.toString(16).padStart(2,'0').toUpperCase()+' · '+frame.payloadLength+' Antwortbytes');
+                return true;
+              }
+            }finally{notifyChar.removeEventListener('characteristicvaluechanged',onValue);}
           }
         }
       }
-      resultEl.textContent='Keine PRE_COMM-Antwort auf den geprüften Gen3-Kanälen erhalten. Es wurden keine weiteren Befehle gesendet.';
+      resultEl.textContent='Keine PRE_COMM-Antwort. GATT-Gerätename: '+name+' · TX: '+writeChar.uuid+' · geprüfte RX-Kanäle: '+subscribed.map(x=>x.uuid).join(', ')+'. Varianten: 5A B5, Board 0x04/0x21, Write mit/ohne Antwort. Keine Authentifizierung ausgeführt.';
       status('G3-Protokollprüfung ohne Antwort · keine Authentifizierung ausgeführt.','#f0d18a');
       return false;
-    } finally {
-      buttonEl.disabled=false;buttonEl.textContent='G3-Protokoll sicher prüfen';
-    }
+    }finally{buttonEl.disabled=false;buttonEl.textContent='G3-Protokoll sicher prüfen';}
   }
   const render=list=>{
     const root=infoRoot();if(!root)return;
@@ -295,14 +307,14 @@
     });
     const customSvc=list.find(s=>s.uuid.toLowerCase()==='6e400001-0000-0000-006e-696e65626f74');
     const g3Write=customSvc?.characteristics.find(c=>c.uuid.toLowerCase()==='6e400002-0000-0000-006e-696e65626f74')?.characteristic;
-    const g3Notify=customSvc?.characteristics.find(c=>c.uuid.toLowerCase()==='6e400004-0000-0000-006e-696e65626f74')?.characteristic;
-    if(g3Write&&g3Notify){
+    const g3NotifyChars=(customSvc?.characteristics||[]).filter(c=>c.properties?.notify||c.properties?.indicate).map(c=>c.characteristic);
+    if(g3Write&&g3NotifyChars.length){
       const probe=targetDoc.createElement('section');probe.style.cssText='margin-top:10px;padding:12px;border:1px solid #39dce5;border-radius:12px';
       const probeTitle=targetDoc.createElement('b');probeTitle.textContent='Ninebot G3 · Protokollprüfung';probe.appendChild(probeTitle);
       const probeCopy=targetDoc.createElement('div');probeCopy.style.cssText='font-size:11px;color:#a9bdc4;margin:6px 0 9px';probeCopy.textContent='Prüft nur den PRE_COMM-Verbindungsdialog. Keine Passwortübertragung, keine Kopplung und keine Fahrzeugsteuerung.';probe.appendChild(probeCopy);
       const probeButton=targetDoc.createElement('button');probeButton.type='button';probeButton.textContent='G3-Protokoll sicher prüfen';probeButton.style.cssText='padding:8px 11px;font-size:12px';
       const probeResult=targetDoc.createElement('div');probeResult.style.cssText='font-size:11px;line-height:1.5;overflow-wrap:anywhere;margin-top:8px;color:#9ce7c0';
-      probeButton.addEventListener('click',()=>runG3PreCommProbe(g3Write,g3Notify,probeButton,probeResult).catch(e=>{probeResult.textContent='Protokollprüfung fehlgeschlagen: '+(e.message||String(e));status('G3-Protokollprüfung fehlgeschlagen: '+(e.message||String(e)),'#ff9b9b');probeButton.disabled=false;probeButton.textContent='G3-Protokoll sicher prüfen';}));
+      probeButton.addEventListener('click',()=>runG3PreCommProbe(g3Write,g3NotifyChars,probeButton,probeResult).catch(e=>{probeResult.textContent='Protokollprüfung fehlgeschlagen: '+(e.message||String(e));status('G3-Protokollprüfung fehlgeschlagen: '+(e.message||String(e)),'#ff9b9b');probeButton.disabled=false;probeButton.textContent='G3-Protokoll sicher prüfen';}));
       probe.append(probeButton,probeResult);root.appendChild(probe);
     }
     const live=targetDoc.createElement('section');live.id='vwConnectLivePackets';live.style.cssText='margin-top:10px;padding:11px;border:1px solid #29424b;border-radius:10px';
