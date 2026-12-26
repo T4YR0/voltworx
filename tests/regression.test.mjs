@@ -126,3 +126,14 @@ test("G30 protocol profile is read-only and monitors both RX channels", async ()
 });
 
 // Cache token assertion updated for the G30 protocol profile build.
+
+test("G30 passive frame parser validates Ninebot frames and recognizes encrypted UART envelopes", async () => {
+  const bridge = await read("connect.js");
+  assert.match(bridge, /G30 · Passiver Protokoll-Frameparser/);
+  assert.match(bridge, /0x5A&&buf\[i\+1\]===0xA5/);
+  assert.match(bridge, /const expected=\(~sum\)&0xFFFF/);
+  assert.match(bridge, /Verschlüsselte UART-Hülle 55 AB/);
+  assert.match(bridge, /CRC vorhanden, hier nicht verifiziert oder entschlüsselt/);
+  assert.match(bridge, /Keine Entschlüsselung, kein Login und keine Schreibbefehle/);
+  assert.match(bridge, /analyzeG30Packet\(svc,ch,Uint8Array\.from\(bytes\)\)/);
+});
