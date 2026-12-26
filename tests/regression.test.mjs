@@ -19,7 +19,7 @@ test("Connect is featured once near the top of the home screen", async () => {
   assert.equal((app.match(/id="vwHomeConnect"/g) || []).length, 1);
   assert.ok(app.indexOf('id="vwHomeConnect"') < app.indexOf('<div class="vwJobCenter"'));
   assert.ok(!app.includes('vwQuick vwHomeConnectTile'));
-  assert.match(wrapper, /connect\.js\?v=20261226-g30-readonly-telemetry01/);
+  assert.match(wrapper, /connect\.js\?v=20261226-g30-telemetry-paired-session02/);
 });
 
 test("wrapper chain keeps all referenced app layers available", async () => {
@@ -304,4 +304,15 @@ test("G30 telemetry module is gated behind confirmed PAIR and performs bounded r
   assert.match(bridge, /Keine Wiederholung automatisch gesendet/);
   assert.match(bridge, /G30-TELEMETRIE-LESETEST/);
   assert.doesNotMatch(bridge.slice(bridge.indexOf("g30TelemetryAction=async"), bridge.indexOf("const runG30SafeGattAnalysis=")), /0x02|0x03|0x07|0x0A/);
+});
+
+test("G30 telemetry is also enabled for an already paired PING index 1 session without sending PAIR", async () => {
+  const bridge = await read("connect.js");
+  assert.match(bridge, /const makeG30TelemetryAction=/);
+  assert.match(bridge, /PING-Antwort mit Index 1 erkannt/);
+  const indexOne = bridge.slice(bridge.indexOf("if(pingReply.index===1)"), bridge.indexOf("}else if(pingReply.index===0)"));
+  assert.match(indexOne, /makeG30TelemetryAction\(\{write,encryptPacket,cryptoFirst,cryptoNext,notifyChar\}\)/);
+  assert.match(indexOne, /vwG30TelemetryButton/);
+  assert.match(indexOne, /PAIR nicht erforderlich/);
+  assert.doesNotMatch(indexOne, /g30PairAction=async|0x5D|PAIR jetzt einmalig senden/);
 });
