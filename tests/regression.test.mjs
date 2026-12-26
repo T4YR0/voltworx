@@ -142,7 +142,7 @@ test("G30 passive frame parser validates Ninebot frames and recognizes encrypted
 test("G30 frame parser recognizes documented 5A A5 and legacy 55 AA frames with checksums", async () => {
   const bridge = await read("connect.js");
   assert.match(bridge, /0x55&&buf\[i\+1\]===0xAA/);
-  assert.match(bridge, /const total=5\+length/);
+  assert.match(bridge, /const length=buf\[2\],total=5\+length/);
   assert.match(bridge, /const expected=\(sum\^0xFFFF\)&0xFFFF/);
   assert.match(bridge, /Legacy Ninebot\/Xiaomi 55 AA/);
   assert.match(bridge, /Ninebot 5A A5/);
