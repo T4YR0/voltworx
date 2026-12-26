@@ -15,7 +15,7 @@
   let lastGattDisconnectAt='';
   let lastPageHideAt='';
   let pageVisibility='visible';
-  const recoveryStorageKey='vw_ble_recovery_v1';
+  let lastRecoverySnapshot=null;
   let g30PairAction=null,g30PairReport='Noch nicht freigegeben. PAIR wird erst nach manueller Bestätigung gesendet.';
   let g30TelemetryAction=null,g30TelemetryReport='Noch nicht getestet. Telemetrie wird erst nach bestätigtem PAIR in derselben Sitzung freigegeben.';
   let g30PrePairProbeAction=null,g30PrePairProbeReport='Noch nicht getestet. Optionaler, experimenteller CMD_READ-Test ohne PAIR.';
@@ -200,11 +200,9 @@
     lines.push('','Hinweis: Mitschnitt enthält nur lokal erfasste BLE-Metadaten und Pakete. Keine Authentifizierung oder Schlüsselwerte werden exportiert.');
     return lines.join('\n');
   };
-  const persistRecoverySnapshot=()=>{
-    try{const storage=targetWin?.sessionStorage||window.sessionStorage;storage?.setItem(recoveryStorageKey,JSON.stringify({savedAt:new Date().toISOString(),report:compactDiagnosticReport(),disconnectAt:lastGattDisconnectAt}));}catch(_){}
-  };
+  const persistRecoverySnapshot=()=>{lastRecoverySnapshot={savedAt:new Date().toISOString(),report:compactDiagnosticReport(),disconnectAt:lastGattDisconnectAt};};
   const restoreRecoveryNotice=()=>{
-    try{const storage=targetWin?.sessionStorage||window.sessionStorage;const raw=storage?.getItem(recoveryStorageKey);if(!raw)return;const snap=JSON.parse(raw);if(!snap?.report)return;const root=el('vwG30CompactSummary');if(!root||root.querySelector('[data-vw-recovery-note]'))return;const note=targetDoc.createElement('div');note.dataset.vwRecoveryNote='1';note.style.cssText='grid-column:1/-1;padding:8px 10px;border:1px solid #45616a;border-radius:8px;color:#b9d8dc;font-size:10px;line-height:1.45';note.textContent='Letzter Diagnosebericht lokal gesichert · '+new Date(snap.savedAt).toLocaleString()+(snap.disconnectAt?' · Verbindung zuvor getrennt':'')+'. Bereits erfasste Daten bleiben erhalten.';root.appendChild(note);}catch(_){}
+    try{const snap=lastRecoverySnapshot;if(!snap?.report)return;const root=el('vwG30CompactSummary');if(!root||root.querySelector('[data-vw-recovery-note]'))return;const note=targetDoc.createElement('div');note.dataset.vwRecoveryNote='1';note.style.cssText='grid-column:1/-1;padding:8px 10px;border:1px solid #45616a;border-radius:8px;color:#b9d8dc;font-size:10px;line-height:1.45';note.textContent='Letzter Diagnosebericht im aktuellen VOLT-WORX-Fenster gesichert · '+new Date(snap.savedAt).toLocaleString()+(snap.disconnectAt?' · Verbindung zuvor getrennt':'')+'. Bereits erfasste Daten bleiben erhalten.';root.appendChild(note);}catch(_){}
   };
   const copyCompactReport=async()=>{
     const report=compactDiagnosticReport();
