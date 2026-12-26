@@ -94,7 +94,8 @@
     if(!/^[A-Za-z0-9-]{8,20}$/.test(serial)){
       g30SerialNumber='';g30SerialReport='Gerätekennung empfangen, aber nicht als lesbare Seriennummer bestätigt ('+source+').';
     }else{g30SerialNumber=serial;g30SerialReport='Seriennummer: '+serial+' · Quelle: '+source;}
-    const out=el('vwG30SerialResult');if(out)out.textContent=g30SerialReport;\n    if(typeof updateG30Summary==='function')updateG30Summary();
+    const out=el('vwG30SerialResult');if(out)out.textContent=g30SerialReport;
+    if(typeof updateG30Summary==='function')updateG30Summary();
   };
   const log=(label,value)=>{
     events.unshift({time:new Date().toISOString(),label:String(label),value:String(value)});
@@ -396,7 +397,8 @@
                     rows.push('Kilometerstand gesamt: '+(mileage/1000).toFixed(1)+' km · Register 0x29/0x2A');
                     if(prePairOnly){
                       g30PrePairProbeReport='Vorab-Lesetest ohne PAIR abgeschlossen.\n'+rows.join(String.fromCharCode(10))+'\n\nEs wurden ausschließlich drei CMD_READ-Abfragen gesendet (Temperatur 0x3E sowie Kilometerzähler 0x29/0x2A). Kein PAIR und keine Schreib-/Fahrbefehle.';
-                      telemetryResult.textContent=g30PrePairProbeReport;\n                      updateG30Summary();
+                      telemetryResult.textContent=g30PrePairProbeReport;
+                      updateG30Summary();
                       const preReport=el('vwG30PrePairProbeResult');if(preReport)preReport.textContent=g30PrePairProbeReport;
                       log('G30 Vorab-Lesetest ohne PAIR',g30PrePairProbeReport.replace(/\n/g,' · '));
                       telemetryButton.textContent='Vorab-Lesetest abgeschlossen';
@@ -407,7 +409,8 @@
                     const batteryTemp=await readU16(0x22,0x35);
                     rows.push('BMS-Temperaturen: '+((batteryTemp.value&255)-20)+' °C / '+(((batteryTemp.value>>>8)&255)-20)+' °C · Rohwert '+batteryTemp.value+' · HEX '+hex(batteryTemp.bytes));
                     g30TelemetryReport='Lesetest abgeschlossen.\n'+rows.join(String.fromCharCode(10))+'\n\nHinweis: Werte stammen aus dokumentierten Ninebot-Registern. Die Skalierung der experimentellen Geschwindigkeits- und Reichweitenregister muss am konkreten G30 plausibilisiert werden. Empfangs-CRC wurde nicht unabhängig geprüft. Es wurden ausschließlich CMD_READ (0x01)-Abfragen gesendet; keine Schreib-/Fahrbefehle.';
-                    telemetryResult.textContent=g30TelemetryReport;\n                    updateG30Summary();
+                    telemetryResult.textContent=g30TelemetryReport;
+                    updateG30Summary();
                     log('G30 Telemetrie-Lesetest','Alle '+(safeReadSet.length+3)+' Registerabfragen beantwortet.');
                     const reportOut=el('vwG30TelemetryResult');if(reportOut)reportOut.textContent=g30TelemetryReport;
                     telemetryButton.textContent='Lesetest abgeschlossen';
@@ -415,7 +418,8 @@
                     const failure='Lesetest abgebrochen: '+(error.message||String(error))+'\nBisherige Antworten:\n'+rows.join(String.fromCharCode(10))+'\nKeine Wiederholung automatisch gesendet.';
                     if(prePairOnly){g30PrePairProbeReport='Vorab-Lesetest ohne PAIR: '+failure;const preReport=el('vwG30PrePairProbeResult');if(preReport)preReport.textContent=g30PrePairProbeReport;log('G30 Vorab-Lesetest abgebrochen',g30PrePairProbeReport.replace(/\n/g,' · '));}
                     else{g30TelemetryReport=failure;const reportOut=el('vwG30TelemetryResult');if(reportOut)reportOut.textContent=g30TelemetryReport;log('G30 Telemetrie-Lesetest abgebrochen',g30TelemetryReport.replace(/\n/g,' · '));}
-                    telemetryResult.textContent=prePairOnly?g30PrePairProbeReport:g30TelemetryReport;\n                    updateG30Summary();
+                    telemetryResult.textContent=prePairOnly?g30PrePairProbeReport:g30TelemetryReport;
+                    updateG30Summary();
                     telemetryButton.disabled=false;telemetryButton.textContent=prePairOnly?'Vorab-Lesetest erneut manuell starten':'Lesetest erneut manuell starten';
                   }finally{
                     rxListeners.forEach(({ch,fn})=>{try{ch.removeEventListener('characteristicvaluechanged',fn);}catch(_){}});
