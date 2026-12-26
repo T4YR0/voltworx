@@ -297,6 +297,8 @@ test("G30 telemetry module is gated behind confirmed PAIR and performs bounded r
   assert.match(bridge, /G30 Fahrzeugdaten lesend abrufen/);
   assert.match(bridge, /const makeG30TelemetryAction=/);
   assert.match(bridge, /CMD_READ|0x01/);
+  assert.match(bridge, /const plain=Uint8Array\.from\(\[0x5A,0xA5,0x01,0x3D,target,0x01,index,length\]\)/);
+  assert.match(bridge, /response\.target!==0x3D/);
   assert.match(bridge, /readOne\(0x20,0x29,2\)/);
   assert.match(bridge, /readOne\(0x20,0x2A,2\)/);
   assert.match(bridge, /readU16\(0x22,0x35\)/);
