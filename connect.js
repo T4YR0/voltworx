@@ -272,9 +272,11 @@
   const rootStatusDisconnected=()=>{const root=infoRoot();if(!root)return;root.querySelectorAll('button').forEach(b=>{if(b.textContent.includes('Wert lesend')||b.textContent.includes('Erneut lesend'))b.disabled=true;});};
   const updateG30Monitor=()=>{
     const out=el('vwG30MonitorState');if(!out)return;
-    const channel='00000001-0000-1000-8000-00805f9b34fb';
-    const received=packets.filter(p=>p.direction==='RX'&&p.characteristic.toLowerCase()===channel);
-    out.textContent=(device?.gatt?.connected?'Verbunden · ':'Nicht verbunden · ')+received.length+' RX-Pakete auf FE95 / 00000001'+(received.length?' · zuletzt '+localTime(received[received.length-1].time)+' · '+received[received.length-1].hex:' · bisher kein Datenempfang');
+    const fe95='00000001-0000-1000-8000-00805f9b34fb';
+    const nus='6e400003-b5a3-f393-e0a9-e50e24dcca9e';
+    const count=uuid=>packets.filter(p=>p.direction==='RX'&&p.characteristic.toLowerCase()===uuid).length;
+    const fe95Count=count(fe95),nusCount=count(nus);
+    out.textContent=(device?.gatt?.connected?'Verbunden':'Nicht verbunden')+' · RX FE95/00000001: '+fe95Count+' · RX UART/00000003: '+nusCount;
   };
   const render=list=>{
     const root=infoRoot();if(!root)return;
@@ -337,6 +339,23 @@
       const copy=targetDoc.createElement('div');copy.style.cssText='font-size:11px;color:#a9bdc4;margin:6px 0';copy.textContent='Überwacht ausschließlich den FE95-Empfangskanal 00000001. VOLT WORX sendet hier keine Daten und verändert keine Einstellungen.';monitor.appendChild(copy);
       const state=targetDoc.createElement('div');state.id='vwG30MonitorState';state.style.cssText='font:11px monospace;line-height:1.6;overflow-wrap:anywhere;color:#9ce7c0';state.textContent=rx&&rx.properties?.notify?'Notify-Kanal erkannt · Empfang wird passiv beobachtet.':'FE95-Dienst erkannt, aber der erwartete Notify-Kanal fehlt.';monitor.appendChild(state);
       root.appendChild(monitor);updateG30Monitor();
+    }
+    const nus=list.find(s=>s.uuid.toLowerCase()==='6e400001-b5a3-f393-e0a9-e50e24dcca9e');
+    if(fe95&&nus){
+      const profile=targetDoc.createElement('section');profile.id='vwG30ProtocolProfile';profile.style.cssText='margin-top:10px;padding:12px;border:1px solid #29424b;border-radius:12px;background:#111b23';
+      const ph=targetDoc.createElement('b');ph.textContent='G30 · BLE-Profilanalyse';profile.appendChild(ph);
+      const intro=targetDoc.createElement('div');intro.style.cssText='font-size:11px;color:#a9bdc4;margin:6px 0 9px';intro.textContent='FE95 + Nordic UART erkannt. Das passt zu einer Ninebot/Xiaomi-Kommunikationsfamilie; die genaue G30-Firmwarevariante ist anhand der UUIDs allein noch nicht bestätigt.';profile.appendChild(intro);
+      const rows=[
+        ['FE95 / 00000001','Notify vorhanden · möglicher Auth-/Token-Kanal; konkrete Rolle hier noch unbestätigt.'],
+        ['FE95 / 00000010','Schreibkanal vorhanden · möglicher Steuer-/UPNP-Endpunkt; VOLT WORX sendet nichts.'],
+        ['FE95 / 00000013','Feld vorhanden · wird nicht automatisch gelesen.'],
+        ['FE95 / 00000014','Bindungs-/Schlüsselfeld möglich · wird aus Sicherheitsgründen nicht gelesen.'],
+        ['UART / 00000002','Nordic-UART TX · Schreibkanal, bleibt unbenutzt.'],
+        ['UART / 00000003','Nordic-UART RX · Notify aktiv; Empfang wird separat gezählt.']
+      ];
+      rows.forEach(([label,detail])=>{const row=targetDoc.createElement('div');row.style.cssText='border-top:1px solid #263a42;padding:7px 0;font-size:11px;overflow-wrap:anywhere';const name=targetDoc.createElement('b');name.textContent=label+' · ';row.appendChild(name);row.appendChild(targetDoc.createTextNode(detail));profile.appendChild(row);});
+      const note=targetDoc.createElement('div');note.style.cssText='font-size:10px;color:#f0d18a;line-height:1.5;margin-top:7px';note.textContent='Sicherheitsmodus: nur Erkennung und Empfang. Kein Pairing, keine Authentifizierung, keine Schreibzugriffe und keine Änderung einer bestehenden Kopplung.';profile.appendChild(note);
+      root.appendChild(profile);
     }
     const live=targetDoc.createElement('section');live.id='vwConnectLivePackets';live.style.cssText='margin-top:10px;padding:11px;border:1px solid #29424b;border-radius:10px';
     const lh=targetDoc.createElement('b');lh.textContent='Live-Empfang (RX)';live.appendChild(lh);
