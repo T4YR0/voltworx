@@ -861,8 +861,8 @@
                 g30PairReport='PAIR-Antwort erkannt · Index '+response.index+'. Keine weiteren Pairing-Versuche gesendet.';
                 pairResult.textContent=g30PairReport;pairButton.textContent='PAIR-Antwort erhalten';
               }else{
-                g30PairReport='Ein PAIR wurde gesendet, aber innerhalb von 7 Sekunden nicht bestätigt. Kein automatischer Wiederholungsversuch.';
-                pairResult.textContent=g30PairReport;pairButton.textContent='PAIR einmal gesendet';
+                g30PairReport='Ein PAIR wurde gesendet, aber innerhalb von 7 Sekunden kam keine bestätigte PAIR-Antwort. Kein automatischer Wiederholungsversuch.';
+                pairResult.textContent=g30PairReport;pairButton.textContent='PAIR einmal gesendet';log('G30 PAIR Ergebnis',g30PairReport);
               }
             }catch(error){
               suppressSensitiveTxCapture=false;
@@ -1043,7 +1043,7 @@
       const handshakeHint=targetDoc.createElement('div');handshakeHint.style.cssText='font-size:11px;color:#a9bdc4;line-height:1.5;margin:6px 0 9px';handshakeHint.textContent='Sendet INIT und maximal drei verschlüsselte PING-Versuche. PAIR wird niemals automatisch gesendet; der Pairing-Schritt braucht eine separate manuelle Bestätigung.';handshakePanel.appendChild(handshakeHint);
       const handshakeButton=targetDoc.createElement('button');handshakeButton.type='button';handshakeButton.textContent='G30 INIT + max. 3 PING testen';handshakeButton.style.cssText='padding:8px 10px;font-size:11px';
       const handshakeResult=targetDoc.createElement('div');handshakeResult.id='vwG30InitPingResult';handshakeResult.style.cssText='font:11px monospace;white-space:pre-wrap;overflow-wrap:anywhere;color:#9ce7c0;margin-top:8px';handshakeResult.textContent='Noch nicht getestet.';
-      handshakeButton.addEventListener('click',()=>{g30PairAction=null;g30TelemetryAction=null;g30TelemetryReport='Noch nicht getestet. Telemetrie wird erst nach bestätigtem PAIR in derselben Sitzung freigegeben.';const tb=el('vwG30TelemetryButton');if(tb){tb.disabled=true;tb.textContent='Wartet auf bestätigtes PAIR';}g30PairReport='Noch nicht freigegeben. PAIR wird erst nach manueller Bestätigung gesendet.';const pb=el('vwG30PairButton');if(pb){pb.disabled=true;pb.textContent='Wartet auf PING-Antwort';}runG30InitPingProbe(uartTx?.characteristic,uartRx?.characteristic,handshakeButton,handshakeResult);});
+      handshakeButton.addEventListener('click',()=>{g30PairAction=null;g30TelemetryAction=null;g30TelemetryReport='Noch nicht getestet. Telemetrie wird erst nach bestätigtem PAIR in derselben Sitzung freigegeben.';const tb=el('vwG30TelemetryButton');if(tb){tb.disabled=true;tb.textContent='Wartet auf bestätigtes PAIR';}const pb=el('vwG30PairButton');if(pb){pb.disabled=true;pb.textContent='Wartet auf PING-Antwort';}runG30InitPingProbe(uartTx?.characteristic,uartRx?.characteristic,handshakeButton,handshakeResult);});
       const pairPanel=targetDoc.createElement('div');pairPanel.id='vwG30PairPanel';pairPanel.style.cssText='margin-top:10px;padding:10px;border:1px solid #8a6530;border-radius:10px;background:#211b12';
       const pairTitle=targetDoc.createElement('b');pairTitle.textContent='G30 · Pairing manuell bestätigen';pairPanel.appendChild(pairTitle);
       const pairHint=targetDoc.createElement('div');pairHint.style.cssText='font-size:11px;color:#f0d8a8;line-height:1.5;margin:6px 0 9px';pairHint.textContent='Eine Pairing-Bestätigung kann die Gerätebindung ändern. Erst wenn der Roller nach PING Index 0 dazu auffordert: Powertaste am Roller einmal drücken und anschließend den PAIR-Befehl hier bewusst einmalig senden. Keine automatische Wiederholung.';pairPanel.appendChild(pairHint);
