@@ -1,26 +1,112 @@
-/* VOLT WORX · Ninebot G3 firmware information panel.
- * UI-only stage: the PRE_COMM handshake is confirmed. No additional BLE
- * command is sent until the G3 AUTH/session and register-read framing are
- * independently verified against captured traffic.
+/* VOLT WORX · Ninebot G3 guided Connect workflow.
+ * PRE_COMM is confirmed. AUTH/session and firmware-register reads stay locked
+ * until their framing, counters and response authentication are verified.
  */
 (() => {
   function mount({device,server,doc}){
     if(!doc||!server||!device?.gatt?.connected)return;
     const root=doc.getElementById('vwConnectDeviceInfo');
-    if(!root||doc.getElementById('vwG3ReadOnlyPanel'))return;
+    if(!root||doc.getElementById('vwG3Workflow'))return;
     const name=String(device.name||'');
     if(!/^1C/i.test(name)&&!/G3/i.test(name))return;
-    const old=doc.getElementById('vwXiaoDashCaptureInfo');if(old)old.hidden=true;
-    const panel=doc.createElement('section');panel.id='vwG3ReadOnlyPanel';
-    panel.style.cssText='margin-top:12px;padding:12px;border:1px solid #39dce5;border-radius:12px;background:#102027;color:#d9eef0';
-    const title=doc.createElement('b');title.textContent='Ninebot G3 · Firmware-Info';panel.appendChild(title);
-    const status=doc.createElement('p');status.style.cssText='font-size:12px;line-height:1.55;color:#9ce7c0;margin:8px 0';
-    status.textContent='PRE_COMM erfolgreich bestätigt · G3-MCU 0x04 · Legacy UART B5A3 · Antwort-Prüfsumme OK.';
-    panel.appendChild(status);
-    const note=doc.createElement('p');note.style.cssText='font-size:11px;line-height:1.55;color:#a9bdc4;margin:6px 0 0';
-    note.textContent='Der nächste Schritt ist die authentifizierte Firmware-Abfrage. Sie ist noch nicht freigegeben: AUTH-Sitzungszähler, Antwort-MAC und Register-READ müssen erst anhand des bestätigten G3-Protokolls abgesichert werden. Dieser Abschnitt sendet deshalb noch keine weiteren BLE-Befehle. Es wird kein Pairing-Schlüssel abgefragt und keine Einstellung verändert.';
-    panel.appendChild(note);
-    root.appendChild(panel);
+
+    const original=[...root.children];
+    const g3Panel=doc.getElementById('vwG3PassivePingPanel');
+    const exportPanel=doc.getElementById('vwCompactDiagnosticExport');
+    const livePanel=doc.getElementById('vwConnectLivePackets');
+    const oldXiao=doc.getElementById('vwXiaoDashCaptureInfo');
+    if(oldXiao)oldXiao.hidden=true;
+
+    const workflow=doc.createElement('section');
+    workflow.id='vwG3Workflow';
+    workflow.style.cssText='display:grid;gap:10px;margin:12px 0;color:#e5f7f8';
+    const intro=doc.createElement('section');
+    intro.style.cssText='padding:14px;border:1px solid #39dce5;border-radius:13px;background:linear-gradient(145deg,#10272d,#101820)';
+    intro.innerHTML='<div style="font-size:10px;letter-spacing:1.4px;color:#39dce5;font-weight:700">VOLT WORX · CONNECT</div><div style="font-size:17px;font-weight:800;margin-top:5px">Ninebot G3 · Diagnoseablauf</div><div style="font-size:12px;line-height:1.55;color:#b8cbd0;margin-top:7px">Die Verbindung steht. Arbeite die Schritte von oben nach unten ab. Bereits bestätigte Prüfungen musst du nicht wiederholen.</div>';
+    workflow.appendChild(intro);
+
+    const step=(number,title,description)=>{
+      const card=doc.createElement('section');
+      card.style.cssText='padding:12px;border:1px solid #2a424a;border-radius:12px;background:#111b22';
+      const head=doc.createElement('div');
+      head.style.cssText='display:flex;align-items:center;gap:9px';
+      const n=doc.createElement('span');
+      n.textContent=number;
+      n.style.cssText='display:grid;place-items:center;flex:0 0 25px;height:25px;border-radius:50%;background:#123a40;color:#5ce4e8;font-weight:800;font-size:12px';
+      const h=doc.createElement('b');h.textContent=title;h.style.cssText='font-size:13px';
+      head.append(n,h);card.appendChild(head);
+      const p=doc.createElement('div');p.textContent=description;p.style.cssText='font-size:11px;line-height:1.5;color:#a9bdc4;margin:7px 0 0 34px';
+      card.appendChild(p);
+      workflow.appendChild(card);
+      return {card,description:p};
+    };
+    const s1=step('1','Bluetooth-Verbindung','Verbunden · GATT aktiv · '+(device.name||'Ninebot G3'));
+    const s2=step('2','G3 PRE_COMM / INIT prüfen','Die bestätigte Geräteantwort wird kryptografisch geprüft. Keine Authentifizierung und keine Einstellungen.');
+    if(g3Panel){
+      g3Panel.style.margin='10px 0 0';
+      g3Panel.style.background='transparent';
+      g3Panel.style.border='0';
+      g3Panel.style.padding='0';
+      const title=g3Panel.querySelector('b');
+      if(title)title.textContent='PRE_COMM-Test';
+      const hint=g3Panel.querySelector('div');
+      if(hint)hint.textContent='Starte diesen Test nur, wenn du die PRE_COMM-Prüfung erneut durchführen möchtest. Dein letzter erfolgreicher Test bleibt gültig.';
+      const btn=g3Panel.querySelector('button');
+      if(btn){btn.textContent='PRE_COMM / INIT-Test starten';btn.style.cssText+=';display:block;width:100%;margin:8px 0 0;padding:12px;font-size:13px'}
+      s2.card.appendChild(g3Panel);
+    }else{
+      s2.description.textContent='Der PRE_COMM-Testknopf wurde in dieser Ansicht nicht gefunden. Bitte Connect-Seite neu laden; die Verbindung wird dadurch getrennt.';
+    }
+    const s3=step('3','Firmware- und Steuergerätedaten auslesen','Noch gesperrt. PRE_COMM allein eröffnet noch keine authentifizierte Sitzung. AUTH, Sitzungszähler, Antwort-MAC und Register-READ müssen erst anhand verifizierter G3-Daten abgesichert werden.');
+    const lock=doc.createElement('div');
+    lock.textContent='Firmware-Auslesen noch nicht verfügbar';
+    lock.style.cssText='margin:10px 0 0 34px;padding:10px;border:1px dashed #7b6870;border-radius:9px;color:#e7c2a8;font-size:11px;font-weight:700';
+    s3.card.appendChild(lock);
+
+    if(exportPanel){
+      const report=step('4','Diagnosebericht','Hier kannst du den bestätigten Verbindungs- und PRE_COMM-Stand kopieren oder als TXT speichern.');
+      report.card.appendChild(exportPanel);
+      exportPanel.style.margin='9px 0 0';
+      exportPanel.style.padding='0';
+      exportPanel.style.border='0';
+      const buttons=exportPanel.querySelectorAll('button');
+      buttons.forEach(b=>{b.style.width='100%';b.style.margin='5px 0';b.style.padding='11px'});
+    }
+
+    const details=doc.createElement('details');
+    details.style.cssText='padding:11px;border:1px solid #2a424a;border-radius:11px;background:#0e171d';
+    const summary=doc.createElement('summary');
+    summary.textContent='Technische Details (BLE-Dienste, Pakete und Ereignisse)';
+    summary.style.cssText='font-size:12px;font-weight:700;color:#9edfe2;cursor:pointer';
+    details.appendChild(summary);
+    const detailBody=doc.createElement('div');detailBody.style.cssText='display:grid;gap:9px;margin-top:10px';
+    for(const node of original){
+      if(node===workflow||node===g3Panel||node===exportPanel)continue;
+      if(node.id==='vwG30FrameDecoder'&&node.querySelector('#vwG30FrameState'))node.hidden=true;
+      if(node.id==='vwConnectLivePackets'||node.id==='vwG30FrameDecoder'||node.id==='vwG30Monitor'||node.id==='vwG30CompactSummary'||node.id==='vwG30HandshakePanel'||node.id==='vwG30CryptoAudit')detailBody.appendChild(node);
+      else if(node.id!=='vwG3PassivePingPanel'&&node.id!=='vwCompactDiagnosticExport')detailBody.appendChild(node);
+    }
+    if(livePanel&&!detailBody.contains(livePanel))detailBody.appendChild(livePanel);
+    details.appendChild(detailBody);
+    workflow.appendChild(details);
+    root.replaceChildren(workflow);
+
+    const result=doc.getElementById('vwG3PassivePingResult');
+    if(result){
+      const update=()=>{
+        const t=result.textContent||'';
+        if(/PRE_COMM-Antwort kryptografisch geprüft|PRE_COMM bestätigt/i.test(t)){
+          s2.description.textContent='Erfolgreich bestätigt · Antwort kryptografisch geprüft · Prüfsumme OK · Seriennummer erkannt.';
+        }else if(/fehlgeschlagen|Keine PRE_COMM-Antwort|Fehler/i.test(t)){
+          s2.description.textContent='Test ausgeführt, aber ohne bestätigte Antwort. Bitte Diagnosebericht sichern.';
+        }
+      };
+      update();
+      new MutationObserver(update).observe(result,{childList:true,subtree:true,characterData:true});
+    }
+    const style=doc.createElement('style');
+    style.textContent='#vwG3Workflow button{max-width:100%;white-space:normal;line-height:1.35}#vwG3Workflow details[open] summary{margin-bottom:8px}';
+    doc.head.appendChild(style);
   }
   window.VWG3Probe={mount};
 })();
