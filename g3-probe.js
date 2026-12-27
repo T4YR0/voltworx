@@ -138,12 +138,12 @@
         'Die Referenz implementiert ausdrücklich zwei Varianten: Gen3 = 5A B5 über Ninebot Custom; Gen2 = 5A A5 über Nordic UART.',
         'Dein Mitschnitt bestätigt den zweiten Pfad am G3. Das beschreibt den erfolgreichen PRE_COMM-Pfad, nicht zwingend die komplette Hardware-Generation.',
         'Die Referenz probiert Gen3 und danach Gen2 als Fallback. Dein G3 hat auf Legacy UART geantwortet; ein erfolgreicher Gen3-Custom-Pfad ist bisher nicht belegt.',
-        'Kein weiterer Live-Test nötig, um diesen Befund festzuhalten. Kein automatischer 5A-B5-Test.');
+        'Kein weiterer Live-Test nötig, um diesen Befund festzuhalten. Kein automatischer 5A-B5-Test.',
         '',
         'Geprüfte UUID-Konstanten:'
       ];
       checks.forEach(x=>lines.push('  '+x[0]+': '+x[1]));
-      profileResult.textContent=lines.join('\\n');
+      profileResult.textContent=lines.join('\n');
     };
     profileButton.addEventListener('click',runProfileAudit);
     profileAudit.append(profileTitle,profileResult,profileNote,profileButton);
