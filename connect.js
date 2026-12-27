@@ -466,9 +466,9 @@
   };
   const propertyNames=p=>['broadcast','read','writeWithoutResponse','write','notify','indicate','authenticatedSignedWrites','reliableWrite','writableAuxiliaries'].filter(k=>p?.[k]);
   const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
-  const aesEcbZeroBlock=async(subtle,keyBytes)=>{
+  const aesEcbBlock=async(subtle,keyBytes,blockBytes)=>{
     const key=await subtle.importKey('raw',keyBytes,{name:'AES-CBC'},false,['encrypt']);
-    const encrypted=await subtle.encrypt({name:'AES-CBC',iv:new Uint8Array(16)},key,new Uint8Array(16));
+    const encrypted=await subtle.encrypt({name:'AES-CBC',iv:new Uint8Array(16)},key,blockBytes);
     return new Uint8Array(encrypted).slice(0,16);
   };
   const readG3DeviceName=async()=>{
@@ -482,33 +482,34 @@
     }catch(e){log('GATT-Gerätename nicht lesbar',e.message||String(e));}
     return device.name||'';
   };
+  const G3_DATA_BASIC=new Uint8Array([0x97,0xCF,0xB8,0x02,0x84,0x41,0x43,0xDE,0x56,0x00,0x2B,0x3B,0x34,0x78,0x0A,0x5D]);
   const deriveG3ProbeKey=async(name)=>{
     const subtle=targetWin?.crypto?.subtle||window.crypto?.subtle;
     if(!subtle)throw new Error('WebCrypto/AES ist in diesem Browser nicht verfügbar.');
-    const material=new Uint8Array(32);
-    material.set(new TextEncoder().encode(name||'').slice(0,16),0);
+    const enc=new TextEncoder(),first=new Uint8Array(16),second=new Uint8Array(16);
+    first.set(enc.encode(name||'').slice(0,16));second.set(G3_DATA_BASIC);
+    const material=new Uint8Array(32);material.set(first);material.set(second,16);
     const digest=new Uint8Array(await subtle.digest('SHA-1',material));
     return {subtle,key:digest.slice(0,16)};
   };
   const buildG3PreComm=async(name,board)=>{
     const {subtle,key}=await deriveG3ProbeKey(name);
-    const stream=await aesEcbZeroBlock(subtle,key);
-    const plain=[0x5A,0xB5,0x00,0x3E,board,0x5B,0x00];
-    const payload=plain.slice(3);
-    const encrypted=payload.map((v,i)=>v^stream[i%16]);
+    const stream=await aesEcbBlock(subtle,key,G3_DATA_BASIC);
+    const payload=[0x3E,board,0x5B,0x00];
+    const encrypted=payload.map((v,i)=>v^stream[i]);
     const checksum=(~payload.reduce((a,b)=>a+b,0))&0xFFFF;
-    return new Uint8Array([...plain.slice(0,3),...encrypted,0x00,0x00,checksum&0xFF,(checksum>>8)&0xFF,0x00,0x00]);
+    return new Uint8Array([0x5A,0xA5,0x00,...encrypted,0x00,0x00,checksum&0xFF,(checksum>>8)&0xFF,0x00,0x00]);
   };
   const decodeG3PreComm=async(raw,name)=>{
-    if(raw.length<13||raw[0]!==0x5A||raw[1]!==0xB5) return null;
+    if(raw.length<13||raw[0]!==0x5A||raw[1]!==0xA5)return null;
     const length=raw[2],total=13+length;
     if(raw.length<total)return null;
     const {subtle,key}=await deriveG3ProbeKey(name);
-    const stream=await aesEcbZeroBlock(subtle,key);
+    const stream=await aesEcbBlock(subtle,key,G3_DATA_BASIC);
     const plain=raw.slice(0,total);
-    for(let i=0;i<4+length;i++)plain[3+i]^=stream[i%16];
+    for(let i=0;i<4+length;i++)plain[3+i]^=stream[i];
     if(plain[5]!==0x5B)return null;
-    return {board:plain[3],index:plain[6],payloadLength:length};
+    return {board:plain[4],index:plain[6],payloadLength:length};
   };
   const withTimeout=(promise,ms,label)=>Promise.race([promise,new Promise((_,reject)=>setTimeout(()=>reject(new Error(label+' (Zeitlimit '+Math.round(ms/1000)+' s)')),ms))]);
   const makeG30TelemetryAction=({write,encryptPacket,cryptoFirst,cryptoNext,notifyChar,prePairOnly=false})=>async(telemetryButton,telemetryResult)=>{
@@ -1402,16 +1403,17 @@
       const g3Service=list.find(s=>String(s.uuid).toLowerCase()==='6e400001-0000-0000-006e-696e65626f74');
       const g3Write=g3Service?.characteristics.find(c=>String(c.uuid).toLowerCase()==='6e400002-0000-0000-006e-696e65626f74'&&(c.properties?.write||c.properties?.writeWithoutResponse));
       const g3Notify=g3Service?.characteristics.find(c=>String(c.uuid).toLowerCase()==='6e400004-0000-0000-006e-696e65626f74'&&(c.properties?.notify||c.properties?.indicate));
+       const g3NotifyChars=list.flatMap(s=>s.characteristics||[]).filter(c=>c.properties?.notify||c.properties?.indicate).map(c=>c.characteristic);
       const g3Panel=targetDoc.createElement('section');g3Panel.id='vwG3PassivePingPanel';g3Panel.style.cssText='margin-top:10px;padding:12px;border:1px solid #39dce5;border-radius:12px;background:#102027';
       const g3Title=targetDoc.createElement('b');g3Title.textContent='Ninebot G3 · Encryption2 / Gen3';g3Panel.appendChild(g3Title);
       const g3Hint=targetDoc.createElement('div');g3Hint.style.cssText='font-size:11px;color:#a9bdc4;line-height:1.5;margin:6px 0 9px';g3Hint.textContent='Der G3 verwendet den eigenen Ninebot-UART-Dienst. PRE_COMM prüft ausschließlich den ersten Protokoll-Handshake. Keine SET_PWD-/AUTH-Phase, kein Pairing und keine Register- oder Fahrbefehle.';g3Panel.appendChild(g3Hint);
       const g3Result=targetDoc.createElement('div');g3Result.id='vwG3PassivePingResult';g3Result.style.cssText='font:11px monospace;white-space:pre-wrap;overflow-wrap:anywhere;color:#9ce7c0;margin-top:8px';g3Result.textContent=g3PreCommReport;
-      const preCommButton=targetDoc.createElement('button');preCommButton.type='button';preCommButton.textContent='G3 PRE_COMM / INIT-Test starten';preCommButton.disabled=!(g3Write&&g3Notify);preCommButton.style.cssText='padding:9px 12px;font-size:12px;font-weight:700;border:1px solid #39dce5;border-radius:8px;background:#0b343a;color:#dffeff';
+      const preCommButton=targetDoc.createElement('button');preCommButton.type='button';preCommButton.textContent='G3 PRE_COMM / INIT-Test starten';preCommButton.disabled=!(g3Write&&g3NotifyChars.length);preCommButton.style.cssText='padding:9px 12px;font-size:12px;font-weight:700;border:1px solid #39dce5;border-radius:8px;background:#0b343a;color:#dffeff';
       preCommButton.title=preCommButton.disabled?'Der passende Ninebot-Schreib-/Notify-Kanal fehlt.':'Sendet ausschließlich den dokumentierten Encryption2 PRE_COMM-Handshake.';
       preCommButton.addEventListener('click',async()=>{
         if(preCommButton.disabled)return;
         try{
-          const ok=await runG3PreCommProbe(g3Write.characteristic,[g3Notify.characteristic],preCommButton,g3Result);
+          const ok=await runG3PreCommProbe(g3Write.characteristic,g3NotifyChars,preCommButton,g3Result);
           g3PreCommReport=g3Result.textContent;
           if(ok)g3PreCommReport+='\nBestätigung: PRE_COMM-Antwort anhand des Gerätenamens dekodiert.';
         }catch(error){g3PreCommReport='PRE_COMM-Test fehlgeschlagen: '+(error.message||String(error));g3Result.textContent=g3PreCommReport;}
