@@ -346,7 +346,7 @@
       'Protokollprofil: '+profileName,
       'Testprofil: '+(g30Variant==='auto'?'Automatisch':g30Variant),
       '', family+'-STANDARD-GERÄTEINFO-ANALYSE', safeGattReport,
-      '', 'G30-SERIENNUMMER', g30SerialReport,
+      '', family+'-SERIENNUMMER', g30SerialReport,
       '', isG3Encryption2?'G3-PRE_COMM-INIT-TEST':'G30-INIT-PING-VERBINDUNGSTEST', isG3Encryption2?g3PreCommReport:g30HandshakeReport,
       ...(isG3Encryption2?[]:['', 'G30-PAIRING-VERBINDUNGSTEST', g30PairReport]),
       ...(isG3Encryption2?[]:['', 'G30-VORAB-LESETEST-OHNE-PAIR', g30PrePairProbeReport]),
@@ -1387,7 +1387,8 @@
       const cryptoAudit=targetDoc.createElement('details');cryptoAudit.style.cssText='margin-top:9px;padding:9px;border:1px solid #29424b;border-radius:9px';
       const cryptoSummary=targetDoc.createElement('summary');cryptoSummary.style.cssText='cursor:pointer;font-size:11px;color:#39dce5';cryptoSummary.textContent='Lokale PING-Frameprüfung (sendet nichts)';cryptoAudit.appendChild(cryptoSummary);
       const cryptoResult=targetDoc.createElement('div');cryptoResult.id='vwG30CryptoAuditResult';cryptoResult.style.cssText='font:11px monospace;white-space:pre-wrap;overflow-wrap:anywhere;color:#b9d8dc;margin-top:8px';cryptoResult.textContent=g30CryptoDiagnosticReport;cryptoAudit.appendChild(cryptoResult);
-      handshakePanel.append(handshakeButton,} else if(nus){
+      handshakePanel.append(handshakeButton,handshakeResult,initAudit,cryptoAudit);root.prepend(handshakePanel);
+    } else if(nus){
       const g3Service=list.find(s=>String(s.uuid).toLowerCase()==='6e400001-0000-0000-006e-696e65626f74');
       const g3Write=g3Service?.characteristics.find(c=>String(c.uuid).toLowerCase()==='6e400002-0000-0000-006e-696e65626f74'&&(c.properties?.write||c.properties?.writeWithoutResponse));
       const g3Notify=g3Service?.characteristics.find(c=>String(c.uuid).toLowerCase()==='6e400004-0000-0000-006e-696e65626f74'&&(c.properties?.notify||c.properties?.indicate));
