@@ -6,6 +6,23 @@
   window.__VW_CONNECT_BRIDGE_DIAG={loadedAt:new Date().toISOString(),bindCount:0,clickCount:0,pointerCount:0,lastStage:'script loaded'};
   let targetWin=null,targetDoc=null,device=null,active=[],busy=false;
   const clickBoundDocuments=new WeakSet();
+  // Make the bridge callable immediately in the document where it was loaded.
+  // The app's Connect button can exist before the observer finishes locating it.
+  targetWin=window;targetDoc=document;
+  window.vwConnectScan=scan;
+  window.vwConnectBack=backToPicker;
+  if(document.addEventListener&&!clickBoundDocuments.has(document)){
+    clickBoundDocuments.add(document);
+    document.addEventListener('click',event=>{
+      const button=event.target?.closest?.('#vwConnectScan');
+      if(!button)return;
+      window.__VW_CONNECT_BRIDGE_DIAG.clickCount++;
+      window.__VW_CONNECT_BRIDGE_DIAG.lastStage='direct document click reached Connect button';
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      scan(event);
+    },true);
+  }
   const packets=[],events=[];
   let lastGattList=[];
   let safeGattReport='Noch nicht geprüft.';
