@@ -122,8 +122,9 @@
         ['Gen3 Custom Service','6e400001-0000-0000-006e-696e65626f74'],
         ['Gen3 Custom TX / Notify','6e400002-0000-0000-006e-696e65626f74 / 6e400004-0000-0000-006e-696e65626f74']
       ];
+      const validUUID=value=>value.split(' / ').every(uuid=>/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(uuid));
       const lines=[
-        'LOKALER KONSTANTENCHECK: '+(checks.every(x=>x[1].length>0)?'OK':'FEHLER'),
+        'LOKALER UUID-FORMATCHECK: '+(checks.every(x=>validUUID(x[1]))?'OK':'FEHLER'),
         'AM ROLLER BEOBACHTET:',
         '  PRE_COMM TX: 5A A5 · 13 Byte · Legacy TX 0002',
         '  Antwort: Legacy RX 0003 · 43 Byte · Board 0x04',
