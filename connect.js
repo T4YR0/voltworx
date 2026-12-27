@@ -1483,7 +1483,7 @@
       const chosen=await bt.requestDevice({acceptAllDevices:true,optionalServices:services});
       // Keep the exact realm that created the BLE device and its GATT characteristics.
       bluetoothWindow=pickerWindow;
-      device=chosen;g30SerialNumber='';g30SerialReport='Noch nicht ermittelt. Seriennummer erscheint nach erfolgreicher INIT-Antwort oder über den standardisierten GATT-Wert 2A25.';g30PairAction=null;g30PairReport='Noch nicht freigegeben. PAIR wird erst nach manueller Bestätigung gesendet.';
+      device=chosen;g3PreCommReport='Noch nicht getestet. Kein G3-PRE_COMM gesendet.';g30SerialNumber='';g30SerialReport='Noch nicht ermittelt. Seriennummer erscheint nach erfolgreicher INIT-Antwort oder über den standardisierten GATT-Wert 2A25.';g30PairAction=null;g30PairReport='Noch nicht freigegeben. PAIR wird erst nach manueller Bestätigung gesendet.';
       status('Ausgewählt: '+(device.name||'Unbekanntes Gerät')+'. GATT-Verbindung wird aufgebaut …');
       if(!device.gatt)throw new Error('Das ausgewählte Gerät bietet keine GATT-Verbindung.');
       const server=await device.gatt.connect();
