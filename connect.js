@@ -548,6 +548,9 @@
     return {
       sourceBoard:plain[3],target:plain[4],command:plain[5],index:plain[6],
       payloadLength:length,checksumOk:true,
+      authParameterLength:Math.min(16,Math.max(0,length-14)),
+      hasStoredPasswordFlag:plain[6]!==0,
+      serialLength:serialBytes.length,
       serial:/^[A-Za-z0-9-]{8,20}$/.test(serial)?serial:''
     };
   };
@@ -781,9 +784,11 @@
           if(received){
             const sourceBoard='0x'+received.frame.sourceBoard.toString(16).padStart(2,'0').toUpperCase();
             if(received.frame.serial)setG30Serial(received.frame.serial,'Ninebot G3 PRE_COMM · Legacy UART');
-            resultEl.textContent='PRE_COMM-Antwort kryptografisch geprüft! GATT-Name: '+name+' · RX: '+received.ch.uuid+' · Quellboard: '+sourceBoard+' · Antwortdaten: '+received.frame.payloadLength+' Bytes · Prüfsumme: OK'+(received.frame.serial?' · Seriennummer: '+received.frame.serial:' · Seriennummer im Antwortpaket nicht lesbar')+'. Keine Authentifizierung oder Einstellungen verändert.';
+            const storedFlag=received.frame.hasStoredPasswordFlag?'gesetzt (Referenzschema: gespeichertes Passwort gemeldet)':'nicht gesetzt (Referenzschema: kein gespeichertes Passwort gemeldet)';
+            const responseAudit='Antwortstruktur: Auth-Parameter '+received.frame.authParameterLength+'/16 Byte empfangen (Inhalt geschützt) · Antwortindex 0x'+received.frame.index.toString(16).padStart(2,'0').toUpperCase()+' · Passwortstatus-Flag '+storedFlag+' · Seriennummernfeld '+received.frame.serialLength+'/14 Byte.';
+            resultEl.textContent='PRE_COMM-Antwort kryptografisch geprüft! GATT-Name: '+name+' · RX: '+received.ch.uuid+' · Quellboard: '+sourceBoard+' · Antwortdaten: '+received.frame.payloadLength+' Bytes · Prüfsumme: OK'+(received.frame.serial?' · Seriennummer: '+received.frame.serial:' · Seriennummer im Antwortpaket nicht lesbar')+'. '+responseAudit+' Keine Authentifizierung oder Einstellungen verändert.';
             status('Ninebot-G3-Protokoll erkannt · PRE_COMM erfolgreich.','#7fe0a2');
-            log('G3 PRE_COMM bestätigt','Quellboard '+sourceBoard+' · '+received.frame.payloadLength+' Antwortbytes'+(received.frame.serial?' · Seriennummer '+received.frame.serial:''));
+            log('G3 PRE_COMM bestätigt','Quellboard '+sourceBoard+' · '+received.frame.payloadLength+' Antwortbytes · '+responseAudit+(received.frame.serial?' · Seriennummer '+received.frame.serial:''));
             return true;
           }
       }
