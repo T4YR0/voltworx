@@ -369,9 +369,9 @@
     });
     if(isG3Encryption2){
       const g3RxUuid='6e400004-0000-0000-006e-696e65626f74';
-      const g3RawPackets=packets.filter(p=>p.direction==='RX'&&p.characteristic.toLowerCase()===g3RxUuid&&p.hex.startsWith('5A B5')).length;
+      const g3RawPackets=packets.filter(p=>p.direction==='RX'&&p.characteristic.toLowerCase()===g3RxUuid&&p.hex.startsWith('5A A5')).length;
       lines.push('','G3-ENCRYPTION2-ANALYSE',
-        'RX-Pakete auf Ninebot-Notify 0004 mit 5A B5 am Paketanfang: '+g3RawPackets,
+        'RX-Pakete auf Ninebot-Notify 0004 mit 5A A5 am Paketanfang: '+g3RawPackets,
         'PRE_COMM-Handshake: '+g3PreCommReport,
         'Hinweis: Rohpakete können fragmentiert sein; die PRE_COMM-Prüfung setzt die Antwortfragmente separat zusammen.');
     }else{
@@ -693,6 +693,8 @@
           try{
             const dv=event.target.value;
             const incoming=new Uint8Array(dv.buffer,dv.byteOffset,dv.byteLength);
+            const rxHex=Array.from(incoming).map(v=>v.toString(16).padStart(2,'0')).join(' ').toUpperCase();
+            log('G3 Notify RX',ch.uuid+' · '+incoming.length+' Byte(s) · '+rxHex);
             let buffer=buffers.get(ch)||new Uint8Array(0);
             const merged=new Uint8Array(buffer.length+incoming.length);merged.set(buffer);merged.set(incoming,buffer.length);buffer=merged;
             let offset=-1;for(let i=0;i<buffer.length-1;i++){if(buffer[i]===0x5A&&(buffer[i+1]===0xA5||buffer[i+1]===0xB5)){offset=i;break;}}
@@ -711,7 +713,7 @@
       if(!writeMethod)throw new Error('Der Browser stellt keine passende BLE-Schreibmethode bereit.');
       const writeMode=writeMethod==='writeValueWithoutResponse'?'ohne Antwort':'kompatibler writeValue-Aufruf';
       const ByteArray=bluetoothWindow?.Uint8Array||targetWin?.Uint8Array||Uint8Array;
-      const boards=[{id:0x04,label:'BLE-Board 0x04'},{id:0x21,label:'klassisches BLE-Board 0x21'}];
+      const boards=[{id:0x04,label:'G3-MCU 0x04'}];
       for(const board of boards){
           resultEl.textContent='Prüfe '+board.label+' · Schreiben '+writeMode+' · lausche auf '+notifyChars.length+' Notify-Kanälen …';
           const request=await withTimeout(buildG3PreComm(name,board.id),5000,'PRE_COMM-Aufbau hängt');
