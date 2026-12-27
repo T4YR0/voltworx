@@ -1,5 +1,5 @@
 /* VOLT WORX · XiaoDash passive protocol capture panel.
- * No PRE_COMM probes, pairing, credentials, writes, or scooter controls.
+ * No pairing, credentials, register writes, or scooter controls. The dedicated G3 Encryption2 PRE_COMM check is implemented in connect.js.
  * TX writes are captured by connect.js; RX notifications are recorded there too.
  */
 (() => {
@@ -10,7 +10,7 @@
     const panel=doc.createElement('section');
     panel.id='vwXiaoDashCaptureInfo';
     panel.style.cssText='margin-top:12px;padding:12px;border:1px solid #39dce5;border-radius:12px';
-    panel.innerHTML='<b>XiaoDash-Protokollanalyse · passiver Mitschnitt</b><p style="font-size:11px;color:#a9bdc4;margin:6px 0 0">Der frühere originale Ninebot-PRE_COMM-Test ist deaktiviert. VOLT WORX zeichnet jetzt empfangene BLE-Notify-Daten (RX) und tatsächlich ausgeführte Schreibvorgänge (TX) auf. Dieser Bereich sendet selbst nichts, startet keine Kopplung und verändert keine Roller-Einstellungen.</p><p style="font-size:11px;color:#39dce5;margin:7px 0 0">Für verwertbare XiaoDash-Telemetrie muss eine echte Kommunikation zwischen XiaoDash und dem Roller mitgeschnitten werden.</p>';
+    panel.innerHTML='<b>XiaoDash-Protokollanalyse · passiver Mitschnitt</b><p style="font-size:11px;color:#a9bdc4;margin:6px 0 0">Der G3-PRE_COMM-Test ist separat im Bereich „Ninebot G3 · Encryption2 / Gen3“ verfügbar. Dieser Mitschnittbereich selbst sendet nichts und startet keine Kopplung. VOLT WORX zeichnet empfangene BLE-Notify-Daten (RX) und tatsächlich ausgeführte Schreibvorgänge (TX) auf.</p><p style="font-size:11px;color:#39dce5;margin:7px 0 0">Für verwertbare XiaoDash-Telemetrie muss eine echte Kommunikation zwischen XiaoDash und dem Roller mitgeschnitten werden.</p>';
     root.appendChild(panel);
   }
   function bind(){
