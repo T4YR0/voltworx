@@ -3738,7 +3738,7 @@ appFrame.addEventListener("load",()=>{if(appFrame.dataset.vwReady!=="1")return;t
    if(!d.querySelector('script[data-vw-connect-bridge="1"]')){
     const bridge=d.createElement("script");
     bridge.dataset.vwConnectBridge="1";
-    bridge.src=w.location.origin+"/connect.js?v=20261227-g30-pair-confirm01";
+    bridge.src=w.location.origin+"/connect.js?v=20261227-g3-encryption2-precomm01";
     bridge.onload=()=>{
      const statusNode=d.getElementById("vwConnectStatus");
      if(statusNode&&statusNode.textContent.startsWith("Bereit.")){
