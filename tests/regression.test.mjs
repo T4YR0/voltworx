@@ -185,7 +185,7 @@ test("Connect exposes a compact copyable TXT diagnostic report with bounded pack
 
 test("G30 safe GATT analysis reads standard descriptive fields and only the standard serial field, never unknown FE95 data", async () => {
   const bridge = await read("connect.js");
-  assert.match(bridge, /G30 · Sichere Geräteinfo-Analyse/);
+  assert.match(bridge, /Ninebot · Sichere Geräteinfo-Analyse/);
   assert.match(bridge, /Standard-Geräteinfos lesend prüfen/);
   assert.match(bridge, /\['00002a00','Gerätename'\]/);
   assert.match(bridge, /\['00002a26','Firmware-Revision'\]/);
@@ -209,6 +209,17 @@ test("G30 standard info analysis resolves optional standard services and include
   assert.match(bridge, /G30 Standard-Geräteinfo-Analyse/);
 });
 
+
+test("Standard GATT info panel is available even when FE95 or Nordic UART is absent", async () => {
+  const bridge = await read("connect.js");
+  const render = bridge.slice(bridge.indexOf("const render=list"));
+  const panel = render.indexOf("id='vwG30SafeGattAnalysis'");
+  const fe95Gate = render.indexOf("if(fe95&&nus)");
+  assert.ok(panel >= 0, "standard GATT panel should be rendered");
+  assert.ok(fe95Gate >= 0, "G30 protocol profile gate should remain present");
+  assert.ok(panel < fe95Gate, "standard GATT panel must not be hidden behind FE95 + UART detection");
+  assert.match(render.slice(panel, fe95Gate), /runG30SafeGattAnalysis\(list,safeRead,safeResult\)/);
+});
 
 test("G30 BLE writes normalize each chunk to an explicit same-realm ArrayBuffer for Bluefy", async () => {
   const bridge = await read("connect.js");

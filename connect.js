@@ -1272,6 +1272,26 @@
       probeButton.addEventListener('click',()=>runG3PreCommProbe(g3Write,g3NotifyChars,probeButton,probeResult).catch(e=>{probeResult.textContent='Protokollprüfung fehlgeschlagen: '+(e.message||String(e));status('G3-Protokollprüfung fehlgeschlagen: '+(e.message||String(e)),'#ff9b9b');probeButton.disabled=false;probeButton.textContent='G3-Protokoll sicher prüfen';}));
       probe.append(probeButton,probeResult);root.appendChild(probe);
     }
+      const safePanel=targetDoc.createElement('section');safePanel.id='vwG30SafeGattAnalysis';safePanel.style.cssText='margin-top:10px;padding:12px;border:1px solid #29424b;border-radius:12px;background:#111b23';
+      const safeTitle=targetDoc.createElement('b');safeTitle.textContent='Ninebot · Sichere Geräteinfo-Analyse';safePanel.appendChild(safeTitle);
+      const safeHint=targetDoc.createElement('div');safeHint.style.cssText='font-size:11px;color:#a9bdc4;margin:6px 0 9px';safeHint.textContent='Liest standardisierte GATT-Informationen einschließlich Seriennummer 2A25, sofern der Roller diesen Wert bereitstellt. Unbekannte oder nicht standardisierte BLE-Felder bleiben gesperrt.';safePanel.appendChild(safeHint);
+      const safeRead=targetDoc.createElement('button');safeRead.type='button';safeRead.textContent='Standard-Geräteinfos lesend prüfen';safeRead.style.cssText='padding:8px 10px;font-size:11px';
+      const safeResult=targetDoc.createElement('div');safeResult.id='vwG30SafeGattResult';safeResult.style.cssText='font:11px monospace;white-space:pre-wrap;overflow-wrap:anywhere;color:#9ce7c0;margin-top:8px';safeResult.textContent='Noch nicht geprüft.';
+      safeRead.addEventListener('click',()=>runG30SafeGattAnalysis(list,safeRead,safeResult));safePanel.append(safeRead,safeResult);
+      const observe=targetDoc.createElement('button');observe.type='button';observe.textContent='15 Sekunden passiv beobachten';observe.style.cssText='padding:8px 10px;font-size:11px;margin:7px 0 0 7px';
+      observe.addEventListener('click',async()=>{
+        if(observe.disabled)return;
+        if(!device?.gatt?.connected){safeResult.textContent='GATT ist nicht verbunden.';return;}
+        observe.disabled=true;observe.textContent='Beobachte …';
+        const before={fe95:packets.filter(p=>p.direction==='RX'&&p.characteristic.toLowerCase()==='00000001-0000-1000-8000-00805f9b34fb').length,uart:packets.filter(p=>p.direction==='RX'&&p.characteristic.toLowerCase()==='6e400003-b5a3-f393-e0a9-e50e24dcca9e').length};
+        const started=Date.now();safeResult.textContent='15 Sekunden passiver Empfangstest laufen. VOLT WORX sendet nichts.';
+        await sleep(15000);
+        const after={fe95:packets.filter(p=>p.direction==='RX'&&p.characteristic.toLowerCase()==='00000001-0000-1000-8000-00805f9b34fb').length,uart:packets.filter(p=>p.direction==='RX'&&p.characteristic.toLowerCase()==='6e400003-b5a3-f393-e0a9-e50e24dcca9e').length};
+        safeResult.textContent='Passiv beobachtet: '+Math.round((Date.now()-started)/1000)+' s\\nNeue FE95/0001-Pakete: '+(after.fe95-before.fe95)+'\\nNeue UART/0003-Pakete: '+(after.uart-before.uart)+'\\nGesamt RX: FE95 '+after.fe95+' · UART '+after.uart;
+        log('G30 passives 15-s-Fenster','FE95 +'+(after.fe95-before.fe95)+' · UART +'+(after.uart-before.uart));
+        observe.disabled=false;observe.textContent='15 Sekunden passiv beobachten';
+      });
+      safePanel.appendChild(observe);root.prepend(safePanel);
     const fe95=list.find(s=>String(s.uuid).toLowerCase().includes('fe95'));
     if(fe95){
       const rx=fe95.characteristics.find(c=>c.uuid.toLowerCase()==='00000001-0000-1000-8000-00805f9b34fb');
@@ -1297,26 +1317,7 @@
       rows.forEach(([label,detail])=>{const row=targetDoc.createElement('div');row.style.cssText='border-top:1px solid #263a42;padding:7px 0;font-size:11px;overflow-wrap:anywhere';const name=targetDoc.createElement('b');name.textContent=label+' · ';row.appendChild(name);row.appendChild(targetDoc.createTextNode(detail));profile.appendChild(row);});
       const note=targetDoc.createElement('div');note.style.cssText='font-size:10px;color:#f0d18a;line-height:1.5;margin-top:7px';note.textContent='Die Profilanalyse bleibt passiv. Der separate INIT/PING-Test sendet nur Handshake-Pakete; kein Pairing, keine Seriennummer, keine Fahr- oder Einstellungsbefehle.';profile.appendChild(note);
       root.appendChild(profile);
-      const safePanel=targetDoc.createElement('section');safePanel.id='vwG30SafeGattAnalysis';safePanel.style.cssText='margin-top:10px;padding:12px;border:1px solid #29424b;border-radius:12px;background:#111b23';
-      const safeTitle=targetDoc.createElement('b');safeTitle.textContent='G30 · Sichere Geräteinfo-Analyse';safePanel.appendChild(safeTitle);
-      const safeHint=targetDoc.createElement('div');safeHint.style.cssText='font-size:11px;color:#a9bdc4;margin:6px 0 9px';safeHint.textContent='Liest standardisierte GATT-Informationen einschließlich Seriennummer 2A25, sofern der Roller diesen Wert bereitstellt. Unbekannte FE95-Felder bleiben gesperrt.';safePanel.appendChild(safeHint);
-      const safeRead=targetDoc.createElement('button');safeRead.type='button';safeRead.textContent='Standard-Geräteinfos lesend prüfen';safeRead.style.cssText='padding:8px 10px;font-size:11px';
-      const safeResult=targetDoc.createElement('div');safeResult.id='vwG30SafeGattResult';safeResult.style.cssText='font:11px monospace;white-space:pre-wrap;overflow-wrap:anywhere;color:#9ce7c0;margin-top:8px';safeResult.textContent='Noch nicht geprüft.';
-      safeRead.addEventListener('click',()=>runG30SafeGattAnalysis(list,safeRead,safeResult));safePanel.append(safeRead,safeResult);
-      const observe=targetDoc.createElement('button');observe.type='button';observe.textContent='15 Sekunden passiv beobachten';observe.style.cssText='padding:8px 10px;font-size:11px;margin:7px 0 0 7px';
-      observe.addEventListener('click',async()=>{
-        if(observe.disabled)return;
-        if(!device?.gatt?.connected){safeResult.textContent='GATT ist nicht verbunden.';return;}
-        observe.disabled=true;observe.textContent='Beobachte …';
-        const before={fe95:packets.filter(p=>p.direction==='RX'&&p.characteristic.toLowerCase()==='00000001-0000-1000-8000-00805f9b34fb').length,uart:packets.filter(p=>p.direction==='RX'&&p.characteristic.toLowerCase()==='6e400003-b5a3-f393-e0a9-e50e24dcca9e').length};
-        const started=Date.now();safeResult.textContent='15 Sekunden passiver Empfangstest laufen. VOLT WORX sendet nichts.';
-        await sleep(15000);
-        const after={fe95:packets.filter(p=>p.direction==='RX'&&p.characteristic.toLowerCase()==='00000001-0000-1000-8000-00805f9b34fb').length,uart:packets.filter(p=>p.direction==='RX'&&p.characteristic.toLowerCase()==='6e400003-b5a3-f393-e0a9-e50e24dcca9e').length};
-        safeResult.textContent='Passiv beobachtet: '+Math.round((Date.now()-started)/1000)+' s\\nNeue FE95/0001-Pakete: '+(after.fe95-before.fe95)+'\\nNeue UART/0003-Pakete: '+(after.uart-before.uart)+'\\nGesamt RX: FE95 '+after.fe95+' · UART '+after.uart;
-        log('G30 passives 15-s-Fenster','FE95 +'+(after.fe95-before.fe95)+' · UART +'+(after.uart-before.uart));
-        observe.disabled=false;observe.textContent='15 Sekunden passiv beobachten';
-      });
-      safePanel.appendChild(observe);root.prepend(safePanel);
+
       const uartTx=nus.characteristics.find(c=>String(c.uuid).toLowerCase().includes('6e400002'));
       const uartRx=nus.characteristics.find(c=>String(c.uuid).toLowerCase().includes('6e400003'));
       const handshakePanel=targetDoc.createElement('section');handshakePanel.id='vwG30InitPingProbe';handshakePanel.style.cssText='margin-top:10px;padding:12px;border:1px solid #39aeb7;border-radius:12px;background:#111b23';
