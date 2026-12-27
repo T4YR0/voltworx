@@ -134,9 +134,11 @@
         '  Sync: 5A B5 · Custom TX 0002 / Notify 0004',
         '  Status: Referenzbeschreibung vorhanden, auf deinem G3 hier NICHT live bestätigt',
         '',
-        'ERGEBNIS: PROFILZUORDNUNG NOCH OFFEN',
-        'Die beobachtete 5A-A5-Antwort beweist nicht, dass der vollständige Gen3-Encryption2-Handshake über denselben Kanal läuft.',
-        'Nächster sicherer Schritt: vorhandene Mitschnitte/Referenzlogik abgleichen. Kein automatischer 5A-B5-Test.',
+        'ERGEBNIS: LEGACY-/GEN2-PRE_COMM-PFAD LIVE BESTÄTIGT',
+        'Die Referenz implementiert ausdrücklich zwei Varianten: Gen3 = 5A B5 über Ninebot Custom; Gen2 = 5A A5 über Nordic UART.',
+        'Dein Mitschnitt bestätigt den zweiten Pfad am G3. Das beschreibt den erfolgreichen PRE_COMM-Pfad, nicht zwingend die komplette Hardware-Generation.',
+        'Die Referenz probiert Gen3 und danach Gen2 als Fallback. Dein G3 hat auf Legacy UART geantwortet; ein erfolgreicher Gen3-Custom-Pfad ist bisher nicht belegt.',
+        'Kein weiterer Live-Test nötig, um diesen Befund festzuhalten. Kein automatischer 5A-B5-Test.');
         '',
         'Geprüfte UUID-Konstanten:'
       ];
