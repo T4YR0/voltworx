@@ -1017,8 +1017,13 @@
           // bridge runs in its parent. Build the view in the characteristic's own
           // realm and pass the Uint8Array view (not a sliced cross-realm ArrayBuffer).
           const ByteArray=targetWin?.Uint8Array||Uint8Array;
-          const chunk=new ByteArray(bytes.slice(offset,offset+20));
-          await withTimeout(writeChar[method](chunk),4000,'UART-Schreiben hängt');chunks++;
+          // Construct the payload inside the characteristic's own realm and pass
+          // its ArrayBuffer explicitly. This avoids Web Bluetooth rejecting a
+          // cross-frame typed-array wrapper as an invalid BufferSource (Bluefy).
+          const chunk=new ByteArray( Math.min(20,bytes.length-offset) );
+          chunk.set(Array.from(bytes.slice(offset,offset+20)));
+          const payloadBuffer=chunk.buffer;
+          await withTimeout(writeChar[method](payloadBuffer),4000,'UART-Schreiben hängt');chunks++;
           if(offset+20<bytes.length)await sleep(30);
         }
         return {bytes:bytes.length,chunks,method};
