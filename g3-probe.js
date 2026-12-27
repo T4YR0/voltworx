@@ -42,6 +42,19 @@
     };
     const s1=step('1','Bluetooth-Verbindung','Verbunden · GATT aktiv · '+(device.name||'Ninebot G3'));
     const s2=step('2','G3 PRE_COMM / INIT prüfen','Die bestätigte Geräteantwort wird kryptografisch geprüft. Keine Authentifizierung und keine Einstellungen.');
+    // Keep the no-send local audit visible in the main workflow, directly before PRE_COMM.
+    const localAuditPanel=doc.getElementById('vwG3LocalAuditPanel');
+    if(localAuditPanel){
+      localAuditPanel.style.margin='10px 0 0';
+      localAuditPanel.style.padding='10px 0 0';
+      localAuditPanel.style.border='0';
+      localAuditPanel.style.background='transparent';
+      const auditButton=localAuditPanel.querySelector('button');
+      if(auditButton){
+        auditButton.style.cssText+=';display:block;width:100%;margin:8px 0 0;padding:12px;font-size:13px';
+      }
+      s2.card.appendChild(localAuditPanel);
+    }
     if(g3Panel){
       g3Panel.style.margin='10px 0 0';
       g3Panel.style.background='transparent';
@@ -81,7 +94,7 @@
     details.appendChild(summary);
     const detailBody=doc.createElement('div');detailBody.style.cssText='display:grid;gap:9px;margin-top:10px';
     for(const node of original){
-      if(node===workflow||node===g3Panel||node===exportPanel)continue;
+      if(node===workflow||node===g3Panel||node===localAuditPanel||node===exportPanel)continue;
       if(node.id==='vwG30FrameDecoder'&&node.querySelector('#vwG30FrameState'))node.hidden=true;
       if(node.id==='vwConnectLivePackets'||node.id==='vwG30FrameDecoder'||node.id==='vwG30Monitor'||node.id==='vwG30CompactSummary'||node.id==='vwG30HandshakePanel'||node.id==='vwG30CryptoAudit')detailBody.appendChild(node);
       else if(node.id!=='vwG3PassivePingPanel'&&node.id!=='vwCompactDiagnosticExport')detailBody.appendChild(node);
