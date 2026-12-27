@@ -1621,9 +1621,9 @@
         ['G3-Live-MTU','Über Web Bluetooth / Bluefy hier nicht zuverlässig auslesbar · derzeit unbekannt']
       ].forEach(([label,detail])=>{const row=targetDoc.createElement('div');row.style.cssText='padding:7px 8px;border:1px solid #263d46;border-radius:7px;background:#0b151b';const b=targetDoc.createElement('b');b.textContent=label+' · ';b.style.color='#dffeff';row.append(b,targetDoc.createTextNode(detail));authReviewRows.appendChild(row);});
       authReviewPanel.appendChild(authReviewRows);
-      const authReviewButton=targetDoc.createElement('button');authReviewButton.type='button';authReviewButton.textContent='Lokale Protokollprüfung ausführen';authReviewButton.style.cssText='padding:9px 11px;font-size:11px;font-weight:700;border:1px solid #39dce5;border-radius:8px;background:#0b343a;color:#dffeff';
+      const authReviewButton=targetDoc.createElement('div');authReviewButton.id='vwG3AuthProtocolRun';authReviewButton.setAttribute('role','button');authReviewButton.setAttribute('tabindex','0');authReviewButton.textContent='▶  LOKALE PROTOKOLLPRÜFUNG AUSFÜHREN';authReviewButton.style.cssText='display:block!important;visibility:visible!important;opacity:1!important;position:relative;z-index:5;width:100%;box-sizing:border-box;min-height:46px;margin:12px 0 8px;padding:13px 12px;text-align:center;font-size:12px;font-weight:800;letter-spacing:.35px;border:2px solid #39dce5;border-radius:9px;background:#0b343a;color:#dffeff;cursor:pointer;';
       const authReviewResult=targetDoc.createElement('div');authReviewResult.id='vwG3AuthProtocolResult';authReviewResult.style.cssText='font:11px monospace;white-space:pre-wrap;overflow-wrap:anywhere;color:#9ce7c0;margin-top:9px';authReviewResult.textContent='Noch nicht geprüft. Die Prüfung arbeitet ausschließlich mit lokalen Konstanten.';
-      authReviewButton.addEventListener('click',()=>{
+      const runAuthOfflineAudit=()=>{
         const checks=[
           ['PRE_COMM-Länge',13===13,'13 Byte · bestätigt'],
           ['AUTH-Referenzlänge',27>20,'27 Byte · größer als Standard-ATT-Nutzlast'],
@@ -1634,7 +1634,9 @@
         const ok=checks.every(x=>x[1]);
         authReviewResult.textContent='G3 · OFFLINE-PROTOKOLLAUDIT\n'+checks.map(x=>(x[1]?'OK':'FEHLER')+' · '+x[0]+' · '+x[2]).join('\n')+'\n\nErgebnis: '+(ok?'Strukturprüfung bestanden':'Prüfung fehlgeschlagen')+'\n\nNicht geprüft: AUTH-Kryptogramm, Sitzungspasswort, Nonce/Zähler, CBC-MAC und tatsächliche MTU-Aushandlung. Dafür fehlen verifizierte G3-Mitschnittdaten.\n\nSICHERHEIT: Kein AUTH, kein SET_PWD, kein PAIR, kein BLE-Schreibzugriff.';
         log('G3 Offline-Protokollaudit',ok?'Rahmenlängen und Sicherheitsgrenzen lokal geprüft':'Prüfung fehlgeschlagen');
-      });
+      };
+      authReviewButton.addEventListener('click',runAuthOfflineAudit);
+      authReviewButton.addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();runAuthOfflineAudit();}});
       authReviewPanel.append(authReviewButton,authReviewResult);g3Panel.appendChild(authReviewPanel);
       const preCommButton=targetDoc.createElement('button');preCommButton.id='vwG3PreCommStartButton';preCommButton.type='button';preCommButton.textContent='G3 PRE_COMM / INIT-Test starten';preCommButton.disabled=true;preCommButton.style.cssText='padding:9px 12px;font-size:12px;font-weight:700;border:1px solid #39dce5;border-radius:8px;background:#0b343a;color:#dffeff';
       preCommButton.title='Zuerst den lokalen PRE_COMM-Audit erfolgreich ausführen. Erst danach wird der separate Handshake-Test freigegeben.';
