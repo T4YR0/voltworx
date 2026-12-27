@@ -1,5 +1,9 @@
 /* VOLT WORX Web Bluetooth bridge. Read-only diagnostics plus an explicitly user-confirmed, one-shot G30 pairing action; no driving or configuration writes. */
 (() => {
+  // app-v55-test.html currently includes this bridge twice. Keep one live instance only.
+  if(window.__VW_CONNECT_BRIDGE_ACTIVE)return;
+  window.__VW_CONNECT_BRIDGE_ACTIVE=true;
+  window.__VW_CONNECT_BRIDGE_DIAG={loadedAt:new Date().toISOString(),bindCount:0,clickCount:0,pointerCount:0,lastStage:'script loaded'};
   let targetWin=null,targetDoc=null,device=null,active=[],busy=false;
   const clickBoundDocuments=new WeakSet();
   const packets=[],events=[];
@@ -59,6 +63,12 @@
     const found=locate(window);
     if(!found)return false;
     targetWin=found.w;targetDoc=found.d;
+    window.__VW_CONNECT_BRIDGE_DIAG.bindCount++;
+    window.__VW_CONNECT_BRIDGE_DIAG.lastStage='iframe found; bridge bound';
+    const initialStatus=targetDoc.getElementById('vwConnectStatus');
+    if(initialStatus && /Bereit|Bluetooth-Schnittstelle wird geladen/i.test(initialStatus.textContent||'')){
+      initialStatus.textContent='Connect bereit · Bluetooth-Brücke geladen · Tippen wird überwacht.';
+    }
     hideProtocolDebug();
     installWriteTap(window);installWriteTap(targetWin);
     targetWin.vwConnectScan=scan;
@@ -67,9 +77,21 @@
     // does not depend on inline handlers or the order in which the app builds Connect.
     if(!clickBoundDocuments.has(targetDoc)){
       clickBoundDocuments.add(targetDoc);
+      targetDoc.addEventListener('pointerdown',event=>{
+        const button=event.target?.closest?.('#vwConnectScan');
+        if(!button)return;
+        window.__VW_CONNECT_BRIDGE_DIAG.pointerCount++;
+        window.__VW_CONNECT_BRIDGE_DIAG.lastStage='pointerdown reached Connect button';
+        const n=targetDoc.getElementById('vwConnectStatus');
+        if(n)n.textContent='Touch erkannt · VOLT WORX Connect empfängt die Berührung.';
+      },true);
       targetDoc.addEventListener('click',event=>{
         const button=event.target?.closest?.('#vwConnectScan');
         if(!button)return;
+        window.__VW_CONNECT_BRIDGE_DIAG.clickCount++;
+        window.__VW_CONNECT_BRIDGE_DIAG.lastStage='click reached Connect button';
+        const n=targetDoc.getElementById('vwConnectStatus');
+        if(n)n.textContent='Klick erkannt · Bluetooth-Suche wird gestartet …';
         event.preventDefault();
         event.stopImmediatePropagation();
         scan(event);
