@@ -204,6 +204,7 @@
     if(events.length>80)events.length=80;
     renderLive();
     const live=el('vwConnectLivePacketList');if(live){const lines=packets.filter(p=>p.direction==='RX').slice(-8).reverse().map(p=>localTime(p.time)+' · '+p.characteristic+' · '+p.hex);live.textContent=lines.join('\\n')||'Noch keine Notify-Daten empfangen.';}
+    analyzeG3PassiveEnvelope(ch,Uint8Array.from(bytes));
     analyzeG30Packet(svc,ch,Uint8Array.from(bytes));
     updateG30Monitor();
     persistRecoverySnapshot();
@@ -808,6 +809,56 @@
     const variant=g30Variant==='auto'?'Profil: automatisch / nicht festgelegt':'Profil manuell: '+g30Variant;
     out.textContent=variant+'\\nNinebot 5A A5: '+protocolStats.ninebot+' · Legacy 55 AA: '+protocolStats.legacy+' · Prüfsummenfehler: '+protocolStats.invalid+
       (recent.length?'\\n'+recent.map(f=>f.label+' · '+f.detail).join('\\n'):'\\nNoch keine passenden Protokollframes empfangen.');
+  };
+  // G3 passive encrypted UART-envelope audit. This only inspects framing and byte-level
+  // repetition across notifications; it never decrypts, authenticates, or transmits.
+  const g3PassiveState={channels:{},frames:[],invalid:0,lastUpdate:'',onUpdate:null};
+  const g3PassiveChannels={
+    '6e400003-b5a3-f393-e0a9-e50e24dcca9e':'Legacy UART RX 0003',
+    '6e400004-0000-0000-006e-696e65626f74':'Ninebot RX 0004',
+    '6e400006-0000-0000-006e-696e65626f74':'Ninebot RX 0006'
+  };
+  const g3Hash=bytes=>{let h=2166136261;for(const b of bytes){h^=b;h=Math.imul(h,16777619);}return(h>>>0).toString(16).padStart(8,'0').toUpperCase();};
+  const g3PassivePublish=()=>{g3PassiveState.lastUpdate=new Date().toISOString();try{g3PassiveState.onUpdate?.(window.VWG3PassiveEnvelope.getReport());}catch(_){}};
+  const analyzeG3PassiveEnvelope=(ch,incoming)=>{
+    const uuid=String(ch?.uuid||'').toLowerCase();
+    if(!g3PassiveChannels[uuid])return;
+    const entry=g3PassiveState.channels[uuid]||(g3PassiveState.channels[uuid]={label:g3PassiveChannels[uuid],notifications:0,frames:0,fragments:0,buffer:new Uint8Array(0),last:null,invalid:0});
+    entry.notifications++;
+    const joined=new Uint8Array(entry.buffer.length+incoming.length);joined.set(entry.buffer);joined.set(incoming,entry.buffer.length);
+    let buf=joined,guard=0,changed=false;
+    while(buf.length>=2&&guard++<64){
+      let offset=-1;
+      for(let i=0;i<buf.length-1;i++){if(buf[i]===0x5A&&buf[i+1]===0xA5){offset=i;break;}}
+      if(offset<0){if(buf.length>1)entry.fragments++;buf=buf.slice(Math.max(0,buf.length-1));break;}
+      if(offset)buf=buf.slice(offset);
+      if(buf.length<3)break;
+      const payloadLength=buf[2],totalLength=13+payloadLength;
+      if(payloadLength>240){entry.invalid++;g3PassiveState.invalid++;buf=buf.slice(2);changed=true;continue;}
+      if(buf.length<totalLength){entry.fragments++;break;}
+      const frame=buf.slice(0,totalLength),fingerprint=g3Hash(frame);
+      const previous=entry.last;
+      let changedBytes=null;
+      if(previous&&previous.frame.length===frame.length){
+        changedBytes=0;for(let i=0;i<frame.length;i++)if(previous.frame[i]!==frame[i])changedBytes++;
+      }
+      const record={channel:uuid,label:entry.label,at:new Date().toISOString(),frameLength:frame.length,payloadLength,header:'5A A5',trailerHex:Array.from(frame.slice(-4),b=>b.toString(16).padStart(2,'0')).join(' ').toUpperCase(),fingerprint,changedBytes,frame};
+      entry.frames++;entry.last=record;g3PassiveState.frames.push(record);if(g3PassiveState.frames.length>120)g3PassiveState.frames.shift();
+      buf=buf.slice(totalLength);changed=true;
+    }
+    entry.buffer=buf.slice(-512);
+    if(changed)g3PassivePublish();
+  };
+  window.VWG3PassiveEnvelope={
+    getReport(){
+      const channels=Object.entries(g3PassiveState.channels).map(([uuid,x])=>{
+        const last=x.last;
+        const cross=last?g3PassiveState.frames.filter(f=>f.fingerprint===last.fingerprint&&f.channel!==uuid).length:0;
+        return {uuid,label:x.label,notifications:x.notifications,frames:x.frames,fragments:x.fragments,invalid:x.invalid,lastFrameLength:last?.frameLength??null,payloadLength:last?.payloadLength??null,trailerHex:last?.trailerHex??'—',fingerprint:last?.fingerprint??'—',changedBytes:last?.changedBytes??null,crossChannelMatches:cross,lastAt:last?.at??null,pendingBytes:x.buffer.length};
+      });
+      return {channels,totalFrames:g3PassiveState.frames.length,invalid:g3PassiveState.invalid,lastUpdate:g3PassiveState.lastUpdate,interpretation:'5A A5 + Längenbyte + 13 Byte Rahmen-Overhead erkannt. Verschlüsselte Nutzdaten bleiben unangetastet; Trailer wird nur dokumentiert, nicht als Klartext-Prüfsumme bewertet.'};
+    },
+    set onUpdate(fn){g3PassiveState.onUpdate=typeof fn==='function'?fn:null;}
   };
   const analyzeG30Packet=(svc,ch,incoming)=>{
     const uuid=(ch?.uuid||'').toLowerCase();
