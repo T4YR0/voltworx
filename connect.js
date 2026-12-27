@@ -1586,21 +1586,51 @@
         }catch(error){g3PreCommReport='PRE_COMM-Test fehlgeschlagen: '+(error.message||String(error));g3Result.textContent=g3PreCommReport;}
         persistRecoverySnapshot();
       });
-      const passiveButton=targetDoc.createElement('button');passiveButton.type='button';passiveButton.textContent='8 Sekunden passiv beobachten';passiveButton.style.cssText='padding:9px 12px;font-size:11px;margin-left:7px';
+      const passiveButton=targetDoc.createElement('button');passiveButton.type='button';passiveButton.textContent='30 Sekunden alle RX-Kanäle beobachten';passiveButton.style.cssText='display:block;width:100%;margin-top:8px;padding:10px 12px;font-size:12px;font-weight:700;border:1px solid #39dce5;border-radius:8px;background:#0b343a;color:#dffeff';
       passiveButton.addEventListener('click',async()=>{
         if(passiveButton.disabled)return;
-        if(!device?.gatt?.connected){g3Result.textContent='GATT ist nicht verbunden.';return;}
-        if(!g3Notify){g3Result.textContent='Legacy-UART-Notify 0003 fehlt.';return;}
-        passiveButton.disabled=true;passiveButton.textContent='Beobachte …';
-        const uuid=g3Notify.uuid.toLowerCase(),before=packets.filter(p=>p.direction==='RX'&&p.characteristic.toLowerCase()===uuid).length;
-        g3Result.textContent='Beobachte den G3-Legacy-UART-RX-Kanal 0003. VOLT WORX sendet nichts.';
+        if(!device?.gatt?.connected){g3Result.textContent='GATT ist nicht verbunden. Bitte zuerst erneut verbinden.';return;}
+        const channels=[
+          {label:'Legacy UART RX 0003',uuid:'6e400003-b5a3-f393-e0a9-e50e24dcca9e'},
+          {label:'Ninebot UART RX 0004',uuid:'6e400004-0000-0000-006e-696e65626f74'},
+          {label:'Ninebot UART RX 0006',uuid:'6e400006-0000-0000-006e-696e65626f74'}
+        ];
+        const subscribed=channels.map(c=>({...c,active:active.some(x=>String(x.ch?.uuid||'').toLowerCase()===c.uuid)}));
+        const before=Object.fromEntries(channels.map(c=>[c.uuid,packets.filter(p=>p.direction==='RX'&&String(p.characteristic).toLowerCase()===c.uuid).length]));
+        const started=Date.now(),startedAt=new Date(started).toISOString();
+        passiveButton.disabled=true;passiveButton.textContent='Beobachtung läuft · 30 s';
+        g3Result.textContent='Passiver 30-Sekunden-Test läuft. Alle drei RX-Kanäle werden beobachtet. VOLT WORX sendet nichts.\nGATT: verbunden\nStart: '+startedAt;
+        let disconnected=false;
         try{
-          await sleep(8000);
-          const after=packets.filter(p=>p.direction==='RX'&&p.characteristic.toLowerCase()===uuid).length,delta=after-before;
-          g3Result.textContent='G3 passiver Empfangstest\nGATT: '+(device?.gatt?.connected?'verbunden':'getrennt')+'\nRX-Kanal: '+uuid+'\nNeue Pakete: '+delta+'\n'+(delta?'Datenempfang auf dem Legacy-UART-Kanal nachgewiesen.':'Keine spontanen Notify-Daten im Fenster. PRE_COMM-Test kann separat gestartet werden.');
-          log('G3 Encryption2 passiv beobachtet','RX 0004 · neue Pakete '+delta);
-        }catch(error){g3Result.textContent='Beobachtung fehlgeschlagen: '+(error.message||String(error));}
-        finally{passiveButton.disabled=false;passiveButton.textContent='8 Sekunden passiv beobachten';persistRecoverySnapshot();}
+          for(let second=1;second<=30;second++){
+            await sleep(1000);
+            if(!device?.gatt?.connected){disconnected=true;break;}
+            const elapsed=Math.round((Date.now()-started)/1000);
+            passiveButton.textContent='Beobachtung läuft · '+elapsed+'/30 s';
+            const counts=channels.map(c=>{
+              const now=packets.filter(p=>p.direction==='RX'&&String(p.characteristic).toLowerCase()===c.uuid).length;
+              return c.label+': +'+(now-before[c.uuid]);
+            });
+            g3Result.textContent='Passiver 30-Sekunden-Test läuft · '+elapsed+'/30 s\n'+counts.join('\n')+'\nGATT: verbunden · Keine Schreibzugriffe';
+          }
+          const ended=Date.now(),elapsed=Math.round((ended-started)/1000);
+          const lines=channels.map(c=>{
+            const received=packets.filter(p=>p.direction==='RX'&&String(p.characteristic).toLowerCase()===c.uuid);
+            const delta=received.length-before[c.uuid];
+            const latest=delta?received[received.length-1]:null;
+            const firstNew=delta?received[received.length-delta]:null;
+            return c.label+'\n  Notify aktiviert: '+(subscribed.find(x=>x.uuid===c.uuid)?.active?'ja':'nein')+'\n  Neue Pakete: '+delta+(latest?'\n  Letztes Paket: '+latest.time+' · '+latest.length+' Byte':'')+(firstNew?'\n  Erstes Paket: '+firstNew.time:'');
+          });
+          const summary='G3 · PASSIVER MULTI-RX-TEST\nDauer: '+elapsed+' s von 30 s\nStart: '+startedAt+'\nEnde: '+new Date(ended).toISOString()+'\nGATT am Ende: '+(device?.gatt?.connected?'verbunden':'getrennt')+'\nSeitensichtbarkeit: '+(targetDoc?.visibilityState||document.visibilityState||'unbekannt')+'\n\n'+lines.join('\n\n')+'\n\nKeine BLE-Schreibzugriffe, kein PRE_COMM, kein AUTH, kein SET_PWD.';
+          g3Result.textContent=summary;
+          log('G3 passiver Multi-RX-Test',summary);
+        }catch(error){
+          g3Result.textContent='Passiver Test fehlgeschlagen: '+(error.message||String(error));
+          log('G3 passiver Multi-RX-Test fehlgeschlagen',error.message||String(error));
+        }finally{
+          passiveButton.disabled=false;passiveButton.textContent='30 Sekunden alle RX-Kanäle beobachten';
+          persistRecoverySnapshot();
+        }
       });
       if(!g3LegacyService||!g3Write||!g3Notify){
         const missing=targetDoc.createElement('div');missing.style.cssText='font-size:11px;color:#f0d18a;margin-top:7px';
