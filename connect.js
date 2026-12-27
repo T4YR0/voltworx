@@ -1530,19 +1530,23 @@
       passiveButton.addEventListener('click',async()=>{
         if(passiveButton.disabled)return;
         if(!device?.gatt?.connected){g3Result.textContent='GATT ist nicht verbunden.';return;}
-        if(!g3Notify){g3Result.textContent='Ninebot-Notify 0004 fehlt.';return;}
+        if(!g3Notify){g3Result.textContent='Legacy-UART-Notify 0003 fehlt.';return;}
         passiveButton.disabled=true;passiveButton.textContent='Beobachte …';
         const uuid=g3Notify.uuid.toLowerCase(),before=packets.filter(p=>p.direction==='RX'&&p.characteristic.toLowerCase()===uuid).length;
-        g3Result.textContent='Beobachte den korrekten G3-Encryption2-RX-Kanal 0004. VOLT WORX sendet nichts.';
+        g3Result.textContent='Beobachte den G3-Legacy-UART-RX-Kanal 0003. VOLT WORX sendet nichts.';
         try{
           await sleep(8000);
           const after=packets.filter(p=>p.direction==='RX'&&p.characteristic.toLowerCase()===uuid).length,delta=after-before;
-          g3Result.textContent='G3 passiver Empfangstest\nGATT: '+(device?.gatt?.connected?'verbunden':'getrennt')+'\nRX-Kanal: '+uuid+'\nNeue Pakete: '+delta+'\n'+(delta?'Datenempfang auf dem richtigen Encryption2-Kanal nachgewiesen.':'Keine spontanen Notify-Daten im Fenster. PRE_COMM-Test kann separat gestartet werden.');
+          g3Result.textContent='G3 passiver Empfangstest\nGATT: '+(device?.gatt?.connected?'verbunden':'getrennt')+'\nRX-Kanal: '+uuid+'\nNeue Pakete: '+delta+'\n'+(delta?'Datenempfang auf dem Legacy-UART-Kanal nachgewiesen.':'Keine spontanen Notify-Daten im Fenster. PRE_COMM-Test kann separat gestartet werden.');
           log('G3 Encryption2 passiv beobachtet','RX 0004 · neue Pakete '+delta);
         }catch(error){g3Result.textContent='Beobachtung fehlgeschlagen: '+(error.message||String(error));}
         finally{passiveButton.disabled=false;passiveButton.textContent='8 Sekunden passiv beobachten';persistRecoverySnapshot();}
       });
-      if(!g3Service){const missing=targetDoc.createElement('div');missing.style.cssText='font-size:11px;color:#f0d18a;margin-top:7px';missing.textContent='Der proprietäre Ninebot-Dienst 6E400001…006E696E65626F74 wurde nicht erkannt. Kein aktiver Test verfügbar.';g3Panel.appendChild(missing);}
+      if(!g3LegacyService||!g3Write||!g3Notify){
+        const missing=targetDoc.createElement('div');missing.style.cssText='font-size:11px;color:#f0d18a;margin-top:7px';
+        missing.textContent='Legacy-UART unvollständig: '+(!g3LegacyService?'Dienst B5A3 fehlt. ':'')+(!g3Write?'TX 0002 fehlt. ':'')+(!g3Notify?'RX 0003 fehlt. ':'')+'Aktiver PRE_COMM-Test bleibt gesperrt.';
+        g3Panel.appendChild(missing);preCommButton.disabled=true;
+      }
       g3Panel.append(preCommButton,passiveButton,g3Result);root.prepend(g3Panel);
     }
       const framePanel=targetDoc.createElement('section');framePanel.id='vwG30FrameDecoder';framePanel.style.cssText='margin-top:10px;padding:12px;border:1px solid #29424b;border-radius:12px;background:#111b23';
