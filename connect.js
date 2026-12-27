@@ -1383,6 +1383,31 @@
       const cryptoSummary=targetDoc.createElement('summary');cryptoSummary.style.cssText='cursor:pointer;font-size:11px;color:#39dce5';cryptoSummary.textContent='Lokale PING-Frameprüfung (sendet nichts)';cryptoAudit.appendChild(cryptoSummary);
       const cryptoResult=targetDoc.createElement('div');cryptoResult.id='vwG30CryptoAuditResult';cryptoResult.style.cssText='font:11px monospace;white-space:pre-wrap;overflow-wrap:anywhere;color:#b9d8dc;margin-top:8px';cryptoResult.textContent=g30CryptoDiagnosticReport;cryptoAudit.appendChild(cryptoResult);
       handshakePanel.append(handshakeButton,handshakeResult,initAudit,cryptoAudit);root.prepend(handshakePanel);
+    } else if(nus){
+      const g3Panel=targetDoc.createElement('section');g3Panel.id='vwG3PassivePingPanel';g3Panel.style.cssText='margin-top:10px;padding:12px;border:1px solid #39dce5;border-radius:12px;background:#102027';
+      const g3Title=targetDoc.createElement('b');g3Title.textContent='Ninebot G3 · Verbindungstest (passiv)';g3Panel.appendChild(g3Title);
+      const g3Hint=targetDoc.createElement('div');g3Hint.style.cssText='font-size:11px;color:#a9bdc4;line-height:1.5;margin:6px 0 9px';g3Hint.textContent='Prüft die aktive GATT-Verbindung und beobachtet die erkannten Notify-Kanäle. Es werden keine BLE-Befehle gesendet. Das ist ein Verbindungstest, kein bestätigter XiaoDash-Protokoll-Ping.';g3Panel.appendChild(g3Hint);
+      const g3Button=targetDoc.createElement('button');g3Button.type='button';g3Button.textContent='G3-Verbindungstest starten';g3Button.style.cssText='padding:9px 12px;font-size:12px;font-weight:700;border:1px solid #39dce5;border-radius:8px;background:#0b343a;color:#dffeff';
+      const g3Result=targetDoc.createElement('div');g3Result.id='vwG3PassivePingResult';g3Result.style.cssText='font:11px monospace;white-space:pre-wrap;overflow-wrap:anywhere;color:#9ce7c0;margin-top:8px';g3Result.textContent='Noch nicht getestet.';
+      g3Button.addEventListener('click',async()=>{
+        if(g3Button.disabled)return;
+        if(!device?.gatt?.connected){g3Result.textContent='FEHLER: GATT ist nicht verbunden.';return;}
+        const notifyChars=nus.characteristics.filter(ch=>ch.properties?.notify);
+        if(!notifyChars.length){g3Result.textContent='FEHLER: Kein Notify-Kanal im UART-Dienst gefunden.';return;}
+        g3Button.disabled=true;g3Button.textContent='Beobachte 8 Sekunden …';
+        const before=new Map(notifyChars.map(ch=>[String(ch.uuid).toLowerCase(),packets.filter(p=>p.direction==='RX'&&p.characteristic.toLowerCase()===String(ch.uuid).toLowerCase()).length]));
+        g3Result.textContent='GATT verbunden. '+notifyChars.length+' Notify-Kanal/Kanäle erkannt. 8 Sekunden passiv warten …';
+        try{
+          await sleep(8000);
+          const lines=['G3-Verbindungstest · '+new Date().toLocaleString(),'GATT: '+(device?.gatt?.connected?'verbunden':'getrennt'),'Notify-Kanäle: '+notifyChars.length];let total=0;
+          notifyChars.forEach(ch=>{const key=String(ch.uuid).toLowerCase();const now=packets.filter(p=>p.direction==='RX'&&p.characteristic.toLowerCase()===key).length;const delta=now-(before.get(key)||0);total+=delta;lines.push(key+' · neue RX: '+delta);});
+          lines.push('Neue RX-Pakete gesamt: '+total);
+          lines.push(total?'ERGEBNIS: Datenempfang während des Tests nachgewiesen.':'ERGEBNIS: GATT steht; keine spontane Notify-Antwort im Beobachtungsfenster. Es wurde kein Protokoll-Ping gesendet.');
+          g3Result.textContent=lines.join('\\n');log('G3 passiver Verbindungstest','GATT '+(device?.gatt?.connected?'verbunden':'getrennt')+' · neue RX '+total);
+        }catch(error){g3Result.textContent='Testfehler: '+(error.message||String(error));}
+        finally{g3Button.disabled=false;g3Button.textContent='G3-Verbindungstest erneut starten';}
+      });
+      g3Panel.append(g3Button,g3Result);root.prepend(g3Panel);
     }
       const framePanel=targetDoc.createElement('section');framePanel.id='vwG30FrameDecoder';framePanel.style.cssText='margin-top:10px;padding:12px;border:1px solid #29424b;border-radius:12px;background:#111b23';
       const frameTitle=targetDoc.createElement('b');frameTitle.textContent='G30 · Passiver Protokoll-Frameparser';framePanel.appendChild(frameTitle);
