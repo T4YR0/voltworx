@@ -367,10 +367,19 @@
       lines.push('Dienst '+(i+1)+': '+s.uuid);
       (s.characteristics||[]).forEach(ch=>lines.push('  '+ch.uuid+' ['+propertyNames(ch.properties).join(', ')+']'));
     });
-    lines.push('',family+'-FRAMEZÄHLER',
-      '5A A5: '+protocolStats.ninebot+' · 55 AA: '+protocolStats.legacy+' · Prüfsummenfehler: '+protocolStats.invalid,
-      'Erkannte Frames: '+protocolFrames.slice(-12).map(f=>f.label+' / '+f.detail).join(' | ')||'keine',
-      '','LETZTE BLE-PAKETE (max. 40)');
+    if(isG3Encryption2){
+      const g3RxUuid='6e400004-0000-0000-006e-696e65626f74';
+      const g3RawPackets=packets.filter(p=>p.direction==='RX'&&p.characteristic.toLowerCase()===g3RxUuid&&p.hex.startsWith('5A B5')).length;
+      lines.push('','G3-ENCRYPTION2-ANALYSE',
+        'RX-Pakete auf Ninebot-Notify 0004 mit 5A B5 am Paketanfang: '+g3RawPackets,
+        'PRE_COMM-Handshake: '+g3PreCommReport,
+        'Hinweis: Rohpakete können fragmentiert sein; die PRE_COMM-Prüfung setzt die Antwortfragmente separat zusammen.');
+    }else{
+      lines.push('','G30-FRAMEZÄHLER',
+        '5A A5: '+protocolStats.ninebot+' · 55 AA: '+protocolStats.legacy+' · Prüfsummenfehler: '+protocolStats.invalid,
+        'Erkannte Frames: '+protocolFrames.slice(-12).map(f=>f.label+' / '+f.detail).join(' | ')||'keine');
+    }
+    lines.push('','LETZTE BLE-PAKETE (max. 40)');
     packets.slice(-40).forEach(p=>lines.push(p.time+' '+p.direction+' '+p.service+' '+p.characteristic+' ['+p.length+' B] '+p.hex));
     lines.push('','LETZTE EREIGNISSE (max. 20)');
     events.slice(0,20).forEach(e=>lines.push(e.time+' '+e.label+': '+e.value));
