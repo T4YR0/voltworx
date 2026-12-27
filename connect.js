@@ -706,16 +706,18 @@
         ch.addEventListener('characteristicvaluechanged',onValue);
         listeners.push({ch,onValue});
       }
-      const modes=[];
-      if(writeChar.properties.writeWithoutResponse&&typeof writeChar.writeValueWithoutResponse==='function')modes.push({label:'ohne Antwort',method:'writeValueWithoutResponse'});
-      if(writeChar.properties.write&&typeof writeChar.writeValueWithResponse==='function')modes.push({label:'mit Antwort',method:'writeValueWithResponse'});
-      if(!modes.length)throw new Error('Der Browser stellt keine passende BLE-Schreibmethode bereit.');
+      const writeMethod=writeChar.properties.writeWithoutResponse&&typeof writeChar.writeValueWithoutResponse==='function'?'writeValueWithoutResponse':(typeof writeChar.writeValue==='function'?'writeValue':null);
+      if(!writeMethod)throw new Error('Der Browser stellt keine passende BLE-Schreibmethode bereit.');
+      const writeMode=writeMethod==='writeValueWithoutResponse'?'ohne Antwort':'kompatibler writeValue-Aufruf';
+      const ByteArray=bluetoothWindow?.Uint8Array||targetWin?.Uint8Array||Uint8Array;
       const boards=[{id:0x04,label:'BLE-Board 0x04'},{id:0x21,label:'klassisches BLE-Board 0x21'}];
-      for(const mode of modes){
-        for(const board of boards){
-          resultEl.textContent='Prüfe '+board.label+' · Schreiben '+mode.label+' · lausche auf '+notifyChars.length+' Notify-Kanälen …';
+      for(const board of boards){
+          resultEl.textContent='Prüfe '+board.label+' · Schreiben '+writeMode+' · lausche auf '+notifyChars.length+' Notify-Kanälen …';
           const request=await withTimeout(buildG3PreComm(name,board.id),5000,'PRE_COMM-Aufbau hängt');
-          await withTimeout(writeChar[mode.method](request),5000,'BLE-Schreibvorgang hängt');
+          // The native BLE characteristic may belong to the top-level picker window.
+          // Re-create the typed array in that same JS realm (Bluefy/iOS compatibility).
+          const wireRequest=new ByteArray(request.length);wireRequest.set(Array.from(request));
+          await withTimeout(writeChar[writeMethod](wireRequest),5000,'BLE-Schreibvorgang hängt');
           log('G3 PRE_COMM gesendet',board.label+' · '+mode.label+' · '+notifyChars.length+' RX-Kanäle');
           const received=await Promise.race([framePromise,sleep(2500).then(()=>null)]);
           if(received){
@@ -724,7 +726,6 @@
             log('G3 PRE_COMM bestätigt','Board 0x'+received.frame.board.toString(16).padStart(2,'0').toUpperCase()+' · '+received.frame.payloadLength+' Antwortbytes');
             return true;
           }
-        }
       }
       resultEl.textContent='Keine PRE_COMM-Antwort. GATT-Name: '+name+' · TX: '+writeChar.uuid+' · RX geprüft: '+notifyChars.map(x=>x.uuid).join(', ')+'. Alle Notify-Kanäle wurden gleichzeitig überwacht; keine Authentifizierung ausgeführt.';
       status('G3-Protokollprüfung ohne Antwort · keine Authentifizierung ausgeführt.','#f0d18a');
