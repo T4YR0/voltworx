@@ -1297,7 +1297,7 @@ function install(){
 })();
 </script>
 <script src="g3-probe.js"></script>
-<script src="connect.js?v=20261227-android-click-diag01"></script>
+<!-- Connect bridge is injected into the app iframe by the stable entry initializer. -->
 </body>
    </html>
    `);
@@ -3694,6 +3694,24 @@ appFrame.addEventListener("load",()=>{if(appFrame.dataset.vwReady!=="1")return;t
      if(typeof scan==="function")scan();
      else if(statusNode)statusNode.textContent="Bluetooth-Schnittstelle wird geladen. Bitte kurz warten und erneut versuchen.";
     });
+   }
+   // Load the BLE bridge INSIDE the app iframe, not in the outer wrapper.
+   // This keeps the click's user activation and navigator.bluetooth in one browsing context.
+   if(!d.querySelector('script[data-vw-connect-bridge="1"]')){
+    const bridge=d.createElement("script");
+    bridge.dataset.vwConnectBridge="1";
+    bridge.src=w.location.origin+"/connect.js?v=20261227-iframe-bridge01";
+    bridge.onload=()=>{
+     const statusNode=d.getElementById("vwConnectStatus");
+     if(statusNode&&statusNode.textContent.startsWith("Bereit.")){
+      statusNode.textContent="Bluetooth-Brücke geladen · warte auf Buttonbindung …";
+     }
+    };
+    bridge.onerror=()=>{
+     const statusNode=d.getElementById("vwConnectStatus");
+     if(statusNode)statusNode.textContent="FEHLER: Bluetooth-Brücke konnte im App-Fenster nicht geladen werden.";
+    };
+    d.head.appendChild(bridge);
    }
    const home=d.getElementById("home"),quick=home?.querySelector(".vwDashQuick,.vwQuickGrid");
    if(quick&&!d.getElementById("vwHomeConnect")){
