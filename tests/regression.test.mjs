@@ -185,7 +185,7 @@ test("Connect exposes a compact copyable TXT diagnostic report with bounded pack
 
 test("G30 safe GATT analysis reads standard descriptive fields and only the standard serial field, never unknown FE95 data", async () => {
   const bridge = await read("connect.js");
-  assert.match(bridge, /G30 · Sichere Geräteinfo-Analyse/);
+  assert.match(bridge, /Ninebot · Sichere Geräteinfo-Analyse/);
   assert.match(bridge, /Standard-Geräteinfos lesend prüfen/);
   assert.match(bridge, /\['00002a00','Gerätename'\]/);
   assert.match(bridge, /\['00002a26','Firmware-Revision'\]/);
