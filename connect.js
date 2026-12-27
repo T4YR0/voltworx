@@ -114,7 +114,7 @@
     window.__VW_CONNECT_BRIDGE_DIAG.bindCount++;
     window.__VW_CONNECT_BRIDGE_DIAG.lastStage='iframe found; bridge bound';
     const initialStatus=targetDoc.getElementById('vwConnectStatus');
-    if(initialStatus && /Bereit|Bluetooth-Schnittstelle wird geladen/i.test(initialStatus.textContent||'')){
+    if(initialStatus && /Bereit|Bluetooth-Schnittstelle wird geladen|Bluetooth-Brücke geladen|Buttonbindung wird geprüft/i.test(initialStatus.textContent||'')){
       initialStatus.textContent='Connect bereit · Bluetooth-Brücke geladen · Tippen wird überwacht.';
     }
     hideProtocolDebug();
