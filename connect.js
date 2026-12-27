@@ -4,7 +4,7 @@
   if(window.__VW_CONNECT_BRIDGE_ACTIVE)return;
   window.__VW_CONNECT_BRIDGE_ACTIVE=true;
   window.__VW_CONNECT_BRIDGE_DIAG={loadedAt:new Date().toISOString(),bindCount:0,clickCount:0,pointerCount:0,lastStage:'script loaded'};
-  let targetWin=null,targetDoc=null,device=null,active=[],busy=false;
+  let targetWin=null,targetDoc=null,device=null,bluetoothWindow=null,active=[],busy=false;
   const clickBoundDocuments=new WeakSet();
   // Bind delegated handlers in the current document, its same-origin ancestors,
   // and every reachable child frame. The visible Connect page can be hosted in
@@ -1013,17 +1013,13 @@
         let chunks=0;
         for(let offset=0;offset<bytes.length;offset+=20){
           if(!device?.gatt?.connected)throw new Error('GATT wurde während des Handshakes getrennt.');
-          // The BLE characteristic may belong to the nested app frame while this
-          // bridge runs in its parent. Build the view in the characteristic's own
-          // realm and pass the Uint8Array view (not a sliced cross-realm ArrayBuffer).
-          const ByteArray=targetWin?.Uint8Array||Uint8Array;
-          // Construct the payload inside the characteristic's own realm and pass
-          // its ArrayBuffer explicitly. This avoids Web Bluetooth rejecting a
-          // cross-frame typed-array wrapper as an invalid BufferSource (Bluefy).
-          const chunk=new ByteArray( Math.min(20,bytes.length-offset) );
+          // BluetoothDevice/GATT objects belong to the window that opened the
+          // native picker, which can differ from both the app iframe and bridge.
+          // Build and pass the typed-array view in that Bluetooth API realm.
+          const ByteArray=bluetoothWindow?.Uint8Array||targetWin?.Uint8Array||Uint8Array;
+          const chunk=new ByteArray(Math.min(20,bytes.length-offset));
           chunk.set(Array.from(bytes.slice(offset,offset+20)));
-          const payloadBuffer=chunk.buffer;
-          await withTimeout(writeChar[method](payloadBuffer),4000,'UART-Schreiben hängt');chunks++;
+          await withTimeout(writeChar[method](chunk),4000,'UART-Schreiben hängt');chunks++;
           if(offset+20<bytes.length)await sleep(30);
         }
         return {bytes:bytes.length,chunks,method};
