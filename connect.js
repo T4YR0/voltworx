@@ -370,9 +370,9 @@
     });
     if(isG3Encryption2){
       const g3RxUuid='6e400004-0000-0000-006e-696e65626f74';
-      const g3RawPackets=packets.filter(p=>p.direction==='RX'&&p.characteristic.toLowerCase()===g3RxUuid&&p.hex.startsWith('5A A5')).length;
+      const g3RawPackets=packets.filter(p=>p.direction==='RX'&&(['6e400003-b5a3-f393-e0a9-e50e24dcca9e',g3RxUuid].includes(p.characteristic.toLowerCase()))&&p.hex.startsWith('5A A5')).length;
       lines.push('','G3-ENCRYPTION2-ANALYSE',
-        'RX-Pakete auf Ninebot-Notify 0004 mit 5A A5 am Paketanfang: '+g3RawPackets,
+        'RX-Pakete auf Legacy UART 0003 / Ninebot Notify 0004 mit 5A A5 am Paketanfang: '+g3RawPackets,
         'PRE_COMM-Handshake: '+g3PreCommReport,
         'PRE_COMM-LOKALER AUFBAU-/SCHLÜSSELAUDIT',g3PreCommAuditReport,
         'Hinweis: RX-Pakete werden für jeden aktivierten Notify-Kanal mit ISO-Zeitstempel und Rohbytes erfasst; PRE_COMM-Auswertung protokolliert Parserfehler.');
@@ -531,14 +531,25 @@
   };
   const decodeG3PreComm=async(raw,name)=>{
     if(raw.length<13||raw[0]!==0x5A||raw[1]!==0xA5)return null;
-    const length=raw[2],total=13+length;
-    if(raw.length<total)return null;
+    const length=raw[2],total=13+length,encryptedLength=4+length;
+    if(raw.length<total||encryptedLength>raw.length-9)return null;
     const {subtle,key}=await deriveG3ProbeKey(name);
     const stream=await aesEcbBlock(subtle,key,G3_DATA_BASIC);
     const plain=raw.slice(0,total);
-    for(let i=0;i<4+length;i++)plain[3+i]^=stream[i];
-    if(plain[5]!==0x5B)return null;
-    return {board:plain[4],index:plain[6],payloadLength:length};
+    // Encryption2 reuses the 16-byte first-block keystream for every block
+    // during the initial counter-zero PRE_COMM exchange.
+    for(let i=0;i<encryptedLength;i++)plain[3+i]^=stream[i%16];
+    const body=plain.slice(3,3+encryptedLength);
+    const expectedChecksum=(~body.reduce((sum,value)=>(sum+value)&0xFFFF,0))&0xFFFF;
+    const receivedChecksum=raw[total-4]|(raw[total-3]<<8);
+    if(plain[3]!==0x04||plain[4]!==0x3E||plain[5]!==0x5B||plain[6]!==0x01||length<22||receivedChecksum!==expectedChecksum)return null;
+    const serialBytes=plain.length>=37?plain.slice(23,37):new Uint8Array(0);
+    const serial=new TextDecoder('utf-8').decode(serialBytes).replace(/[\x00-\x1F\x7F]/g,'').trim();
+    return {
+      sourceBoard:plain[3],target:plain[4],command:plain[5],index:plain[6],
+      payloadLength:length,checksumOk:true,
+      serial:/^[A-Za-z0-9-]{8,20}$/.test(serial)?serial:''
+    };
   };
   const withTimeout=(promise,ms,label)=>Promise.race([promise,new Promise((_,reject)=>setTimeout(()=>reject(new Error(label+' (Zeitlimit '+Math.round(ms/1000)+' s)')),ms))]);
   const makeG30TelemetryAction=({write,encryptPacket,cryptoFirst,cryptoNext,notifyChar,prePairOnly=false})=>async(telemetryButton,telemetryResult)=>{
@@ -766,11 +777,13 @@
           const wireRequest=new ByteArray(request.length);wireRequest.set(Array.from(request));
           await withTimeout(writeChar[writeMethod](wireRequest),5000,'BLE-Schreibvorgang hängt');
           log('G3 PRE_COMM TX bestätigt',board.label+' · TX '+writeChar.uuid+' · Methode '+writeMethod+' ('+writeMode+') · Eigenschaften write='+!!writeChar.properties.write+'/writeWithoutResponse='+!!writeChar.properties.writeWithoutResponse+' · '+request.length+' Byte(s): '+Array.from(request).map(v=>v.toString(16).padStart(2,'0')).join(' ').toUpperCase()+' · '+notifyChars.length+' RX-Kanäle aktiv');
-          const received=await Promise.race([framePromise,sleep(2500).then(()=>null)]);
+          const received=await Promise.race([framePromise,sleep(10000).then(()=>null)]);
           if(received){
-            resultEl.textContent='PRE_COMM-Antwort erkannt! GATT-Name: '+name+' · RX: '+received.ch.uuid+' · Board 0x'+received.frame.board.toString(16).padStart(2,'0').toUpperCase()+'. Antwortdaten: '+received.frame.payloadLength+' Bytes. Keine Authentifizierung oder Einstellungen verändert.';
+            const sourceBoard='0x'+received.frame.sourceBoard.toString(16).padStart(2,'0').toUpperCase();
+            if(received.frame.serial)setG30Serial(received.frame.serial,'Ninebot G3 PRE_COMM · Legacy UART');
+            resultEl.textContent='PRE_COMM-Antwort kryptografisch geprüft! GATT-Name: '+name+' · RX: '+received.ch.uuid+' · Quellboard: '+sourceBoard+' · Antwortdaten: '+received.frame.payloadLength+' Bytes · Prüfsumme: OK'+(received.frame.serial?' · Seriennummer: '+received.frame.serial:' · Seriennummer im Antwortpaket nicht lesbar')+'. Keine Authentifizierung oder Einstellungen verändert.';
             status('Ninebot-G3-Protokoll erkannt · PRE_COMM erfolgreich.','#7fe0a2');
-            log('G3 PRE_COMM bestätigt','Board 0x'+received.frame.board.toString(16).padStart(2,'0').toUpperCase()+' · '+received.frame.payloadLength+' Antwortbytes');
+            log('G3 PRE_COMM bestätigt','Quellboard '+sourceBoard+' · '+received.frame.payloadLength+' Antwortbytes'+(received.frame.serial?' · Seriennummer '+received.frame.serial:''));
             return true;
           }
       }
@@ -1493,14 +1506,14 @@
       const cryptoSummary=targetDoc.createElement('summary');cryptoSummary.style.cssText='cursor:pointer;font-size:11px;color:#39dce5';cryptoSummary.textContent='Lokale PING-Frameprüfung (sendet nichts)';cryptoAudit.appendChild(cryptoSummary);
       const cryptoResult=targetDoc.createElement('div');cryptoResult.id='vwG30CryptoAuditResult';cryptoResult.style.cssText='font:11px monospace;white-space:pre-wrap;overflow-wrap:anywhere;color:#b9d8dc;margin-top:8px';cryptoResult.textContent=g30CryptoDiagnosticReport;cryptoAudit.appendChild(cryptoResult);
       handshakePanel.append(handshakeButton,handshakeResult,initAudit,cryptoAudit);root.prepend(handshakePanel);
-    } else if(nus||list.some(s=>String(s.uuid).toLowerCase()==='6e400001-0000-0000-006e-696e65626f74')){
-      const g3Service=list.find(s=>String(s.uuid).toLowerCase()==='6e400001-0000-0000-006e-696e65626f74');
-      const g3Write=g3Service?.characteristics.find(c=>String(c.uuid).toLowerCase()==='6e400002-0000-0000-006e-696e65626f74'&&(c.properties?.write||c.properties?.writeWithoutResponse));
-      const g3Notify=g3Service?.characteristics.find(c=>String(c.uuid).toLowerCase()==='6e400004-0000-0000-006e-696e65626f74'&&(c.properties?.notify||c.properties?.indicate));
-       const g3NotifyChars=list.flatMap(s=>s.characteristics||[]).filter(c=>c.properties?.notify||c.properties?.indicate).map(c=>c.characteristic);
+    } else if(nus||list.some(s=>['6e400001-0000-0000-006e-696e65626f74','6e400001-b5a3-f393-e0a9-e50e24dcca9e'].includes(String(s.uuid).toLowerCase()))){
+      const g3LegacyService=list.find(s=>String(s.uuid).toLowerCase()==='6e400001-b5a3-f393-e0a9-e50e24dcca9e');
+      const g3Write=g3LegacyService?.characteristics.find(c=>String(c.uuid).toLowerCase()==='6e400002-b5a3-f393-e0a9-e50e24dcca9e'&&(c.properties?.write||c.properties?.writeWithoutResponse));
+      const g3Notify=g3LegacyService?.characteristics.find(c=>String(c.uuid).toLowerCase()==='6e400003-b5a3-f393-e0a9-e50e24dcca9e'&&(c.properties?.notify||c.properties?.indicate));
+      const g3NotifyChars=g3Notify?[g3Notify.characteristic]:[];
       const g3Panel=targetDoc.createElement('section');g3Panel.id='vwG3PassivePingPanel';g3Panel.style.cssText='margin-top:10px;padding:12px;border:1px solid #39dce5;border-radius:12px;background:#102027';
       const g3Title=targetDoc.createElement('b');g3Title.textContent='Ninebot G3 · Encryption2 / Gen3';g3Panel.appendChild(g3Title);
-      const g3Hint=targetDoc.createElement('div');g3Hint.style.cssText='font-size:11px;color:#a9bdc4;line-height:1.5;margin:6px 0 9px';g3Hint.textContent='Der G3 verwendet den eigenen Ninebot-UART-Dienst. PRE_COMM prüft ausschließlich den ersten Protokoll-Handshake. Keine SET_PWD-/AUTH-Phase, kein Pairing und keine Register- oder Fahrbefehle.';g3Panel.appendChild(g3Hint);
+      const g3Hint=targetDoc.createElement('div');g3Hint.style.cssText='font-size:11px;color:#a9bdc4;line-height:1.5;margin:6px 0 9px';g3Hint.textContent='G3-PRE_COMM über den Legacy-UART-Kanal B5A3 (TX 0002 / RX 0003), wie in einer Max-G3-Implementierung dokumentiert. Geprüft wird ausschließlich die erste Protokollantwort. Keine SET_PWD-/AUTH-Phase, kein Pairing und keine Register- oder Fahrbefehle.';g3Panel.appendChild(g3Hint);
       const g3Result=targetDoc.createElement('div');g3Result.id='vwG3PassivePingResult';g3Result.style.cssText='font:11px monospace;white-space:pre-wrap;overflow-wrap:anywhere;color:#9ce7c0;margin-top:8px';g3Result.textContent=g3PreCommReport;
       const preCommButton=targetDoc.createElement('button');preCommButton.id='vwG3PreCommStartButton';preCommButton.type='button';preCommButton.textContent='G3 PRE_COMM / INIT-Test starten';preCommButton.disabled=true;preCommButton.style.cssText='padding:9px 12px;font-size:12px;font-weight:700;border:1px solid #39dce5;border-radius:8px;background:#0b343a;color:#dffeff';
       preCommButton.title='Zuerst den lokalen PRE_COMM-Audit erfolgreich ausführen. Erst danach wird der separate Handshake-Test freigegeben.';
