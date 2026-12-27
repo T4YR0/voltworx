@@ -326,8 +326,8 @@ test("G30 telemetry module is gated behind confirmed PAIR and performs bounded r
   assert.match(bridge, /G30 Fahrzeugdaten lesend abrufen/);
   assert.match(bridge, /const makeG30TelemetryAction=/);
   assert.match(bridge, /CMD_READ|0x01/);
-  assert.match(bridge, /const plain=Uint8Array\.from\(\[0x5A,0xA5,0x01,0x3D,target,0x01,index,length\]\)/);
-  assert.match(bridge, /response\.target!==0x3D/);
+  assert.match(bridge, /const plain=Uint8Array\.from\(\[0x5A,0xA5,0x01,0x3E,target,0x01,index,length\]\)/);
+  assert.match(bridge, /response\.target!==0x3E/);
   assert.match(bridge, /readOne\(0x20,0x29,2\)/);
   assert.match(bridge, /readOne\(0x20,0x2A,2\)/);
   assert.match(bridge, /readU16\(0x22,0x35\)/);
@@ -440,7 +440,7 @@ test("G30 pre-PAIR read test skips a missing register and continues through rema
 
 test("G30 read response matcher ignores late or unrelated register replies", async () => {
   const bridge = await read("connect.js");
-  assert.match(bridge, /value\.source!==target\|\|value\.target!==0x3D\|\|value\.index!==index\|\|value\.data\.length!==length/);
+  assert.match(bridge, /value\.source!==target\|\|value\.target!==0x3E\|\|value\.index!==index\|\|value\.data\.length!==length/);
   assert.match(bridge, /verspätete\/abweichende Registerantwort ignoriert/);
 });
 
