@@ -210,6 +210,13 @@ test("G30 standard info analysis resolves optional standard services and include
 });
 
 
+test("G30 BLE writes normalize each chunk to an explicit same-realm ArrayBuffer for Bluefy", async () => {
+  const bridge = await read("connect.js");
+  assert.match(bridge, /const chunk=Uint8Array\.from\(bytes\.slice\(offset,offset\+20\)\)/);
+  assert.match(bridge, /const payload=chunk\.buffer\.slice\(chunk\.byteOffset,chunk\.byteOffset\+chunk\.byteLength\)/);
+  assert.match(bridge, /writeChar\[method\]\(payload\)/);
+});
+
 test("G30 INIT then at most three counter-based PING attempts validate a reply without PAIR", async () => {
   const bridge = await read("connect.js");
   const probe = bridge.slice(bridge.indexOf("const runG30InitPingProbe="), bridge.indexOf("const runG30SafeGattAnalysis="));
