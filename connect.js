@@ -721,7 +721,7 @@
           // Re-create the typed array in that same JS realm (Bluefy/iOS compatibility).
           const wireRequest=new ByteArray(request.length);wireRequest.set(Array.from(request));
           await withTimeout(writeChar[writeMethod](wireRequest),5000,'BLE-Schreibvorgang hängt');
-          log('G3 PRE_COMM gesendet',board.label+' · '+writeMode+' · '+notifyChars.length+' RX-Kanäle');
+          log('G3 PRE_COMM TX bestätigt',board.label+' · TX '+writeChar.uuid+' · Methode '+writeMethod+' ('+writeMode+') · Eigenschaften write='+!!writeChar.properties.write+'/writeWithoutResponse='+!!writeChar.properties.writeWithoutResponse+' · '+request.length+' Byte(s): '+Array.from(request).map(v=>v.toString(16).padStart(2,'0')).join(' ').toUpperCase()+' · '+notifyChars.length+' RX-Kanäle aktiv');
           const received=await Promise.race([framePromise,sleep(2500).then(()=>null)]);
           if(received){
             resultEl.textContent='PRE_COMM-Antwort erkannt! GATT-Name: '+name+' · RX: '+received.ch.uuid+' · Board 0x'+received.frame.board.toString(16).padStart(2,'0').toUpperCase()+'. Antwortdaten: '+received.frame.payloadLength+' Bytes. Keine Authentifizierung oder Einstellungen verändert.';
