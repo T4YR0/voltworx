@@ -6,23 +6,54 @@
   window.__VW_CONNECT_BRIDGE_DIAG={loadedAt:new Date().toISOString(),bindCount:0,clickCount:0,pointerCount:0,lastStage:'script loaded'};
   let targetWin=null,targetDoc=null,device=null,active=[],busy=false;
   const clickBoundDocuments=new WeakSet();
-  // Make the bridge callable immediately in the document where it was loaded.
-  // The app's Connect button can exist before the observer finishes locating it.
-  targetWin=window;targetDoc=document;
-  window.vwConnectScan=scan;
-  window.vwConnectBack=backToPicker;
-  if(document.addEventListener&&!clickBoundDocuments.has(document)){
-    clickBoundDocuments.add(document);
-    document.addEventListener('click',event=>{
-      const button=event.target?.closest?.('#vwConnectScan');
+  // Bind delegated handlers in the current document, its same-origin ancestors,
+  // and every reachable child frame. The visible Connect page can be hosted in
+  // a nested app iframe or a popup wrapper depending on the entry route.
+  const attachConnectClickDocument=doc=>{
+    if(!doc||!doc.addEventListener||clickBoundDocuments.has(doc))return;
+    clickBoundDocuments.add(doc);
+    doc.addEventListener('pointerdown',event=>{
+      const raw=event.target;
+      const target=raw?.nodeType===3?raw.parentElement:raw;
+      const button=target?.closest?.('#vwConnectScan');
+      if(!button)return;
+      const statusNode=doc.getElementById('vwConnectStatus');
+      if(statusNode)statusNode.textContent='Berührung erkannt · Connect-Klick wird verarbeitet …';
+    },true);
+    doc.addEventListener('click',event=>{
+      const raw=event.target;
+      const target=raw?.nodeType===3?raw.parentElement:raw;
+      const button=target?.closest?.('#vwConnectScan');
       if(!button)return;
       window.__VW_CONNECT_BRIDGE_DIAG.clickCount++;
-      window.__VW_CONNECT_BRIDGE_DIAG.lastStage='direct document click reached Connect button';
+      window.__VW_CONNECT_BRIDGE_DIAG.lastStage='delegated click reached Connect button';
+      const statusNode=doc.getElementById('vwConnectStatus');
+      if(statusNode)statusNode.textContent='Connect-Klick erkannt · Bluetooth-Suche startet …';
       event.preventDefault();
       event.stopImmediatePropagation();
       scan(event);
     },true);
-  }
+  };
+  const bindConnectClickDocuments=()=>{
+    let root=window;
+    try{while(root.parent&&root.parent!==root){void root.parent.document;root=root.parent;}}catch(_){}
+    const walk=(win,depth=0)=>{
+      if(!win||depth>12)return;
+      try{
+        const doc=win.document;
+        attachConnectClickDocument(doc);
+        [...doc.querySelectorAll('iframe,frame')].forEach(frame=>{
+          try{walk(frame.contentWindow,depth+1);}catch(_){}
+        });
+      }catch(_){}
+    };
+    walk(root);
+  };
+  // Make the bridge callable immediately in the document where it was loaded.
+  targetWin=window;targetDoc=document;
+  window.vwConnectScan=scan;
+  window.vwConnectBack=backToPicker;
+  bindConnectClickDocuments();
   const packets=[],events=[];
   let lastGattList=[];
   let safeGattReport='Noch nicht geprüft.';
@@ -1428,6 +1459,10 @@
   window.addEventListener('pagehide',()=>{lastPageHideAt=new Date().toISOString();persistRecoverySnapshot();});
   window.addEventListener('pageshow',()=>{pageVisibility='visible';restoreRecoveryNotice();});
   let tries=0;
-  const timer=setInterval(()=>{if(bind()||++tries>240)clearInterval(timer);},250);
+  const timer=setInterval(()=>{
+    bindConnectClickDocuments();
+    if(bind()||++tries>240)clearInterval(timer);
+  },250);
+  bindConnectClickDocuments();
   bind();
 })();
