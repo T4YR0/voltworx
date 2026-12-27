@@ -812,7 +812,7 @@
   };
   // G3 passive encrypted UART-envelope audit. This only inspects framing and byte-level
   // repetition across notifications; it never decrypts, authenticates, or transmits.
-  const g3PassiveState={channels:{},frames:[],invalid:0,lastUpdate:'',onUpdate:null};
+  const g3PassiveState={channels:{},frames:[],invalid:0,lastUpdate:'',onUpdate:null,session:0};
   const g3PassiveChannels={
     '6e400003-b5a3-f393-e0a9-e50e24dcca9e':'Legacy UART RX 0003',
     '6e400004-0000-0000-006e-696e65626f74':'Ninebot RX 0004',
@@ -820,6 +820,7 @@
   };
   const g3Hash=bytes=>{let h=2166136261;for(const b of bytes){h^=b;h=Math.imul(h,16777619);}return(h>>>0).toString(16).padStart(8,'0').toUpperCase();};
   const g3PassivePublish=()=>{g3PassiveState.lastUpdate=new Date().toISOString();try{g3PassiveState.onUpdate?.(window.VWG3PassiveEnvelope.getReport());}catch(_){}};
+  const resetG3PassiveEnvelope=()=>{g3PassiveState.channels={};g3PassiveState.frames=[];g3PassiveState.invalid=0;g3PassiveState.lastUpdate='';g3PassiveState.session++;try{g3PassiveState.onUpdate?.(window.VWG3PassiveEnvelope.getReport());}catch(_){}};
   const analyzeG3PassiveEnvelope=(ch,incoming)=>{
     const uuid=String(ch?.uuid||'').toLowerCase();
     if(!g3PassiveChannels[uuid])return;
@@ -847,16 +848,19 @@
       buf=buf.slice(totalLength);changed=true;
     }
     entry.buffer=buf.slice(-512);
-    if(changed)g3PassivePublish();
+    // Publish every RX notification, not only complete frames: this makes live
+    // channel activity and incomplete fragments visible while the scooter is connected.
+    g3PassivePublish();
   };
   window.VWG3PassiveEnvelope={
     getReport(){
-      const channels=Object.entries(g3PassiveState.channels).map(([uuid,x])=>{
+      const channels=Object.entries(g3PassiveChannels).map(([uuid,label])=>{
+        const x=g3PassiveState.channels[uuid]||{label,notifications:0,frames:0,fragments:0,invalid:0,buffer:new Uint8Array(0),last:null};
         const last=x.last;
         const cross=last?g3PassiveState.frames.filter(f=>f.fingerprint===last.fingerprint&&f.channel!==uuid).length:0;
         return {uuid,label:x.label,notifications:x.notifications,frames:x.frames,fragments:x.fragments,invalid:x.invalid,lastFrameLength:last?.frameLength??null,payloadLength:last?.payloadLength??null,trailerHex:last?.trailerHex??'—',fingerprint:last?.fingerprint??'—',changedBytes:last?.changedBytes??null,crossChannelMatches:cross,lastAt:last?.at??null,pendingBytes:x.buffer.length};
       });
-      return {channels,totalFrames:g3PassiveState.frames.length,invalid:g3PassiveState.invalid,lastUpdate:g3PassiveState.lastUpdate,interpretation:'5A A5 + Längenbyte + 13 Byte Rahmen-Overhead erkannt. Verschlüsselte Nutzdaten bleiben unangetastet; Trailer wird nur dokumentiert, nicht als Klartext-Prüfsumme bewertet.'};
+      return {channels,totalFrames:g3PassiveState.frames.length,invalid:g3PassiveState.invalid,lastUpdate:g3PassiveState.lastUpdate,session:g3PassiveState.session,interpretation:'5A A5 + Längenbyte + 13 Byte Rahmen-Overhead erkannt. Verschlüsselte Nutzdaten bleiben unangetastet; Trailer wird nur dokumentiert, nicht als Klartext-Prüfsumme bewertet.'};
     },
     set onUpdate(fn){g3PassiveState.onUpdate=typeof fn==='function'?fn:null;}
   };
@@ -1653,7 +1657,7 @@
       const chosen=await bt.requestDevice({acceptAllDevices:true,optionalServices:services});
       // Keep the exact realm that created the BLE device and its GATT characteristics.
       bluetoothWindow=pickerWindow;
-      device=chosen;g3PreCommReport='Noch nicht getestet. Kein G3-PRE_COMM gesendet.';g3PreCommAuditReport='Noch nicht geprüft. Lokaler PRE_COMM-Aufbau wurde noch nicht auditiert.';g30SerialNumber='';g30SerialReport='Noch nicht ermittelt. Seriennummer erscheint nach erfolgreicher INIT-Antwort oder über den standardisierten GATT-Wert 2A25.';g30PairAction=null;g30PairReport='Noch nicht freigegeben. PAIR wird erst nach manueller Bestätigung gesendet.';
+      device=chosen;resetG3PassiveEnvelope();g3PreCommReport='Noch nicht getestet. Kein G3-PRE_COMM gesendet.';g3PreCommAuditReport='Noch nicht geprüft. Lokaler PRE_COMM-Aufbau wurde noch nicht auditiert.';g30SerialNumber='';g30SerialReport='Noch nicht ermittelt. Seriennummer erscheint nach erfolgreicher INIT-Antwort oder über den standardisierten GATT-Wert 2A25.';g30PairAction=null;g30PairReport='Noch nicht freigegeben. PAIR wird erst nach manueller Bestätigung gesendet.';
       status('Ausgewählt: '+(device.name||'Unbekanntes Gerät')+'. GATT-Verbindung wird aufgebaut …');
       if(!device.gatt)throw new Error('Das ausgewählte Gerät bietet keine GATT-Verbindung.');
       const server=await device.gatt.connect();
