@@ -1388,7 +1388,7 @@
       const cryptoSummary=targetDoc.createElement('summary');cryptoSummary.style.cssText='cursor:pointer;font-size:11px;color:#39dce5';cryptoSummary.textContent='Lokale PING-Frameprüfung (sendet nichts)';cryptoAudit.appendChild(cryptoSummary);
       const cryptoResult=targetDoc.createElement('div');cryptoResult.id='vwG30CryptoAuditResult';cryptoResult.style.cssText='font:11px monospace;white-space:pre-wrap;overflow-wrap:anywhere;color:#b9d8dc;margin-top:8px';cryptoResult.textContent=g30CryptoDiagnosticReport;cryptoAudit.appendChild(cryptoResult);
       handshakePanel.append(handshakeButton,handshakeResult,initAudit,cryptoAudit);root.prepend(handshakePanel);
-    } else if(nus){
+    } else if(nus||list.some(s=>String(s.uuid).toLowerCase()==='6e400001-0000-0000-006e-696e65626f74')){
       const g3Service=list.find(s=>String(s.uuid).toLowerCase()==='6e400001-0000-0000-006e-696e65626f74');
       const g3Write=g3Service?.characteristics.find(c=>String(c.uuid).toLowerCase()==='6e400002-0000-0000-006e-696e65626f74'&&(c.properties?.write||c.properties?.writeWithoutResponse));
       const g3Notify=g3Service?.characteristics.find(c=>String(c.uuid).toLowerCase()==='6e400004-0000-0000-006e-696e65626f74'&&(c.properties?.notify||c.properties?.indicate));
