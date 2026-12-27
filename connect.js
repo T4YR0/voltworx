@@ -1013,12 +1013,12 @@
         let chunks=0;
         for(let offset=0;offset<bytes.length;offset+=20){
           if(!device?.gatt?.connected)throw new Error('GATT wurde während des Handshakes getrennt.');
-          // Bluefy/iOS can reject a cross-realm or non-BufferSource argument passed
-          // through the Web Bluetooth bridge. Rebuild each BLE chunk in this realm
-          // and pass its exact ArrayBuffer, which is accepted by writeValue APIs.
-          const chunk=Uint8Array.from(bytes.slice(offset,offset+20));
-          const payload=chunk.buffer.slice(chunk.byteOffset,chunk.byteOffset+chunk.byteLength);
-          await withTimeout(writeChar[method](payload),4000,'UART-Schreiben hängt');chunks++;
+          // The BLE characteristic may belong to the nested app frame while this
+          // bridge runs in its parent. Build the view in the characteristic's own
+          // realm and pass the Uint8Array view (not a sliced cross-realm ArrayBuffer).
+          const ByteArray=targetWin?.Uint8Array||Uint8Array;
+          const chunk=new ByteArray(bytes.slice(offset,offset+20));
+          await withTimeout(writeChar[method](chunk),4000,'UART-Schreiben hängt');chunks++;
           if(offset+20<bytes.length)await sleep(30);
         }
         return {bytes:bytes.length,chunks,method};
