@@ -701,6 +701,16 @@
                     rxListeners.forEach(({ch,fn})=>{try{ch.removeEventListener('characteristicvaluechanged',fn);}catch(_){}});
                   }
                 };
+  async function runG3PreCommLocalAudit(){
+    if(!device?.gatt?.connected)throw new Error('Der Roller ist nicht mehr verbunden.');
+    const nameInfo=await withTimeout(readG3DeviceNameDetailed(),5000,'GATT-Namensabfrage hängt');
+    if(!nameInfo.name)throw new Error('Der vollständige Bluetooth-Gerätename konnte nicht gelesen werden.');
+    const request=await withTimeout(buildG3PreComm(nameInfo.name,0x04),5000,'PRE_COMM-Aufbau hängt');
+    const report=await auditG3PreCommBuild(nameInfo.name,0x04,request);
+    g3PreCommAuditReport='Namensquelle: '+nameInfo.source+' · '+nameInfo.byteLength+' UTF-8-Byte(s)\n'+report+'\nAudit-Modus: ausschließlich lokaler Aufbau; kein BLE-Schreibzugriff und kein PRE_COMM gesendet.';
+    log('G3 PRE_COMM lokaler Selbsttest',g3PreCommAuditReport.replace(/\n/g,' · '));
+    return g3PreCommAuditReport;
+  }
   async function runG3PreCommProbe(writeChar,notifyChars,buttonEl,resultEl){
     buttonEl.disabled=true;buttonEl.textContent='Protokoll wird geprüft …';
     resultEl.textContent='Starte sichere G3-Prüfung. Keine Authentifizierung oder Passwortübertragung.';
@@ -750,6 +760,7 @@
           const request=await withTimeout(buildG3PreComm(name,board.id),5000,'PRE_COMM-Aufbau hängt');
           g3PreCommAuditReport=await auditG3PreCommBuild(name,board.id,request);
           log('G3 PRE_COMM lokaler Selbsttest',g3PreCommAuditReport.replace(/\n/g,' · '));
+          if(!g3PreCommAuditReport.startsWith('Lokaler PRE_COMM-Aufbau: OK'))throw new Error('Lokaler PRE_COMM-Aufbau/Audit ist fehlerhaft. Es wurde nichts gesendet.');
           // The native BLE characteristic may belong to the top-level picker window.
           // Re-create the typed array in that same JS realm (Bluefy/iOS compatibility).
           const wireRequest=new ByteArray(request.length);wireRequest.set(Array.from(request));
@@ -1377,12 +1388,22 @@
     const g3Write=customSvc?.characteristics.find(c=>c.uuid.toLowerCase()==='6e400002-0000-0000-006e-696e65626f74')?.characteristic;
     const g3NotifyChars=(customSvc?.characteristics||[]).filter(c=>c.properties?.notify||c.properties?.indicate).map(c=>c.characteristic);
     if(g3Write&&g3NotifyChars.length){
-      const probe=targetDoc.createElement('section');probe.style.cssText='margin-top:10px;padding:12px;border:1px solid #39dce5;border-radius:12px';
-      const probeTitle=targetDoc.createElement('b');probeTitle.textContent='Ninebot G3 · Protokollprüfung';probe.appendChild(probeTitle);
-      const probeCopy=targetDoc.createElement('div');probeCopy.style.cssText='font-size:11px;color:#a9bdc4;margin:6px 0 9px';probeCopy.textContent='Prüft nur den PRE_COMM-Verbindungsdialog. Keine Passwortübertragung, keine Kopplung und keine Fahrzeugsteuerung.';probe.appendChild(probeCopy);
-      const probeButton=targetDoc.createElement('button');probeButton.type='button';probeButton.textContent='G3-Protokoll sicher prüfen';probeButton.style.cssText='padding:8px 11px;font-size:12px';
-      const probeResult=targetDoc.createElement('div');probeResult.style.cssText='font-size:11px;line-height:1.5;overflow-wrap:anywhere;margin-top:8px;color:#9ce7c0';
-      probeButton.addEventListener('click',()=>runG3PreCommProbe(g3Write,g3NotifyChars,probeButton,probeResult).catch(e=>{probeResult.textContent='Protokollprüfung fehlgeschlagen: '+(e.message||String(e));status('G3-Protokollprüfung fehlgeschlagen: '+(e.message||String(e)),'#ff9b9b');probeButton.disabled=false;probeButton.textContent='G3-Protokoll sicher prüfen';}));
+      const probe=targetDoc.createElement('section');probe.id='vwG3LocalAuditPanel';probe.style.cssText='margin-top:10px;padding:12px;border:1px solid #29424b;border-radius:12px;background:#111b23';
+      const probeTitle=targetDoc.createElement('b');probeTitle.textContent='Ninebot G3 · Lokaler PRE_COMM-Aufbau-/Schlüsselaudit';probe.appendChild(probeTitle);
+      const probeCopy=targetDoc.createElement('div');probeCopy.style.cssText='font-size:11px;color:#a9bdc4;margin:6px 0 9px';probeCopy.textContent='Dieser Vorabtest baut den 13-Byte-Frame auf, prüft Header, Länge, XOR-Rückprüfung und Prüfsumme und vergleicht Schlüssel-Fingerprints. Er sendet ausdrücklich nichts an den Roller.';probe.appendChild(probeCopy);
+      const probeButton=targetDoc.createElement('button');probeButton.type='button';probeButton.textContent='PRE_COMM lokal prüfen · OHNE SENDEN';probeButton.style.cssText='padding:8px 11px;font-size:12px';
+      const probeResult=targetDoc.createElement('div');probeResult.id='vwG3LocalAuditResult';probeResult.style.cssText='font:11px monospace;white-space:pre-wrap;line-height:1.5;overflow-wrap:anywhere;margin-top:8px;color:#9ce7c0';probeResult.textContent='Noch nicht geprüft. Kein BLE-Schreibzugriff.';
+      probeButton.addEventListener('click',async()=>{
+        if(probeButton.disabled)return;
+        probeButton.disabled=true;probeButton.textContent='Lokaler Audit läuft …';
+        const activeButton=targetDoc.getElementById('vwG3PreCommStartButton');
+        if(activeButton){activeButton.disabled=true;activeButton.title='Zuerst den lokalen PRE_COMM-Audit erfolgreich ausführen.';}
+        try{
+          probeResult.textContent=await runG3PreCommLocalAudit();
+          if(activeButton){activeButton.disabled=!g3PreCommAuditReport.startsWith('Namensquelle:')||!g3PreCommAuditReport.includes('Lokaler PRE_COMM-Aufbau: OK');activeButton.title=activeButton.disabled?'Lokaler Audit nicht erfolgreich. Es wird nichts gesendet.':'Lokaler Audit erfolgreich. PRE_COMM-Test kann separat gestartet werden.';}
+        }catch(e){g3PreCommAuditReport='Lokaler Audit fehlgeschlagen: '+(e.message||String(e));probeResult.textContent=g3PreCommAuditReport;}
+        finally{probeButton.disabled=false;probeButton.textContent='PRE_COMM lokal prüfen · OHNE SENDEN';persistRecoverySnapshot();}
+      });
       probe.append(probeButton,probeResult);root.appendChild(probe);
     }
       const safePanel=targetDoc.createElement('section');safePanel.id='vwG30SafeGattAnalysis';safePanel.style.cssText='margin-top:10px;padding:12px;border:1px solid #29424b;border-radius:12px;background:#111b23';
@@ -1481,8 +1502,8 @@
       const g3Title=targetDoc.createElement('b');g3Title.textContent='Ninebot G3 · Encryption2 / Gen3';g3Panel.appendChild(g3Title);
       const g3Hint=targetDoc.createElement('div');g3Hint.style.cssText='font-size:11px;color:#a9bdc4;line-height:1.5;margin:6px 0 9px';g3Hint.textContent='Der G3 verwendet den eigenen Ninebot-UART-Dienst. PRE_COMM prüft ausschließlich den ersten Protokoll-Handshake. Keine SET_PWD-/AUTH-Phase, kein Pairing und keine Register- oder Fahrbefehle.';g3Panel.appendChild(g3Hint);
       const g3Result=targetDoc.createElement('div');g3Result.id='vwG3PassivePingResult';g3Result.style.cssText='font:11px monospace;white-space:pre-wrap;overflow-wrap:anywhere;color:#9ce7c0;margin-top:8px';g3Result.textContent=g3PreCommReport;
-      const preCommButton=targetDoc.createElement('button');preCommButton.type='button';preCommButton.textContent='G3 PRE_COMM / INIT-Test starten';preCommButton.disabled=!(g3Write&&g3NotifyChars.length);preCommButton.style.cssText='padding:9px 12px;font-size:12px;font-weight:700;border:1px solid #39dce5;border-radius:8px;background:#0b343a;color:#dffeff';
-      preCommButton.title=preCommButton.disabled?'Der passende Ninebot-Schreib-/Notify-Kanal fehlt.':'Sendet ausschließlich den dokumentierten Encryption2 PRE_COMM-Handshake.';
+      const preCommButton=targetDoc.createElement('button');preCommButton.id='vwG3PreCommStartButton';preCommButton.type='button';preCommButton.textContent='G3 PRE_COMM / INIT-Test starten';preCommButton.disabled=true;preCommButton.style.cssText='padding:9px 12px;font-size:12px;font-weight:700;border:1px solid #39dce5;border-radius:8px;background:#0b343a;color:#dffeff';
+      preCommButton.title='Zuerst den lokalen PRE_COMM-Audit erfolgreich ausführen. Erst danach wird der separate Handshake-Test freigegeben.';
       preCommButton.addEventListener('click',async()=>{
         if(preCommButton.disabled)return;
         try{
@@ -1559,7 +1580,7 @@
       const chosen=await bt.requestDevice({acceptAllDevices:true,optionalServices:services});
       // Keep the exact realm that created the BLE device and its GATT characteristics.
       bluetoothWindow=pickerWindow;
-      device=chosen;g3PreCommReport='Noch nicht getestet. Kein G3-PRE_COMM gesendet.';g30SerialNumber='';g30SerialReport='Noch nicht ermittelt. Seriennummer erscheint nach erfolgreicher INIT-Antwort oder über den standardisierten GATT-Wert 2A25.';g30PairAction=null;g30PairReport='Noch nicht freigegeben. PAIR wird erst nach manueller Bestätigung gesendet.';
+      device=chosen;g3PreCommReport='Noch nicht getestet. Kein G3-PRE_COMM gesendet.';g3PreCommAuditReport='Noch nicht geprüft. Lokaler PRE_COMM-Aufbau wurde noch nicht auditiert.';g30SerialNumber='';g30SerialReport='Noch nicht ermittelt. Seriennummer erscheint nach erfolgreicher INIT-Antwort oder über den standardisierten GATT-Wert 2A25.';g30PairAction=null;g30PairReport='Noch nicht freigegeben. PAIR wird erst nach manueller Bestätigung gesendet.';
       status('Ausgewählt: '+(device.name||'Unbekanntes Gerät')+'. GATT-Verbindung wird aufgebaut …');
       if(!device.gatt)throw new Error('Das ausgewählte Gerät bietet keine GATT-Verbindung.');
       const server=await device.gatt.connect();
