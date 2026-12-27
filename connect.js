@@ -346,7 +346,7 @@
       'Notify-Kanäle aktiv: '+active.length,
       'Protokollprofil: '+profileName,
       'Testprofil: '+(g30Variant==='auto'?'Automatisch':g30Variant),
-      '', family+'-STANDARD-GERÄTEINFO-ANALYSE', safeGattReport,
+      '', isG3Encryption2?'G3-GATT-LESECHECK (2A00 / 2A25)':'G30-STANDARD-GERÄTEINFO-ANALYSE', safeGattReport,
       '', family+'-SERIENNUMMER', g30SerialReport,
       '', isG3Encryption2?'G3-PRE_COMM-INIT-TEST':'G30-INIT-PING-VERBINDUNGSTEST', isG3Encryption2?g3PreCommReport:g30HandshakeReport,
       ...(isG3Encryption2?[]:['', 'G30-PAIRING-VERBINDUNGSTEST', g30PairReport]),
@@ -1248,6 +1248,7 @@
     if(buttonEl.disabled)return;
     buttonEl.disabled=true;buttonEl.textContent='Lese Standard-Geräteinfos …';
     const rows=[];
+    const isG3GattProfile=(list||[]).some(s=>String(s.uuid).toLowerCase()==='6e400001-0000-0000-006e-696e65626f74');
     safeGattReport='Analyse läuft …';resultEl.textContent=safeGattReport;
     try{
       if(!device?.gatt?.connected)throw new Error('GATT ist nicht verbunden.');
@@ -1271,7 +1272,9 @@
         }catch(error){rows.push(label+'-Dienst: nicht verfügbar · '+(error.message||String(error)));}
       }
       if(!candidates.size)rows.push('Keine lesbaren Standard-Geräteinfos gefunden. Der Browser stellt aktuell weder 2A00 noch beschreibende 2A24/2A25/2A26/2A27/2A28/2A29 bereit.');
-      for(const item of candidates.values()){
+      const priority=['00002a00','00002a25'];
+      const orderedCandidates=[...candidates.entries()].sort((a,b)=>{const ai=priority.indexOf(a[0]),bi=priority.indexOf(b[0]);return (ai<0?99:ai)-(bi<0?99:bi);}).map(([,item])=>item);
+      for(const item of orderedCandidates){
         if(!device?.gatt?.connected)throw new Error('Verbindung während der Leseanalyse getrennt.');
         try{
           const value=await withTimeout(item.characteristic.readValue(),4000,'Zeitlimit beim Lesen: '+item.label);
@@ -1284,11 +1287,11 @@
       }
       safeGattReport=rows.join(String.fromCharCode(10));
       resultEl.textContent=safeGattReport;
-      log('G30 Standard-Geräteinfo-Analyse',safeGattReport.replace(/\\n/g,' · '));
+      log(isG3GattProfile?'G3 GATT-Lesecheck (2A00/2A25)':'G30 Standard-Geräteinfo-Analyse',safeGattReport.replace(/\\n/g,' · '));
     }catch(error){
       safeGattReport='Analyse nicht möglich: '+(error.message||String(error));
       resultEl.textContent=safeGattReport;
-      log('G30 Standard-Geräteinfo-Analyse fehlgeschlagen',safeGattReport);
+      log(isG3GattProfile?'G3 GATT-Lesecheck fehlgeschlagen':'G30 Standard-Geräteinfo-Analyse fehlgeschlagen',safeGattReport);
     }finally{buttonEl.disabled=false;buttonEl.textContent='Standard-Geräteinfos lesend prüfen';}
   };
   const render=list=>{
@@ -1349,9 +1352,10 @@
       probe.append(probeButton,probeResult);root.appendChild(probe);
     }
       const safePanel=targetDoc.createElement('section');safePanel.id='vwG30SafeGattAnalysis';safePanel.style.cssText='margin-top:10px;padding:12px;border:1px solid #29424b;border-radius:12px;background:#111b23';
-      const safeTitle=targetDoc.createElement('b');safeTitle.textContent='Ninebot · Sichere Geräteinfo-Analyse';safePanel.appendChild(safeTitle);
-      const safeHint=targetDoc.createElement('div');safeHint.style.cssText='font-size:11px;color:#a9bdc4;margin:6px 0 9px';safeHint.textContent='Liest standardisierte GATT-Informationen einschließlich Seriennummer 2A25, sofern der Roller diesen Wert bereitstellt. Unbekannte oder nicht standardisierte BLE-Felder bleiben gesperrt.';safePanel.appendChild(safeHint);
-      const safeRead=targetDoc.createElement('button');safeRead.type='button';safeRead.textContent='Standard-Geräteinfos lesend prüfen';safeRead.style.cssText='padding:8px 10px;font-size:11px';
+      const g3GattProfile=(list||[]).some(s=>String(s.uuid).toLowerCase()==='6e400001-0000-0000-006e-696e65626f74');
+      const safeTitle=targetDoc.createElement('b');safeTitle.textContent=g3GattProfile?'Ninebot G3 · GATT-Lesecheck (2A00 / 2A25)':'Ninebot · Sichere Geräteinfo-Analyse';safePanel.appendChild(safeTitle);
+      const safeHint=targetDoc.createElement('div');safeHint.style.cssText='font-size:11px;color:#a9bdc4;margin:6px 0 9px';safeHint.textContent=g3GattProfile?'Liest ausschließlich standardisierte Geräteinfos: 2A00 (Gerätename) und 2A25 (Seriennummer), zusätzlich verfügbare Modell-/Firmwarefelder. Reiner GATT-Lesezugriff; kein PRE_COMM, keine Authentifizierung und keine Schreibbefehle.':'Liest standardisierte GATT-Informationen einschließlich Seriennummer 2A25, sofern der Roller diesen Wert bereitstellt. Unbekannte oder nicht standardisierte BLE-Felder bleiben gesperrt.';safePanel.appendChild(safeHint);
+      const safeRead=targetDoc.createElement('button');safeRead.type='button';safeRead.textContent=g3GattProfile?'G3-Gerätename + Seriennummer lesend prüfen':'Standard-Geräteinfos lesend prüfen';safeRead.style.cssText='padding:8px 10px;font-size:11px';
       const safeResult=targetDoc.createElement('div');safeResult.id='vwG30SafeGattResult';safeResult.style.cssText='font:11px monospace;white-space:pre-wrap;overflow-wrap:anywhere;color:#9ce7c0;margin-top:8px';safeResult.textContent='Noch nicht geprüft.';
       safeRead.addEventListener('click',()=>runG30SafeGattAnalysis(list,safeRead,safeResult));safePanel.append(safeRead,safeResult);
       const observe=targetDoc.createElement('button');observe.type='button';observe.textContent='15 Sekunden passiv beobachten';observe.style.cssText='padding:8px 10px;font-size:11px;margin:7px 0 0 7px';
