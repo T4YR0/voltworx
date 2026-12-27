@@ -519,7 +519,7 @@
       'Aktive Schlüsselableitung: '+method+' · Fingerprint '+activeFingerprint,
       'Referenzkandidat SHA-1(UTF-8-Name + dataBasic): Fingerprint '+referenceFingerprint+' · '+(activeFingerprint===referenceFingerprint?'identisch':'abweichend; noch nicht als gültig bestätigt'),
       'Hinweis: Fingerprints sind nur Vergleichswerte; keine Schlüsselbytes werden ausgegeben.'
-    ].join('\\n');
+    ].join('\n');
   };
   const buildG3PreComm=async(name,board)=>{
     const {subtle,key}=await deriveG3ProbeKey(name);
@@ -749,7 +749,7 @@
           resultEl.textContent='Prüfe '+board.label+' · Schreiben '+writeMode+' · lausche auf '+notifyChars.length+' Notify-Kanälen …';
           const request=await withTimeout(buildG3PreComm(name,board.id),5000,'PRE_COMM-Aufbau hängt');
           g3PreCommAuditReport=await auditG3PreCommBuild(name,board.id,request);
-          log('G3 PRE_COMM lokaler Selbsttest',g3PreCommAuditReport.replace(/\\n/g,' · '));
+          log('G3 PRE_COMM lokaler Selbsttest',g3PreCommAuditReport.replace(/\n/g,' · '));
           // The native BLE characteristic may belong to the top-level picker window.
           // Re-create the typed array in that same JS realm (Bluefy/iOS compatibility).
           const wireRequest=new ByteArray(request.length);wireRequest.set(Array.from(request));
