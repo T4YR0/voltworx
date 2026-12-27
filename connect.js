@@ -60,6 +60,7 @@
   let g30SerialNumber='',g30SerialReport='Noch nicht ermittelt. Seriennummer erscheint nach erfolgreicher INIT-Antwort oder über den standardisierten GATT-Wert 2A25.';
   let g30HandshakeReport='Noch nicht getestet.';
   let g3PreCommReport='Noch nicht getestet. Kein G3-PRE_COMM gesendet.';
+  let g3PreCommAuditReport='Noch nicht geprüft. Lokaler PRE_COMM-Aufbau wurde noch nicht auditiert.';
   let g30CryptoDiagnosticReport='Noch nicht geprüft. Die lokale Frameprüfung erscheint nach einem INIT/PING-Test.';
   let g30InitCryptoAuditReport='Noch nicht geprüft. Die INIT-Antwort wurde noch nicht ausgewertet.';
   let g30EncryptedEnvelopes=0;
@@ -373,7 +374,8 @@
       lines.push('','G3-ENCRYPTION2-ANALYSE',
         'RX-Pakete auf Ninebot-Notify 0004 mit 5A A5 am Paketanfang: '+g3RawPackets,
         'PRE_COMM-Handshake: '+g3PreCommReport,
-        'Hinweis: Rohpakete können fragmentiert sein; die PRE_COMM-Prüfung setzt die Antwortfragmente separat zusammen.');
+        'PRE_COMM-LOKALER AUFBAU-/SCHLÜSSELAUDIT',g3PreCommAuditReport,
+        'Hinweis: RX-Pakete werden für jeden aktivierten Notify-Kanal mit ISO-Zeitstempel und Rohbytes erfasst; PRE_COMM-Auswertung protokolliert Parserfehler.');
     }else{
       lines.push('','G30-FRAMEZÄHLER',
         '5A A5: '+protocolStats.ninebot+' · 55 AA: '+protocolStats.legacy+' · Prüfsummenfehler: '+protocolStats.invalid,
@@ -471,17 +473,19 @@
     const encrypted=await subtle.encrypt({name:'AES-CBC',iv:new Uint8Array(16)},key,blockBytes);
     return new Uint8Array(encrypted).slice(0,16);
   };
-  const readG3DeviceName=async()=>{
+  const readG3DeviceNameDetailed=async()=>{
     try{
       const service=await device.gatt.getPrimaryService('generic_access');
       const characteristic=await service.getCharacteristic('device_name');
       const value=await characteristic.readValue();
       const bytes=new Uint8Array(value.buffer,value.byteOffset,value.byteLength);
       const name=new TextDecoder('utf-8').decode(bytes).replaceAll(String.fromCharCode(0),'').trim();
-      if(name)return name;
+      if(name)return {name,source:'GATT Generic Access / Device Name (2A00)',byteLength:bytes.length};
     }catch(e){log('GATT-Gerätename nicht lesbar',e.message||String(e));}
-    return device.name||'';
+    const fallback=String(device?.name||'').trim();
+    return {name:fallback,source:fallback?'Web-Bluetooth device.name (Fallback)':'kein lesbarer Name',byteLength:new TextEncoder().encode(fallback).length};
   };
+  const readG3DeviceName=async()=> (await readG3DeviceNameDetailed()).name;
   const G3_DATA_BASIC=new Uint8Array([0x97,0xCF,0xB8,0x02,0x84,0x41,0x43,0xDE,0x56,0x00,0x2B,0x3B,0x34,0x78,0x0A,0x5D]);
   const deriveG3ProbeKey=async(name)=>{
     const subtle=targetWin?.crypto?.subtle||window.crypto?.subtle;
@@ -490,7 +494,32 @@
     first.set(enc.encode(name||'').slice(0,16));second.set(G3_DATA_BASIC);
     const material=new Uint8Array(32);material.set(first);material.set(second,16);
     const digest=new Uint8Array(await subtle.digest('SHA-1',material));
-    return {subtle,key:digest.slice(0,16)};
+    return {subtle,key:digest.slice(0,16),method:'SHA-1(fester 16-Byte-Nameblock + dataBasic)'};
+  };
+  const auditG3PreCommBuild=async(name,board,request)=>{
+    const {subtle,key,method}=await deriveG3ProbeKey(name);
+    const stream=await aesEcbBlock(subtle,key,G3_DATA_BASIC);
+    const plain=Uint8Array.from([0x3E,board,0x5B,0x00]);
+    const recovered=Uint8Array.from(request.slice(3,7), (v,i)=>v^stream[i]);
+    const payloadOk=recovered.every((v,i)=>v===plain[i]);
+    const expectedChecksum=(~plain.reduce((a,b)=>a+b,0))&0xFFFF;
+    const actualChecksum=request[9]|(request[10]<<8);
+    const frameOk=request.length===13&&request[0]===0x5A&&request[1]===0xA5&&request[2]===0x00&&request[7]===0x00&&request[8]===0x00&&request[11]===0x00&&request[12]===0x00;
+    const fullName= new TextEncoder().encode(name||'');
+    const referenceMaterial=new Uint8Array(fullName.length+G3_DATA_BASIC.length);referenceMaterial.set(fullName);referenceMaterial.set(G3_DATA_BASIC,fullName.length);
+    const referenceDigest=new Uint8Array(await subtle.digest('SHA-1',referenceMaterial));
+    const keyFingerprint=async(bytes)=>Array.from(new Uint8Array(await subtle.digest('SHA-256',bytes)).slice(0,6)).map(v=>v.toString(16).padStart(2,'0')).join('').toUpperCase();
+    const activeFingerprint=await keyFingerprint(key);
+    const referenceFingerprint=await keyFingerprint(referenceDigest.slice(0,16));
+    return [
+      'Lokaler PRE_COMM-Aufbau: '+(payloadOk&&frameOk&&actualChecksum===expectedChecksum?'OK':'FEHLER'),
+      'TX-Rahmenlänge: '+request.length+' Byte · Header/Längenfeld/Trailer: '+(frameOk?'OK':'abweichend'),
+      'Lokale XOR-Rückprüfung: '+(payloadOk?'OK · 3E '+recovered[0].toString(16).padStart(2,'0').toUpperCase()+' / Board '+recovered[1].toString(16).padStart(2,'0').toUpperCase()+' / CMD '+recovered[2].toString(16).padStart(2,'0').toUpperCase()+' / Index '+recovered[3].toString(16).padStart(2,'0').toUpperCase():'FEHLER'),
+      'Prüfsumme: '+(actualChecksum===expectedChecksum?'OK':'FEHLER')+' · erwartet '+expectedChecksum.toString(16).padStart(4,'0').toUpperCase()+' · übertragen '+actualChecksum.toString(16).padStart(4,'0').toUpperCase(),
+      'Aktive Schlüsselableitung: '+method+' · Fingerprint '+activeFingerprint,
+      'Referenzkandidat SHA-1(UTF-8-Name + dataBasic): Fingerprint '+referenceFingerprint+' · '+(activeFingerprint===referenceFingerprint?'identisch':'abweichend; noch nicht als gültig bestätigt'),
+      'Hinweis: Fingerprints sind nur Vergleichswerte; keine Schlüsselbytes werden ausgegeben.'
+    ].join('\\n');
   };
   const buildG3PreComm=async(name,board)=>{
     const {subtle,key}=await deriveG3ProbeKey(name);
@@ -681,8 +710,10 @@
       if(!writeChar||!notifyChars?.length)throw new Error('Der Ninebot-Datenkanal wurde nicht vollständig gefunden.');
       if(!(writeChar.properties?.write||writeChar.properties?.writeWithoutResponse))throw new Error('Der Schreibkanal meldet keine unterstützte Schreibfunktion.');
       resultEl.textContent='Lese den GATT-Gerätenamen …';
-      const name=await withTimeout(readG3DeviceName(),5000,'GATT-Namensabfrage hängt');
+      const nameInfo=await withTimeout(readG3DeviceNameDetailed(),5000,'GATT-Namensabfrage hängt');
+      const name=nameInfo.name;
       if(!name)throw new Error('Der vollständige Bluetooth-Gerätename konnte nicht gelesen werden.');
+      log('G3 PRE_COMM Namensquelle',nameInfo.source+' · '+name.length+' Zeichen · '+nameInfo.byteLength+' UTF-8-Byte(s) · Wert '+name);
       // The scan already activated all Notify characteristics. Do not call
       // startNotifications a second time: some mobile BLE stacks leave that promise pending.
       const buffers=new Map();
@@ -704,7 +735,7 @@
             const total=13+buffer[2];if(buffer.length<total){buffers.set(ch,buffer);return;}
             const frame=await decodeG3PreComm(buffer.slice(0,total),name);
             if(frame)resolveFrame({frame,ch});
-          }catch(_){}
+          }catch(error){log('G3 Notify RX-Auswertung fehlgeschlagen',ch.uuid+' · '+(error?.message||String(error)));}
         };
         ch.addEventListener('characteristicvaluechanged',onValue);
         listeners.push({ch,onValue});
@@ -717,6 +748,8 @@
       for(const board of boards){
           resultEl.textContent='Prüfe '+board.label+' · Schreiben '+writeMode+' · lausche auf '+notifyChars.length+' Notify-Kanälen …';
           const request=await withTimeout(buildG3PreComm(name,board.id),5000,'PRE_COMM-Aufbau hängt');
+          g3PreCommAuditReport=await auditG3PreCommBuild(name,board.id,request);
+          log('G3 PRE_COMM lokaler Selbsttest',g3PreCommAuditReport.replace(/\\n/g,' · '));
           // The native BLE characteristic may belong to the top-level picker window.
           // Re-create the typed array in that same JS realm (Bluefy/iOS compatibility).
           const wireRequest=new ByteArray(request.length);wireRequest.set(Array.from(request));
