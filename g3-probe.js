@@ -70,6 +70,25 @@
     }else{
       s2.description.textContent='Der PRE_COMM-Testknopf wurde in dieser Ansicht nicht gefunden. Bitte Connect-Seite neu laden; die Verbindung wird dadurch getrennt.';
     }
+    const passive=doc.createElement('section');
+    passive.id='vwG3PassiveEnvelopeAudit';
+    passive.style.cssText='margin:10px 0 0 34px;padding:11px;border:1px solid #31515a;border-radius:10px;background:#0d171d';
+    const passiveTitle=doc.createElement('b');passiveTitle.textContent='Passiver UART-Hüllen-Audit';passiveTitle.style.cssText='font-size:12px;color:#9ce7c0';
+    const passiveSummary=doc.createElement('div');passiveSummary.id='vwG3PassiveEnvelopeSummary';passiveSummary.style.cssText='font:11px/1.55 monospace;white-space:pre-wrap;overflow-wrap:anywhere;color:#c5d8dc;margin-top:8px';
+    const passiveNote=doc.createElement('div');passiveNote.textContent='Nur RX-Auswertung: Kanalzuordnung, Paketlänge, Fragmentierung, wiederkehrende Bytefolgen und Kanalduplikate. Keine Entschlüsselung, kein AUTH, kein SET_PWD und keine Schreibzugriffe.';passiveNote.style.cssText='font-size:10px;line-height:1.45;color:#91aab2;margin-top:8px';
+    passive.append(passiveTitle,passiveSummary,passiveNote);
+    const renderPassive=report=>{
+      if(!report){passiveSummary.textContent='Passiv-Audit wird geladen …';return;}
+      const lines=['Erkannte vollständige Hüllen: '+report.totalFrames,'Rahmenfehler: '+report.invalid,'Letzte Aktualisierung: '+(report.lastUpdate||'Noch keine'),...report.channels.map(x=>x.label+'\n  Notify: '+x.notifications+' · Frames: '+x.frames+' · Fragmente/Wartepuffer: '+x.fragments+'/'+x.pendingBytes+' Byte\n  Letzter Rahmen: '+(x.lastFrameLength===null?'—':x.lastFrameLength+' Byte ('+x.payloadLength+' Nutzdatenbyte)')+' · Trailer: '+x.trailerHex+'\n  Fingerprint: '+x.fingerprint+' · geänderte Bytes ggü. vorherigem Rahmen: '+(x.changedBytes===null?'—':x.changedBytes)+' · kanalübergreifende Treffer: '+x.crossChannelMatches)];
+      passiveSummary.textContent=lines.join('\n\n')+'\n\n'+report.interpretation;
+    };
+    s3.card.appendChild(passive);
+    if(window.VWG3PassiveEnvelope){
+      window.VWG3PassiveEnvelope.onUpdate=renderPassive;
+      renderPassive(window.VWG3PassiveEnvelope.getReport());
+    }else{
+      passiveSummary.textContent='Passiv-Audit-Modul nicht geladen. Bitte prüfen, ob connect.js mit der aktuellen Build-Version geladen wurde.';
+    }
     const s3=step('3','Firmware- und Steuergerätedaten auslesen','Noch gesperrt. PRE_COMM allein eröffnet noch keine authentifizierte Sitzung. AUTH, Sitzungszähler, Antwort-MAC und Register-READ müssen erst anhand verifizierter G3-Daten abgesichert werden.');
     const lock=doc.createElement('div');
     lock.textContent='Firmware-Auslesen noch nicht verfügbar';
