@@ -1426,10 +1426,8 @@
       if(!g3Service){const missing=targetDoc.createElement('div');missing.style.cssText='font-size:11px;color:#f0d18a;margin-top:7px';missing.textContent='Der proprietäre Ninebot-Dienst 6E400001…006E696E65626F74 wurde nicht erkannt. Kein aktiver Test verfügbar.';g3Panel.appendChild(missing);}
       g3Panel.append(preCommButton,passiveButton,g3Result);root.prepend(g3Panel);
     }
-          g3Panel.append(g3Button,g3Result);root.prepend(g3Panel);
-    }
       const framePanel=targetDoc.createElement('section');framePanel.id='vwG30FrameDecoder';framePanel.style.cssText='margin-top:10px;padding:12px;border:1px solid #29424b;border-radius:12px;background:#111b23';
-      const frameTitle=targetDoc.createElement('b');frameTitle.textContent='G30 · Passiver Protokoll-Frameparser';framePanel.appendChild(frameTitle);
+      const frameTitle=targetDoc.createElement('b');const g3Encryption2Detected=(lastGattList||[]).some(s=>String(s.uuid).toLowerCase()==='6e400001-0000-0000-006e-696e65626f74');frameTitle.textContent=g3Encryption2Detected?'G3 · Encryption2-Frameparser':'G30 · Passiver Protokoll-Frameparser';framePanel.appendChild(frameTitle);if(g3Encryption2Detected)framePanel.hidden=true;
       const frameCopy=targetDoc.createElement('div');frameCopy.style.cssText='font-size:11px;color:#a9bdc4;margin:6px 0 9px';frameCopy.textContent='Prüft eingehende FE95- und UART-Daten auf Ninebot 5A A5 sowie Legacy 55 AA inklusive Prüfsumme. Erkennt Formate, sendet aber keine Anfrage und entschlüsselt nichts.';framePanel.appendChild(frameCopy);
       const profileLabel=targetDoc.createElement('div');profileLabel.style.cssText='font-size:11px;color:#a9bdc4;margin:8px 0 5px';profileLabel.textContent='Testprofil manuell kennzeichnen (ändert nichts am Roller):';framePanel.appendChild(profileLabel);
       const profileButtons=targetDoc.createElement('div');profileButtons.style.cssText='display:flex;flex-wrap:wrap;gap:7px';framePanel.appendChild(profileButtons);
