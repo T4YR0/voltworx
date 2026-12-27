@@ -1381,15 +1381,24 @@
     try{
       // Give immediate feedback so a tap can never fail silently.
       status('Connect-Klick erkannt. Prüfe Bluetooth-Freigabe …');
-      // Open the native chooser from the top-level browsing context first. Some mobile
-      // Web Bluetooth implementations expose the API in an iframe but do not present
-      // the chooser there, even when the iframe has allow="bluetooth".
-      const bt=window.navigator?.bluetooth||targetWin?.navigator?.bluetooth;
-      if(!targetWin?.isSecureContext&&!window.isSecureContext)throw new Error('Keine sichere HTTPS-Verbindung erkannt. Bitte volt-worx.de direkt in Bluefy öffnen.');
-      if(!bt?.requestDevice)throw new Error('Web Bluetooth ist in diesem Browserfenster nicht freigegeben. Bitte Bluefy verwenden und Bluetooth-Zugriff erlauben.');
+      // Bluefy on iOS may expose Web Bluetooth only in the top-level browsing
+      // context. Resolve that navigator first, while still invoking requestDevice
+      // synchronously in the original button gesture (no await/timer before it).
+      let pickerWindow=null;
+      try{
+        const topWindow=window.top;
+        if(topWindow?.navigator?.bluetooth?.requestDevice)pickerWindow=topWindow;
+      }catch(_){}
+      if(!pickerWindow&&window.navigator?.bluetooth?.requestDevice)pickerWindow=window;
+      if(!pickerWindow&&targetWin?.navigator?.bluetooth?.requestDevice)pickerWindow=targetWin;
+      const bt=pickerWindow?.navigator?.bluetooth;
+      if(!pickerWindow?.isSecureContext&&!window.isSecureContext&&!targetWin?.isSecureContext)throw new Error('Keine sichere HTTPS-Verbindung erkannt. Bitte volt-worx.de direkt in Bluefy öffnen.');
+      if(!bt?.requestDevice)throw new Error('Bluefy stellt Web Bluetooth in diesem Fenster nicht bereit. Bitte VOLT WORX direkt in Bluefy öffnen und Bluetooth-Zugriff erlauben.');
+      log('Bluetooth-Auswahl-Kontext',pickerWindow===window.top?'oberstes Browserfenster':pickerWindow===targetWin?'App-Fenster':'Connect-Fenster');
       const root=infoRoot();if(root){root.hidden=false;root.style.display='block';root.innerHTML='';}
-      status('Bluetooth-Geräteauswahl wird geöffnet. Bitte einen Roller auswählen …');
-      // No await or other asynchronous step before requestDevice: the tap's user activation is preserved.
+      status('Bluefy-Bluetooth-Auswahl wird im Browserfenster angefordert. Bitte einen Roller auswählen …');
+      // Do not insert any asynchronous work before requestDevice: iOS needs the
+      // transient user activation from this exact tap.
       const chosen=await bt.requestDevice({acceptAllDevices:true,optionalServices:services});
       device=chosen;g30SerialNumber='';g30SerialReport='Noch nicht ermittelt. Seriennummer erscheint nach erfolgreicher INIT-Antwort oder über den standardisierten GATT-Wert 2A25.';g30PairAction=null;g30PairReport='Noch nicht freigegeben. PAIR wird erst nach manueller Bestätigung gesendet.';
       status('Ausgewählt: '+(device.name||'Unbekanntes Gerät')+'. GATT-Verbindung wird aufgebaut …');
@@ -1433,7 +1442,8 @@
       device.addEventListener('gattserverdisconnected',()=>{lastGattDisconnectAt=new Date().toISOString();active=[];g30PairAction=null;g30TelemetryAction=null;g30PrePairProbeAction=null;log('GATT-Verbindung unterbrochen','Bisherige Messwerte und Diagnoseberichte bleiben erhalten. Für neue Abfragen erneut verbinden und INIT/PING starten.');status('Bluetooth-Verbindung unterbrochen. Bisherige Messwerte bleiben gespeichert. Zum Fortsetzen erneut verbinden und INIT/PING starten.','#f0d18a');button('vwConnectBack',true);updateG30Monitor();rootStatusDisconnected();persistRecoverySnapshot();});
     }catch(e){
       const name=e?.name||'';
-      if(name==='NotFoundError')status('Kein Gerät ausgewählt. Tippe erneut auf „Bluetooth-Geräte suchen“.','#f0d18a');
+      if(name==='NotFoundError'||name==='AbortError')status('Bluetooth-Auswahl abgebrochen. Tippe erneut auf „Bluetooth-Geräte suchen“.','#f0d18a');
+      else if(name==='NotAllowedError'||name==='SecurityError')status('Bluefy hat die Bluetooth-Auswahl blockiert. Bitte die Anfrage direkt im Browserfenster erlauben und erneut tippen. '+(e?.message||''),'#ff9b9b');
       else status('Bluetooth-Verbindung fehlgeschlagen: '+(e?.message||String(e)),'#ff9b9b');
     }finally{
       busy=false;if(b){b.disabled=false;b.textContent=device?.gatt?.connected?'Erneut verbinden':'Bluetooth-Geräte suchen';}
