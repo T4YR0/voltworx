@@ -103,7 +103,7 @@
     panel.append(label,input,button,out);root.appendChild(panel);
     button.addEventListener('click',async()=>{
       if(button.disabled)return;
-      const secret=input.value.trim().replace(/\s+/g,'');
+      let secret=input.value.trim().replace(/\s+/g,'');
       if(!/^[0-9a-fA-F]{32}$/.test(secret)){out.textContent='Eingabe ungültig. Erwartet werden genau 32 Hex-Zeichen (16 Byte).';return;}
       button.disabled=true;button.textContent='G3-Lesezugriff läuft …';
       let rxBuffer=new Uint8Array(0),queue=[],waiters=[],activeCrypto=null,phase='PRE_COMM';
@@ -159,12 +159,19 @@
         const pre=new Uint8Array(prePlain.length+6);pre.set(prePlain.slice(0,3));pre.set(preCipher,3);
         const sum=checksum(prePayload);pre[prePlain.length+2]=sum&255;pre[prePlain.length+3]=(sum>>>8)&255;
         await tx(pre);
-        const rawPre=await nextRaw(5000,'PRE_COMM');
-        if(rawPre[rawPre.length-2]!==0||rawPre[rawPre.length-1]!==0)throw new Error('PRE_COMM-Antwort hat einen unerwarteten Counter.');
-        const preLen=rawPre[2],clearLen=4+preLen,clear=rawPre.slice(3,3+clearLen);
-        for(let i=0;i<clear.length;i++)clear[i]^=initialStream[i%16];
-        const expected=checksum(clear),actual=rawPre[rawPre.length-4]|(rawPre[rawPre.length-3]<<8);
-        if(expected!==actual||clear[0]!==0x04||clear[1]!==0x3E||clear[2]!==0x5B||clear[3]!==0x01||preLen<30)throw new Error('PRE_COMM-Antwortstruktur oder Prüfsumme ungültig.');
+        let rawPre=null,clear=null,preLen=0;
+        const preDeadline=Date.now()+5000;
+        while(Date.now()<preDeadline&&!clear){
+          const candidate=await nextRaw(Math.max(100,preDeadline-Date.now()),'PRE_COMM');
+          if(candidate[candidate.length-2]!==0||candidate[candidate.length-1]!==0)continue;
+          const candidateLen=candidate[2],candidateClear=candidate.slice(3,3+4+candidateLen);
+          for(let i=0;i<candidateClear.length;i++)candidateClear[i]^=initialStream[i%16];
+          const expectedChecksum=checksum(candidateClear),actualChecksum=candidate[candidate.length-4]|(candidate[candidate.length-3]<<8);
+          if(expectedChecksum===actualChecksum&&candidateClear[0]===0x04&&candidateClear[1]===0x3E&&candidateClear[2]===0x5B&&candidateClear[3]===0x01&&candidateLen>=30){
+            rawPre=candidate;clear=candidateClear;preLen=candidateLen;
+          }
+        }
+        if(!clear)throw new Error('PRE_COMM-Antwortstruktur/Prüfsumme nicht bestätigt (5 s).');
         const authParam=clear.slice(4,20),serialBytes=clear.slice(20,34);
         const serial=new TextDecoder('ascii').decode(serialBytes).replace(/\0/g,'').trim();
         if(!/^[A-Za-z0-9-]{8,20}$/.test(serial))throw new Error('Seriennummer aus PRE_COMM nicht plausibel.');
@@ -177,15 +184,21 @@
         const authPlain=frame(0x04,0x5D,0,authData);
         const authFrame=await activeCrypto.encrypt(authPlain);
         await tx(authFrame);
-        const rawAuth=await nextRaw(7000,'AUTH');
-        const authReply=await activeCrypto.decrypt(rawAuth);
-        if(authReply[3]!==0x04||authReply[4]!==0x3E||authReply[5]!==0x5D||authReply[6]!==0x01)throw new Error('AUTH wurde vom Roller nicht bestätigt. Kein Pairing wurde versucht.');
+        let authReply=null;const authDeadline=Date.now()+7000;
+        while(Date.now()<authDeadline&&!authReply){
+          const candidate=await nextRaw(Math.max(100,authDeadline-Date.now()),'AUTH');
+          try{const plain=await activeCrypto.decrypt(candidate);if(plain[3]===0x04&&plain[4]===0x3E&&plain[5]===0x5D&&plain[6]===0x01)authReply=plain;}catch(_){}
+        }
+        if(!authReply)throw new Error('AUTH wurde nicht bestätigt. Schlüssel prüfen; kein Pairing wurde versucht.');
         // Exactly one documented read: BLE board 0x04, firmware register 0x01, 2 bytes.
         const readPlain=frame(0x04,0x01,0x01,Uint8Array.from([0x02]));
         await tx(await activeCrypto.encrypt(readPlain));
-        const rawRead=await nextRaw(5000,'Firmware-READ');
-        const readReply=await activeCrypto.decrypt(rawRead);
-        if(readReply[3]!==0x04||readReply[4]!==0x3E||readReply[5]!==0x04||readReply[6]!==0x01||readReply[2]!==2)throw new Error('Firmware-READ-Antwort passt nicht zu Board 0x04 / Register 0x01.');
+        let readReply=null;const readDeadline=Date.now()+5000;
+        while(Date.now()<readDeadline&&!readReply){
+          const candidate=await nextRaw(Math.max(100,readDeadline-Date.now()),'Firmware-READ');
+          try{const plain=await activeCrypto.decrypt(candidate);if(plain[3]===0x04&&plain[4]===0x3E&&plain[5]===0x04&&plain[6]===0x01&&plain[2]===2)readReply=plain;}catch(_){}
+        }
+        if(!readReply)throw new Error('Firmware-READ-Antwort passt nicht zu Board 0x04 / Register 0x01.');
         const version=readReply.slice(7,9);
         out.textContent='G3-Firmware-Lesetest erfolgreich\nSeriennummer: '+serial+'\nAuthentifizierung: bestehender App-Schlüssel bestätigt\nRegister: BLE-Board 0x04 · 0x01 · 2 Byte\nRohwert: '+hex(version)+'\nDeutung: Rohwert gesichert; Versions-Nibble-Format wird separat gegen die konkrete G3-Firmware validiert.\nPrüfung: Encryption2-CBC-MAC bei AUTH und READ jeweils OK.\nSicherheit: Kein SET_PWD, kein PAIR, keine Schreib-/Fahrbefehle. Schlüssel nicht gespeichert oder protokolliert.';
         input.value='';
