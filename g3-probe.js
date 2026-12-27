@@ -70,6 +70,11 @@
     }else{
       s2.description.textContent='Der PRE_COMM-Testknopf wurde in dieser Ansicht nicht gefunden. Bitte Connect-Seite neu laden; die Verbindung wird dadurch getrennt.';
     }
+    const s3=step('3','Firmware- und Steuergerätedaten auslesen','Noch gesperrt. PRE_COMM allein eröffnet noch keine authentifizierte Sitzung. AUTH, Sitzungszähler, Antwort-MAC und Register-READ müssen erst anhand verifizierter G3-Daten abgesichert werden.');
+    const lock=doc.createElement('div');
+    lock.textContent='Firmware-Auslesen noch nicht verfügbar';
+    lock.style.cssText='margin:10px 0 0 34px;padding:10px;border:1px dashed #7b6870;border-radius:9px;color:#e7c2a8;font-size:11px;font-weight:700';
+    s3.card.appendChild(lock);
     const passive=doc.createElement('section');
     passive.id='vwG3PassiveEnvelopeAudit';
     passive.style.cssText='margin:10px 0 0 34px;padding:11px;border:1px solid #31515a;border-radius:10px;background:#0d171d';
@@ -89,11 +94,7 @@
     }else{
       passiveSummary.textContent='Passiv-Audit-Modul nicht geladen. Bitte prüfen, ob connect.js mit der aktuellen Build-Version geladen wurde.';
     }
-    const s3=step('3','Firmware- und Steuergerätedaten auslesen','Noch gesperrt. PRE_COMM allein eröffnet noch keine authentifizierte Sitzung. AUTH, Sitzungszähler, Antwort-MAC und Register-READ müssen erst anhand verifizierter G3-Daten abgesichert werden.');
-    const lock=doc.createElement('div');
-    lock.textContent='Firmware-Auslesen noch nicht verfügbar';
-    lock.style.cssText='margin:10px 0 0 34px;padding:10px;border:1px dashed #7b6870;border-radius:9px;color:#e7c2a8;font-size:11px;font-weight:700';
-    s3.card.appendChild(lock);
+
 
     if(exportPanel){
       const report=step('4','Diagnosebericht','Hier kannst du den bestätigten Verbindungs- und PRE_COMM-Stand kopieren oder als TXT speichern.');
