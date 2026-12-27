@@ -1320,14 +1320,14 @@ function install(){
    if(statusNode)statusNode.textContent="Bluetooth-Brücke wird direkt im App-Fenster geladen …";
    const bridge=d.createElement("script");
    bridge.dataset.vwConnectBridge="1";
-   bridge.src=new URL("/connect.js?v=20261227-g3-validated-profile01",location.href).href;
+   bridge.src=new URL("/connect.js?v=20261227-g3-auth-offline-review01",location.href).href;
    bridge.onload=()=>{
     const n=d.getElementById("vwConnectStatus");
     if(n&&n.textContent.startsWith("Bluetooth-Brücke wird direkt"))n.textContent="Bluetooth-Brücke geladen · Buttonbindung wird geprüft …";
     if(!d.querySelector('script[data-vw-g3-probe="1"]')){
      const probe=d.createElement("script");
      probe.dataset.vwG3Probe="1";
-     probe.src=new URL("/g3-probe.js?v=20261227-g3-validated-profile01",location.href).href;
+     probe.src=new URL("/g3-probe.js?v=20261227-g3-auth-offline-review01",location.href).href;
      (d.head||d.documentElement).appendChild(probe);
     }
    };
@@ -3744,7 +3744,7 @@ appFrame.addEventListener("load",()=>{if(appFrame.dataset.vwReady!=="1")return;t
    if(!d.querySelector('script[data-vw-connect-bridge="1"]')){
     const bridge=d.createElement("script");
     bridge.dataset.vwConnectBridge="1";
-    bridge.src=w.location.origin+"/connect.js?v=20261227-g3-validated-profile01";
+    bridge.src=w.location.origin+"/connect.js?v=20261227-g3-auth-offline-review01";
     bridge.onload=()=>{
      const statusNode=d.getElementById("vwConnectStatus");
      if(statusNode&&statusNode.textContent.startsWith("Bereit.")){
