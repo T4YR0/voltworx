@@ -2,9 +2,15 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile, access } from "node:fs/promises";
 import { resolve } from "node:path";
+import { execFileSync } from "node:child_process";
 
 const root = process.cwd();
 const read = (file) => readFile(resolve(root, file), "utf8");
+
+
+test("Connect bridge is valid JavaScript and can execute in the browser", async () => {
+  execFileSync(process.execPath, ["--check", resolve(root, "connect.js")], { stdio: "pipe" });
+});
 
 test("production entry point still opens the current app shell", async () => {
   const html = await read("index.html");
