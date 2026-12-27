@@ -539,7 +539,7 @@
                       const tx=await write(encrypted);
                       log('G30 Register-Leseanfrage','Board 0x'+target.toString(16).padStart(2,'0').toUpperCase()+' · Register 0x'+index.toString(16).padStart(2,'0').toUpperCase()+' · '+tx.bytes+' Bytes');
                       const response=await responseWait;
-                      if(response.source!==target||response.target!==0x3D||response.index!==index||response.data.length!==length)
+                      if(response.source!==target||response.target!==0x3E||response.index!==index||response.data.length!==length)
                         throw new Error('Antwort passt nicht zur angefragten Board-/Registerkennung.');
                       return response.data;
                     }catch(error){
