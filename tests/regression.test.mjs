@@ -210,6 +210,17 @@ test("G30 standard info analysis resolves optional standard services and include
 });
 
 
+test("Standard GATT info panel is available even when FE95 or Nordic UART is absent", async () => {
+  const bridge = await read("connect.js");
+  const render = bridge.slice(bridge.indexOf("const render=list"));
+  const panel = render.indexOf("id='vwG30SafeGattAnalysis'");
+  const fe95Gate = render.indexOf("if(fe95&&nus)");
+  assert.ok(panel >= 0, "standard GATT panel should be rendered");
+  assert.ok(fe95Gate >= 0, "G30 protocol profile gate should remain present");
+  assert.ok(panel < fe95Gate, "standard GATT panel must not be hidden behind FE95 + UART detection");
+  assert.match(render.slice(panel, fe95Gate), /runG30SafeGattAnalysis\(list,safeRead,safeResult\)/);
+});
+
 test("G30 BLE writes normalize each chunk to an explicit same-realm ArrayBuffer for Bluefy", async () => {
   const bridge = await read("connect.js");
   assert.match(bridge, /const chunk=Uint8Array\.from\(bytes\.slice\(offset,offset\+20\)\)/);
