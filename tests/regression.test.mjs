@@ -64,7 +64,7 @@ test("Connect page exposes the bridge IDs expected by connect.js", async () => {
   assert.match(shell, /vwConnectScan\s*\(/);
   assert.match(bridge, /getElementById\(["']vwConnectScan["']\)/);
   assert.match(bridge, /const topWindow=window.top/);
-  assert.match(bridge, /topWindow?.navigator?.bluetooth?.requestDevice/);
+  assert.ok(bridge.includes("topWindow?.navigator?.bluetooth?.requestDevice"));
   assert.match(bridge, /pickerWindow=topWindow/);
   assert.match(bridge, /await bt.requestDevice/);
   assert.ok(bridge.indexOf("const topWindow=window.top") < bridge.indexOf("await bt.requestDevice"), "top-level Bluefy picker must be selected before the request");
