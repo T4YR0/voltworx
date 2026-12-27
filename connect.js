@@ -59,6 +59,7 @@
   let safeGattReport='Noch nicht geprüft.';
   let g30SerialNumber='',g30SerialReport='Noch nicht ermittelt. Seriennummer erscheint nach erfolgreicher INIT-Antwort oder über den standardisierten GATT-Wert 2A25.';
   let g30HandshakeReport='Noch nicht getestet.';
+  let g3PreCommReport='Noch nicht getestet. Kein G3-PRE_COMM gesendet.';
   let g30CryptoDiagnosticReport='Noch nicht geprüft. Die lokale Frameprüfung erscheint nach einem INIT/PING-Test.';
   let g30InitCryptoAuditReport='Noch nicht geprüft. Die INIT-Antwort wurde noch nicht ausgewertet.';
   let g30EncryptedEnvelopes=0;
@@ -333,27 +334,31 @@
     status('Werkstattbericht geöffnet · über „Drucken / als PDF speichern“ als PDF sichern.','#7fe0a2');
   };
   const compactDiagnosticReport=()=>{
+    const isG3Encryption2=(lastGattList||[]).some(s=>String(s.uuid).toLowerCase()==='6e400001-0000-0000-006e-696e65626f74');
+    const profileName=isG3Encryption2?'Ninebot G3 · Encryption2 / Gen3':'Ninebot G30 · Legacy / Standard';
+    const family=isG3Encryption2?'G3':'G30';
     const lines=[
       'VOLT WORX · KOMPAKTER BLE-DIAGNOSEBERICHT',
       'Erstellt: '+new Date().toISOString(),
       'Gerät: '+(device?.name||device?.id||'unbekannt'),
       'GATT verbunden: '+(device?.gatt?.connected?'ja':'nein'),
       'Notify-Kanäle aktiv: '+active.length,
+      'Protokollprofil: '+profileName,
       'Testprofil: '+(g30Variant==='auto'?'Automatisch':g30Variant),
-      '', 'G30-STANDARD-GERÄTEINFO-ANALYSE', safeGattReport,
+      '', family+'-STANDARD-GERÄTEINFO-ANALYSE', safeGattReport,
       '', 'G30-SERIENNUMMER', g30SerialReport,
-      '', 'G30-INIT-PING-VERBINDUNGSTEST', g30HandshakeReport,
-      '', 'G30-PAIRING-VERBINDUNGSTEST', g30PairReport,
-      '', 'G30-VORAB-LESETEST-OHNE-PAIR', g30PrePairProbeReport,
-      '', 'G30-TELEMETRIE-LESETEST', g30TelemetryReport,
+      '', isG3Encryption2?'G3-PRE_COMM-INIT-TEST':'G30-INIT-PING-VERBINDUNGSTEST', isG3Encryption2?g3PreCommReport:g30HandshakeReport,
+      ...(isG3Encryption2?[]:['', 'G30-PAIRING-VERBINDUNGSTEST', g30PairReport]),
+      ...(isG3Encryption2?[]:['', 'G30-VORAB-LESETEST-OHNE-PAIR', g30PrePairProbeReport]),
+      ...(isG3Encryption2?[]:['', 'G30-TELEMETRIE-LESETEST', g30TelemetryReport]),
       '', 'VERBINDUNGS-WIEDERAUFNAHME',
       'Aktueller GATT-Status: '+(device?.gatt?.connected?'verbunden':'getrennt'),
       'Letzter GATT-Abbruch: '+(lastGattDisconnectAt||'keiner erfasst'),
       'Letzter Seitenwechsel in Hintergrund: '+(lastPageHideAt||'keiner erfasst'),
       'Seitensichtbarkeit: '+pageVisibility,
       'Hinweis: iOS/Bluefy kann BLE im Hintergrund pausieren; diese Sicherung hält Bluetooth nicht künstlich offen.',
-      '', 'G30-INIT-SCHLÜSSELABLEITUNG', g30InitCryptoAuditReport,
-      '', 'G30-LOKALE-PING-FRAMEPRÜFUNG', g30CryptoDiagnosticReport,
+      ...(isG3Encryption2?[]:['', 'G30-INIT-SCHLÜSSELABLEITUNG', g30InitCryptoAuditReport]),
+      ...(isG3Encryption2?[]:['', 'G30-LOKALE-PING-FRAMEPRÜFUNG', g30CryptoDiagnosticReport]),
       'Verschlüsselte UART-Hüllen erkannt: '+g30EncryptedEnvelopes,
       '',
       'DIENSTE / CHARACTERISTICS'
@@ -362,7 +367,7 @@
       lines.push('Dienst '+(i+1)+': '+s.uuid);
       (s.characteristics||[]).forEach(ch=>lines.push('  '+ch.uuid+' ['+propertyNames(ch.properties).join(', ')+']'));
     });
-    lines.push('','G30-FRAMEZÄHLER',
+    lines.push('',family+'-FRAMEZÄHLER',
       '5A A5: '+protocolStats.ninebot+' · 55 AA: '+protocolStats.legacy+' · Prüfsummenfehler: '+protocolStats.invalid,
       'Erkannte Frames: '+protocolFrames.slice(-12).map(f=>f.label+' / '+f.detail).join(' | ')||'keine',
       '','LETZTE BLE-PAKETE (max. 40)');
@@ -1382,32 +1387,45 @@
       const cryptoAudit=targetDoc.createElement('details');cryptoAudit.style.cssText='margin-top:9px;padding:9px;border:1px solid #29424b;border-radius:9px';
       const cryptoSummary=targetDoc.createElement('summary');cryptoSummary.style.cssText='cursor:pointer;font-size:11px;color:#39dce5';cryptoSummary.textContent='Lokale PING-Frameprüfung (sendet nichts)';cryptoAudit.appendChild(cryptoSummary);
       const cryptoResult=targetDoc.createElement('div');cryptoResult.id='vwG30CryptoAuditResult';cryptoResult.style.cssText='font:11px monospace;white-space:pre-wrap;overflow-wrap:anywhere;color:#b9d8dc;margin-top:8px';cryptoResult.textContent=g30CryptoDiagnosticReport;cryptoAudit.appendChild(cryptoResult);
-      handshakePanel.append(handshakeButton,handshakeResult,initAudit,cryptoAudit);root.prepend(handshakePanel);
-    } else if(nus){
+      handshakePanel.append(handshakeButton,} else if(nus){
+      const g3Service=list.find(s=>String(s.uuid).toLowerCase()==='6e400001-0000-0000-006e-696e65626f74');
+      const g3Write=g3Service?.characteristics.find(c=>String(c.uuid).toLowerCase()==='6e400002-0000-0000-006e-696e65626f74'&&(c.properties?.write||c.properties?.writeWithoutResponse));
+      const g3Notify=g3Service?.characteristics.find(c=>String(c.uuid).toLowerCase()==='6e400004-0000-0000-006e-696e65626f74'&&(c.properties?.notify||c.properties?.indicate));
       const g3Panel=targetDoc.createElement('section');g3Panel.id='vwG3PassivePingPanel';g3Panel.style.cssText='margin-top:10px;padding:12px;border:1px solid #39dce5;border-radius:12px;background:#102027';
-      const g3Title=targetDoc.createElement('b');g3Title.textContent='Ninebot G3 · Verbindungstest (passiv)';g3Panel.appendChild(g3Title);
-      const g3Hint=targetDoc.createElement('div');g3Hint.style.cssText='font-size:11px;color:#a9bdc4;line-height:1.5;margin:6px 0 9px';g3Hint.textContent='Prüft die aktive GATT-Verbindung und beobachtet die erkannten Notify-Kanäle. Es werden keine BLE-Befehle gesendet. Das ist ein Verbindungstest, kein bestätigter XiaoDash-Protokoll-Ping.';g3Panel.appendChild(g3Hint);
-      const g3Button=targetDoc.createElement('button');g3Button.type='button';g3Button.textContent='G3-Verbindungstest starten';g3Button.style.cssText='padding:9px 12px;font-size:12px;font-weight:700;border:1px solid #39dce5;border-radius:8px;background:#0b343a;color:#dffeff';
-      const g3Result=targetDoc.createElement('div');g3Result.id='vwG3PassivePingResult';g3Result.style.cssText='font:11px monospace;white-space:pre-wrap;overflow-wrap:anywhere;color:#9ce7c0;margin-top:8px';g3Result.textContent='Noch nicht getestet.';
-      g3Button.addEventListener('click',async()=>{
-        if(g3Button.disabled)return;
-        if(!device?.gatt?.connected){g3Result.textContent='FEHLER: GATT ist nicht verbunden.';return;}
-        const notifyChars=nus.characteristics.filter(ch=>ch.properties?.notify);
-        if(!notifyChars.length){g3Result.textContent='FEHLER: Kein Notify-Kanal im UART-Dienst gefunden.';return;}
-        g3Button.disabled=true;g3Button.textContent='Beobachte 8 Sekunden …';
-        const before=new Map(notifyChars.map(ch=>[String(ch.uuid).toLowerCase(),packets.filter(p=>p.direction==='RX'&&p.characteristic.toLowerCase()===String(ch.uuid).toLowerCase()).length]));
-        g3Result.textContent='GATT verbunden. '+notifyChars.length+' Notify-Kanal/Kanäle erkannt. 8 Sekunden passiv warten …';
+      const g3Title=targetDoc.createElement('b');g3Title.textContent='Ninebot G3 · Encryption2 / Gen3';g3Panel.appendChild(g3Title);
+      const g3Hint=targetDoc.createElement('div');g3Hint.style.cssText='font-size:11px;color:#a9bdc4;line-height:1.5;margin:6px 0 9px';g3Hint.textContent='Der G3 verwendet den eigenen Ninebot-UART-Dienst. PRE_COMM prüft ausschließlich den ersten Protokoll-Handshake. Keine SET_PWD-/AUTH-Phase, kein Pairing und keine Register- oder Fahrbefehle.';g3Panel.appendChild(g3Hint);
+      const g3Result=targetDoc.createElement('div');g3Result.id='vwG3PassivePingResult';g3Result.style.cssText='font:11px monospace;white-space:pre-wrap;overflow-wrap:anywhere;color:#9ce7c0;margin-top:8px';g3Result.textContent=g3PreCommReport;
+      const preCommButton=targetDoc.createElement('button');preCommButton.type='button';preCommButton.textContent='G3 PRE_COMM / INIT-Test starten';preCommButton.disabled=!(g3Write&&g3Notify);preCommButton.style.cssText='padding:9px 12px;font-size:12px;font-weight:700;border:1px solid #39dce5;border-radius:8px;background:#0b343a;color:#dffeff';
+      preCommButton.title=preCommButton.disabled?'Der passende Ninebot-Schreib-/Notify-Kanal fehlt.':'Sendet ausschließlich den dokumentierten Encryption2 PRE_COMM-Handshake.';
+      preCommButton.addEventListener('click',async()=>{
+        if(preCommButton.disabled)return;
+        try{
+          const ok=await runG3PreCommProbe(g3Write.characteristic,[g3Notify.characteristic],preCommButton,g3Result);
+          g3PreCommReport=g3Result.textContent;
+          if(ok)g3PreCommReport+='\nBestätigung: PRE_COMM-Antwort anhand des Gerätenamens dekodiert.';
+        }catch(error){g3PreCommReport='PRE_COMM-Test fehlgeschlagen: '+(error.message||String(error));g3Result.textContent=g3PreCommReport;}
+        persistRecoverySnapshot();
+      });
+      const passiveButton=targetDoc.createElement('button');passiveButton.type='button';passiveButton.textContent='8 Sekunden passiv beobachten';passiveButton.style.cssText='padding:9px 12px;font-size:11px;margin-left:7px';
+      passiveButton.addEventListener('click',async()=>{
+        if(passiveButton.disabled)return;
+        if(!device?.gatt?.connected){g3Result.textContent='GATT ist nicht verbunden.';return;}
+        if(!g3Notify){g3Result.textContent='Ninebot-Notify 0004 fehlt.';return;}
+        passiveButton.disabled=true;passiveButton.textContent='Beobachte …';
+        const uuid=g3Notify.uuid.toLowerCase(),before=packets.filter(p=>p.direction==='RX'&&p.characteristic.toLowerCase()===uuid).length;
+        g3Result.textContent='Beobachte den korrekten G3-Encryption2-RX-Kanal 0004. VOLT WORX sendet nichts.';
         try{
           await sleep(8000);
-          const lines=['G3-Verbindungstest · '+new Date().toLocaleString(),'GATT: '+(device?.gatt?.connected?'verbunden':'getrennt'),'Notify-Kanäle: '+notifyChars.length];let total=0;
-          notifyChars.forEach(ch=>{const key=String(ch.uuid).toLowerCase();const now=packets.filter(p=>p.direction==='RX'&&p.characteristic.toLowerCase()===key).length;const delta=now-(before.get(key)||0);total+=delta;lines.push(key+' · neue RX: '+delta);});
-          lines.push('Neue RX-Pakete gesamt: '+total);
-          lines.push(total?'ERGEBNIS: Datenempfang während des Tests nachgewiesen.':'ERGEBNIS: GATT steht; keine spontane Notify-Antwort im Beobachtungsfenster. Es wurde kein Protokoll-Ping gesendet.');
-          g3Result.textContent=lines.join('\\n');log('G3 passiver Verbindungstest','GATT '+(device?.gatt?.connected?'verbunden':'getrennt')+' · neue RX '+total);
-        }catch(error){g3Result.textContent='Testfehler: '+(error.message||String(error));}
-        finally{g3Button.disabled=false;g3Button.textContent='G3-Verbindungstest erneut starten';}
+          const after=packets.filter(p=>p.direction==='RX'&&p.characteristic.toLowerCase()===uuid).length,delta=after-before;
+          g3Result.textContent='G3 passiver Empfangstest\nGATT: '+(device?.gatt?.connected?'verbunden':'getrennt')+'\nRX-Kanal: '+uuid+'\nNeue Pakete: '+delta+'\n'+(delta?'Datenempfang auf dem richtigen Encryption2-Kanal nachgewiesen.':'Keine spontanen Notify-Daten im Fenster. PRE_COMM-Test kann separat gestartet werden.');
+          log('G3 Encryption2 passiv beobachtet','RX 0004 · neue Pakete '+delta);
+        }catch(error){g3Result.textContent='Beobachtung fehlgeschlagen: '+(error.message||String(error));}
+        finally{passiveButton.disabled=false;passiveButton.textContent='8 Sekunden passiv beobachten';persistRecoverySnapshot();}
       });
-      g3Panel.append(g3Button,g3Result);root.prepend(g3Panel);
+      if(!g3Service){const missing=targetDoc.createElement('div');missing.style.cssText='font-size:11px;color:#f0d18a;margin-top:7px';missing.textContent='Der proprietäre Ninebot-Dienst 6E400001…006E696E65626F74 wurde nicht erkannt. Kein aktiver Test verfügbar.';g3Panel.appendChild(missing);}
+      g3Panel.append(preCommButton,passiveButton,g3Result);root.prepend(g3Panel);
+    }
+          g3Panel.append(g3Button,g3Result);root.prepend(g3Panel);
     }
       const framePanel=targetDoc.createElement('section');framePanel.id='vwG30FrameDecoder';framePanel.style.cssText='margin-top:10px;padding:12px;border:1px solid #29424b;border-radius:12px;background:#111b23';
       const frameTitle=targetDoc.createElement('b');frameTitle.textContent='G30 · Passiver Protokoll-Frameparser';framePanel.appendChild(frameTitle);
