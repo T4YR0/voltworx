@@ -742,6 +742,20 @@
       // The scan already activated all Notify characteristics. Do not call
       // startNotifications a second time: some mobile BLE stacks leave that promise pending.
       const buffers=new Map();
+      const channelLabels={
+        '6e400003-b5a3-f393-e0a9-e50e24dcca9e':'Legacy RX 0003',
+        '6e400004-0000-0000-006e-696e65626f74':'Ninebot RX 0004',
+        '6e400006-0000-0000-006e-696e65626f74':'Ninebot RX 0006'
+      };
+      const rxStats=new Map(notifyChars.map(ch=>[ch.uuid.toLowerCase(),{
+        uuid:ch.uuid,label:channelLabels[ch.uuid.toLowerCase()]||ch.uuid,
+        notifications:0,bytes:0,frameCandidates:0,validResponses:0,firstAt:'',lastAt:''
+      }]));
+      const channelSummary=()=>notifyChars.map(ch=>{
+        const s=rxStats.get(ch.uuid.toLowerCase());
+        return s.label+': '+s.notifications+' Paket(e) / '+s.bytes+' Byte · 5A-A5-Kandidaten '+s.frameCandidates+' · gültige PRE_COMM-Antworten '+s.validResponses+
+          (s.firstAt?' · zuerst '+s.firstAt.slice(11,23)+' · zuletzt '+s.lastAt.slice(11,23):' · kein RX');
+      }).join(String.fromCharCode(10));
       let resolveFrame;
       const framePromise=new Promise(resolve=>{resolveFrame=resolve;});
       for(const ch of notifyChars){
@@ -749,6 +763,10 @@
           try{
             const dv=event.target.value;
             const incoming=new Uint8Array(dv.buffer,dv.byteOffset,dv.byteLength);
+            const stats=rxStats.get(ch.uuid.toLowerCase());
+            const receivedAt=new Date().toISOString();
+            if(stats){stats.notifications++;stats.bytes+=incoming.length;stats.firstAt=stats.firstAt||receivedAt;stats.lastAt=receivedAt;}
+            for(let i=0;i<incoming.length-1;i++)if(incoming[i]===0x5A&&incoming[i+1]===0xA5){if(stats)stats.frameCandidates++;break;}
             const rxHex=Array.from(incoming).map(v=>v.toString(16).padStart(2,'0')).join(' ').toUpperCase();
             log('G3 Notify RX',ch.uuid+' · '+incoming.length+' Byte(s) · '+rxHex);
             let buffer=buffers.get(ch)||new Uint8Array(0);
@@ -759,7 +777,10 @@
             if(buffer.length<3){buffers.set(ch,buffer);return;}
             const total=13+buffer[2];if(buffer.length<total){buffers.set(ch,buffer);return;}
             const frame=await decodeG3PreComm(buffer.slice(0,total),name);
-            if(frame)resolveFrame({frame,ch});
+            if(frame){
+              if(stats)stats.validResponses++;
+              resolveFrame({frame,ch});
+            }
           }catch(error){log('G3 Notify RX-Auswertung fehlgeschlagen',ch.uuid+' · '+(error?.message||String(error)));}
         };
         ch.addEventListener('characteristicvaluechanged',onValue);
@@ -783,17 +804,21 @@
           log('G3 PRE_COMM TX bestätigt',board.label+' · TX '+writeChar.uuid+' · Methode '+writeMethod+' ('+writeMode+') · Eigenschaften write='+!!writeChar.properties.write+'/writeWithoutResponse='+!!writeChar.properties.writeWithoutResponse+' · '+request.length+' Byte(s): '+Array.from(request).map(v=>v.toString(16).padStart(2,'0')).join(' ').toUpperCase()+' · '+notifyChars.length+' RX-Kanäle aktiv');
           const received=await Promise.race([framePromise,sleep(10000).then(()=>null)]);
           if(received){
+            // Keep all three listeners alive briefly after the first valid answer so
+            // packets arriving on secondary RX channels are included in the same report.
+            resultEl.textContent='PRE_COMM-Antwort erkannt · zeichne weitere RX-Aktivität für 1,2 Sekunden auf …';
+            await sleep(1200);
             const sourceBoard='0x'+received.frame.sourceBoard.toString(16).padStart(2,'0').toUpperCase();
             if(received.frame.serial)setG30Serial(received.frame.serial,'Ninebot G3 PRE_COMM · Legacy UART');
             const storedFlag=received.frame.hasStoredPasswordFlag?'gesetzt (Referenzschema: gespeichertes Passwort gemeldet)':'nicht gesetzt (Referenzschema: kein gespeichertes Passwort gemeldet)';
             const responseAudit='Antwortstruktur: Auth-Parameter '+received.frame.authParameterLength+'/16 Byte empfangen (Inhalt geschützt) · Antwortindex 0x'+received.frame.index.toString(16).padStart(2,'0').toUpperCase()+' · Passwortstatus-Flag '+storedFlag+' · Seriennummernfeld '+received.frame.serialLength+'/14 Byte.';
-            resultEl.textContent='PRE_COMM-Antwort kryptografisch geprüft! GATT-Name: '+name+' · RX: '+received.ch.uuid+' · Quellboard: '+sourceBoard+' · Antwortdaten: '+received.frame.payloadLength+' Bytes · Prüfsumme: OK'+(received.frame.serial?' · Seriennummer: '+received.frame.serial:' · Seriennummer im Antwortpaket nicht lesbar')+'. '+responseAudit+' Keine Authentifizierung oder Einstellungen verändert.';
+            resultEl.textContent='PRE_COMM-Antwort kryptografisch geprüft! GATT-Name: '+name+' · Antwortkanal: '+received.ch.uuid+' · Quellboard: '+sourceBoard+' · Antwortdaten: '+received.frame.payloadLength+' Bytes · Prüfsumme: OK'+(received.frame.serial?' · Seriennummer: '+received.frame.serial:' · Seriennummer im Antwortpaket nicht lesbar')+'. '+responseAudit+'\n\nRX-KANALBILANZ (inkl. 1,2 s Nachlauf):\n'+channelSummary()+'\n\nNur eine PRE_COMM-Anfrage. Keine Authentifizierung, kein AUTH, kein SET_PWD, kein PAIR und keine Einstellungen verändert.';
             status('Ninebot-G3-Protokoll erkannt · PRE_COMM erfolgreich.','#7fe0a2');
             log('G3 PRE_COMM bestätigt','Quellboard '+sourceBoard+' · '+received.frame.payloadLength+' Antwortbytes · '+responseAudit+(received.frame.serial?' · Seriennummer '+received.frame.serial:''));
             return true;
           }
       }
-      resultEl.textContent='Keine PRE_COMM-Antwort. GATT-Name: '+name+' · TX: '+writeChar.uuid+' · RX geprüft: '+notifyChars.map(x=>x.uuid).join(', ')+'. Alle Notify-Kanäle wurden gleichzeitig überwacht; keine Authentifizierung ausgeführt.';
+      resultEl.textContent='Keine PRE_COMM-Antwort innerhalb von 10 Sekunden. GATT-Name: '+name+' · TX: '+writeChar.uuid+'\n\nRX-KANALBILANZ:\n'+channelSummary()+'\n\nAlle Notify-Kanäle wurden gleichzeitig überwacht. Keine Authentifizierung, kein AUTH, kein SET_PWD, kein PAIR.';
       status('G3-Protokollprüfung ohne Antwort · keine Authentifizierung ausgeführt.','#f0d18a');
       return false;
     }finally{
