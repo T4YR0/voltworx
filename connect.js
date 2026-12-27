@@ -1246,7 +1246,7 @@
   };
   const runG30SafeGattAnalysis=async(list,buttonEl,resultEl)=>{
     if(buttonEl.disabled)return;
-    buttonEl.disabled=true;buttonEl.textContent='Lese Standard-Geräteinfos …';
+    buttonEl.disabled=true;buttonEl.textContent='Suche lesbare Standardmerkmale …';
     const rows=[];
     const isG3GattProfile=(list||[]).some(s=>String(s.uuid).toLowerCase()==='6e400001-0000-0000-006e-696e65626f74');
     safeGattReport='Analyse läuft …';resultEl.textContent=safeGattReport;
@@ -1257,37 +1257,71 @@
         ['00002a25','Seriennummer'],['00002a26','Firmware-Revision'],['00002a27','Hardware-Revision'],
         ['00002a28','Software-Revision'],['00002a29','Hersteller']
       ]);
-      const candidates=new Map();
-      // Resolve only the standard Generic Access and Device Information services,
-      // even when a mobile browser omits them from getPrimaryServices().
+      const candidates=new Map(),serviceMap=new Map();
+      const addService=(service,source)=>{
+        if(!service)return;
+        const id=String(service.uuid||'').toLowerCase();
+        if(!serviceMap.has(id))serviceMap.set(id,{service,sources:new Set()});
+        serviceMap.get(id).sources.add(source);
+      };
+      // First inspect every service and characteristic already exposed by the
+      // browser's authorized service enumeration.
+      for(const entry of (list||[])){
+        addService(entry.service,'enumeriert');
+        for(const item of (entry.characteristics||[])){
+          const id=String(item.uuid||'').toLowerCase().slice(0,8);
+          if(allowed.has(id)&&item.properties?.read){
+            candidates.set(id,{label:allowed.get(id),characteristic:item.characteristic,service:entry.uuid,source:'enumerierter Dienst'});
+          }
+        }
+      }
+      // Then explicitly resolve the two standard services. Some iOS wrappers
+      // omit them from getPrimaryServices() despite exposing them by UUID.
       for(const [serviceId,label] of [['generic_access','Generic Access'],['device_information','Device Information']]){
         try{
-          const service=await withTimeout(device.gatt.getPrimaryService(serviceId),4000,'Dienst nicht erreichbar: '+label);
-          const chars=await withTimeout(service.getCharacteristics(),4000,'Characteristics nicht erreichbar: '+label);
+          const service=await withTimeout(device.gatt.getPrimaryService(serviceId),4000,'Zeitlimit beim Auflösen: '+label);
+          addService(service,'direkt aufgelöst');
+          const chars=await withTimeout(service.getCharacteristics(),4000,'Zeitlimit beim Auflisten: '+label);
           for(const characteristic of chars){
-            const shortId=characteristic.uuid.toLowerCase().slice(0,8);
-            const field=allowed.get(shortId);
-            if(field&&characteristic.properties?.read)candidates.set(shortId,{label:field,characteristic});
+            const id=String(characteristic.uuid||'').toLowerCase().slice(0,8);
+            if(allowed.has(id)&&characteristic.properties?.read){
+              candidates.set(id,{label:allowed.get(id),characteristic,service:service.uuid,source:'direkt aufgelöster Dienst'});
+            }
           }
-        }catch(error){rows.push(label+'-Dienst: nicht verfügbar · '+(error.message||String(error)));}
+        }catch(error){
+          rows.push(label+'-Dienst nicht direkt erreichbar: '+(error.message||String(error)));
+        }
       }
-      if(!candidates.size)rows.push('Keine lesbaren Standard-Geräteinfos gefunden. Der Browser stellt aktuell weder 2A00 noch beschreibende 2A24/2A25/2A26/2A27/2A28/2A29 bereit.');
+      const foundLabels=[...candidates.values()].map(x=>x.label);
+      const missing=['00002a00','00002a25'].filter(id=>!candidates.has(id));
+      if(foundLabels.length){
+        rows.push('Gefundene lesbare Merkmale: '+foundLabels.join(', ')+'.');
+      }else{
+        rows.push('Keine lesbaren Merkmale 2A00/2A24–2A29 in den enumerierten oder direkt erreichbaren Diensten gefunden.');
+      }
+      rows.push('Durchsuchte Dienste: '+(serviceMap.size? [...serviceMap.keys()].join(', '):'keine vom Browser aufgelistet')+'.');
+      if(missing.length)rows.push('Nicht als lesbar angeboten: '+missing.map(id=>id.toUpperCase()).join(', ')+'.');
       const priority=['00002a00','00002a25'];
-      const orderedCandidates=[...candidates.entries()].sort((a,b)=>{const ai=priority.indexOf(a[0]),bi=priority.indexOf(b[0]);return (ai<0?99:ai)-(bi<0?99:bi);}).map(([,item])=>item);
-      for(const item of orderedCandidates){
+      const ordered=[...candidates.entries()].sort((a,b)=>{
+        const ai=priority.indexOf(a[0]),bi=priority.indexOf(b[0]);
+        return (ai<0?99:ai)-(bi<0?99:bi);
+      }).map(([,item])=>item);
+      for(const item of ordered){
         if(!device?.gatt?.connected)throw new Error('Verbindung während der Leseanalyse getrennt.');
         try{
-          const value=await withTimeout(item.characteristic.readValue(),4000,'Zeitlimit beim Lesen: '+item.label);
+          const value=await withTimeout(item.characteristic.readValue(),5000,'Zeitlimit beim Lesen: '+item.label);
           const bytes=new Uint8Array(value.buffer,value.byteOffset,value.byteLength);
           const decoded=new TextDecoder('utf-8').decode(bytes).replace(/\\0/g,'').trim();
-          const textValue=decoded.replace(/[\\x00-\\x1F\\x7F]/g,' ').replace(/\s+/g,' ').trim();
-          rows.push(item.label+': '+(textValue||'(kein Text)')+' · HEX '+(hex(value)||'—'));
+          const textValue=decoded.replace(/[\\x00-\\x1F\\x7F]/g,' ').replace(/\\s+/g,' ').trim();
+          rows.push(item.label+': '+(textValue||'(kein Text)')+' · HEX '+(hex(value)||'—')+' · Dienst '+item.service);
           if(item.label==='Seriennummer')setG30Serial(textValue,'GATT 2A25');
-        }catch(error){rows.push(item.label+': FEHLER · '+(error.message||String(error)));}
+        }catch(error){
+          rows.push(item.label+': LESEN FEHLGESCHLAGEN · '+(error.message||String(error))+' · Dienst '+item.service);
+        }
       }
       safeGattReport=rows.join(String.fromCharCode(10));
       resultEl.textContent=safeGattReport;
-      log(isG3GattProfile?'G3 GATT-Lesecheck (2A00/2A25)':'G30 Standard-Geräteinfo-Analyse',safeGattReport.replace(/\\n/g,' · '));
+      log(isG3GattProfile?'G3 GATT-Lesecheck (alle freigegebenen Dienste)':'G30 Standard-Geräteinfo-Analyse',safeGattReport);
     }catch(error){
       safeGattReport='Analyse nicht möglich: '+(error.message||String(error));
       resultEl.textContent=safeGattReport;
