@@ -3788,23 +3788,33 @@ appFrame.addEventListener("load",()=>{if(appFrame.dataset.vwReady!=="1")return;t
      else if(statusNode)statusNode.textContent="Bluetooth-Schnittstelle wird geladen. Bitte kurz warten und erneut versuchen.";
     });
    }
-   // Load the BLE bridge INSIDE the app iframe, not in the outer wrapper.
-   // This keeps the click's user activation and navigator.bluetooth in one browsing context.
-   if(!d.querySelector('script[data-vw-connect-bridge="1"]')){
-    const bridge=d.createElement("script");
-    bridge.dataset.vwConnectBridge="1";
-    bridge.src=w.location.origin+"/connect.js?v=20261227-g3-auth-button-visible02";
-    bridge.onload=()=>{
-     const statusNode=d.getElementById("vwConnectStatus");
-     if(statusNode&&statusNode.textContent.startsWith("Bereit.")){
-      statusNode.textContent="Bluetooth-Brücke geladen · warte auf Buttonbindung …";
-     }
+   // Load the G3 workflow first, then the BLE bridge, both INSIDE the app iframe.
+   // The bridge calls window.VWG3Probe.mount() after a successful GATT connection.
+   if(!d.querySelector('script[data-vw-connect-bridge="1"]')&&!d.querySelector('script[data-vw-g3-probe="1"]')){
+    const probe=d.createElement("script");
+    probe.dataset.vwG3Probe="1";
+    probe.src=w.location.origin+"/g3-probe.js?v=20261227-profile-audit02";
+    probe.onload=()=>{
+     const bridge=d.createElement("script");
+     bridge.dataset.vwConnectBridge="1";
+     bridge.src=w.location.origin+"/connect.js?v=20261227-g3-profile-audit02";
+     bridge.onload=()=>{
+      const statusNode=d.getElementById("vwConnectStatus");
+      if(statusNode&&statusNode.textContent.startsWith("Bereit.")){
+       statusNode.textContent="G3-Diagnosemodul und Bluetooth-Brücke geladen · bereit.";
+      }
+     };
+     bridge.onerror=()=>{
+      const statusNode=d.getElementById("vwConnectStatus");
+      if(statusNode)statusNode.textContent="FEHLER: Bluetooth-Brücke konnte im App-Fenster nicht geladen werden.";
+     };
+     d.head.appendChild(bridge);
     };
-    bridge.onerror=()=>{
+    probe.onerror=()=>{
      const statusNode=d.getElementById("vwConnectStatus");
-     if(statusNode)statusNode.textContent="FEHLER: Bluetooth-Brücke konnte im App-Fenster nicht geladen werden.";
+     if(statusNode)statusNode.textContent="FEHLER: G3-Diagnosemodul konnte nicht geladen werden.";
     };
-    d.head.appendChild(bridge);
+    d.head.appendChild(probe);
    }
    const home=d.getElementById("home"),quick=home?.querySelector(".vwDashQuick,.vwQuickGrid");
    if(quick&&!d.getElementById("vwHomeConnect")){
