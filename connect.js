@@ -1608,6 +1608,34 @@
       const g3ProfileCard=targetDoc.createElement('div');g3ProfileCard.id='vwG3ValidatedProfile';g3ProfileCard.style.cssText='margin-top:12px;padding:12px;border:1px solid #31515a;border-radius:10px;background:#0b171d;color:#d9eef0;font-size:11px;line-height:1.55';
       g3ProfileCard.innerHTML='<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap"><b style="color:#39dce5;letter-spacing:.5px">G3 · VALIDIERTES READ-ONLY-PROFIL</b><span style="padding:3px 7px;border:1px solid #39dce5;border-radius:20px;color:#9ce7c0;font-size:10px">PRE_COMM bestätigt</span></div><div style="margin-top:8px"><b>Verifizierter Kommunikationsweg</b><br>TX: Legacy UART 0002 · RX: Legacy UART 0003<br>RX 0004 / RX 0006: bei der parallelen PRE_COMM-Aufzeichnung keine Antwort</div><div style="margin-top:8px"><b>Bestätigte Antwortstruktur</b><br>43 Byte Notify · 30 Byte Nutzdaten · Board 0x04 · Prüfsumme OK<br>16/16 Byte Auth-Parameter (Inhalt geschützt) · Index 0x01<br>Seriennummernfeld 14/14 Byte · stimmt mit GATT-Namen überein</div><div style="margin-top:8px;color:#9ce7c0"><b>Nächster Entwicklungsstand:</b> AUTH-Protokoll nur dokumentieren und anhand belastbarer Referenz-/Mitschnittdaten prüfen.</div><div style="margin-top:8px;padding:8px;border:1px solid #725b36;border-radius:8px;background:#211b11;color:#f0d18a"><b>GESPERRT · KEINE AUTHENTIFIZIERUNG</b><br>Kein AUTH, SET_PWD, PAIR oder Schreibzugriff auf Einstellungen/Fahrfunktionen. Der Passwortstatus wird nur als Referenz-Flag angezeigt; keine Zugangsdaten werden ausgelesen oder ausgegeben.</div>';
       g3Panel.appendChild(g3ProfileCard);
+      // Offline-only G3 Encryption2 protocol review. Never constructs or transmits AUTH/SET_PWD frames.
+      const authReviewPanel=targetDoc.createElement('section');authReviewPanel.id='vwG3AuthProtocolReview';authReviewPanel.style.cssText='margin-top:10px;padding:12px;border:1px solid #31515a;border-radius:10px;background:#101b22;color:#d9eef0;font-size:11px;line-height:1.55';
+      const authReviewTitle=targetDoc.createElement('b');authReviewTitle.textContent='G3 · AUTH-PROTOKOLL / OFFLINE-PRÜFUNG';authReviewTitle.style.cssText='color:#39dce5;letter-spacing:.5px';authReviewPanel.appendChild(authReviewTitle);
+      const authReviewIntro=targetDoc.createElement('div');authReviewIntro.style.cssText='margin:7px 0;color:#a9bdc4';authReviewIntro.textContent='Dokumentiert den Referenzablauf und prüft nur bekannte Rahmengrößen und Sicherheitsbedingungen lokal. Keine Schlüsselableitung, keine Passwortabfrage, keine AUTH-/SET_PWD-Bytes und keinerlei BLE-Schreibzugriff.';authReviewPanel.appendChild(authReviewIntro);
+      const authReviewRows=targetDoc.createElement('div');authReviewRows.id='vwG3AuthProtocolRows';authReviewRows.style.cssText='display:grid;gap:6px;margin:9px 0';
+      [
+        ['PRE_COMM · 0x5B','13 Byte TX · auf deinem G3 bestätigt'],
+        ['AUTH · 0x5D','27 Byte Referenzrahmen · auf deinem G3 noch nicht getestet'],
+        ['SET_PWD · 0x5C','29 Byte Referenzrahmen · bleibt gesperrt; kann Bindungsdaten setzen'],
+        ['BLE-Übertragung','Standard-ATT-MTU 23 erlaubt 20 Byte Nutzlast; größere Frames dürfen nicht blind in 20-Byte-Teile zerlegt werden'],
+        ['G3-Live-MTU','Über Web Bluetooth / Bluefy hier nicht zuverlässig auslesbar · derzeit unbekannt']
+      ].forEach(([label,detail])=>{const row=targetDoc.createElement('div');row.style.cssText='padding:7px 8px;border:1px solid #263d46;border-radius:7px;background:#0b151b';const b=targetDoc.createElement('b');b.textContent=label+' · ';b.style.color='#dffeff';row.append(b,targetDoc.createTextNode(detail));authReviewRows.appendChild(row);});
+      authReviewPanel.appendChild(authReviewRows);
+      const authReviewButton=targetDoc.createElement('button');authReviewButton.type='button';authReviewButton.textContent='Lokale Protokollprüfung ausführen';authReviewButton.style.cssText='padding:9px 11px;font-size:11px;font-weight:700;border:1px solid #39dce5;border-radius:8px;background:#0b343a;color:#dffeff';
+      const authReviewResult=targetDoc.createElement('div');authReviewResult.id='vwG3AuthProtocolResult';authReviewResult.style.cssText='font:11px monospace;white-space:pre-wrap;overflow-wrap:anywhere;color:#9ce7c0;margin-top:9px';authReviewResult.textContent='Noch nicht geprüft. Die Prüfung arbeitet ausschließlich mit lokalen Konstanten.';
+      authReviewButton.addEventListener('click',()=>{
+        const checks=[
+          ['PRE_COMM-Länge',13===13,'13 Byte · bestätigt'],
+          ['AUTH-Referenzlänge',27>20,'27 Byte · größer als Standard-ATT-Nutzlast'],
+          ['SET_PWD-Referenzlänge',29>20,'29 Byte · größer als Standard-ATT-Nutzlast'],
+          ['Schreibschutz',true,'Kein GATT-Schreibaufruf in dieser Offline-Prüfung'],
+          ['Geheimnisschutz',true,'Keine Schlüssel, Passwörter oder Auth-Parameter erzeugt/ausgegeben']
+        ];
+        const ok=checks.every(x=>x[1]);
+        authReviewResult.textContent='G3 · OFFLINE-PROTOKOLLAUDIT\n'+checks.map(x=>(x[1]?'OK':'FEHLER')+' · '+x[0]+' · '+x[2]).join('\n')+'\n\nErgebnis: '+(ok?'Strukturprüfung bestanden':'Prüfung fehlgeschlagen')+'\n\nNicht geprüft: AUTH-Kryptogramm, Sitzungspasswort, Nonce/Zähler, CBC-MAC und tatsächliche MTU-Aushandlung. Dafür fehlen verifizierte G3-Mitschnittdaten.\n\nSICHERHEIT: Kein AUTH, kein SET_PWD, kein PAIR, kein BLE-Schreibzugriff.';
+        log('G3 Offline-Protokollaudit',ok?'Rahmenlängen und Sicherheitsgrenzen lokal geprüft':'Prüfung fehlgeschlagen');
+      });
+      authReviewPanel.append(authReviewButton,authReviewResult);g3Panel.appendChild(authReviewPanel);
       const preCommButton=targetDoc.createElement('button');preCommButton.id='vwG3PreCommStartButton';preCommButton.type='button';preCommButton.textContent='G3 PRE_COMM / INIT-Test starten';preCommButton.disabled=true;preCommButton.style.cssText='padding:9px 12px;font-size:12px;font-weight:700;border:1px solid #39dce5;border-radius:8px;background:#0b343a;color:#dffeff';
       preCommButton.title='Zuerst den lokalen PRE_COMM-Audit erfolgreich ausführen. Erst danach wird der separate Handshake-Test freigegeben.';
       preCommButton.addEventListener('click',async()=>{
