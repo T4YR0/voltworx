@@ -1298,6 +1298,44 @@ function install(){
 </script>
 <script src="g3-probe.js"></script>
 <!-- Connect bridge is injected into the app iframe by the stable entry initializer. -->
+<script>
+(function(){
+ const frame=document.getElementById("app");
+ let attempts=0;
+ function retry(){
+  if(++attempts<120){setTimeout(inject,250);return;}
+  try{
+   const d=frame.contentDocument;
+   const n=d&&d.getElementById("vwConnectStatus");
+   if(n)n.textContent="FEHLER: App-Fenster gefunden, Bluetooth-Brücke konnte nicht gestartet werden.";
+  }catch(_){}
+ }
+ function inject(){
+  try{
+   const w=frame.contentWindow;
+   const d=w&&w.document;
+   if(!d||!d.documentElement)return retry();
+   if(d.querySelector('script[data-vw-connect-bridge="1"]'))return;
+   const statusNode=d.getElementById("vwConnectStatus");
+   if(statusNode)statusNode.textContent="Bluetooth-Brücke wird direkt im App-Fenster geladen …";
+   const bridge=d.createElement("script");
+   bridge.dataset.vwConnectBridge="1";
+   bridge.src=new URL("/connect.js?v=20261227-direct-frame-loader01",location.href).href;
+   bridge.onload=()=>{
+    const n=d.getElementById("vwConnectStatus");
+    if(n&&n.textContent.startsWith("Bluetooth-Brücke wird direkt"))n.textContent="Bluetooth-Brücke geladen · Buttonbindung wird geprüft …";
+   };
+   bridge.onerror=()=>{
+    const n=d.getElementById("vwConnectStatus");
+    if(n)n.textContent="FEHLER: connect.js konnte im App-Fenster nicht geladen werden.";
+   };
+   (d.head||d.documentElement).appendChild(bridge);
+  }catch(_){retry();}
+ }
+ frame.addEventListener("load",()=>setTimeout(inject,0));
+ if(frame.contentDocument&&frame.contentDocument.readyState==="complete")setTimeout(inject,0);
+})();
+</script>
 </body>
    </html>
    `);
@@ -3727,6 +3765,6 @@ appFrame.addEventListener("load",()=>{if(appFrame.dataset.vwReady!=="1")return;t
  if(frame.dataset.vwReady==="1"&&frame.contentDocument?.readyState==="complete")setTimeout(install,80);
 })();
 </script>
-<script src="connect.js?v=20261227-android-click-diag01"></script>
+
 </body>
 </html>
