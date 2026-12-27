@@ -800,6 +800,7 @@
     });
     let resolvePair=null;
     const concat=(a,b)=>{const out=new Uint8Array(a.length+b.length);out.set(a);out.set(b,a.length);return out;};
+    let handshakeStage='Vorbereitung';
     try{
       if(!device?.gatt?.connected)throw new Error('GATT ist nicht verbunden.');
       if(!writeChar||!notifyChar)throw new Error('Nordic-UART TX/RX wurde nicht vollständig gefunden.');
@@ -1022,19 +1023,27 @@
         }
         return {bytes:bytes.length,chunks,method};
       };
+      handshakeStage='INIT senden';
       resultEl.textContent='Schritt 1/2: Sende einmalig INIT und warte auf die verschlüsselte Antwort …';
       const initWait=waitForInit(5000);
       const initPlain=Uint8Array.from([0x5A,0xA5,0x00,0x3E,0x21,0x5B,0x00]);
       const initTx=await write(await encryptPacket(initPlain));
       log('G30 TX INIT','Schreibvorgang erfolgreich · '+initTx.bytes+' Bytes · '+initTx.chunks+' BLE-Schreibvorgang(e)');
       if(!await initWait)throw new Error('INIT-Antwort blieb aus (5 s). Es wurde kein PING und kein PAIR gesendet.');
+      handshakeStage='INIT-RX abschließen';
+      await rxChain;
+      await sleep(150);
+      log('G30 INIT→PING Übergang','INIT-Antwort vollständig verarbeitet; RX-Pipeline abgeschlossen; bereite PING vor.');
       resultEl.textContent='INIT bestätigt. Schritt 2/2: Sende maximal drei PING-Versuche; kein PAIR …';
       const appKey=Uint8Array.from([0x4A,0xEE,0xBD,0x73,0xE2,0x16,0x1C,0x11,0x2D,0x06,0x5A,0x49,0xCC,0x6E,0x8B,0xB7]);
       const pingPlain=new Uint8Array(23);pingPlain.set([0x5A,0xA5,0x10,0x3E,0x21,0x5C,0x00]);pingPlain.set(appKey,7);
       let pingReply=null;
       for(let attempt=1;attempt<=3;attempt++){
+        handshakeStage='PING '+attempt+'/3 verschlüsseln';
+        log('G30 PING vorbereitet','Versuch '+attempt+'/3 · Sitzungsschlüssel aktiv · noch kein PAIR.');
         const pingWait=waitForPing(attempt===1?1000:500);
         const encryptedPing=await encryptPacket(pingPlain);
+        handshakeStage='PING '+attempt+'/3 über BLE senden';
         const pingTx=await write(encryptedPing);
         if(attempt===1){
         const encodedCounter=(encryptedPing[encryptedPing.length-2]<<8)|encryptedPing[encryptedPing.length-1];
@@ -1161,7 +1170,7 @@
       }
       resultEl.textContent=g30HandshakeReport;log('G30 INIT/PING-Test',g30HandshakeReport);
     }catch(error){
-      g30HandshakeReport='INIT/PING-Test nicht bestätigt: '+(error.message||String(error))+' Es wurde kein PAIR-Befehl gesendet.';
+      g30HandshakeReport='INIT/PING-Test nicht bestätigt (Phase: '+handshakeStage+'): '+(error.message||String(error))+' Es wurde kein PAIR-Befehl gesendet.';
       resultEl.textContent=g30HandshakeReport;log('G30 INIT/PING-Test',g30HandshakeReport);
     }finally{
       listeners.forEach(({ch,fn})=>{try{ch.removeEventListener('characteristicvaluechanged',fn);}catch(_){}});
