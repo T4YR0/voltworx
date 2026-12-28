@@ -534,3 +534,17 @@ test("G30 BMS history is isolated by serial number and never falls back to a sha
   assert.match(bridge, /g30SerialNumber='';g30SerialReport='Noch nicht ermittelt/);
   assert.match(bridge, /all\.filter\(x=>x\.deviceKey===deviceKey\)/);
 });
+
+
+test("G3 local PRE_COMM audit matches the documented 5A A5 Nordic-UART reference layout without changing BLE behavior", async () => {
+  const bridge = await read("connect.js");
+  assert.match(bridge, /referenceNameBlock=new Uint8Array\\(16\\)/);
+  assert.match(bridge, /referenceKeyMaterial\\.set\\(G3_DATA_BASIC,16\\)/);
+  assert.match(bridge, /Referenzpfad: 5A A5 \\/ Nordic-UART/);
+  assert.match(bridge, /Referenz-Key: 16-Byte-Nameblock \\+ dataBasic/);
+  assert.match(bridge, /Referenz-AES-Eingabe: dataBasic/);
+  assert.match(bridge, /kein AUTH-Nachweis und keine BLE-Anfrage/);
+  assert.doesNotMatch(bridge, /Referenzkandidat SHA-1\\(UTF-8-Name \\+ dataBasic\\)/);
+  const preview = await read("app-v57-preview.html");
+  assert.match(preview, /20261228-g3-reference-audit01/);
+});
