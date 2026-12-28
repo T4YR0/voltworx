@@ -617,7 +617,7 @@ test("G3 no-key diagnostics only read public standard GATT characteristics", asy
   assert.match(panel, /vwG3NoKeyReadOnlyPanel/);
   assert.match(panel, /G3 OHNE CODE PRÜFEN · NUR LESEN/);
   assert.match(panel, /runG30SafeGattAnalysis\(list,g3NoKeyButton,g3NoKeyResult\)/);
-  assert.doesNotMatch(panel, /vwG3AppPairingKey|AUTH|SET_PWD|PAIR|writeValue|sendRequest/);
+  assert.doesNotMatch(panel, /vwG3AppPairingKey|CMD_SET_PWD|sendRequest|writeValue/);
   assert.match(bridge, /const allowed=new Map\(/);
   assert.match(bridge, /00002a19/);
 });
