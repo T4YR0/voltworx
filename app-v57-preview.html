@@ -1328,7 +1328,7 @@ function install(){
      if(!d.querySelector('script[data-vw-g3-probe="1"]')){
       const probe=d.createElement("script");
       probe.dataset.vwG3Probe="1";
-      probe.src=new URL("/g3-probe.js?v=20261228-g3-read-ack-payload01",location.href).href;
+      probe.src=new URL("/g3-probe.js?v=20261228-g3-ack-visible01",location.href).href;
       (d.head||d.documentElement).appendChild(probe);
      }
     };
@@ -1398,6 +1398,60 @@ function install(){
  }
  appFrame.addEventListener('load',watch);
  if(appFrame.contentDocument?.readyState==='complete')watch();
+})();
+</script>
+
+
+<script>
+/* VOLT WORX · Firmware & Unlock Einstieg · Anzeige/Planung, noch keine Flash-Funktion */
+(function(){
+ const frame=document.getElementById('app');
+ if(!frame)return;
+ function mount(doc){
+  if(!doc||doc.getElementById('vwFirmwareUnlockEntry'))return;
+  const page=doc.getElementById('vwConnectPage');
+  if(!page)return;
+  const panel=doc.createElement('section');
+  panel.id='vwFirmwareUnlockEntry';
+  panel.style.cssText='margin:14px 0;padding:16px;border:1px solid #28616a;border-radius:14px;background:linear-gradient(145deg,#142a32,#10191f);color:#eaf6f8;font:13px/1.5 Arial,sans-serif;box-shadow:0 0 18px #39dce51a';
+  panel.innerHTML=
+   '<div style="color:#39dce5;font-size:10px;font-weight:900;letter-spacing:1.3px">VOLT WORX · ERWEITERTER SERVICE</div>'+
+   '<h2 style="margin:7px 0 5px;font-size:19px">Firmware &amp; Unlock</h2>'+
+   '<p style="margin:0 0 12px;color:#a9bdc4">Firmwarestände, Kompatibilität und künftig unterstützte Firmware-Funktionen zentral verwalten.</p>'+
+   '<button type="button" id="vwFirmwareUnlockButton" aria-expanded="false" style="display:flex;align-items:center;justify-content:center;gap:15px;width:100%;min-height:48px;padding:12px 10px;border:1px solid #39dce5;border-radius:10px;background:linear-gradient(110deg,#0b343a,#12323b);color:#eaffff;font-size:14px;font-weight:900;letter-spacing:.45px;cursor:pointer">'+
+    '<span aria-hidden="true" style="color:#39dce5;font-size:23px;line-height:1;text-shadow:0 0 9px #39dce599">ϟ</span>'+
+    '<span>FIRMWARE &amp; UNLOCK</span>'+
+    '<span aria-hidden="true" style="color:#39dce5;font-size:23px;line-height:1;text-shadow:0 0 9px #39dce599">ϟ</span>'+
+   '</button>'+
+   '<div id="vwFirmwareUnlockInfo" hidden style="margin-top:12px;padding:12px;border:1px solid #31515a;border-radius:9px;background:#0b141a;color:#c9dadd">'+
+    '<b style="color:#39dce5">Vorbereitung – noch nicht freigegeben</b>'+
+    '<p style="margin:7px 0">Geplant sind Firmware-Übersicht, Geräte-/Controller-Kompatibilität und später klar getrennte, geprüfte Abläufe für unterstützte Modelle.</p>'+
+    '<p style="margin:0;color:#f0d99b">Wichtig: Dieser Einstieg verändert aktuell keine Firmware. Es werden keine BLE-Schreibbefehle, Unlock-Vorgänge oder Flash-Aktionen ausgeführt.</p>'+
+   '</div>';
+  const anchor=page.querySelector('.vwConnectCard')||page;
+  anchor.insertAdjacentElement('afterend',panel);
+  const button=panel.querySelector('#vwFirmwareUnlockButton');
+  const info=panel.querySelector('#vwFirmwareUnlockInfo');
+  button.addEventListener('click',()=>{
+   const open=info.hidden;
+   info.hidden=!open;
+   button.setAttribute('aria-expanded',String(open));
+  });
+ }
+ function watch(){
+  try{
+   const doc=frame.contentDocument;
+   if(!doc)return;
+   const scan=()=>{mount(doc);doc.querySelectorAll('iframe').forEach(f=>{try{mount(f.contentDocument)}catch(_){}})};
+   scan();
+   if(doc.documentElement&&!doc.documentElement.dataset.vwFirmwareUnlockWatch){
+    doc.documentElement.dataset.vwFirmwareUnlockWatch='1';
+    new MutationObserver(scan).observe(doc.documentElement,{childList:true,subtree:true});
+   }
+  }catch(_){}
+ }
+ frame.addEventListener('load',watch);
+ if(frame.contentDocument?.readyState==='complete')watch();
 })();
 </script>
 
@@ -3807,7 +3861,7 @@ appFrame.addEventListener("load",()=>{if(appFrame.dataset.vwReady!=="1")return;t
     ackDecoder.onload=()=>{
      const probe=d.createElement("script");
      probe.dataset.vwG3Probe="1";
-     probe.src=w.location.origin+"/g3-probe.js?v=20261228-g3-read-ack-payload01";
+     probe.src=w.location.origin+"/g3-probe.js?v=20261228-g3-ack-visible01";
      probe.onload=()=>{
       const bridge=d.createElement("script");
       bridge.dataset.vwConnectBridge="1";
