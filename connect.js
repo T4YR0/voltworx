@@ -60,6 +60,8 @@
   let g30SerialNumber='',g30SerialReport='Noch nicht ermittelt. Beim Ninebot G3 wird die Seriennummer aus der bestätigten PRE_COMM-Antwort übernommen; GATT 2A25 ist eine optionale alternative Quelle.';
   let g30HandshakeReport='Noch nicht getestet.';
   let g3PreCommReport='Noch nicht getestet. Kein G3-PRE_COMM gesendet.';
+  let g3PreCommLastSuccessReport='';
+  let g3PreCommLastAttemptReport='';
   let g3PreCommAuditReport='Noch nicht geprüft. Lokaler PRE_COMM-Aufbau wurde noch nicht auditiert.';
   let g30CryptoDiagnosticReport='Noch nicht geprüft. Die lokale Frameprüfung erscheint nach einem INIT/PING-Test.';
   let g30InitCryptoAuditReport='Noch nicht geprüft. Die INIT-Antwort wurde noch nicht ausgewertet.';
@@ -185,6 +187,29 @@
     }else{g30SerialNumber=serial;g30SerialReport='Seriennummer: '+serial+' · Quelle: '+source;}
     const out=el('vwG30SerialResult');if(out)out.textContent=g30SerialReport;
     if(typeof updateG30Summary==='function')updateG30Summary();
+  };
+  const g3IdentityStorageKey=name=>'voltworx:g3-precomm:'+encodeURIComponent(String(name||'').trim().toUpperCase());
+  const persistG3ConfirmedIdentity=report=>{
+    try{
+      if(!device?.name||!g30SerialNumber)return;
+      const record={serial:g30SerialNumber,serialReport:g30SerialReport,successReport:String(report||g3PreCommLastSuccessReport||''),savedAt:new Date().toISOString()};
+      window.localStorage.setItem(g3IdentityStorageKey(device.name),JSON.stringify(record));
+      g3PreCommLastSuccessReport=record.successReport;
+    }catch(error){log('G3 Identität lokal nicht speicherbar',error?.message||String(error));}
+  };
+  const restoreG3ConfirmedIdentity=name=>{
+    g3PreCommLastSuccessReport='';g3PreCommLastAttemptReport='';
+    try{
+      const raw=window.localStorage.getItem(g3IdentityStorageKey(name));
+      if(!raw)return false;
+      const record=JSON.parse(raw);
+      if(!record||!/^[A-Za-z0-9-]{8,20}$/.test(String(record.serial||'')))return false;
+      g30SerialNumber=String(record.serial);
+      g30SerialReport=String(record.serialReport||('Seriennummer: '+record.serial+' · Quelle: lokal gespeicherte bestätigte G3-PRE_COMM-Antwort'));
+      g3PreCommLastSuccessReport=String(record.successReport||'');
+      g3PreCommReport='Frühere PRE_COMM-Antwort lokal bestätigt am '+(record.savedAt||'unbekannt')+'. Noch kein neuer PRE_COMM-Versuch in dieser Verbindung.';
+      return true;
+    }catch(_){return false;}
   };
   const log=(label,value)=>{
     events.unshift({time:new Date().toISOString(),label:String(label),value:String(value)});
@@ -818,6 +843,9 @@
             const storedFlag=received.frame.hasStoredPasswordFlag?'gesetzt (Referenzschema: gespeichertes Passwort gemeldet)':'nicht gesetzt (Referenzschema: kein gespeichertes Passwort gemeldet)';
             const responseAudit='Antwortstruktur: Auth-Parameter '+received.frame.authParameterLength+'/16 Byte empfangen (Inhalt geschützt) · Antwortindex 0x'+received.frame.index.toString(16).padStart(2,'0').toUpperCase()+' · Passwortstatus-Flag '+storedFlag+' · Seriennummernfeld '+received.frame.serialLength+'/14 Byte.';
             resultEl.textContent='PRE_COMM-Antwort kryptografisch geprüft! GATT-Name: '+name+' · Antwortkanal: '+received.ch.uuid+' · Quellboard: '+sourceBoard+' · Antwortdaten: '+received.frame.payloadLength+' Bytes · Prüfsumme: OK'+(received.frame.serial?' · Seriennummer: '+received.frame.serial:' · Seriennummer im Antwortpaket nicht lesbar')+'. '+responseAudit+'\n\nRX-KANALBILANZ (inkl. 1,2 s Nachlauf):\n'+channelSummary()+'\n\nNur eine PRE_COMM-Anfrage. Keine Authentifizierung, kein AUTH, kein SET_PWD, kein PAIR und keine Einstellungen verändert.';
+            g3PreCommLastSuccessReport=resultEl.textContent;
+            g3PreCommLastAttemptReport='';
+            persistG3ConfirmedIdentity(g3PreCommLastSuccessReport);
             status('Ninebot-G3-Protokoll erkannt · PRE_COMM erfolgreich.','#7fe0a2');
             log('G3 PRE_COMM bestätigt','Quellboard '+sourceBoard+' · '+received.frame.payloadLength+' Antwortbytes · '+responseAudit+(received.frame.serial?' · Seriennummer '+received.frame.serial:''));
             return true;
@@ -1644,9 +1672,25 @@
         if(preCommButton.disabled)return;
         try{
           const ok=await runG3PreCommProbe(g3Write.characteristic,g3NotifyChars,preCommButton,g3Result);
-          g3PreCommReport=g3Result.textContent;
-          if(ok)g3PreCommReport+='\nBestätigung: PRE_COMM-Antwort anhand des Gerätenamens dekodiert.';
-        }catch(error){g3PreCommReport='PRE_COMM-Test fehlgeschlagen: '+(error.message||String(error));g3Result.textContent=g3PreCommReport;}
+          if(ok){
+            g3PreCommLastSuccessReport=g3Result.textContent;
+            g3PreCommLastAttemptReport='';
+            persistG3ConfirmedIdentity(g3PreCommLastSuccessReport);
+            g3PreCommReport=g3PreCommLastSuccessReport+'\nBestätigung: PRE_COMM-Antwort anhand des Gerätenamens dekodiert.';
+          }else{
+            g3PreCommLastAttemptReport=g3Result.textContent;
+            g3PreCommReport=g3PreCommLastSuccessReport
+              ?'LETZTE BESTÄTIGTE PRE_COMM-ANTWORT (bleibt gültig):\n'+g3PreCommLastSuccessReport+'\n\nLETZTER VERSUCH (ohne Antwort):\n'+g3PreCommLastAttemptReport
+              :g3PreCommLastAttemptReport;
+            g3Result.textContent=g3PreCommReport;
+          }
+        }catch(error){
+          g3PreCommLastAttemptReport='PRE_COMM-Test fehlgeschlagen: '+(error.message||String(error));
+          g3PreCommReport=g3PreCommLastSuccessReport
+            ?'LETZTE BESTÄTIGTE PRE_COMM-ANTWORT (bleibt gültig):\n'+g3PreCommLastSuccessReport+'\n\nLETZTER VERSUCH: '+g3PreCommLastAttemptReport
+            :g3PreCommLastAttemptReport;
+          g3Result.textContent=g3PreCommReport;
+        }
         persistRecoverySnapshot();
       });
       const passiveButton=targetDoc.createElement('button');passiveButton.type='button';passiveButton.textContent='30 Sekunden alle RX-Kanäle beobachten';passiveButton.style.cssText='display:block;width:100%;margin-top:8px;padding:10px 12px;font-size:12px;font-weight:700;border:1px solid #39dce5;border-radius:8px;background:#0b343a;color:#dffeff';
@@ -1750,7 +1794,7 @@
       const chosen=await bt.requestDevice({acceptAllDevices:true,optionalServices:services});
       // Keep the exact realm that created the BLE device and its GATT characteristics.
       bluetoothWindow=pickerWindow;
-      device=chosen;resetG3PassiveEnvelope();g3PreCommReport='Noch nicht getestet. Kein G3-PRE_COMM gesendet.';g3PreCommAuditReport='Noch nicht geprüft. Lokaler PRE_COMM-Aufbau wurde noch nicht auditiert.';g30SerialNumber='';g30SerialReport='Noch nicht ermittelt. Seriennummer erscheint nach erfolgreicher INIT-Antwort oder über den standardisierten GATT-Wert 2A25.';g30PairAction=null;g30PairReport='Noch nicht freigegeben. PAIR wird erst nach manueller Bestätigung gesendet.';
+      device=chosen;resetG3PassiveEnvelope();g3PreCommReport='Noch nicht getestet. Kein G3-PRE_COMM gesendet.';g3PreCommAuditReport='Noch nicht geprüft. Lokaler PRE_COMM-Aufbau wurde noch nicht auditiert.';g30SerialNumber='';g30SerialReport='Noch nicht ermittelt. Beim Ninebot G3 stammt die primäre Geräteidentität aus PRE_COMM; GATT 2A25 ist optional.';g3PreCommLastSuccessReport='';g3PreCommLastAttemptReport='';restoreG3ConfirmedIdentity(device.name);g30PairAction=null;g30PairReport='Noch nicht freigegeben. PAIR wird erst nach manueller Bestätigung gesendet.';
       status('Ausgewählt: '+(device.name||'Unbekanntes Gerät')+'. GATT-Verbindung wird aufgebaut …');
       if(!device.gatt)throw new Error('Das ausgewählte Gerät bietet keine GATT-Verbindung.');
       const server=await device.gatt.connect();
