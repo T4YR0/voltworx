@@ -224,9 +224,14 @@
     const bytes=Array.from(source);
     const time=new Date().toISOString();
     const hexValue=bytes.map(x=>x.toString(16).padStart(2,'0')).join(' ').toUpperCase();
-    packets.push({time,direction,device:device?.name||device?.id||'E-Scooter',service:svc?.uuid||'(TX · Dienst nicht separat verfügbar)',characteristic:ch.uuid,length:bytes.length,hex:hexValue});
+    const characteristicUuid=String(ch?.uuid||'').toLowerCase();
+    const g3ProfileActive=(lastGattList||[]).some(service=>String(service.uuid||'').toLowerCase()==='6e400001-0000-0000-006e-696e65626f74');
+    const g3RxChannel=['6e400003-b5a3-f393-e0a9-e50e24dcca9e','6e400004-0000-0000-006e-696e65626f74','6e400006-0000-0000-006e-696e65626f74'].includes(characteristicUuid);
+    const protectedG3Rx=direction==='RX'&&g3ProfileActive&&g3RxChannel;
+    const safeHex=protectedG3Rx?'[G3-RX-INHALT MASKIERT · '+bytes.length+' BYTE · FRAME-/MARKERANALYSE LÄUFT LOKAL]':hexValue;
+    packets.push({time,direction,device:device?.name||device?.id||'E-Scooter',service:svc?.uuid||'(TX · Dienst nicht separat verfügbar)',characteristic:ch.uuid,length:bytes.length,hex:safeHex});
     if(packets.length>MAX_PACKETS)packets.shift();
-    events.unshift({time,label:(direction==='TX'?'Gesendet':'Empfangen')+' · '+ch.uuid,value:hexValue||'(leeres Paket)'});
+    events.unshift({time,label:(direction==='TX'?'Gesendet':'Empfangen')+' · '+ch.uuid,value:safeHex||'(leeres Paket)'});
     if(events.length>80)events.length=80;
     renderLive();
     const live=el('vwConnectLivePacketList');if(live){const lines=packets.filter(p=>p.direction==='RX').slice(-8).reverse().map(p=>localTime(p.time)+' · '+p.characteristic+' · '+p.hex);live.textContent=lines.join('\\n')||'Noch keine Notify-Daten empfangen.';}
@@ -396,10 +401,12 @@
       (s.characteristics||[]).forEach(ch=>lines.push('  '+ch.uuid+' ['+propertyNames(ch.properties).join(', ')+']'));
     });
     if(isG3Encryption2){
-      const g3RxUuid='6e400004-0000-0000-006e-696e65626f74';
-      const g3RawPackets=packets.filter(p=>p.direction==='RX'&&(['6e400003-b5a3-f393-e0a9-e50e24dcca9e',g3RxUuid].includes(p.characteristic.toLowerCase()))&&p.hex.startsWith('5A A5')).length;
+      const g3PassiveReport=window.VWG3PassiveEnvelope?.getReport?.()||null;
+      const g3PassiveFrameCount=(g3PassiveReport?.channels||[]).reduce((sum,channel)=>sum+(channel.frames||0),0);
+      const g3Markers=g3PassiveReport?.markers||{'5A A5':0,'5A B5':0};
       lines.push('','G3-ENCRYPTION2-ANALYSE',
-        'RX-Pakete auf Legacy UART 0003 / Ninebot Notify 0004 mit 5A A5 am Paketanfang: '+g3RawPackets,
+        'Vollständige passive 5A A5-Rahmen auf RX 0003/0004/0006: '+g3PassiveFrameCount,
+        'Gezählte Marker: 5A A5 '+(g3Markers['5A A5']||0)+' · 5A B5 '+(g3Markers['5A B5']||0)+' (5A B5 wird nicht geparst)',
         'PRE_COMM-Handshake (Struktur/Prüfsumme, keine Authentifizierung): '+g3PreCommReport,
         'PRE_COMM-LOKALER AUFBAU-/SCHLÜSSELAUDIT',g3PreCommAuditReport,
         'G3-PRE_COMM-TEILPROFIL · BEOBACHTUNGEN',
@@ -407,7 +414,7 @@
         'Parallele RX-Aufzeichnung: RX 0004 und RX 0006 lieferten während der PRE_COMM-Anfrage keine Antwort.',
         'Beobachtete Antwort: 43 Byte Notify / 30 Byte Nutzdaten · Board 0x04 · Prüfsumme OK · Auth-Parameter 16/16 Byte empfangen (Inhalt geschützt) · Index 0x01 · Seriennummernfeld 14/14 Byte. PRE_COMM bestätigt nur Antwortstruktur/Prüfsumme und Geräteidentität; dies ist KEIN kryptografischer AUTH- oder Sitzungsnachweis. GATT 2A25 bleibt optionale Ersatzquelle.',
         'SICHERHEITSSPERRE: AUTH, SET_PWD, PAIR sowie Konfigurations-/Fahrbefehle bleiben deaktiviert; keine Zugangsdaten oder Schlüsselbytes werden ausgegeben.',
-        'Hinweis: RX-Pakete werden für jeden aktivierten Notify-Kanal mit ISO-Zeitstempel und Rohbytes erfasst; PRE_COMM-Auswertung protokolliert Parserfehler.');
+        'Hinweis: G3-RX-Nutzdaten werden im Diagnosebericht maskiert. Längen, Kanäle, Zeitstempel und passive Frame-Metadaten bleiben für die lokale Analyse erhalten.');
     }else{
       lines.push('','G30-FRAMEZÄHLER',
         '5A A5: '+protocolStats.ninebot+' · 55 AA: '+protocolStats.legacy+' · Prüfsummenfehler: '+protocolStats.invalid,
@@ -417,7 +424,7 @@
     packets.slice(-40).forEach(p=>lines.push(p.time+' '+p.direction+' '+p.service+' '+p.characteristic+' ['+p.length+' B] '+p.hex));
     lines.push('','LETZTE EREIGNISSE (max. 20)');
     events.slice(0,20).forEach(e=>lines.push(e.time+' '+e.label+': '+e.value));
-    lines.push('','Hinweis: Mitschnitt enthält nur lokal erfasste BLE-Metadaten und Pakete. Keine Authentifizierung oder Schlüsselwerte werden exportiert.');
+    lines.push('','Hinweis: G3-RX-Nutzdaten und geschützte Auth-Parameter werden maskiert und nicht exportiert. Der lokale Parser verarbeitet empfangene Bytes nur im Arbeitsspeicher; keine Authentifizierung oder Schlüsselwerte werden exportiert.');
     return lines.join('\n');
   };
   const persistRecoverySnapshot=()=>{lastRecoverySnapshot={savedAt:new Date().toISOString(),report:compactDiagnosticReport(),disconnectAt:lastGattDisconnectAt};};
@@ -827,8 +834,12 @@
             const receivedAt=new Date().toISOString();
             if(stats){stats.notifications++;stats.bytes+=incoming.length;stats.firstAt=stats.firstAt||receivedAt;stats.lastAt=receivedAt;}
             for(let i=0;i<incoming.length-1;i++)if(incoming[i]===0x5A&&incoming[i+1]===0xA5){if(stats)stats.frameCandidates++;break;}
-            const rxHex=Array.from(incoming).map(v=>v.toString(16).padStart(2,'0')).join(' ').toUpperCase();
-            log('G3 Notify RX',ch.uuid+' · '+incoming.length+' Byte(s) · '+rxHex);
+            const markerSummary=[];
+            for(let i=0;i<incoming.length-1;i++){
+              if(incoming[i]===0x5A&&incoming[i+1]===0xA5)markerSummary.push('5A A5');
+              else if(incoming[i]===0x5A&&incoming[i+1]===0xB5)markerSummary.push('5A B5');
+            }
+            log('G3 Notify RX',ch.uuid+' · '+incoming.length+' Byte(s) · Inhalt maskiert · Marker '+(markerSummary.join(', ')||'keiner'));
             let buffer=buffers.get(ch)||new Uint8Array(0);
             const merged=new Uint8Array(buffer.length+incoming.length);merged.set(buffer);merged.set(incoming,buffer.length);buffer=merged;
             let offset=-1;for(let i=0;i<buffer.length-1;i++){if(buffer[i]===0x5A&&(buffer[i+1]===0xA5||buffer[i+1]===0xB5)){offset=i;break;}}

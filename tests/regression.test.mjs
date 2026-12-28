@@ -1,3 +1,14 @@
+test("G3 RX payloads are masked in packet logs and compact exports while passive analysis still receives bytes", async () => {
+  const bridge = await read("connect.js");
+  const packet = bridge.slice(bridge.indexOf("const recordPacket="), bridge.indexOf("const patchedWritePrototypes="));
+  assert.match(packet, /protectedG3Rx/);
+  assert.match(packet, /G3-RX-INHALT MASKIERT/);
+  assert.match(packet, /analyzeG3PassiveEnvelope\(ch,Uint8Array\.from\(bytes\)\)/);
+  assert.match(bridge, /Inhalt maskiert · Marker/);
+  assert.match(bridge, /G3-RX-Nutzdaten werden im Diagnosebericht maskiert/);
+  assert.doesNotMatch(packet, /hex:hexValue/);
+});
+
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile, access } from "node:fs/promises";
