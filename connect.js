@@ -63,6 +63,7 @@
   let g3PreCommLastSuccessReport='';
   let g3PreCommLastAttemptReport='';
   let g3PreCommAuditReport='Noch nicht geprüft. Lokaler PRE_COMM-Aufbau wurde noch nicht auditiert.';
+  let g3PreCommLastResponseEvidence=null;
   let g30CryptoDiagnosticReport='Noch nicht geprüft. Die lokale Frameprüfung erscheint nach einem INIT/PING-Test.';
   let g30InitCryptoAuditReport='Noch nicht geprüft. Die INIT-Antwort wurde noch nicht ausgewertet.';
   let g30EncryptedEnvelopes=0;
@@ -582,8 +583,37 @@
       authParameterLength:Math.min(16,Math.max(0,length-14)),
       hasStoredPasswordFlag:plain[6]!==0,
       serialLength:serialBytes.length,
-      serial:/^[A-Za-z0-9-]{8,20}$/.test(serial)?serial:''
+      serial:/^[A-Za-z0-9-]{8,20}$/.test(serial)?serial:'',
+      frameLength:total,
+      responseHeaderOk:raw[0]===0x5A&&raw[1]===0xA5,
+      expectedChecksum,
+      receivedChecksum
     };
+  };
+  const formatG3PreCommResponseAudit=frame=>{
+    if(!frame)return 'Keine PRE_COMM-Antwort in dieser Verbindung gespeichert. Zuerst den einmaligen PRE_COMM-Test ausführen.';
+    const checks=[
+      ['Antwort-Header 5A A5',!!frame.responseHeaderOk],
+      ['Gesamtrahmen',frame.frameLength===43],
+      ['Quellboard 0x04',frame.sourceBoard===0x04],
+      ['Zielkennung 0x3E',frame.target===0x3E],
+      ['Befehl 0x5B',frame.command===0x5B],
+      ['Antwortindex 0x01',frame.index===0x01],
+      ['Nutzdatenlänge 30 Byte',frame.payloadLength===30],
+      ['Prüfsumme',!!frame.checksumOk&&frame.expectedChecksum===frame.receivedChecksum],
+      ['Auth-Parameter-Feld 16/16 Byte',frame.authParameterLength===16],
+      ['Seriennummernfeld 14/14 Byte',frame.serialLength===14]
+    ];
+    const passed=checks.filter(x=>x[1]).length;
+    return ['G3 · PRE_COMM-ANTWORT-AUDIT · LOKALE AUSWERTUNG',
+      'Geprüfte Strukturmerkmale: '+passed+'/'+checks.length,
+      ...checks.map(([label,ok])=>(ok?'OK · ':'OFFEN · ')+label),
+      'Rahmenlänge: '+(frame.frameLength??'—')+' Byte · Nutzdaten: '+(frame.payloadLength??'—')+' Byte',
+      'Prüfsumme intern: erwartet '+(Number.isInteger(frame.expectedChecksum)?frame.expectedChecksum.toString(16).padStart(4,'0').toUpperCase():'—')+' · empfangen '+(Number.isInteger(frame.receivedChecksum)?frame.receivedChecksum.toString(16).padStart(4,'0').toUpperCase():'—'),
+      'Seriennummer: '+(frame.serial?'Format plausibel · Wert nicht erneut ausgegeben':'nicht als lesbarer Wert erkannt'),
+      'Grenze: Struktur-/Prüfsummenabgleich בלבד. Kein AUTH-, Sitzungs-, Schlüssel- oder Berechtigungsnachweis. Geschützte Auth-Parameter werden weder angezeigt noch exportiert.',
+      'Audit verwendet ausschließlich die bereits empfangene PRE_COMM-Antwort; keine BLE-Anfrage und kein Schreibzugriff.'
+    ].join(String.fromCharCode(10));
   };
   const withTimeout=(promise,ms,label)=>Promise.race([promise,new Promise((_,reject)=>setTimeout(()=>reject(new Error(label+' (Zeitlimit '+Math.round(ms/1000)+' s)')),ms))]);
   const makeG30TelemetryAction=({write,encryptPacket,cryptoFirst,cryptoNext,notifyChar,prePairOnly=false})=>async(telemetryButton,telemetryResult)=>{
@@ -838,6 +868,7 @@
             // packets arriving on secondary RX channels are included in the same report.
             resultEl.textContent='PRE_COMM-Antwort erkannt · zeichne weitere RX-Aktivität für 1,2 Sekunden auf …';
             await sleep(1200);
+            g3PreCommLastResponseEvidence=received.frame;
             const sourceBoard='0x'+received.frame.sourceBoard.toString(16).padStart(2,'0').toUpperCase();
             if(received.frame.serial)setG30Serial(received.frame.serial,'Ninebot G3 PRE_COMM · Legacy UART');
             const storedFlag=received.frame.hasStoredPasswordFlag?'gesetzt (Referenzschema: gespeichertes Passwort gemeldet)':'nicht gesetzt (Referenzschema: kein gespeichertes Passwort gemeldet)';
@@ -1536,7 +1567,10 @@
         }catch(e){g3PreCommAuditReport='Lokaler Audit fehlgeschlagen: '+(e.message||String(e));probeResult.textContent=g3PreCommAuditReport;}
         finally{probeButton.disabled=false;probeButton.textContent='PRE_COMM lokal prüfen · OHNE SENDEN';persistRecoverySnapshot();}
       });
-      probe.append(probeButton,probeResult);root.appendChild(probe);
+      const responseAuditButton=targetDoc.createElement('button');responseAuditButton.type='button';responseAuditButton.textContent='LETZTE PRE_COMM-ANTWORT LOKAL ABGLEICHEN';responseAuditButton.style.cssText='display:block;width:100%;margin:9px 0 0;padding:10px;border:1px solid #39cbd3;border-radius:8px;background:#102b31;color:#dffcff;font-size:11px;font-weight:800';
+      const responseAuditResult=targetDoc.createElement('div');responseAuditResult.id='vwG3ResponseAuditResult';responseAuditResult.style.cssText='font:10px/1.5 monospace;white-space:pre-wrap;overflow-wrap:anywhere;color:#c5d8dc;margin-top:8px';responseAuditResult.textContent='Noch keine PRE_COMM-Antwort in dieser Verbindung gespeichert.';
+      responseAuditButton.addEventListener('click',()=>{responseAuditResult.textContent=formatG3PreCommResponseAudit(g3PreCommLastResponseEvidence);log('G3 PRE_COMM Antwort-Audit',responseAuditResult.textContent.replace(/\n/g,' · '));});
+      probe.append(probeButton,probeResult,responseAuditButton,responseAuditResult);root.appendChild(probe);
     }
       const safePanel=targetDoc.createElement('section');safePanel.id='vwG30SafeGattAnalysis';safePanel.style.cssText='margin-top:10px;padding:12px;border:1px solid #29424b;border-radius:12px;background:#111b23';
       const g3GattProfile=(list||[]).some(s=>String(s.uuid).toLowerCase()==='6e400001-0000-0000-006e-696e65626f74');
