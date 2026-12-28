@@ -334,7 +334,7 @@
         'Geprüfte UUID-Konstanten:'
       ];
       checks.forEach(x=>lines.push('  '+x[0]+': '+x[1]));
-      profileResult.textContent=lines.join('\\n');
+      profileResult.textContent=lines.join('\n');
     };
     profileButton.addEventListener('click',runProfileAudit);
     profileAudit.append(profileTitle,profileResult,profileNote,profileButton);
