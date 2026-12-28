@@ -96,8 +96,62 @@
     }
 
 
+
+    // Local-only profile reconciliation: the captured PRE_COMM path and the
+    // documented Gen3 Encryption2 path are distinct. Never probe the second
+    // path automatically; this audit compares constants and recorded metadata.
+    const profileAudit=doc.createElement('section');
+    profileAudit.id='vwG3ProfileReconciliation';
+    profileAudit.style.cssText='margin:10px 0 0 34px;padding:11px;border:1px solid #31515a;border-radius:10px;background:#0d171d';
+    const profileTitle=doc.createElement('b');
+    profileTitle.textContent='G3 · PROTOKOLLPROFIL-ABGLEICH (LOKAL)';
+    profileTitle.style.cssText='font-size:12px;color:#9ce7c0';
+    const profileResult=doc.createElement('div');
+    profileResult.style.cssText='font:11px/1.55 monospace;white-space:pre-wrap;overflow-wrap:anywhere;color:#c5d8dc;margin-top:8px';
+    const profileNote=doc.createElement('div');
+    profileNote.textContent='Dieser Abgleich prüft nur fest hinterlegte UUIDs, Frame-Kennungen und die bereits dokumentierten Messwerte. Er sendet keine BLE-Daten und liest keine Schlüssel oder Auth-Parameter aus.';
+    profileNote.style.cssText='font-size:10px;line-height:1.45;color:#91aab2;margin-top:8px';
+    const profileButton=doc.createElement('button');
+    profileButton.type='button';
+    profileButton.textContent='LOKALEN PROFILABGLEICH AUSFÜHREN · OHNE SENDEN';
+    profileButton.style.cssText='display:block;width:100%;margin:9px 0 0;padding:11px;border:1px solid #39dce5;border-radius:9px;background:#12343a;color:#dffcff;font-size:11px;font-weight:800';
+    const runProfileAudit=()=>{
+      const checks=[
+        ['Legacy Nordic Service','6e400001-b5a3-f393-e0a9-e50e24dcca9e'],
+        ['Legacy TX / RX','6e400002-b5a3-f393-e0a9-e50e24dcca9e / 6e400003-b5a3-f393-e0a9-e50e24dcca9e'],
+        ['Gen3 Custom Service','6e400001-0000-0000-006e-696e65626f74'],
+        ['Gen3 Custom TX / Notify','6e400002-0000-0000-006e-696e65626f74 / 6e400004-0000-0000-006e-696e65626f74']
+      ];
+      const validUUID=value=>value.split(' / ').every(uuid=>/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(uuid));
+      const lines=[
+        'LOKALER UUID-FORMATCHECK: '+(checks.every(x=>validUUID(x[1]))?'OK':'FEHLER'),
+        'AM ROLLER BEOBACHTET:',
+        '  PRE_COMM TX: 5A A5 · 13 Byte · Legacy TX 0002',
+        '  Antwort: Legacy RX 0003 · 43 Byte · Board 0x04',
+        '  Status: durch deinen Live-Mitschnitt bestätigt',
+        '',
+        'REFERENZPROFIL GEN3 ENCRYPTION2:',
+        '  Sync: 5A B5 · Custom TX 0002 / Notify 0004',
+        '  Status: Referenzbeschreibung vorhanden, auf deinem G3 hier NICHT live bestätigt',
+        '',
+        'ERGEBNIS: LEGACY-NORDIC-PRE_COMM-PFAD LIVE BESTÄTIGT',
+        'Die Referenz unterscheidet zwei Profile: Gen3 Encryption2 = 5A B5 über Ninebot Custom; Gen2-kompatibler Pfad = 5A A5 über Nordic UART.',
+        'Dein G3 hat PRE_COMM nachweislich über Legacy Nordic UART beantwortet. Das bestätigt den Kommunikationspfad, aber NICHT die Hardware-Generation des Rollers.',
+        'Die Referenz nutzt den Gen3-Custom-Pfad und kann auf den Legacy-Nordic-Pfad zurückfallen. Für deinen Roller ist bisher nur die erfolgreiche Legacy-Antwort live belegt; 5A B5 wurde nicht getestet.',
+        'Kein weiterer Live-Test nötig, um diesen Befund festzuhalten. Kein automatischer 5A-B5-Test.',
+        '',
+        'Geprüfte UUID-Konstanten:'
+      ];
+      checks.forEach(x=>lines.push('  '+x[0]+': '+x[1]));
+      profileResult.textContent=lines.join('\n');
+    };
+    profileButton.addEventListener('click',runProfileAudit);
+    profileAudit.append(profileTitle,profileResult,profileNote,profileButton);
+    s3.card.appendChild(profileAudit);
+    runProfileAudit();
+
     if(exportPanel){
-      const report=step('4','Diagnosebericht','Hier kannst du den bestätigten Verbindungs- und PRE_COMM-Stand kopieren oder als TXT speichern.');
+      const report=step('5','Diagnosebericht','Hier kannst du den bestätigten Verbindungs- und PRE_COMM-Stand kopieren oder als TXT speichern.');
       report.card.appendChild(exportPanel);
       exportPanel.style.margin='9px 0 0';
       exportPanel.style.padding='0';
