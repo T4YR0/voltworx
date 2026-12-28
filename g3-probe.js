@@ -146,9 +146,9 @@
     registerList.style.cssText='display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:9px';
     const readRegisters=[
       {name:'Akkustand',index:0x55,length:2,scale:'U16 · %',confidence:'Referenzkandidat'},
-      {name:'Gesamtkilometer',index:0x62,length:4,scale:'U32 LE · ÷10 km',confidence:'bestätigt'},
-      {name:'Restreichweite',index:0x5F,length:2,scale:'U16 · ÷100 km',confidence:'bestätigt'},
-      {name:'VCU-Temperatur',index:0x6B,length:2,scale:'U16 · ÷10 °C',confidence:'bestätigt'}
+      {name:'Gesamtkilometer',index:0x62,length:4,scale:'U32 LE · ÷10 km',confidence:'Referenzkandidat'},
+      {name:'Restreichweite',index:0x5F,length:2,scale:'U16 · ÷100 km',confidence:'Referenzkandidat'},
+      {name:'VCU-Temperatur',index:0x6B,length:2,scale:'U16 · ÷10 °C',confidence:'Referenzkandidat'}
     ];
     readRegisters.forEach(item=>{
       const cell=doc.createElement('div');
@@ -157,7 +157,7 @@
       nameNode.textContent=item.name;
       nameNode.style.cssText='display:block;font-size:11px;color:#dffcff';
       const meta=doc.createElement('div');
-      meta.textContent='Index 0x'+item.index.toString(16).toUpperCase().padStart(2,'0')+' · '+item.length+' Byte';
+      meta.textContent='Index 0x'+item.index.toString(16).toUpperCase().padStart(2,'0')+' · '+item.length+' Byte · '+item.confidence;
       meta.style.cssText='font:10px monospace;color:#9ce7c0;margin-top:4px';
       const scale=doc.createElement('div');
       scale.textContent=item.scale;
@@ -382,7 +382,7 @@
         const t=result.textContent||'';
         const serialMatch=t.match(/Seriennummer:\s*([A-Za-z0-9-]{8,20})/i);
         if(serialMatch){identity.textContent='Seriennummer: '+serialMatch[1]+' · Quelle: bestätigte PRE_COMM-Antwort · GATT 2A25 nicht erforderlich.';}
-        else if(/PRE_COMM-Antwort kryptografisch geprüft|PRE_COMM bestätigt/i.test(t)&&/Seriennummer im Antwortpaket nicht lesbar/i.test(t)){identity.textContent='PRE_COMM bestätigt, aber kein lesbares Seriennummernfeld in dieser Antwort. GATT 2A25 bleibt optionale Ersatzquelle.';}
+        else if(/PRE_COMM-Antwort strukturell geprüft|PRE_COMM bestätigt/i.test(t)&&/Seriennummer im Antwortpaket nicht lesbar/i.test(t)){identity.textContent='PRE_COMM-Antwort erkannt, aber kein lesbares Seriennummernfeld. GATT 2A25 bleibt optionale Ersatzquelle.';}
         if(/PRE_COMM-Antwort kryptografisch geprüft|PRE_COMM bestätigt/i.test(t)){
           s2.description.textContent='PRE_COMM-Struktur und Prüfsumme OK · Seriennummer erkannt · keine AUTH-Authentifizierung.';
         }else if(/fehlgeschlagen|Keine PRE_COMM-Antwort|Fehler/i.test(t)){
