@@ -1,5 +1,5 @@
 /* VOLT WORX · Ninebot G3 guided Connect workflow.
- * PRE_COMM is confirmed. AUTH/session and firmware-register reads stay locked
+ * PRE_COMM response structure/checksum have been observed. AUTH/session and firmware-register reads stay locked
  * until their framing, counters and response authentication are verified.
  */
 (() => {
@@ -53,7 +53,7 @@
     identity.style.cssText='margin:9px 0 0 34px;padding:9px;border:1px solid #31515a;border-radius:9px;background:#0d171d;font:11px/1.5 monospace;color:#c5d8dc;overflow-wrap:anywhere';
     identity.textContent='Seriennummer: noch nicht ermittelt · Quelle: bestätigte G3-PRE_COMM-Antwort. Der optionale GATT-Wert 2A25 ist dafür nicht erforderlich.';
     s1.card.appendChild(identity);
-    const s2=step('2','G3 PRE_COMM / INIT prüfen','Die bestätigte Geräteantwort wird kryptografisch geprüft. Keine Authentifizierung und keine Einstellungen.');
+    const s2=step('2','G3 PRE_COMM / INIT prüfen','Die PRE_COMM-Antwort wird anhand von Rahmenstruktur und Prüfsumme ausgewertet. Das ist kein AUTH- oder Sitzungsnachweis; keine Einstellungen.');
     // Keep the no-send local audit visible in the main workflow, directly before PRE_COMM.
     const localAuditPanel=doc.getElementById('vwG3LocalAuditPanel');
     if(localAuditPanel){
@@ -140,15 +140,15 @@
     readTitle.textContent='MAX G3 · READ-ONLY-REGISTERPROFIL';
     readTitle.style.cssText='font-size:12px;color:#39dce5;letter-spacing:.3px';
     const readIntro=doc.createElement('div');
-    readIntro.textContent='Arbeitsprofil für Ninebot MAX G3. Zielboard: VCU 0x16. Die Registerzuordnung ist ein Referenzkandidat und an deinem Roller noch nicht live bestätigt.';
+    readIntro.textContent='Arbeitsprofil für Ninebot MAX G3. Zielboard/Adressen sind Referenzkandidaten und an deinem Roller weder live bestätigt noch unabhängig verifiziert.';
     readIntro.style.cssText='font-size:10px;line-height:1.5;color:#a9bdc4;margin-top:7px';
     const registerList=doc.createElement('div');
     registerList.style.cssText='display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:9px';
     const readRegisters=[
-      {name:'Akkustand',index:0x55,length:2,scale:'U16 · %',confidence:'bestätigt'},
-      {name:'Gesamtkilometer',index:0x62,length:4,scale:'U32 LE · ÷10 km',confidence:'bestätigt'},
-      {name:'Restreichweite',index:0x5F,length:2,scale:'U16 · ÷100 km',confidence:'bestätigt'},
-      {name:'VCU-Temperatur',index:0x6B,length:2,scale:'U16 · ÷10 °C',confidence:'bestätigt'}
+      {name:'Akkustand',index:0x55,length:2,scale:'U16 · %',confidence:'Referenzkandidat'},
+      {name:'Gesamtkilometer',index:0x62,length:4,scale:'U32 LE · ÷10 km',confidence:'Referenzkandidat'},
+      {name:'Restreichweite',index:0x5F,length:2,scale:'U16 · ÷100 km',confidence:'Referenzkandidat'},
+      {name:'VCU-Temperatur',index:0x6B,length:2,scale:'U16 · ÷10 °C',confidence:'Referenzkandidat'}
     ];
     readRegisters.forEach(item=>{
       const cell=doc.createElement('div');
@@ -157,7 +157,7 @@
       nameNode.textContent=item.name;
       nameNode.style.cssText='display:block;font-size:11px;color:#dffcff';
       const meta=doc.createElement('div');
-      meta.textContent='Index 0x'+item.index.toString(16).toUpperCase().padStart(2,'0')+' · '+item.length+' Byte';
+      meta.textContent='Index 0x'+item.index.toString(16).toUpperCase().padStart(2,'0')+' · '+item.length+' Byte · '+item.confidence;
       meta.style.cssText='font:10px monospace;color:#9ce7c0;margin-top:4px';
       const scale=doc.createElement('div');
       scale.textContent=item.scale;
@@ -190,13 +190,13 @@
         'Leseanweisung: CMD_READ 0x01 · Antworttyp CMD_READ_ACK 0x04',
         ...readRegisters.map(x=>x.name+': Register 0x'+x.index.toString(16).toUpperCase()+' · '+x.length+' Byte · '+x.scale),
         '',
-        'ERGEBNIS: PROFILSTRUKTUR PLAUSIBEL · KEIN LIVE-ABRUF',
-        'Keine Anfrage erstellt oder gesendet. Die aktuelle G3-Verbindung hat noch keine bestätigte authentifizierte Lesesitzung.',
+        'ERGEBNIS: LOKALE FORMATPRÜFUNG · KEIN PROTOKOLLNACHWEIS · KEIN LIVE-ABRUF',
+        'Keine Anfrage erstellt oder gesendet. Diese lokale Plausibilitätsprüfung bestätigt weder Registeradressen noch Skalierungen noch eine authentifizierte G3-Lesesitzung.',
         'Wichtig: G30-Register/Boardadressen werden nicht übernommen. AUTH/SET_PWD/PAIR und alle Schreib-/Fahrbefehle bleiben gesperrt.'
       ].join(String.fromCharCode(10));
     });
     const readSafety=doc.createElement('div');
-    readSafety.textContent='Nächste Freigabebedingung: G3-Session-Authentifizierung und verschlüsselte Antwortprüfung separat belegen. Erst danach genau einen bekannten Read-only-Registerabruf aktivieren. Kein Register-Sweep.';
+    readSafety.textContent='Nächste Freigabebedingung: Registerdefinitionen anhand unabhängiger G3-Referenzdaten verifizieren und Sitzungs-/Antwortauthentizität separat belegen. Bis dahin kein Live-Registerabruf und kein Register-Sweep.';
     readSafety.style.cssText='margin-top:8px;padding:8px;border:1px solid #725b36;border-radius:8px;background:#211b11;color:#f0d18a;font-size:10px;line-height:1.5';
     readProfile.append(readTitle,readIntro,registerList,readAuditButton,readAuditResult,readSafety);
     s3.card.appendChild(readProfile);
@@ -382,9 +382,9 @@
         const t=result.textContent||'';
         const serialMatch=t.match(/Seriennummer:\s*([A-Za-z0-9-]{8,20})/i);
         if(serialMatch){identity.textContent='Seriennummer: '+serialMatch[1]+' · Quelle: bestätigte PRE_COMM-Antwort · GATT 2A25 nicht erforderlich.';}
-        else if(/PRE_COMM-Antwort kryptografisch geprüft|PRE_COMM bestätigt/i.test(t)&&/Seriennummer im Antwortpaket nicht lesbar/i.test(t)){identity.textContent='PRE_COMM bestätigt, aber kein lesbares Seriennummernfeld in dieser Antwort. GATT 2A25 bleibt optionale Ersatzquelle.';}
-        if(/PRE_COMM-Antwort kryptografisch geprüft|PRE_COMM bestätigt/i.test(t)){
-          s2.description.textContent='Erfolgreich bestätigt · Antwort kryptografisch geprüft · Prüfsumme OK · Seriennummer erkannt.';
+        else if(/PRE_COMM-Antwort strukturell geprüft|PRE_COMM bestätigt/i.test(t)&&/Seriennummer im Antwortpaket nicht lesbar/i.test(t)){identity.textContent='PRE_COMM-Antwort erkannt, aber kein lesbares Seriennummernfeld. GATT 2A25 bleibt optionale Ersatzquelle.';}
+        if(/PRE_COMM-Antwort strukturell geprüft|PRE_COMM bestätigt/i.test(t)){
+          s2.description.textContent='PRE_COMM-Struktur und Prüfsumme OK · Seriennummer erkannt · keine AUTH-Authentifizierung.';
         }else if(/fehlgeschlagen|Keine PRE_COMM-Antwort|Fehler/i.test(t)){
           s2.description.textContent='Test ausgeführt, aber ohne bestätigte Antwort. Bitte Diagnosebericht sichern.';
         }

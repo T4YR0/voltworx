@@ -63,6 +63,7 @@
   let g3PreCommLastSuccessReport='';
   let g3PreCommLastAttemptReport='';
   let g3PreCommAuditReport='Noch nicht geprüft. Lokaler PRE_COMM-Aufbau wurde noch nicht auditiert.';
+  let g3PreCommLastResponseEvidence=null;
   let g30CryptoDiagnosticReport='Noch nicht geprüft. Die lokale Frameprüfung erscheint nach einem INIT/PING-Test.';
   let g30InitCryptoAuditReport='Noch nicht geprüft. Die INIT-Antwort wurde noch nicht ausgewertet.';
   let g30EncryptedEnvelopes=0;
@@ -399,12 +400,12 @@
       const g3RawPackets=packets.filter(p=>p.direction==='RX'&&(['6e400003-b5a3-f393-e0a9-e50e24dcca9e',g3RxUuid].includes(p.characteristic.toLowerCase()))&&p.hex.startsWith('5A A5')).length;
       lines.push('','G3-ENCRYPTION2-ANALYSE',
         'RX-Pakete auf Legacy UART 0003 / Ninebot Notify 0004 mit 5A A5 am Paketanfang: '+g3RawPackets,
-        'PRE_COMM-Handshake: '+g3PreCommReport,
+        'PRE_COMM-Handshake (Struktur/Prüfsumme, keine Authentifizierung): '+g3PreCommReport,
         'PRE_COMM-LOKALER AUFBAU-/SCHLÜSSELAUDIT',g3PreCommAuditReport,
-        'VALIDIERTES G3-READ-ONLY-PROFIL',
+        'G3-PRE_COMM-TEILPROFIL · BEOBACHTUNGEN',
         'TX Legacy UART 0002 · bestätigter PRE_COMM-Antwortkanal Legacy UART RX 0003.',
         'Parallele RX-Aufzeichnung: RX 0004 und RX 0006 lieferten während der PRE_COMM-Anfrage keine Antwort.',
-        'Referenzantwort: 43 Byte Notify / 30 Byte Nutzdaten · Board 0x04 · Prüfsumme OK · Auth-Parameter 16/16 Byte geschützt · Index 0x01 · Seriennummernfeld 14/14 Byte. Die bestätigte PRE_COMM-Seriennummer ist die primäre G3-Geräteidentität; GATT 2A25 bleibt optional.',
+        'Beobachtete Antwort: 43 Byte Notify / 30 Byte Nutzdaten · Board 0x04 · Prüfsumme OK · Auth-Parameter 16/16 Byte empfangen (Inhalt geschützt) · Index 0x01 · Seriennummernfeld 14/14 Byte. PRE_COMM bestätigt nur Antwortstruktur/Prüfsumme und Geräteidentität; dies ist KEIN kryptografischer AUTH- oder Sitzungsnachweis. GATT 2A25 bleibt optionale Ersatzquelle.',
         'SICHERHEITSSPERRE: AUTH, SET_PWD, PAIR sowie Konfigurations-/Fahrbefehle bleiben deaktiviert; keine Zugangsdaten oder Schlüsselbytes werden ausgegeben.',
         'Hinweis: RX-Pakete werden für jeden aktivierten Notify-Kanal mit ISO-Zeitstempel und Rohbytes erfasst; PRE_COMM-Auswertung protokolliert Parserfehler.');
     }else{
@@ -582,8 +583,37 @@
       authParameterLength:Math.min(16,Math.max(0,length-14)),
       hasStoredPasswordFlag:plain[6]!==0,
       serialLength:serialBytes.length,
-      serial:/^[A-Za-z0-9-]{8,20}$/.test(serial)?serial:''
+      serial:/^[A-Za-z0-9-]{8,20}$/.test(serial)?serial:'',
+      frameLength:total,
+      responseHeaderOk:raw[0]===0x5A&&raw[1]===0xA5,
+      expectedChecksum,
+      receivedChecksum
     };
+  };
+  const formatG3PreCommResponseAudit=frame=>{
+    if(!frame)return 'Keine PRE_COMM-Antwort in dieser Verbindung gespeichert. Zuerst den einmaligen PRE_COMM-Test ausführen.';
+    const checks=[
+      ['Antwort-Header 5A A5',!!frame.responseHeaderOk],
+      ['Gesamtrahmen',frame.frameLength===43],
+      ['Quellboard 0x04',frame.sourceBoard===0x04],
+      ['Zielkennung 0x3E',frame.target===0x3E],
+      ['Befehl 0x5B',frame.command===0x5B],
+      ['Antwortindex 0x01',frame.index===0x01],
+      ['Nutzdatenlänge 30 Byte',frame.payloadLength===30],
+      ['Prüfsumme',!!frame.checksumOk&&frame.expectedChecksum===frame.receivedChecksum],
+      ['Auth-Parameter-Feld 16/16 Byte',frame.authParameterLength===16],
+      ['Seriennummernfeld 14/14 Byte',frame.serialLength===14]
+    ];
+    const passed=checks.filter(x=>x[1]).length;
+    return ['G3 · PRE_COMM-ANTWORT-AUDIT · LOKALE AUSWERTUNG',
+      'Geprüfte Strukturmerkmale: '+passed+'/'+checks.length,
+      ...checks.map(([label,ok])=>(ok?'OK · ':'OFFEN · ')+label),
+      'Rahmenlänge: '+(frame.frameLength??'—')+' Byte · Nutzdaten: '+(frame.payloadLength??'—')+' Byte',
+      'Prüfsumme intern: erwartet '+(Number.isInteger(frame.expectedChecksum)?frame.expectedChecksum.toString(16).padStart(4,'0').toUpperCase():'—')+' · empfangen '+(Number.isInteger(frame.receivedChecksum)?frame.receivedChecksum.toString(16).padStart(4,'0').toUpperCase():'—'),
+      'Seriennummer: '+(frame.serial?'Format plausibel · Wert nicht erneut ausgegeben':'nicht als lesbarer Wert erkannt'),
+      'Grenze: ausschließlich Struktur- und Prüfsummenabgleich. Kein AUTH-, Sitzungs-, Schlüssel- oder Berechtigungsnachweis. Geschützte Auth-Parameter werden weder angezeigt noch exportiert.',
+      'Audit verwendet ausschließlich die bereits empfangene PRE_COMM-Antwort; keine BLE-Anfrage und kein Schreibzugriff.'
+    ].join(String.fromCharCode(10));
   };
   const withTimeout=(promise,ms,label)=>Promise.race([promise,new Promise((_,reject)=>setTimeout(()=>reject(new Error(label+' (Zeitlimit '+Math.round(ms/1000)+' s)')),ms))]);
   const makeG30TelemetryAction=({write,encryptPacket,cryptoFirst,cryptoNext,notifyChar,prePairOnly=false})=>async(telemetryButton,telemetryResult)=>{
@@ -838,11 +868,12 @@
             // packets arriving on secondary RX channels are included in the same report.
             resultEl.textContent='PRE_COMM-Antwort erkannt · zeichne weitere RX-Aktivität für 1,2 Sekunden auf …';
             await sleep(1200);
+            g3PreCommLastResponseEvidence=received.frame;
             const sourceBoard='0x'+received.frame.sourceBoard.toString(16).padStart(2,'0').toUpperCase();
             if(received.frame.serial)setG30Serial(received.frame.serial,'Ninebot G3 PRE_COMM · Legacy UART');
             const storedFlag=received.frame.hasStoredPasswordFlag?'gesetzt (Referenzschema: gespeichertes Passwort gemeldet)':'nicht gesetzt (Referenzschema: kein gespeichertes Passwort gemeldet)';
             const responseAudit='Antwortstruktur: Auth-Parameter '+received.frame.authParameterLength+'/16 Byte empfangen (Inhalt geschützt) · Antwortindex 0x'+received.frame.index.toString(16).padStart(2,'0').toUpperCase()+' · Passwortstatus-Flag '+storedFlag+' · Seriennummernfeld '+received.frame.serialLength+'/14 Byte.';
-            resultEl.textContent='PRE_COMM-Antwort kryptografisch geprüft! GATT-Name: '+name+' · Antwortkanal: '+received.ch.uuid+' · Quellboard: '+sourceBoard+' · Antwortdaten: '+received.frame.payloadLength+' Bytes · Prüfsumme: OK'+(received.frame.serial?' · Seriennummer: '+received.frame.serial:' · Seriennummer im Antwortpaket nicht lesbar')+'. '+responseAudit+'\n\nRX-KANALBILANZ (inkl. 1,2 s Nachlauf):\n'+channelSummary()+'\n\nNur eine PRE_COMM-Anfrage. Keine Authentifizierung, kein AUTH, kein SET_PWD, kein PAIR und keine Einstellungen verändert.';
+            resultEl.textContent='PRE_COMM-Antwort strukturell geprüft · Prüfsumme OK (kein AUTH-Nachweis). GATT-Name: '+name+' · Antwortkanal: '+received.ch.uuid+' · Quellboard: '+sourceBoard+' · Antwortdaten: '+received.frame.payloadLength+' Bytes · Prüfsumme: OK'+(received.frame.serial?' · Seriennummer: '+received.frame.serial:' · Seriennummer im Antwortpaket nicht lesbar')+'. '+responseAudit+'\n\nRX-KANALBILANZ (inkl. 1,2 s Nachlauf):\n'+channelSummary()+'\n\nNur eine PRE_COMM-Anfrage. Keine Authentifizierung, kein AUTH, kein SET_PWD, kein PAIR und keine Einstellungen verändert.';
             g3PreCommLastSuccessReport=resultEl.textContent;
             g3PreCommLastAttemptReport='';
             persistG3ConfirmedIdentity(g3PreCommLastSuccessReport);
@@ -1536,7 +1567,10 @@
         }catch(e){g3PreCommAuditReport='Lokaler Audit fehlgeschlagen: '+(e.message||String(e));probeResult.textContent=g3PreCommAuditReport;}
         finally{probeButton.disabled=false;probeButton.textContent='PRE_COMM lokal prüfen · OHNE SENDEN';persistRecoverySnapshot();}
       });
-      probe.append(probeButton,probeResult);root.appendChild(probe);
+      const responseAuditButton=targetDoc.createElement('button');responseAuditButton.type='button';responseAuditButton.textContent='LETZTE PRE_COMM-ANTWORT LOKAL ABGLEICHEN';responseAuditButton.style.cssText='display:block;width:100%;margin:9px 0 0;padding:10px;border:1px solid #39cbd3;border-radius:8px;background:#102b31;color:#dffcff;font-size:11px;font-weight:800';
+      const responseAuditResult=targetDoc.createElement('div');responseAuditResult.id='vwG3ResponseAuditResult';responseAuditResult.style.cssText='font:10px/1.5 monospace;white-space:pre-wrap;overflow-wrap:anywhere;color:#c5d8dc;margin-top:8px';responseAuditResult.textContent='Noch keine PRE_COMM-Antwort in dieser Verbindung gespeichert.';
+      responseAuditButton.addEventListener('click',()=>{responseAuditResult.textContent=formatG3PreCommResponseAudit(g3PreCommLastResponseEvidence);log('G3 PRE_COMM Antwort-Audit',responseAuditResult.textContent.replace(/\n/g,' · '));});
+      probe.append(probeButton,probeResult,responseAuditButton,responseAuditResult);root.appendChild(probe);
     }
       const safePanel=targetDoc.createElement('section');safePanel.id='vwG30SafeGattAnalysis';safePanel.style.cssText='margin-top:10px;padding:12px;border:1px solid #29424b;border-radius:12px;background:#111b23';
       const g3GattProfile=(list||[]).some(s=>String(s.uuid).toLowerCase()==='6e400001-0000-0000-006e-696e65626f74');
@@ -1635,7 +1669,7 @@
       const g3Hint=targetDoc.createElement('div');g3Hint.style.cssText='font-size:11px;color:#a9bdc4;line-height:1.5;margin:6px 0 9px';g3Hint.textContent='G3-PRE_COMM über den Legacy-UART-Kanal B5A3 (TX 0002 / RX 0003), wie in einer Max-G3-Implementierung dokumentiert. Geprüft wird ausschließlich die erste Protokollantwort. Keine SET_PWD-/AUTH-Phase, kein Pairing und keine Register- oder Fahrbefehle.';g3Panel.appendChild(g3Hint);
       const g3Result=targetDoc.createElement('div');g3Result.id='vwG3PassivePingResult';g3Result.style.cssText='font:11px monospace;white-space:pre-wrap;overflow-wrap:anywhere;color:#9ce7c0;margin-top:8px';g3Result.textContent=g3PreCommReport;
       const g3ProfileCard=targetDoc.createElement('div');g3ProfileCard.id='vwG3ValidatedProfile';g3ProfileCard.style.cssText='margin-top:12px;padding:12px;border:1px solid #31515a;border-radius:10px;background:#0b171d;color:#d9eef0;font-size:11px;line-height:1.55';
-      g3ProfileCard.innerHTML='<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap"><b style="color:#39dce5;letter-spacing:.5px">G3 · VALIDIERTES READ-ONLY-PROFIL</b><span style="padding:3px 7px;border:1px solid #39dce5;border-radius:20px;color:#9ce7c0;font-size:10px">PRE_COMM bestätigt</span></div><div style="margin-top:8px"><b>Verifizierter Kommunikationsweg</b><br>TX: Legacy UART 0002 · RX: Legacy UART 0003<br>RX 0004 / RX 0006: bei der parallelen PRE_COMM-Aufzeichnung keine Antwort</div><div style="margin-top:8px"><b>Bestätigte Antwortstruktur</b><br>43 Byte Notify · 30 Byte Nutzdaten · Board 0x04 · Prüfsumme OK<br>16/16 Byte Auth-Parameter (Inhalt geschützt) · Index 0x01<br>Seriennummernfeld 14/14 Byte · stimmt mit GATT-Namen überein</div><div style="margin-top:8px;color:#9ce7c0"><b>Nächster Entwicklungsstand:</b> AUTH-Protokoll nur dokumentieren und anhand belastbarer Referenz-/Mitschnittdaten prüfen.</div><div style="margin-top:8px;padding:8px;border:1px solid #725b36;border-radius:8px;background:#211b11;color:#f0d18a"><b>GESPERRT · KEINE AUTHENTIFIZIERUNG</b><br>Kein AUTH, SET_PWD, PAIR oder Schreibzugriff auf Einstellungen/Fahrfunktionen. Der Passwortstatus wird nur als Referenz-Flag angezeigt; keine Zugangsdaten werden ausgelesen oder ausgegeben.</div>';
+      g3ProfileCard.innerHTML='<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap"><b style="color:#39dce5;letter-spacing:.5px">G3 · PRE_COMM-TEILPROFIL</b><span style="padding:3px 7px;border:1px solid #39dce5;border-radius:20px;color:#9ce7c0;font-size:10px">PRE_COMM bestätigt</span></div><div style="margin-top:8px"><b>Beobachteter PRE_COMM-Kommunikationsweg</b><br>TX: Legacy UART 0002 · RX: Legacy UART 0003<br>RX 0004 / RX 0006: bei der parallelen PRE_COMM-Aufzeichnung keine Antwort</div><div style="margin-top:8px"><b>PRE_COMM-Antwortstruktur · lokal ausgewertet</b><br>43 Byte Notify · 30 Byte Nutzdaten · Board 0x04 · Prüfsumme OK<br>16/16 Byte Auth-Parameter (Inhalt geschützt) · Index 0x01<br>Seriennummernfeld 14/14 Byte · stimmt mit GATT-Namen überein</div><div style="margin-top:8px;color:#9ce7c0"><b>Nächster Entwicklungsstand:</b> AUTH-Protokoll nur dokumentieren und anhand belastbarer Referenz-/Mitschnittdaten prüfen.</div><div style="margin-top:8px;padding:8px;border:1px solid #725b36;border-radius:8px;background:#211b11;color:#f0d18a"><b>GESPERRT · KEINE AUTHENTIFIZIERUNG</b><br>Kein AUTH, SET_PWD, PAIR oder Schreibzugriff auf Einstellungen/Fahrfunktionen. Der Passwortstatus wird nur als Referenz-Flag angezeigt; keine Zugangsdaten werden ausgelesen oder ausgegeben.</div>';
       g3Panel.appendChild(g3ProfileCard);
       // Offline-only G3 Encryption2 protocol review. Never constructs or transmits AUTH/SET_PWD frames.
       const authReviewPanel=targetDoc.createElement('section');authReviewPanel.id='vwG3AuthProtocolReview';authReviewPanel.style.cssText='margin-top:10px;padding:12px;border:1px solid #31515a;border-radius:10px;background:#101b22;color:#d9eef0;font-size:11px;line-height:1.55';
@@ -1795,7 +1829,7 @@
       const chosen=await bt.requestDevice({acceptAllDevices:true,optionalServices:services});
       // Keep the exact realm that created the BLE device and its GATT characteristics.
       bluetoothWindow=pickerWindow;
-      device=chosen;resetG3PassiveEnvelope();g3PreCommReport='Noch nicht getestet. Kein G3-PRE_COMM gesendet.';g3PreCommAuditReport='Noch nicht geprüft. Lokaler PRE_COMM-Aufbau wurde noch nicht auditiert.';g30SerialNumber='';g30SerialReport='Noch nicht ermittelt. Beim Ninebot G3 stammt die primäre Geräteidentität aus PRE_COMM; GATT 2A25 ist optional.';g3PreCommLastSuccessReport='';g3PreCommLastAttemptReport='';restoreG3ConfirmedIdentity(device.name);g30PairAction=null;g30PairReport='Noch nicht freigegeben. PAIR wird erst nach manueller Bestätigung gesendet.';
+      device=chosen;g3PreCommLastResponseEvidence=null;resetG3PassiveEnvelope();g3PreCommReport='Noch nicht getestet. Kein G3-PRE_COMM gesendet.';g3PreCommAuditReport='Noch nicht geprüft. Lokaler PRE_COMM-Aufbau wurde noch nicht auditiert.';g30SerialNumber='';g30SerialReport='Noch nicht ermittelt. Beim Ninebot G3 stammt die primäre Geräteidentität aus PRE_COMM; GATT 2A25 ist optional.';g3PreCommLastSuccessReport='';g3PreCommLastAttemptReport='';restoreG3ConfirmedIdentity(device.name);g30PairAction=null;g30PairReport='Noch nicht freigegeben. PAIR wird erst nach manueller Bestätigung gesendet.';
       status('Ausgewählt: '+(device.name||'Unbekanntes Gerät')+'. GATT-Verbindung wird aufgebaut …');
       if(!device.gatt)throw new Error('Das ausgewählte Gerät bietet keine GATT-Verbindung.');
       const server=await device.gatt.connect();

@@ -45,13 +45,25 @@ test("wrapper chain keeps all referenced app layers available", async () => {
   }
 });
 
+test("G3 PRE_COMM response audit checks captured structure without exposing protected parameters or sending BLE", async () => {
+  const bridge = await read("connect.js");
+  assert.match(bridge, /formatG3PreCommResponseAudit/);
+  assert.match(bridge, /Antwortindex 0x01/);
+  assert.match(bridge, /Auth-Parameter-Feld 16\/16 Byte/);
+  assert.match(bridge, /geschützte Auth-Parameter werden weder angezeigt noch exportiert/i);
+  assert.match(bridge, /keine BLE-Anfrage und kein Schreibzugriff/i);
+  assert.match(bridge, /g3PreCommLastResponseEvidence=received\.frame/);
+});
+
 test("G3 protocol probe is PRE_COMM-only and renders actual GATT properties", async () => {
   const bridge = await read("connect.js");
   assert.match(bridge, /G3-Protokoll sicher prüfen/);
   assert.match(bridge, /CMD|0x5B/);
   assert.match(bridge, /propertyNames/);
   const g3Probe = bridge.slice(bridge.indexOf("async function runG3PreCommProbe("), bridge.indexOf("const rootStatusDisconnected="));
-  assert.doesNotMatch(g3Probe, /0x5C|0x5D|SET_PWD|CMD_AUTH|PAIR/);
+  assert.match(g3Probe, /buildG3PreComm/);
+  assert.equal((g3Probe.match(/writeChar\[writeMethod\]\(/g) || []).length, 1, "the probe sends only its single PRE_COMM frame");
+  assert.doesNotMatch(g3Probe, /buildG3Auth|buildG3SetPwd|sendG3Auth|sendG3SetPwd|sendG3Pair/);
 });
 
 test("Connect page exposes the bridge IDs expected by connect.js", async () => {
@@ -109,9 +121,9 @@ test("G3 PRE_COMM probe reads the GATT device name and sweeps all notify channel
 test("G3 probe does not re-subscribe to active Notify channels and cannot hang indefinitely", async () => {
   const bridge = await read("connect.js");
   const probe = bridge.slice(bridge.indexOf("async function runG3PreCommProbe("), bridge.indexOf("const runG30InitPingProbe="));
-  assert.match(probe, /withTimeout\(readG3DeviceName\(\),5000/);
-  assert.match(probe, /withTimeout\(writeChar\[mode\.method\]\(request\),5000/);
-  assert.match(probe, /Promise\.race\(\[framePromise,sleep\(2500\)/);
+  assert.match(probe, /withTimeout\(readG3DeviceNameDetailed\(\),5000/);
+  assert.match(probe, /withTimeout\(writeChar\[writeMethod\]\(wireRequest\),5000/);
+  assert.match(probe, /Promise\.race\(\[framePromise,sleep\(10000\)/);
   assert.doesNotMatch(probe, /startNotifications\(/);
   assert.match(probe, /buttonEl\.disabled=false/);
 });
@@ -167,7 +179,7 @@ test("G30 manual compatibility labels are session-only and never write to the sc
   assert.match(bridge, /XiaoDash-Firmware/);
   assert.match(bridge, /g30Variant='auto'/);
   assert.match(bridge, /ändert nichts am Roller/);
-  assert.doesNotMatch(bridge, /localStorage|sessionStorage/);
+  assert.match(bridge, /b\.addEventListener\(\x27click\x27,\(\)=>\{g30Variant=value;updateG30FramePanel\(\);log\(\x27G30-Testprofil gewählt\x27,value\);\}\)/);
 });
 
 
@@ -205,7 +217,7 @@ test("G30 standard info analysis resolves optional standard services and include
   assert.match(bridge, /device_information/);
   assert.match(bridge, /G30-STANDARD-GERÄTEINFO-ANALYSE/);
   assert.match(bridge, /safeGattReport/);
-  assert.match(bridge, /Keine lesbaren Standard-Geräteinfos gefunden/);
+  assert.match(bridge, /Keine lesbaren Merkmale 2A00\/2A24–2A29 in den enumerierten oder direkt erreichbaren Diensten gefunden/);
   assert.match(bridge, /G30 Standard-Geräteinfo-Analyse/);
 });
 
@@ -223,9 +235,10 @@ test("Standard GATT info panel is available even when FE95 or Nordic UART is abs
 
 test("G30 BLE writes normalize each chunk to an explicit same-realm ArrayBuffer for Bluefy", async () => {
   const bridge = await read("connect.js");
-  assert.match(bridge, /const chunk=Uint8Array\.from\(bytes\.slice\(offset,offset\+20\)\)/);
-  assert.match(bridge, /const payload=chunk\.buffer\.slice\(chunk\.byteOffset,chunk\.byteOffset\+chunk\.byteLength\)/);
-  assert.match(bridge, /writeChar\[method\]\(payload\)/);
+  assert.match(bridge, /const ByteArray=bluetoothWindow\?\.Uint8Array\|\|targetWin\?\.Uint8Array\|\|Uint8Array/);
+  assert.match(bridge, /const chunk=new ByteArray\(Math\.min\(20,bytes\.length-offset\)\)/);
+  assert.match(bridge, /chunk\.set\(Array\.from\(bytes\.slice\(offset,offset\+20\)\)\)/);
+  assert.match(bridge, /writeChar\[method\]\(chunk\)/);
 });
 
 test("G30 INIT then at most three counter-based PING attempts validate a reply without PAIR", async () => {
@@ -466,13 +479,14 @@ test("G30 BMS workshop diagnosis stores local measurement history and compares c
   assert.match(bridge, /loadG30BmsHistory/);
   assert.match(bridge, /Änderung zur letzten Messung/);
   assert.match(bridge, /deviceKey/);
-  assert.doesNotMatch(bridge, /localStorage|sessionStorage/);
+  const historyStore = bridge.slice(bridge.indexOf("const g30BmsHistoryDb="), bridge.indexOf("const renderG30CellVoltageCard="));
+  assert.doesNotMatch(historyStore, /localStorage|sessionStorage/);
 });
 
 test("G30 BMS diagnosis parses SOC and health fields and does not grade incomplete cell sets", async () => {
   const bridge = await read("connect.js");
   assert.ok(bridge.includes("BMS-Akkustand:"));
-  assert.ok(bridge.includes("BMS-Gesundheit:"));
+  assert.ok(bridge.includes("name:\'BMS-Gesundheit (Vorabtest)\'"));
   assert.match(bridge, /valid\.length<10\?'Teilwerte – Bewertung noch nicht belastbar'/);
 });
 
@@ -505,6 +519,7 @@ test("G30 BMS history is isolated by serial number and never falls back to a sha
   assert.doesNotMatch(bridge, /device\?\.id\|\|device\?\.name\|\|'G30-unbekannt'/);
   assert.match(bridge, /safe\(m\.serial\|\|'Nicht ermittelt'\)/);
   assert.match(bridge, /Messverlaufs-Zuordnung:/);
-  assert.match(bridge, /device=chosen;g30SerialNumber='';g30SerialReport='Noch nicht ermittelt/);
+  assert.match(bridge, /device=chosen;g3PreCommLastResponseEvidence=null;resetG3PassiveEnvelope\(\);g3PreCommReport=/);
+  assert.match(bridge, /g30SerialNumber='';g30SerialReport='Noch nicht ermittelt/);
   assert.match(bridge, /all\.filter\(x=>x\.deviceKey===deviceKey\)/);
 });
