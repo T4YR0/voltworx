@@ -279,7 +279,7 @@
     const readSafety=doc.createElement('div');
     readSafety.textContent='Nächste Freigabebedingung: Registerdefinitionen anhand unabhängiger G3-Referenzdaten verifizieren und Sitzungs-/Antwortauthentizität separat belegen. Bis dahin kein Live-Registerabruf und kein Register-Sweep.';
     readSafety.style.cssText='margin-top:8px;padding:8px;border:1px solid #725b36;border-radius:8px;background:#211b11;color:#f0d18a;font-size:10px;line-height:1.5';
-    readProfile.append(readTitle,readIntro,registerList,readAuditButton,readAuditResult,decodeButton,decodeResult,readSafety);
+    readProfile.append(readTitle,readIntro,registerList,readAuditButton,readAuditResult,decodeButton,decodeResult,ackPayloadButton,ackPayloadResult,readSafety);
     s3.card.appendChild(readProfile);
     const passive=doc.createElement('section');
     passive.id='vwG3PassiveEnvelopeAudit';
