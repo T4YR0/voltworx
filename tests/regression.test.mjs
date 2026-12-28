@@ -548,3 +548,17 @@ test("G3 local PRE_COMM audit matches the documented 5A A5 Nordic-UART reference
   const preview = await read("app-v57-preview.html");
   assert.ok(preview.includes("20261228-g3-reference-audit01"));
 });
+
+
+test("G3 PRE_COMM decoder rejects short or malformed frames and validates the complete 30-byte response", async () => {
+  const bridge = await read("connect.js");
+  const decoder = bridge.slice(bridge.indexOf("const decodeG3PreComm="), bridge.indexOf("const formatG3PreCommResponseAudit="));
+  assert.match(decoder, /length!==30\|\|total!==43/);
+  assert.match(decoder, /raw\[total-6\]===0x00&&raw\[total-5\]===0x00&&raw\[total-2\]===0x00&&raw\[total-1\]===0x00/);
+  assert.match(decoder, /receivedChecksum!==expectedChecksum/);
+  assert.match(decoder, /const authParameterLength=16/);
+  assert.match(decoder, /const serialBytes=plain\.slice\(23,37\)/);
+  assert.match(decoder, /trailerOk/);
+  assert.match(bridge, /Rahmenabschluss \/ reservierte Bytes/);
+  assert.doesNotMatch(decoder, /length<22|Math\.min\(16/);
+});

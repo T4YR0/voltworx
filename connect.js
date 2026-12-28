@@ -604,7 +604,12 @@
   const decodeG3PreComm=async(raw,name)=>{
     if(raw.length<13||raw[0]!==0x5A||raw[1]!==0xA5)return null;
     const length=raw[2],total=13+length,encryptedLength=4+length;
-    if(raw.length<total||encryptedLength>raw.length-9)return null;
+    // The documented PRE_COMM reply contains exactly 30 payload bytes:
+    // 16 auth-parameter bytes followed by the 14-byte serial field.
+    if(length!==30||total!==43||raw.length<total)return null;
+    // Non-SN frame tail: two reserved zero bytes, checksum, two zero bytes.
+    const trailerOk=raw[total-6]===0x00&&raw[total-5]===0x00&&raw[total-2]===0x00&&raw[total-1]===0x00;
+    if(!trailerOk)return null;
     const {subtle,key}=await deriveG3ProbeKey(name);
     const stream=await aesEcbBlock(subtle,key,G3_DATA_BASIC);
     const plain=raw.slice(0,total);
@@ -614,13 +619,14 @@
     const body=plain.slice(3,3+encryptedLength);
     const expectedChecksum=(~body.reduce((sum,value)=>(sum+value)&0xFFFF,0))&0xFFFF;
     const receivedChecksum=raw[total-4]|(raw[total-3]<<8);
-    if(plain[3]!==0x04||plain[4]!==0x3E||plain[5]!==0x5B||plain[6]!==0x01||length<22||receivedChecksum!==expectedChecksum)return null;
-    const serialBytes=plain.length>=37?plain.slice(23,37):new Uint8Array(0);
+    if(plain[3]!==0x04||plain[4]!==0x3E||plain[5]!==0x5B||plain[6]!==0x01||receivedChecksum!==expectedChecksum)return null;
+    const authParameterLength=16;
+    const serialBytes=plain.slice(23,37);
     const serial=new TextDecoder('utf-8').decode(serialBytes).replace(/[\x00-\x1F\x7F]/g,'').trim();
     return {
       sourceBoard:plain[3],target:plain[4],command:plain[5],index:plain[6],
-      payloadLength:length,checksumOk:true,
-      authParameterLength:Math.min(16,Math.max(0,length-14)),
+      payloadLength:length,checksumOk:true,trailerOk,
+      authParameterLength,
       hasStoredPasswordFlag:plain[6]!==0,
       serialLength:serialBytes.length,
       serial:/^[A-Za-z0-9-]{8,20}$/.test(serial)?serial:'',
@@ -641,6 +647,7 @@
       ['Antwortindex 0x01',frame.index===0x01],
       ['Nutzdatenlänge 30 Byte',frame.payloadLength===30],
       ['Prüfsumme',!!frame.checksumOk&&frame.expectedChecksum===frame.receivedChecksum],
+      ['Rahmenabschluss / reservierte Bytes',frame.trailerOk===true],
       ['Auth-Parameter-Feld 16/16 Byte',frame.authParameterLength===16],
       ['Seriennummernfeld 14/14 Byte',frame.serialLength===14]
     ];
