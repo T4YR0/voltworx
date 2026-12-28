@@ -253,7 +253,7 @@
     ackPayloadResult.textContent='CMD_READ_ACK-Nutzdatenprüfung noch nicht ausgeführt.';
     ackPayloadButton.addEventListener('click',()=>{
       try{
-        const decoder=w.VWG3ReadAckDecoder;
+        const decoder=doc.defaultView?.VWG3ReadAckDecoder;
         if(!decoder)throw new Error('Decoder-Modul nicht geladen.');
         const samples=[
           {responseType:0x04,board:0x16,register:0x55,data:new Uint8Array([75,0])},
