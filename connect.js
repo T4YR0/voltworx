@@ -566,21 +566,32 @@
     const expectedChecksum=(~plain.reduce((a,b)=>a+b,0))&0xFFFF;
     const actualChecksum=request[9]|(request[10]<<8);
     const frameOk=request.length===13&&request[0]===0x5A&&request[1]===0xA5&&request[2]===0x00&&request[7]===0x00&&request[8]===0x00&&request[11]===0x00&&request[12]===0x00;
-    const fullName= new TextEncoder().encode(name||'');
-    const referenceMaterial=new Uint8Array(fullName.length+G3_DATA_BASIC.length);referenceMaterial.set(fullName);referenceMaterial.set(G3_DATA_BASIC,fullName.length);
-    const referenceDigest=new Uint8Array(await subtle.digest('SHA-1',referenceMaterial));
+    // Independent reference layout: ha-ninebot calls the 5A A5 Nordic-UART
+    // transport branch "GEN2"; both SHA-1 inputs are padded/truncated to 16 bytes.
+    const referenceNameBlock=new Uint8Array(16);
+    referenceNameBlock.set(new TextEncoder().encode(name||'').slice(0,16));
+    const referenceKeyMaterial=new Uint8Array(32);
+    referenceKeyMaterial.set(referenceNameBlock);
+    referenceKeyMaterial.set(G3_DATA_BASIC,16);
+    const referenceDigest=new Uint8Array(await subtle.digest('SHA-1',referenceKeyMaterial));
+    const referenceKey=referenceDigest.slice(0,16);
+    const referenceStream=await aesEcbBlock(subtle,referenceKey,G3_DATA_BASIC);
+    const referenceKeyMatches=referenceKey.every((v,i)=>v===key[i]);
+    const referenceAesMatches=referenceStream.every((v,i)=>v===stream[i]);
     const keyFingerprint=async(bytes)=>Array.from(new Uint8Array(await subtle.digest('SHA-256',bytes)).slice(0,6)).map(v=>v.toString(16).padStart(2,'0')).join('').toUpperCase();
     const activeFingerprint=await keyFingerprint(key);
-    const referenceFingerprint=await keyFingerprint(referenceDigest.slice(0,16));
     return [
       'Lokaler PRE_COMM-Aufbau: '+(payloadOk&&frameOk&&actualChecksum===expectedChecksum?'OK':'FEHLER'),
       'TX-Rahmenlänge: '+request.length+' Byte · Header/Längenfeld/Trailer: '+(frameOk?'OK':'abweichend'),
       'Lokale XOR-Rückprüfung: '+(payloadOk?'OK · 3E '+recovered[0].toString(16).padStart(2,'0').toUpperCase()+' / Board '+recovered[1].toString(16).padStart(2,'0').toUpperCase()+' / CMD '+recovered[2].toString(16).padStart(2,'0').toUpperCase()+' / Index '+recovered[3].toString(16).padStart(2,'0').toUpperCase():'FEHLER'),
       'Prüfsumme: '+(actualChecksum===expectedChecksum?'OK':'FEHLER')+' · erwartet '+expectedChecksum.toString(16).padStart(4,'0').toUpperCase()+' · übertragen '+actualChecksum.toString(16).padStart(4,'0').toUpperCase(),
       'Aktive Schlüsselableitung: '+method+' · Fingerprint '+activeFingerprint,
-      'Referenzkandidat SHA-1(UTF-8-Name + dataBasic): Fingerprint '+referenceFingerprint+' · '+(activeFingerprint===referenceFingerprint?'identisch':'abweichend; noch nicht als gültig bestätigt'),
-      'Hinweis: Fingerprints sind nur Vergleichswerte; keine Schlüsselbytes werden ausgegeben.'
-    ].join('\n');
+      'Referenzpfad: 5A A5 / Nordic-UART · ha-ninebot nennt diesen Transportpfad GEN2',
+      'Referenz-Key: 16-Byte-Nameblock + dataBasic · '+(referenceKeyMatches?'PASS':'ABWEICHUNG'),
+      'Referenz-AES-Eingabe: dataBasic · '+(referenceAesMatches?'PASS':'ABWEICHUNG'),
+      'Einordnung: GEN2 ist hier die Transportbezeichnung, nicht die Modellgeneration des G3.',
+      'Nachweisgrenze: lokaler Frame-Audit, kein AUTH-Nachweis und keine BLE-Anfrage.'
+    ].join('\\n');
   };
   const buildG3PreComm=async(name,board)=>{
     const {subtle,key}=await deriveG3ProbeKey(name);
