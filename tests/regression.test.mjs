@@ -554,7 +554,7 @@ test("G3 local PRE_COMM audit matches the documented 5A A5 Nordic-UART reference
   assert.ok(bridge.includes("kein AUTH-Nachweis und keine BLE-Anfrage"));
   assert.ok(!bridge.includes("Referenzkandidat SHA-1(UTF-8-Name + dataBasic)"));
   const preview = await read("app-v57-preview.html");
-  assert.ok(preview.includes("20261228-g3-readonly-workflowfix04"));
+  assert.ok(preview.includes("20261228-g3-legacy-transport01"));
 });
 
 
