@@ -1764,7 +1764,7 @@
               const now=packets.filter(p=>p.direction==='RX'&&String(p.characteristic).toLowerCase()===c.uuid).length;
               return c.label+': +'+(now-before[c.uuid]);
             });
-            g3Result.textContent='Passiver 15-Sekunden-Test läuft · '+elapsed+'/30 s\n'+counts.join('\n')+'\nGATT: verbunden · Keine Schreibzugriffe';
+            g3Result.textContent='Passiver 15-Sekunden-Test läuft · '+elapsed+'/15 s\n'+counts.join('\n')+'\nGATT: verbunden · Keine Schreibzugriffe';
           }
           const ended=Date.now(),elapsed=Math.round((ended-started)/1000);
           const lines=channels.map(c=>{
