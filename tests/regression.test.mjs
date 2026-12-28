@@ -621,3 +621,19 @@ test("G3 no-key diagnostics only read public standard GATT characteristics", asy
   assert.match(bridge, /const allowed=new Map\(/);
   assert.match(bridge, /00002a19/);
 });
+
+
+test("G3 transport metadata audit enumerates GATT capabilities without reading values, subscribing or writing", async () => {
+  const probe = await read("g3-probe.js");
+  const audit = probe.slice(probe.indexOf("const transportAudit="), probe.indexOf("if(exportPanel){"));
+  assert.match(audit, /server\.getPrimaryServices\(\)/);
+  assert.match(audit, /service\.getCharacteristics\(\)/);
+  assert.match(audit, /p\.writeWithoutResponse/);
+  assert.match(audit, /MTU \/ maximale ATT-Nutzlast/);
+  assert.match(audit, /Keine Characteristic-Werte gelesen/);
+  assert.doesNotMatch(audit, /readValue\(|writeValue\(|startNotifications\(|CMD_READ|0x5D/);
+  const preview = await read("app-v57-preview.html");
+  assert.ok(preview.includes("20261228-g3-transport-metadata01"));
+  assert.ok(!preview.includes("20261228-g3-readonly-workflowfix04"));
+  assert.ok(!preview.includes("20261228-g3-readonly-workflowfix03"));
+});
