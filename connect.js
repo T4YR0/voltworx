@@ -1588,8 +1588,7 @@
         const id=targetDoc.createElement('div');id.style.cssText='font-size:11px;overflow-wrap:anywhere';id.textContent=c.uuid;row.appendChild(id);
         const props=targetDoc.createElement('div');props.style.cssText='font-size:10px;color:#a9bdc4;margin-top:4px';
         const flags=propertyNames(c.properties);
-        const maxWrite=Number.isFinite(c.maxValueLength)?c.maxValueLength:null;
-        props.textContent=(flags.join(' · ')||'Keine Eigenschaften gemeldet')+(c.properties?.write||c.properties?.writeWithoutResponse?' · max. Schreibwert: '+(maxWrite===null?'vom Browser nicht gemeldet':maxWrite+' Byte'):'');row.appendChild(props);
+        props.textContent=flags.join(' · ')||'Keine Eigenschaften gemeldet';row.appendChild(props);
         const protectedFe95=s.uuid.toLowerCase()==='0000fe95-0000-1000-8000-00805f9b34fb'&&c.properties?.read;
         if(protectedFe95){
           const note=targetDoc.createElement('div');note.style.cssText='font-size:10px;color:#f0d18a;margin-top:6px';note.textContent='FE95-Lesefeld bleibt im Sicherheitsmodus gesperrt; Rolle nicht ausreichend dokumentiert.';row.appendChild(note);
@@ -1941,7 +1940,7 @@
       }
       for(const svc of gatt){
         const chars=await svc.getCharacteristics();
-        list.push({uuid:svc.uuid,service:svc,characteristics:chars.map(c=>({uuid:c.uuid,properties:c.properties,maxValueLength:Number.isFinite(c.maxValueLength)?c.maxValueLength:null,characteristic:c}))});
+        list.push({uuid:svc.uuid,service:svc,characteristics:chars.map(c=>({uuid:c.uuid,properties:c.properties,characteristic:c}))});
         for(const ch of chars){
           if(ch.properties.notify||ch.properties.indicate){
             try{
@@ -1961,7 +1960,7 @@
         }
       }
       render(list);button('vwConnectBack',true);if(window.VWG3Probe?.mount)window.VWG3Probe.mount({device,server,doc:targetDoc});
-      const detailText=list.map((s,i)=>'Dienst '+(i+1)+': '+s.uuid+'\\n'+s.characteristics.map(c=>'  '+c.uuid+' ['+propertyNames(c.properties).join(', ')+']'+((c.properties?.write||c.properties?.writeWithoutResponse)?' · maxWrite '+(c.maxValueLength===null?'nicht gemeldet':c.maxValueLength+' Byte'):'')).join('\\n')).join('\\n');
+      const detailText=list.map((s,i)=>'Dienst '+(i+1)+': '+s.uuid+'\\n'+s.characteristics.map(c=>'  '+c.uuid+' ['+propertyNames(c.properties).join(', ')+']').join('\\n')).join('\\n');
        status((list.length?'Verbunden mit '+(device.name||'Roller')+' · '+list.length+' BLE-Dienste gefunden.':'Verbunden mit '+(device.name||'Roller')+' · keine BLE-Dienste vom Browser geliefert.')+(detailText?'\\n\\n'+detailText:''),'#'+(list.length?'7fe0a2':'f0d18a'));
       device.addEventListener('gattserverdisconnected',()=>{lastGattDisconnectAt=new Date().toISOString();active=[];g30PairAction=null;g30TelemetryAction=null;g30PrePairProbeAction=null;log('GATT-Verbindung unterbrochen','Bisherige Messwerte und Diagnoseberichte bleiben erhalten. Für neue Abfragen erneut verbinden und INIT/PING starten.');status('Bluetooth-Verbindung unterbrochen. Bisherige Messwerte bleiben gespeichert. Zum Fortsetzen erneut verbinden und INIT/PING starten.','#f0d18a');button('vwConnectBack',true);updateG30Monitor();rootStatusDisconnected();persistRecoverySnapshot();});
     }catch(e){
