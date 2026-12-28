@@ -45,6 +45,16 @@ test("wrapper chain keeps all referenced app layers available", async () => {
   }
 });
 
+test("G3 PRE_COMM response audit checks captured structure without exposing protected parameters or sending BLE", async () => {
+  const bridge = await read("connect.js");
+  assert.match(bridge, /formatG3PreCommResponseAudit/);
+  assert.match(bridge, /Antwortindex 0x01/);
+  assert.match(bridge, /Auth-Parameter-Feld 16\/16 Byte/);
+  assert.match(bridge, /geschützte Auth-Parameter werden weder angezeigt noch exportiert/i);
+  assert.match(bridge, /keine BLE-Anfrage und kein Schreibzugriff/i);
+  assert.match(bridge, /g3PreCommLastResponseEvidence=received\.frame/);
+});
+
 test("G3 protocol probe is PRE_COMM-only and renders actual GATT properties", async () => {
   const bridge = await read("connect.js");
   assert.match(bridge, /G3-Protokoll sicher prüfen/);
