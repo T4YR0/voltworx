@@ -608,15 +608,16 @@ test("G3 read-only register profile records independent MAX G3 VCU reference evi
 });
 
 
-test("G3 Encryption2 live path uses a user-supplied app key, AUTH plus read-only VCU registers, and never SET_PWD/PAIR", async () => {
+test("G3 no-key diagnostics only read public standard GATT characteristics", async () => {
   const bridge = await read("connect.js");
-  assert.match(bridge, /vwG3LiveReadOnlyPanel/);
-  assert.match(bridge, /vwG3AppPairingKey/);
-  assert.match(bridge, /authParameter:plain\.slice\(7,23\)/);
-  assert.match(bridge, /G3-LIVEWERTE LESEN · NUR LESEN/);
-  assert.match(bridge, /sendRequest\(0x04,0x5D,0,authPayload,0x5D,0,6000\)/);
-  assert.match(bridge, /sendRequest\(0x16,0x01,reg\.index/);
-  assert.doesNotMatch(bridge.slice(bridge.indexOf("const g3LivePanel="), bridge.indexOf("const passiveButton=")), /CMD_SET_PWD|buildG3SetPwd/);
-  assert.match(bridge, /suppressSensitiveTxCapture=true/);
-  assert.match(bridge, /g3KeyInput\.value=''/);
+  const panelStart = bridge.indexOf("const g3NoKeyPanel=");
+  const panelEnd = bridge.indexOf("const passiveButton=", panelStart);
+  assert.ok(panelStart >= 0 && panelEnd > panelStart);
+  const panel = bridge.slice(panelStart, panelEnd);
+  assert.match(panel, /vwG3NoKeyReadOnlyPanel/);
+  assert.match(panel, /G3 OHNE CODE PRÜFEN · NUR LESEN/);
+  assert.match(panel, /runG30SafeGattAnalysis\(list,g3NoKeyButton,g3NoKeyResult\)/);
+  assert.doesNotMatch(panel, /vwG3AppPairingKey|CMD_SET_PWD|sendRequest|writeValue/);
+  assert.match(bridge, /const allowed=new Map\(/);
+  assert.match(bridge, /00002a19/);
 });
