@@ -77,6 +77,14 @@ test("G3 protocol probe is PRE_COMM-only and renders actual GATT properties", as
   assert.doesNotMatch(g3Probe, /buildG3Auth|buildG3SetPwd|sendG3Auth|sendG3SetPwd|sendG3Pair/);
 });
 
+test("G3 PRE_COMM transport uses the already confirmed Legacy Nordic UART channel", async () => {
+  const bridge = await read("connect.js");
+  assert.match(bridge, /const legacySvc=list\.find\(s=>s\.uuid\.toLowerCase\(\)==='6e400001-b5a3-f393-e0a9-e50e24dcca9e'\)/);
+  assert.match(bridge, /6e400002-b5a3-f393-e0a9-e50e24dcca9e/);
+  assert.match(bridge, /6e400003-b5a3-f393-e0a9-e50e24dcca9e/);
+  assert.doesNotMatch(bridge, /const customSvc=list\.find\(s=>s\.uuid\.toLowerCase\(\)==='6e400001-0000-0000-006e-696e65626f74'\)/);
+});
+
 test("Connect page exposes the bridge IDs expected by connect.js", async () => {
   const shell = await read("app-v33.html");
   const bridge = await read("connect.js");
@@ -546,7 +554,7 @@ test("G3 local PRE_COMM audit matches the documented 5A A5 Nordic-UART reference
   assert.ok(bridge.includes("kein AUTH-Nachweis und keine BLE-Anfrage"));
   assert.ok(!bridge.includes("Referenzkandidat SHA-1(UTF-8-Name + dataBasic)"));
   const preview = await read("app-v57-preview.html");
-  assert.ok(preview.includes("20261228-g3-readonly-workflowfix04"));
+  assert.ok(preview.includes("20261228-g3-legacy-transport01"));
 });
 
 
