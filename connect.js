@@ -611,7 +611,7 @@
       'Rahmenlänge: '+(frame.frameLength??'—')+' Byte · Nutzdaten: '+(frame.payloadLength??'—')+' Byte',
       'Prüfsumme intern: erwartet '+(Number.isInteger(frame.expectedChecksum)?frame.expectedChecksum.toString(16).padStart(4,'0').toUpperCase():'—')+' · empfangen '+(Number.isInteger(frame.receivedChecksum)?frame.receivedChecksum.toString(16).padStart(4,'0').toUpperCase():'—'),
       'Seriennummer: '+(frame.serial?'Format plausibel · Wert nicht erneut ausgegeben':'nicht als lesbarer Wert erkannt'),
-      'Grenze: Struktur-/Prüfsummenabgleich בלבד. Kein AUTH-, Sitzungs-, Schlüssel- oder Berechtigungsnachweis. Geschützte Auth-Parameter werden weder angezeigt noch exportiert.',
+      'Grenze: ausschließlich Struktur- und Prüfsummenabgleich. Kein AUTH-, Sitzungs-, Schlüssel- oder Berechtigungsnachweis. Geschützte Auth-Parameter werden weder angezeigt noch exportiert.',
       'Audit verwendet ausschließlich die bereits empfangene PRE_COMM-Antwort; keine BLE-Anfrage und kein Schreibzugriff.'
     ].join(String.fromCharCode(10));
   };
@@ -1829,7 +1829,7 @@
       const chosen=await bt.requestDevice({acceptAllDevices:true,optionalServices:services});
       // Keep the exact realm that created the BLE device and its GATT characteristics.
       bluetoothWindow=pickerWindow;
-      device=chosen;resetG3PassiveEnvelope();g3PreCommReport='Noch nicht getestet. Kein G3-PRE_COMM gesendet.';g3PreCommAuditReport='Noch nicht geprüft. Lokaler PRE_COMM-Aufbau wurde noch nicht auditiert.';g30SerialNumber='';g30SerialReport='Noch nicht ermittelt. Beim Ninebot G3 stammt die primäre Geräteidentität aus PRE_COMM; GATT 2A25 ist optional.';g3PreCommLastSuccessReport='';g3PreCommLastAttemptReport='';restoreG3ConfirmedIdentity(device.name);g30PairAction=null;g30PairReport='Noch nicht freigegeben. PAIR wird erst nach manueller Bestätigung gesendet.';
+      device=chosen;g3PreCommLastResponseEvidence=null;resetG3PassiveEnvelope();g3PreCommReport='Noch nicht getestet. Kein G3-PRE_COMM gesendet.';g3PreCommAuditReport='Noch nicht geprüft. Lokaler PRE_COMM-Aufbau wurde noch nicht auditiert.';g30SerialNumber='';g30SerialReport='Noch nicht ermittelt. Beim Ninebot G3 stammt die primäre Geräteidentität aus PRE_COMM; GATT 2A25 ist optional.';g3PreCommLastSuccessReport='';g3PreCommLastAttemptReport='';restoreG3ConfirmedIdentity(device.name);g30PairAction=null;g30PairReport='Noch nicht freigegeben. PAIR wird erst nach manueller Bestätigung gesendet.';
       status('Ausgewählt: '+(device.name||'Unbekanntes Gerät')+'. GATT-Verbindung wird aufgebaut …');
       if(!device.gatt)throw new Error('Das ausgewählte Gerät bietet keine GATT-Verbindung.');
       const server=await device.gatt.connect();
