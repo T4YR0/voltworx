@@ -634,7 +634,7 @@ test("G3 transport metadata audit enumerates GATT capabilities without reading v
   assert.doesNotMatch(audit, /readValue\(|writeValue\(|startNotifications\(|CMD_READ|0x5D/);
   const preview = await read("app-v57-preview.html");
   assert.ok(preview.includes("20261228-g3-transport-metadata01"));
-  const probeVersions = [...preview.matchAll(/g3-probe\\.js\\?v=([^"\\s]+)/g)].map(match => match[1]);
+  const probeVersions = preview.split("g3-probe.js?v=").slice(1).map(part => part.split('"')[0]);
   assert.equal(probeVersions.length, 2);
   assert.ok(probeVersions.every(version => version === "20261228-g3-transport-metadata01"));
 });
