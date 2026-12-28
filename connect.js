@@ -190,6 +190,28 @@
     if(typeof updateG30Summary==='function')updateG30Summary();
   };
   const g3IdentityStorageKey=name=>'voltworx:g3-precomm:'+encodeURIComponent(String(name||'').trim().toUpperCase());
+  // Keep the successful local-only frame-builder audit across reconnects.
+  // Version the result so code changes never inherit an obsolete pass.
+  const G3_LOCAL_AUDIT_VERSION='2026-12-28-v1';
+  const g3LocalAuditStorageKey=name=>'voltworx:g3-local-audit:'+G3_LOCAL_AUDIT_VERSION+':'+encodeURIComponent(String(name||'').trim().toUpperCase());
+  const persistG3LocalAudit=()=>{
+    try{
+      if(!device?.name||!g3PreCommAuditReport.startsWith('Namensquelle:')||!g3PreCommAuditReport.includes('Lokaler PRE_COMM-Aufbau: OK'))return false;
+      window.localStorage.setItem(g3LocalAuditStorageKey(device.name),JSON.stringify({version:G3_LOCAL_AUDIT_VERSION,report:g3PreCommAuditReport,savedAt:new Date().toISOString()}));
+      return true;
+    }catch(error){log('G3 lokaler Audit nicht speicherbar',error?.message||String(error));return false;}
+  };
+  const restoreG3LocalAudit=name=>{
+    g3PreCommAuditReport='Noch nicht geprüft. Für dieses Gerät liegt kein gespeicherter lokaler Audit dieser Build-Version vor.';
+    try{
+      const raw=window.localStorage.getItem(g3LocalAuditStorageKey(name));
+      if(!raw)return false;
+      const record=JSON.parse(raw);
+      if(record?.version!==G3_LOCAL_AUDIT_VERSION||typeof record.report!=='string'||!record.report.startsWith('Namensquelle:')||!record.report.includes('Lokaler PRE_COMM-Aufbau: OK'))return false;
+      g3PreCommAuditReport='FRÜHERER LOKALER AUDIT · '+(record.savedAt||'Zeitpunkt unbekannt')+'\n'+record.report+'\nHinweis: lokal gespeicherter Selbsttest derselben Audit-Version; bei Änderungen am Gerät oder Protokoll bitte neu prüfen. Kein BLE-Schreibzugriff.';
+      return true;
+    }catch(_){return false;}
+  };
   const persistG3ConfirmedIdentity=report=>{
     try{
       if(!device?.name||!g30SerialNumber)return;
@@ -790,6 +812,7 @@
     const request=await withTimeout(buildG3PreComm(nameInfo.name,0x04),5000,'PRE_COMM-Aufbau hängt');
     const report=await auditG3PreCommBuild(nameInfo.name,0x04,request);
     g3PreCommAuditReport='Namensquelle: '+nameInfo.source+' · '+nameInfo.byteLength+' UTF-8-Byte(s)\n'+report+'\nAudit-Modus: ausschließlich lokaler Aufbau; kein BLE-Schreibzugriff und kein PRE_COMM gesendet.';
+    persistG3LocalAudit();
     log('G3 PRE_COMM lokaler Selbsttest',g3PreCommAuditReport.replace(/\n/g,' · '));
     return g3PreCommAuditReport;
   }
@@ -1566,7 +1589,7 @@
       const probeTitle=targetDoc.createElement('b');probeTitle.textContent='Ninebot G3 · Lokaler PRE_COMM-Aufbau-/Schlüsselaudit';probe.appendChild(probeTitle);
       const probeCopy=targetDoc.createElement('div');probeCopy.style.cssText='font-size:11px;color:#a9bdc4;margin:6px 0 9px';probeCopy.textContent='Dieser Vorabtest baut den 13-Byte-Frame auf, prüft Header, Länge, XOR-Rückprüfung und Prüfsumme und vergleicht Schlüssel-Fingerprints. Er sendet ausdrücklich nichts an den Roller.';probe.appendChild(probeCopy);
       const probeButton=targetDoc.createElement('button');probeButton.type='button';probeButton.textContent='PRE_COMM lokal prüfen · OHNE SENDEN';probeButton.style.cssText='padding:8px 11px;font-size:12px';
-      const probeResult=targetDoc.createElement('div');probeResult.id='vwG3LocalAuditResult';probeResult.style.cssText='font:11px monospace;white-space:pre-wrap;line-height:1.5;overflow-wrap:anywhere;margin-top:8px;color:#9ce7c0';probeResult.textContent='Noch nicht geprüft. Kein BLE-Schreibzugriff.';
+      const probeResult=targetDoc.createElement('div');probeResult.id='vwG3LocalAuditResult';probeResult.style.cssText='font:11px monospace;white-space:pre-wrap;line-height:1.5;overflow-wrap:anywhere;margin-top:8px;color:#9ce7c0';probeResult.textContent=g3PreCommAuditReport;
       probeButton.addEventListener('click',async()=>{
         if(probeButton.disabled)return;
         probeButton.disabled=true;probeButton.textContent='Lokaler Audit läuft …';
@@ -1840,7 +1863,7 @@
       const chosen=await bt.requestDevice({acceptAllDevices:true,optionalServices:services});
       // Keep the exact realm that created the BLE device and its GATT characteristics.
       bluetoothWindow=pickerWindow;
-      device=chosen;g3PreCommLastResponseEvidence=null;resetG3PassiveEnvelope();g3PreCommReport='Noch nicht getestet. Kein G3-PRE_COMM gesendet.';g3PreCommAuditReport='Noch nicht geprüft. Lokaler PRE_COMM-Aufbau wurde noch nicht auditiert.';g30SerialNumber='';g30SerialReport='Noch nicht ermittelt. Beim Ninebot G3 stammt die primäre Geräteidentität aus PRE_COMM; GATT 2A25 ist optional.';g3PreCommLastSuccessReport='';g3PreCommLastAttemptReport='';restoreG3ConfirmedIdentity(device.name);g30PairAction=null;g30PairReport='Noch nicht freigegeben. PAIR wird erst nach manueller Bestätigung gesendet.';
+      device=chosen;g3PreCommLastResponseEvidence=null;resetG3PassiveEnvelope();g3PreCommReport='Noch nicht getestet. Kein G3-PRE_COMM gesendet.';g3PreCommAuditReport='Noch nicht geprüft. Lokaler PRE_COMM-Aufbau wurde noch nicht auditiert.';g30SerialNumber='';g30SerialReport='Noch nicht ermittelt. Beim Ninebot G3 stammt die primäre Geräteidentität aus PRE_COMM; GATT 2A25 ist optional.';g3PreCommLastSuccessReport='';g3PreCommLastAttemptReport='';restoreG3ConfirmedIdentity(device.name);restoreG3LocalAudit(device.name);g30PairAction=null;g30PairReport='Noch nicht freigegeben. PAIR wird erst nach manueller Bestätigung gesendet.';
       status('Ausgewählt: '+(device.name||'Unbekanntes Gerät')+'. GATT-Verbindung wird aufgebaut …');
       if(!device.gatt)throw new Error('Das ausgewählte Gerät bietet keine GATT-Verbindung.');
       const server=await device.gatt.connect();
