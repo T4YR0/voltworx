@@ -633,6 +633,7 @@
       hasStoredPasswordFlag:plain[6]!==0,
       serialLength:serialBytes.length,
       serial:/^[A-Za-z0-9-]{8,20}$/.test(serial)?serial:'',
+      authParameter:plain.slice(7,23),
       frameLength:total,
       responseHeaderOk:raw[0]===0x5A&&raw[1]===0xA5,
       expectedChecksum,
@@ -1805,6 +1806,169 @@
         }
         persistRecoverySnapshot();
       });
+
+      // Authorized, read-only Encryption2 session. Never pairs, changes settings, or persists secrets.
+      const g3LivePanel=targetDoc.createElement('section');g3LivePanel.id='vwG3LiveReadOnlyPanel';g3LivePanel.style.cssText='margin-top:12px;padding:13px;border:1px solid #39dce5;border-radius:11px;background:#0d2027;color:#e5f7f8';
+      const g3LiveTitle=targetDoc.createElement('b');g3LiveTitle.textContent='G3 · VERSCHLÜSSELTE LIVE-LESEDIAGNOSE';g3LiveTitle.style.cssText='color:#39dce5;letter-spacing:.4px';g3LivePanel.appendChild(g3LiveTitle);
+      const g3LiveIntro=targetDoc.createElement('div');g3LiveIntro.style.cssText='font-size:11px;line-height:1.5;color:#b5c9ce;margin:7px 0 9px';g3LiveIntro.textContent='Nutzt die vorhandene Segway-App-Kopplung. Es wird nur AUTH zur Sitzungsfreigabe und danach CMD_READ an das G3-VCU-Board 0x16 gesendet. Kein SET_PWD, kein PAIR und keine Konfigurations-/Fahrbefehle.';g3LivePanel.appendChild(g3LiveIntro);
+      const g3KeyLabel=targetDoc.createElement('label');g3KeyLabel.textContent='Vorhandener Segway-App-Pairing-Schlüssel (32 Hex-Zeichen)';g3KeyLabel.style.cssText='display:block;font-size:11px;font-weight:700;margin:8px 0 5px';
+      const g3KeyInput=targetDoc.createElement('input');g3KeyInput.id='vwG3AppPairingKey';g3KeyInput.type='password';g3KeyInput.autocomplete='off';g3KeyInput.autocapitalize='off';g3KeyInput.spellcheck=false;g3KeyInput.maxLength=32;g3KeyInput.inputMode='text';g3KeyInput.placeholder='32-stelliger Hex-Wert';g3KeyInput.style.cssText='display:block;width:100%;min-height:44px;padding:10px;border:1px solid #42616b;border-radius:8px;background:#08151b;color:#eafcff;font:16px monospace;letter-spacing:1px';
+      g3LivePanel.append(g3KeyLabel,g3KeyInput);
+      const g3KeyHelp=targetDoc.createElement('div');g3KeyHelp.style.cssText='font-size:10px;line-height:1.5;color:#91aab2;margin:7px 0';g3KeyHelp.textContent='iPhone-Backup: unverschlüsseltes Finder-/iTunes-Backup öffnen → iBackup Viewer → AppDomain „com.ninebot.segway“ → Library/Preferences/com.ninebot.segway.plist → Eintrag „'+(g30SerialNumber||'DEINE_SERiennummer')+'_decrypt“. Den Wert nur hier lokal eingeben – niemals im Chat oder Diagnosebericht teilen. VOLT WORX speichert ihn nicht.';g3LivePanel.appendChild(g3KeyHelp);
+      const g3LiveButton=targetDoc.createElement('button');g3LiveButton.type='button';g3LiveButton.textContent='G3-LIVEWERTE LESEN · NUR LESEN';g3LiveButton.style.cssText='display:block;width:100%;min-height:46px;margin:9px 0;padding:11px;border:1px solid #39dce5;border-radius:9px;background:#0b343a;color:#dffeff;font-size:12px;font-weight:800;cursor:pointer';g3LivePanel.appendChild(g3LiveButton);
+      const g3LiveResult=targetDoc.createElement('div');g3LiveResult.id='vwG3LiveReadOnlyResult';g3LiveResult.style.cssText='font:11px/1.55 monospace;white-space:pre-wrap;overflow-wrap:anywhere;color:#cce9ec;margin-top:8px';g3LiveResult.textContent='Bereit. Der Live-Abruf startet mit einem frischen PRE_COMM-Challenge-Austausch.';g3LivePanel.appendChild(g3LiveResult);
+      const g3Concat=(...parts)=>{const n=parts.reduce((s,p)=>s+p.length,0),out=new Uint8Array(n);let o=0;for(const p of parts){out.set(p,o);o+=p.length;}return out;};
+      const g3Xor=(a,b)=>Uint8Array.from(a,(v,i)=>v^b[i]);
+      const g3Pad16=b=>{const out=new Uint8Array(16);out.set(b.slice(0,16));return out;};
+      const g3MakeCrypto=async(password,authParam)=>{
+        const subtle=bluetoothWindow?.crypto?.subtle||targetWin?.crypto?.subtle||window.crypto?.subtle;
+        if(!subtle)throw new Error('WebCrypto/AES ist in diesem Browser nicht verfügbar.');
+        const material=g3Concat(g3Pad16(password),g3Pad16(authParam));
+        const digest=new Uint8Array(await subtle.digest('SHA-1',material));
+        const key=await subtle.importKey('raw',digest.slice(0,16),{name:'AES-CBC'},false,['encrypt']);
+        const aes=async(block)=>new Uint8Array(await subtle.encrypt({name:'AES-CBC',iv:new Uint8Array(16)},key,block)).slice(0,16);
+        const nonceFor=counter=>g3Concat(new Uint8Array([(counter>>>24)&255,(counter>>>16)&255,(counter>>>8)&255,counter&255]),g3Pad16(authParam).slice(0,8),new Uint8Array([0]));
+        const mac=async(plain,nonce)=>{
+          const payload=plain.slice(3);
+          let x=await aes(g3Concat(new Uint8Array([0x59]),nonce,new Uint8Array([0,payload.length&255])));
+          x=await aes(g3Xor(x,g3Concat(plain.slice(0,3),new Uint8Array(13))));
+          for(let offset=0;offset<payload.length;offset+=16){const block=new Uint8Array(16);block.set(payload.slice(offset,offset+16));x=await aes(g3Xor(x,block));}
+          return x.slice(0,4);
+        };
+        let txCounter=1,lastRxCounter=-1;
+        return {
+          async encrypt(plain){
+            txCounter++;const counter=txCounter,nonce=nonceFor(counter),payload=plain.slice(3),cipher=[];
+            for(let offset=0,index=1;offset<payload.length;offset+=16,index++){
+              const block=payload.slice(offset,offset+16);
+              const stream=await aes(g3Concat(new Uint8Array([1]),nonce,new Uint8Array([0,index&255])));
+              cipher.push(g3Xor(block,stream.slice(0,block.length)));
+            }
+            const rawTag=await mac(plain,nonce);
+            const a0=await aes(g3Concat(new Uint8Array([1]),nonce,new Uint8Array([0,0])));
+            const tag=g3Xor(rawTag,a0.slice(0,4));
+            return g3Concat(plain.slice(0,3),...cipher,tag,new Uint8Array([(counter>>>8)&255,counter&255]));
+          },
+          async decrypt(raw){
+            if(raw.length<13)return null;
+            const counter=(raw[raw.length-2]<<8)|raw[raw.length-1];
+            if(counter<=lastRxCounter)return null;
+            const nonce=nonceFor(counter),cipher=raw.slice(3,-6),plainParts=[];
+            for(let offset=0,index=1;offset<cipher.length;offset+=16,index++){
+              const block=cipher.slice(offset,offset+16);
+              const stream=await aes(g3Concat(new Uint8Array([1]),nonce,new Uint8Array([0,index&255])));
+              plainParts.push(g3Xor(block,stream.slice(0,block.length)));
+            }
+            const plain=g3Concat(raw.slice(0,3),...plainParts);
+            const a0=await aes(g3Concat(new Uint8Array([1]),nonce,new Uint8Array([0,0])));
+            const expected=g3Xor(raw.slice(-6,-2),a0.slice(0,4));
+            const actual=await mac(plain,nonce);
+            if(!actual.every((v,i)=>v===expected[i]))return null;
+            lastRxCounter=counter;
+            const length=plain[2];
+            if(plain.length<7+length)return null;
+            return {sourceBoard:plain[3],command:plain[5],index:plain[6],payload:plain.slice(7,7+length),counter};
+          }
+        };
+      };
+      g3LiveButton.addEventListener('click',async()=>{
+        if(g3LiveButton.disabled)return;
+        const keyText=String(g3KeyInput.value||'').trim().replace(/\s+/g,'');
+        if(!/^[0-9a-fA-F]{32}$/.test(keyText)){g3LiveResult.textContent='Bitte den vorhandenen 16-Byte-App-Schlüssel als genau 32 Hex-Zeichen eingeben.';return;}
+        if(!device?.gatt?.connected){g3LiveResult.textContent='GATT ist getrennt. Bitte den G3 zuerst erneut verbinden.';return;}
+        if(!g3Write?.characteristic||!g3Notify?.characteristic){g3LiveResult.textContent='Der bestätigte Legacy-UART-Kanal TX 0002 / RX 0003 ist nicht verfügbar.';return;}
+        g3LiveButton.disabled=true;g3LiveButton.textContent='G3-Lesesitzung wird aufgebaut …';
+        let rxHandler=null,session=null,rxChain=Promise.resolve(),rxBuffer=new Uint8Array(0),pending=null;
+        const report=[];
+        const waitFrame=(command,index,timeout=5000)=>new Promise((resolve,reject)=>{
+          const timer=setTimeout(()=>{if(pending?.timer===timer)pending=null;reject(new Error('Zeitüberschreitung bei Antwort CMD 0x'+command.toString(16).padStart(2,'0').toUpperCase()+', Index 0x'+index.toString(16).padStart(2,'0').toUpperCase()+'.'));},timeout);
+          pending={command,index,timer,resolve,reject};
+        });
+        const onBytes=async bytes=>{
+          const merged=new Uint8Array(rxBuffer.length+bytes.length);merged.set(rxBuffer);merged.set(bytes,rxBuffer.length);rxBuffer=merged;
+          while(true){
+            let start=-1;for(let i=0;i<rxBuffer.length-1;i++){if(rxBuffer[i]===0x5A&&(rxBuffer[i+1]===0xA5||rxBuffer[i+1]===0xB5)){start=i;break;}}
+            if(start<0){rxBuffer=rxBuffer.slice(-1);return;}
+            if(start)rxBuffer=rxBuffer.slice(start);
+            if(rxBuffer.length<3)return;
+            const total=13+rxBuffer[2];if(rxBuffer.length<total)return;
+            const raw=rxBuffer.slice(0,total);rxBuffer=rxBuffer.slice(total);
+            const frame=await session.decrypt(raw);
+            if(frame&&pending&&frame.command===pending.command&&frame.index===pending.index){
+              const p=pending;pending=null;clearTimeout(p.timer);p.resolve(frame);
+            }
+          }
+        };
+        const sendRequest=async(target,command,index,payload,expectedCommand,expectedIndex,timeout=5000)=>{
+          const plain=g3Concat(new Uint8Array([0x5A,0xA5,payload.length,0x3E,target,command,index]),payload);
+          const wire=await session.encrypt(plain);
+          const responsePromise=waitFrame(expectedCommand,expectedIndex,timeout);
+          const writeChar=g3Write.characteristic;
+          const win=bluetoothWindow||targetWin||window;
+          const Bytes=win?.Uint8Array||Uint8Array,wireBytes=new Bytes(wire.length);wireBytes.set(Array.from(wire));
+          const oldSuppress=suppressSensitiveTxCapture;suppressSensitiveTxCapture=true;
+          try{
+            if(writeChar.properties?.write&&typeof writeChar.writeValueWithResponse==='function')await writeChar.writeValueWithResponse(wireBytes);
+            else if(writeChar.properties?.writeWithoutResponse&&typeof writeChar.writeValueWithoutResponse==='function')await writeChar.writeValueWithoutResponse(wireBytes);
+            else if(typeof writeChar.writeValue==='function')await writeChar.writeValue(wireBytes);
+            else throw new Error('Keine unterstützte GATT-Schreibmethode für den G3-Kanal.');
+          }finally{suppressSensitiveTxCapture=oldSuppress;}
+          return await responsePromise;
+        };
+        try{
+          g3LiveResult.textContent='1/4 · Prüfe lokalen Frame-Aufbau und hole frische PRE_COMM-Challenge …';
+          const audit=await runG3PreCommLocalAudit();
+          if(!audit.includes('Lokaler PRE_COMM-Aufbau: OK'))throw new Error('Lokaler PRE_COMM-Audit nicht erfolgreich.');
+          const probeOk=await runG3PreCommProbe(g3Write.characteristic,g3NotifyChars,preCommButton,g3Result);
+          if(!probeOk)throw new Error('PRE_COMM antwortet aktuell nicht. Bitte Segway-App vollständig schließen und den G3 eingeschaltet lassen.');
+          const evidence=g3PreCommLastResponseEvidence;
+          if(!evidence?.authParameter||evidence.authParameter.length!==16||!evidence.serial)throw new Error('Frische PRE_COMM-Challenge oder bestätigte Seriennummer fehlt. Bitte Verbindung neu aufbauen.');
+          const password=Uint8Array.from(keyText.match(/../g),x=>parseInt(x,16));
+          const authParam=Uint8Array.from(evidence.authParameter);
+          session=await g3MakeCrypto(password,authParam);
+          password.fill(0);g3KeyInput.value='';
+          rxHandler=event=>{
+            const dv=event.target.value,bytes=new Uint8Array(dv.buffer.slice(dv.byteOffset,dv.byteOffset+dv.byteLength));
+            rxChain=rxChain.then(()=>onBytes(bytes)).catch(error=>{if(pending){const p=pending;pending=null;clearTimeout(p.timer);p.reject(error);}});
+          };
+          g3Notify.characteristic.addEventListener('characteristicvaluechanged',rxHandler);
+          report.push('PRE_COMM · Antwort frisch und strukturell bestätigt');
+          report.push('AUTH · bestehende App-Kopplung wird geprüft · keine neue Kopplung');
+          const serialBytes=new TextEncoder().encode(evidence.serial),authPayload=new Uint8Array(14);authPayload.set(serialBytes.slice(0,14));
+          const auth=await sendRequest(0x04,0x5D,0,authPayload,0x5D,0,6000);
+          if(auth.sourceBoard!==0x04||auth.index!==1)throw new Error('AUTH wurde nicht mit dem erwarteten G3-BLE-Board und Erfolgsindex bestätigt.');
+          report.push('AUTH · bestätigt · Sitzung aktiv');
+          const regs=[
+            {name:'Akkustand',index:0x55,length:2,scale:1,unit:'%',format:'u16'},
+            {name:'Gesamtkilometer',index:0x62,length:4,scale:10,unit:'km',format:'u32'},
+            {name:'Restreichweite',index:0x5F,length:2,scale:100,unit:'km',format:'u16'},
+            {name:'VCU-Temperatur',index:0x6B,length:2,scale:10,unit:'°C',format:'u16'}
+          ];
+          for(const reg of regs){
+            const response=await sendRequest(0x16,0x01,reg.index,new Uint8Array([reg.length]),0x04,reg.index,5000);
+            if(response.sourceBoard!==0x16||response.payload.length<reg.length)throw new Error('Ungültige Registerantwort für 0x'+reg.index.toString(16).toUpperCase()+'.');
+            let value=0;for(let i=0;i<reg.length;i++)value+=response.payload[i]*Math.pow(256,i);
+            const shown=(value/reg.scale).toFixed(reg.scale===1?0:reg.scale===10?1:2);
+            report.push(reg.name+': '+shown+' '+reg.unit+' · Register 0x'+reg.index.toString(16).toUpperCase());
+          }
+          report.push('Prüfung: AES-CBC-MAC gültig · RX-Zähler frisch · Board/Command/Register geprüft');
+          report.push('Sicherheitsmodus: ausschließlich AUTH + CMD_READ · keine Schreib-/Pairing-/Fahrbefehle');
+          g3LiveResult.textContent='VOLT WORX · G3 LIVE-LESEDIAGNOSE\n'+report.join('\n');
+          log('G3 Live-Lesediagnose','AUTH bestätigt · 4 Register erfolgreich gelesen · Werte lokal angezeigt; keine Geheimnisse protokolliert.');
+        }catch(error){
+          g3KeyInput.value='';
+          g3LiveResult.textContent='G3-Lesetest nicht abgeschlossen.\n'+report.join('\n')+'\nFehler: '+(error?.message||String(error))+'\n\nHinweis: Bei AUTH-Zeitüberschreitung ist meist der eingegebene App-Schlüssel nicht passend oder der offizielle App-Prozess hält die BLE-Verbindung. VOLT WORX sendet kein SET_PWD und verändert keine Rollerbindung.';
+          log('G3 Live-Lesediagnose fehlgeschlagen',error?.message||String(error));
+        }finally{
+          if(pending){const p=pending;pending=null;clearTimeout(p.timer);p.reject(new Error('Sitzung beendet.'));}
+          if(rxHandler){try{g3Notify.characteristic.removeEventListener('characteristicvaluechanged',rxHandler);}catch(_){}}
+          if(evidence?.authParameter)evidence.authParameter.fill(0);
+          g3LiveButton.disabled=false;g3LiveButton.textContent='G3-LIVEWERTE LESEN · NUR LESEN';
+          persistRecoverySnapshot();
+        }
+      });
+      g3Panel.appendChild(g3LivePanel);
+
       const passiveButton=targetDoc.createElement('button');passiveButton.type='button';passiveButton.textContent='15 Sekunden alle RX-Kanäle beobachten';passiveButton.style.cssText='display:block;width:100%;margin-top:8px;padding:10px 12px;font-size:12px;font-weight:700;border:1px solid #39dce5;border-radius:8px;background:#0b343a;color:#dffeff';
       passiveButton.addEventListener('click',async()=>{
         if(passiveButton.disabled)return;
