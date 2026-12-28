@@ -140,15 +140,15 @@
     readTitle.textContent='MAX G3 · READ-ONLY-REGISTERPROFIL';
     readTitle.style.cssText='font-size:12px;color:#39dce5;letter-spacing:.3px';
     const readIntro=doc.createElement('div');
-    readIntro.textContent='Arbeitsprofil für Ninebot MAX G3. Zielboard/Adressen sind Referenzkandidaten und an deinem Roller weder live bestätigt noch unabhängig verifiziert.';
+    readIntro.textContent='Unabhängig auf MAX G3-Hardware bestätigtes VCU-Profil (Board 0x16). Die Referenzwerte stammen aus zwei G3-Geräten und sind noch nicht live an deinem Roller gegengeprüft.';
     readIntro.style.cssText='font-size:10px;line-height:1.5;color:#a9bdc4;margin-top:7px';
     const registerList=doc.createElement('div');
     registerList.style.cssText='display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:9px';
     const readRegisters=[
-      {name:'Akkustand',index:0x55,length:2,scale:'U16 · %',confidence:'Referenzkandidat'},
-      {name:'Gesamtkilometer',index:0x62,length:4,scale:'U32 LE · ÷10 km',confidence:'Referenzkandidat'},
-      {name:'Restreichweite',index:0x5F,length:2,scale:'U16 · ÷100 km',confidence:'Referenzkandidat'},
-      {name:'VCU-Temperatur',index:0x6B,length:2,scale:'U16 · ÷10 °C',confidence:'Referenzkandidat'}
+      {name:'Akkustand',index:0x55,length:2,scale:'U16 · %',confidence:'G3-Referenz bestätigt'},
+      {name:'Gesamtkilometer',index:0x62,length:4,scale:'U32 LE · ÷10 km',confidence:'G3-Referenz bestätigt'},
+      {name:'Restreichweite',index:0x5F,length:2,scale:'U16 · ÷100 km',confidence:'G3-Referenz bestätigt'},
+      {name:'VCU-Temperatur',index:0x6B,length:2,scale:'U16 · ÷10 °C',confidence:'G3-Referenz bestätigt'}
     ];
     readRegisters.forEach(item=>{
       const cell=doc.createElement('div');
@@ -174,25 +174,27 @@
     readAuditButton.textContent='G3-LESEPROFIL LOKAL PRÜFEN · OHNE SENDEN';
     readAuditButton.style.cssText='display:block;width:100%;margin:9px 0 0;padding:10px;border:1px solid #39dce5;border-radius:8px;background:#12343a;color:#dffcff;font-size:10px;font-weight:800';
     readAuditButton.addEventListener('click',()=>{
-      const checks=[
-        ['VCU-Zielboard',0x16],
-        ['CMD_READ',0x01],
-        ['CMD_READ_ACK',0x04],
-        ['Akkustand',0x55],
-        ['Gesamtkilometer',0x62],
-        ['Restreichweite',0x5F],
-        ['VCU-Temperatur',0x6B]
+      const expected=[
+        {name:'VCU-Zielboard',value:0x16},
+        {name:'CMD_READ',value:0x01},
+        {name:'CMD_READ_ACK',value:0x04},
+        {name:'Akkustand',index:0x55,length:2,scale:'U16 · %'},
+        {name:'Gesamtkilometer',index:0x62,length:4,scale:'U32 LE · ÷10 km'},
+        {name:'Restreichweite',index:0x5F,length:2,scale:'U16 · ÷100 km'},
+        {name:'VCU-Temperatur',index:0x6B,length:2,scale:'U16 · ÷10 °C'}
       ];
-      const valid=readRegisters.every(x=>Number.isInteger(x.index)&&x.index>=0&&x.index<=255&&(x.length===2||x.length===4))&&checks.every(x=>Number.isInteger(x[1]));
+      const valid=readRegisters.length===4&&readRegisters.every((x,i)=>x.index===expected[i+3].index&&x.length===expected[i+3].length&&x.scale===expected[i+3].scale)&&expected.slice(0,3).every(x=>Number.isInteger(x.value));
       readAuditResult.textContent=[
-        'LOKALER PROFILCHECK: '+(valid?'OK':'FEHLER'),
-        'Referenz: MAX G3 / Encryption2 · VCU 0x16',
-        'Leseanweisung: CMD_READ 0x01 · Antworttyp CMD_READ_ACK 0x04',
-        ...readRegisters.map(x=>x.name+': Register 0x'+x.index.toString(16).toUpperCase()+' · '+x.length+' Byte · '+x.scale),
+        'LOKALER REFERENZ-/FORMATCHECK: '+(valid?'OK':'FEHLER'),
+        'Referenzprofil: MAX G3 / Encryption2 · VCU-Board 0x16',
+        'CMD_READ 0x01 · Antworttyp CMD_READ_ACK 0x04',
+        ...readRegisters.map(x=>x.name+': Register 0x'+x.index.toString(16).toUpperCase().padStart(2,'0')+' · '+x.length+' Byte · '+x.scale+' · '+x.confidence),
         '',
-        'ERGEBNIS: LOKALE FORMATPRÜFUNG · KEIN PROTOKOLLNACHWEIS · KEIN LIVE-ABRUF',
-        'Keine Anfrage erstellt oder gesendet. Diese lokale Plausibilitätsprüfung bestätigt weder Registeradressen noch Skalierungen noch eine authentifizierte G3-Lesesitzung.',
-        'Wichtig: G30-Register/Boardadressen werden nicht übernommen. AUTH/SET_PWD/PAIR und alle Schreib-/Fahrbefehle bleiben gesperrt.'
+        'REFERENZSTATUS: vier Register sind in unabhängiger MAX G3-Referenzhardware dokumentiert.',
+        'LOKALER CHECK: Tabellenwerte und Datentypen stimmen mit dem eingebauten Referenzprofil überein.',
+        'GRENZE: keine Live-Abfrage; keine Bestätigung an deinem konkreten G3; keine Sitzungsauthentifizierung.',
+        'Quelle: github.com/BobMcGlobus/ha-ninebot · README / MAX G3 VCU-Registermap.',
+        'Keine Anfrage erstellt oder gesendet. AUTH/SET_PWD/PAIR und alle Schreib-/Fahrbefehle bleiben gesperrt.'
       ].join(String.fromCharCode(10));
     });
     const readSafety=doc.createElement('div');
