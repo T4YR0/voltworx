@@ -48,6 +48,11 @@
       return {card,description:p};
     };
     const s1=step('1','Bluetooth-Verbindung','Verbunden · GATT aktiv · '+(device.name||'Ninebot G3'));
+    const identity=doc.createElement('div');
+    identity.id='vwG3IdentityStatus';
+    identity.style.cssText='margin:9px 0 0 34px;padding:9px;border:1px solid #31515a;border-radius:9px;background:#0d171d;font:11px/1.5 monospace;color:#c5d8dc;overflow-wrap:anywhere';
+    identity.textContent='Seriennummer: noch nicht ermittelt · Quelle: bestätigte G3-PRE_COMM-Antwort. Der optionale GATT-Wert 2A25 ist dafür nicht erforderlich.';
+    s1.card.appendChild(identity);
     const s2=step('2','G3 PRE_COMM / INIT prüfen','Die bestätigte Geräteantwort wird kryptografisch geprüft. Keine Authentifizierung und keine Einstellungen.');
     // Keep the no-send local audit visible in the main workflow, directly before PRE_COMM.
     const localAuditPanel=doc.getElementById('vwG3LocalAuditPanel');
@@ -209,6 +214,9 @@
     if(result){
       const update=()=>{
         const t=result.textContent||'';
+        const serialMatch=t.match(/Seriennummer:\s*([A-Za-z0-9-]{8,20})/i);
+        if(serialMatch){identity.textContent='Seriennummer: '+serialMatch[1]+' · Quelle: bestätigte PRE_COMM-Antwort · GATT 2A25 nicht erforderlich.';}
+        else if(/PRE_COMM-Antwort kryptografisch geprüft|PRE_COMM bestätigt/i.test(t)&&/Seriennummer im Antwortpaket nicht lesbar/i.test(t)){identity.textContent='PRE_COMM bestätigt, aber kein lesbares Seriennummernfeld in dieser Antwort. GATT 2A25 bleibt optionale Ersatzquelle.';}
         if(/PRE_COMM-Antwort kryptografisch geprüft|PRE_COMM bestätigt/i.test(t)){
           s2.description.textContent='Erfolgreich bestätigt · Antwort kryptografisch geprüft · Prüfsumme OK · Seriennummer erkannt.';
         }else if(/fehlgeschlagen|Keine PRE_COMM-Antwort|Fehler/i.test(t)){
