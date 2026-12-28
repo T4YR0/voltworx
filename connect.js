@@ -870,7 +870,7 @@
   };
   // G3 passive encrypted UART-envelope audit. This only inspects framing and byte-level
   // repetition across notifications; it never decrypts, authenticates, or transmits.
-  const g3PassiveState={channels:{},frames:[],invalid:0,lastUpdate:'',onUpdate:null,session:0};
+  const g3PassiveState={channels:{},frames:[],invalid:0,lastUpdate:'',onUpdate:null,session:0,markers:{'5A A5':0,'5A B5':0}};
   const g3PassiveChannels={
     '6e400003-b5a3-f393-e0a9-e50e24dcca9e':'Legacy UART RX 0003',
     '6e400004-0000-0000-006e-696e65626f74':'Ninebot RX 0004',
@@ -878,12 +878,13 @@
   };
   const g3Hash=bytes=>{let h=2166136261;for(const b of bytes){h^=b;h=Math.imul(h,16777619);}return(h>>>0).toString(16).padStart(8,'0').toUpperCase();};
   const g3PassivePublish=()=>{g3PassiveState.lastUpdate=new Date().toISOString();try{g3PassiveState.onUpdate?.(window.VWG3PassiveEnvelope.getReport());}catch(_){}};
-  const resetG3PassiveEnvelope=()=>{g3PassiveState.channels={};g3PassiveState.frames=[];g3PassiveState.invalid=0;g3PassiveState.lastUpdate='';g3PassiveState.session++;try{g3PassiveState.onUpdate?.(window.VWG3PassiveEnvelope.getReport());}catch(_){}};
+  const resetG3PassiveEnvelope=()=>{g3PassiveState.channels={};g3PassiveState.frames=[];g3PassiveState.invalid=0;g3PassiveState.lastUpdate='';g3PassiveState.markers={'5A A5':0,'5A B5':0};g3PassiveState.session++;try{g3PassiveState.onUpdate?.(window.VWG3PassiveEnvelope.getReport());}catch(_){}};
   const analyzeG3PassiveEnvelope=(ch,incoming)=>{
     const uuid=String(ch?.uuid||'').toLowerCase();
     if(!g3PassiveChannels[uuid])return;
     const entry=g3PassiveState.channels[uuid]||(g3PassiveState.channels[uuid]={label:g3PassiveChannels[uuid],notifications:0,frames:0,fragments:0,buffer:new Uint8Array(0),last:null,invalid:0});
     entry.notifications++;
+    for(let i=0;i<incoming.length-1;i++){if(incoming[i]===0x5A&&incoming[i+1]===0xA5)g3PassiveState.markers['5A A5']++;else if(incoming[i]===0x5A&&incoming[i+1]===0xB5)g3PassiveState.markers['5A B5']++;}
     const joined=new Uint8Array(entry.buffer.length+incoming.length);joined.set(entry.buffer);joined.set(incoming,entry.buffer.length);
     let buf=joined,guard=0,changed=false;
     while(buf.length>=2&&guard++<64){
@@ -918,7 +919,7 @@
         const cross=last?g3PassiveState.frames.filter(f=>f.fingerprint===last.fingerprint&&f.channel!==uuid).length:0;
         return {uuid,label:x.label,notifications:x.notifications,frames:x.frames,fragments:x.fragments,invalid:x.invalid,lastFrameLength:last?.frameLength??null,payloadLength:last?.payloadLength??null,trailerHex:last?.trailerHex??'—',fingerprint:last?.fingerprint??'—',changedBytes:last?.changedBytes??null,crossChannelMatches:cross,lastAt:last?.at??null,pendingBytes:x.buffer.length};
       });
-      return {channels,totalFrames:g3PassiveState.frames.length,invalid:g3PassiveState.invalid,lastUpdate:g3PassiveState.lastUpdate,session:g3PassiveState.session,interpretation:'5A A5 + Längenbyte + 13 Byte Rahmen-Overhead erkannt. Verschlüsselte Nutzdaten bleiben unangetastet; Trailer wird nur dokumentiert, nicht als Klartext-Prüfsumme bewertet.'};
+      return {channels,totalFrames:g3PassiveState.frames.length,invalid:g3PassiveState.invalid,lastUpdate:g3PassiveState.lastUpdate,session:g3PassiveState.session,markers:{...g3PassiveState.markers},recentFrames:g3PassiveState.frames.slice(-12).map(f=>({channel:f.channel,label:f.label,at:f.at,frameLength:f.frameLength,payloadLength:f.payloadLength,header:f.header,fingerprint:f.fingerprint,changedBytes:f.changedBytes})),interpretation:'Nur passive Musterzählung: 5A A5 wird anhand des bekannten Legacy-Hüllenformats gerahmt. 5A B5 wird ausschließlich als Bytefolge gezählt, nicht geparst. Keine Aussage über Authentifizierung oder Entschlüsselung.'};
     },
     set onUpdate(fn){g3PassiveState.onUpdate=typeof fn==='function'?fn:null;}
   };
@@ -1693,7 +1694,7 @@
         }
         persistRecoverySnapshot();
       });
-      const passiveButton=targetDoc.createElement('button');passiveButton.type='button';passiveButton.textContent='30 Sekunden alle RX-Kanäle beobachten';passiveButton.style.cssText='display:block;width:100%;margin-top:8px;padding:10px 12px;font-size:12px;font-weight:700;border:1px solid #39dce5;border-radius:8px;background:#0b343a;color:#dffeff';
+      const passiveButton=targetDoc.createElement('button');passiveButton.type='button';passiveButton.textContent='15 Sekunden alle RX-Kanäle beobachten';passiveButton.style.cssText='display:block;width:100%;margin-top:8px;padding:10px 12px;font-size:12px;font-weight:700;border:1px solid #39dce5;border-radius:8px;background:#0b343a;color:#dffeff';
       passiveButton.addEventListener('click',async()=>{
         if(passiveButton.disabled)return;
         if(!device?.gatt?.connected){g3Result.textContent='GATT ist nicht verbunden. Bitte zuerst erneut verbinden.';return;}
@@ -1705,20 +1706,20 @@
         const subscribed=channels.map(c=>({...c,active:active.some(x=>String(x.ch?.uuid||'').toLowerCase()===c.uuid)}));
         const before=Object.fromEntries(channels.map(c=>[c.uuid,packets.filter(p=>p.direction==='RX'&&String(p.characteristic).toLowerCase()===c.uuid).length]));
         const started=Date.now(),startedAt=new Date(started).toISOString();
-        passiveButton.disabled=true;passiveButton.textContent='Beobachtung läuft · 30 s';
-        g3Result.textContent='Passiver 30-Sekunden-Test läuft. Alle drei RX-Kanäle werden beobachtet. VOLT WORX sendet nichts.\nGATT: verbunden\nStart: '+startedAt;
+        passiveButton.disabled=true;passiveButton.textContent='Beobachtung läuft · 15 s';
+        g3Result.textContent='Passiver 15-Sekunden-Test läuft. Alle drei RX-Kanäle werden beobachtet. VOLT WORX sendet nichts.\nGATT: verbunden\nStart: '+startedAt;
         let disconnected=false;
         try{
-          for(let second=1;second<=30;second++){
+          for(let second=1;second<=15;second++){
             await sleep(1000);
             if(!device?.gatt?.connected){disconnected=true;break;}
             const elapsed=Math.round((Date.now()-started)/1000);
-            passiveButton.textContent='Beobachtung läuft · '+elapsed+'/30 s';
+            passiveButton.textContent='Beobachtung läuft · '+elapsed+'/15 s';
             const counts=channels.map(c=>{
               const now=packets.filter(p=>p.direction==='RX'&&String(p.characteristic).toLowerCase()===c.uuid).length;
               return c.label+': +'+(now-before[c.uuid]);
             });
-            g3Result.textContent='Passiver 30-Sekunden-Test läuft · '+elapsed+'/30 s\n'+counts.join('\n')+'\nGATT: verbunden · Keine Schreibzugriffe';
+            g3Result.textContent='Passiver 15-Sekunden-Test läuft · '+elapsed+'/30 s\n'+counts.join('\n')+'\nGATT: verbunden · Keine Schreibzugriffe';
           }
           const ended=Date.now(),elapsed=Math.round((ended-started)/1000);
           const lines=channels.map(c=>{
@@ -1728,14 +1729,14 @@
             const firstNew=delta?received[received.length-delta]:null;
             return c.label+'\n  Notify aktiviert: '+(subscribed.find(x=>x.uuid===c.uuid)?.active?'ja':'nein')+'\n  Neue Pakete: '+delta+(latest?'\n  Letztes Paket: '+latest.time+' · '+latest.length+' Byte':'')+(firstNew?'\n  Erstes Paket: '+firstNew.time:'');
           });
-          const summary='G3 · PASSIVER MULTI-RX-TEST\nDauer: '+elapsed+' s von 30 s\nStart: '+startedAt+'\nEnde: '+new Date(ended).toISOString()+'\nGATT am Ende: '+(device?.gatt?.connected?'verbunden':'getrennt')+'\nSeitensichtbarkeit: '+(targetDoc?.visibilityState||document.visibilityState||'unbekannt')+'\n\n'+lines.join('\n\n')+'\n\nKeine BLE-Schreibzugriffe, kein PRE_COMM, kein AUTH, kein SET_PWD.';
+          const summary='G3 · PASSIVER MULTI-RX-TEST\nDauer: '+elapsed+' s von 15 s\nStart: '+startedAt+'\nEnde: '+new Date(ended).toISOString()+'\nGATT am Ende: '+(device?.gatt?.connected?'verbunden':'getrennt')+'\nSeitensichtbarkeit: '+(targetDoc?.visibilityState||document.visibilityState||'unbekannt')+'\n\n'+lines.join('\n\n')+'\n\nKeine BLE-Schreibzugriffe, kein PRE_COMM, kein AUTH, kein SET_PWD.';
           g3Result.textContent=summary;
           log('G3 passiver Multi-RX-Test',summary);
         }catch(error){
           g3Result.textContent='Passiver Test fehlgeschlagen: '+(error.message||String(error));
           log('G3 passiver Multi-RX-Test fehlgeschlagen',error.message||String(error));
         }finally{
-          passiveButton.disabled=false;passiveButton.textContent='30 Sekunden alle RX-Kanäle beobachten';
+          passiveButton.disabled=false;passiveButton.textContent='15 Sekunden alle RX-Kanäle beobachten';
           persistRecoverySnapshot();
         }
       });
