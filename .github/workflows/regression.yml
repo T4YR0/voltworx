@@ -24,4 +24,4 @@ jobs:
         with:
           node-version: 22
       - name: Run regression checks
-        run: node --test tests/regression.test.mjs
+        run: node --test tests/*.test.js tests/*.test.mjs
