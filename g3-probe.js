@@ -207,6 +207,24 @@
     const passiveSummary=doc.createElement('div');passiveSummary.id='vwG3PassiveEnvelopeSummary';passiveSummary.style.cssText='font:11px/1.55 monospace;white-space:pre-wrap;overflow-wrap:anywhere;color:#c5d8dc;margin-top:8px';
     const passiveNote=doc.createElement('div');passiveNote.textContent='Nur RX-Auswertung: Kanalzuordnung, Paketlänge, Fragmentierung und Bytefolgen. 5A A5 ist der BLE-Rahmenkopf; 5A B5 gehört laut aktueller Referenz zum Wi-Fi-v2-Transport und ist kein BLE-Encryption2-Nachweis. Keine Entschlüsselung, kein AUTH, kein SET_PWD und keine Schreibzugriffe.';passiveNote.style.cssText='font-size:10px;line-height:1.45;color:#91aab2;margin-top:8px';
     passive.append(passiveTitle,passiveSummary,passiveNote);
+    // Put the saved local PRE_COMM builder audit right beside the passive session audit.
+    // Read the already-rendered local result; this button never starts BLE traffic.
+    const savedAuditButton=doc.createElement('button');
+    savedAuditButton.type='button';
+    savedAuditButton.textContent='GESPEICHERTEN PRE_COMM-AUDIT ANZEIGEN';
+    savedAuditButton.style.cssText='display:block;width:100%;margin:9px 0 0;padding:11px;border:1px solid #39cbd3;border-radius:9px;background:#102b31;color:#dffcff;font-size:11px;font-weight:800';
+    const savedAuditResult=doc.createElement('div');
+    savedAuditResult.id='vwG3SavedLocalAuditDisplay';
+    savedAuditResult.style.cssText='display:none;font:10px/1.5 monospace;white-space:pre-wrap;overflow-wrap:anywhere;color:#c5d8dc;margin-top:8px;padding:10px;border:1px solid #31515a;border-radius:8px;background:#111b22';
+    savedAuditResult.textContent='Noch kein gespeicherter lokaler PRE_COMM-Audit in dieser Verbindung verfügbar.';
+    savedAuditButton.addEventListener('click',()=>{
+      const storedResult=localAuditPanel?.querySelector('#vwG3LocalAuditResult')?.textContent?.trim();
+      const value=storedResult||'Der lokale PRE_COMM-Auditbereich ist in dieser Verbindung nicht vorhanden. Bitte Roller neu verbinden und erneut öffnen.';
+      savedAuditResult.textContent=value;
+      savedAuditResult.style.display='block';
+      savedAuditButton.textContent='GESPEICHERTEN PRE_COMM-AUDIT AKTUALISIEREN';
+    });
+    passive.append(savedAuditButton,savedAuditResult);
     const sessionAuditButton=doc.createElement('button');
     sessionAuditButton.type='button';
     sessionAuditButton.textContent='15 SEKUNDEN PASSIVEN SESSION-AUDIT STARTEN';
