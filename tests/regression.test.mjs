@@ -626,7 +626,7 @@ test("G3 register response decoder validates little-endian formats and synthetic
   assert.match(probe, /if\(item\.index===0x6B\)/);
   assert.match(probe, /new Uint8Array\(\[0xD2,0x04,0,0\]\)/);
   assert.match(probe, /Testdaten sind synthetisch/);
-  const decoder = probe.slice(probe.indexOf("const decodeG3Register="), probe.indexOf("const readSafety="));
+  const decoder = probe.slice(probe.indexOf("const decodeG3Register="), probe.indexOf("const ackPayloadButton="));
   assert.doesNotMatch(decoder, /writeValue|startNotifications|getCharacteristic|CMD_READ/);
 });
 
@@ -655,8 +655,8 @@ test("G3 transport metadata audit enumerates GATT capabilities without reading v
   assert.match(audit, /Keine Characteristic-Werte gelesen/);
   assert.doesNotMatch(audit, /readValue\(|writeValue\(|startNotifications\(|CMD_READ|0x5D/);
   const preview = await read("app-v57-preview.html");
-  assert.ok(preview.includes("20261228-g3-register-decoder01"));
+  assert.ok(preview.includes("20261228-g3-read-ack-payload01"));
   const probeVersions = preview.split("g3-probe.js?v=").slice(1).map(part => part.split('"')[0]);
   assert.equal(probeVersions.length, 2);
-  assert.ok(probeVersions.every(version => version === "20261228-g3-register-decoder01"));
+  assert.ok(probeVersions.every(version => version === "20261228-g3-read-ack-payload01"));
 });
