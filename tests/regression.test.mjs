@@ -576,3 +576,21 @@ test("G3 confirmed PRE_COMM finding is persisted and presented as read-only evid
   assert.match(bridge, /Keine AUTH-Sitzung, keine Freigabe für Schreibzugriffe/);
   assert.match(bridge, /Auth-Parameter bleiben geschützt/);
 });
+
+
+test("G3 safe GATT inspection reads the standard Battery Service level only when exposed", async () => {
+  const bridge = await read("connect.js");
+  assert.match(bridge, /\['battery_service','Battery Service \(180F\)'\]/);
+  assert.match(bridge, /\['00002a19','Akkustand \(Battery Service\)'\]/);
+  assert.match(bridge, /item\.id==='00002a19'/);
+  assert.match(bridge, /bytes\.length===1&&bytes\[0\]<=100/);
+  assert.match(bridge, /Standard Battery Service 180F \/ 2A19/);
+  assert.doesNotMatch(bridge.slice(bridge.indexOf("const runG30SafeGattAnalysis="), bridge.indexOf("const render=list")), /writeValue|startNotifications/);
+});
+
+test("G3 passive audit explains that an idle zero-RX window cannot start a session", async () => {
+  const probe = await read("g3-probe.js");
+  assert.match(probe, /0 RX ist im Leerlauf erwartbar/);
+  assert.match(probe, /Ein passives Fenster startet keine Session/);
+  assert.match(probe, /Battery Service 180F \/ 2A19/);
+});

@@ -1485,7 +1485,7 @@
       const allowed=new Map([
         ['00002a00','Gerätename'],['00002a24','Modellkennung'],
         ['00002a25','Seriennummer'],['00002a26','Firmware-Revision'],['00002a27','Hardware-Revision'],
-        ['00002a28','Software-Revision'],['00002a29','Hersteller']
+        ['00002a28','Software-Revision'],['00002a29','Hersteller'],['00002a19','Akkustand (Battery Service)']
       ]);
       const candidates=new Map(),serviceMap=new Map();
       const addService=(service,source)=>{
@@ -1501,13 +1501,13 @@
         for(const item of (entry.characteristics||[])){
           const id=String(item.uuid||'').toLowerCase().slice(0,8);
           if(allowed.has(id)&&item.properties?.read){
-            candidates.set(id,{label:allowed.get(id),characteristic:item.characteristic,service:entry.uuid,source:'enumerierter Dienst'});
+            candidates.set(id,{id,label:allowed.get(id),characteristic:item.characteristic,service:entry.uuid,source:'enumerierter Dienst'});
           }
         }
       }
       // Then explicitly resolve the two standard services. Some iOS wrappers
       // omit them from getPrimaryServices() despite exposing them by UUID.
-      for(const [serviceId,label] of [['generic_access','Generic Access'],['device_information','Device Information']]){
+      for(const [serviceId,label] of [['generic_access','Generic Access'],['device_information','Device Information'],['battery_service','Battery Service (180F)']]){
         try{
           const service=await withTimeout(device.gatt.getPrimaryService(serviceId),4000,'Zeitlimit beim Auflösen: '+label);
           addService(service,'direkt aufgelöst');
@@ -1515,7 +1515,7 @@
           for(const characteristic of chars){
             const id=String(characteristic.uuid||'').toLowerCase().slice(0,8);
             if(allowed.has(id)&&characteristic.properties?.read){
-              candidates.set(id,{label:allowed.get(id),characteristic,service:service.uuid,source:'direkt aufgelöster Dienst'});
+              candidates.set(id,{id,label:allowed.get(id),characteristic,service:service.uuid,source:'direkt aufgelöster Dienst'});
             }
           }
         }catch(error){
@@ -1523,7 +1523,7 @@
         }
       }
       const foundLabels=[...candidates.values()].map(x=>x.label);
-      const missing=['00002a00','00002a25'].filter(id=>!candidates.has(id));
+      const missing=['00002a00','00002a25','00002a19'].filter(id=>!candidates.has(id));
       if(foundLabels.length){
         rows.push('Gefundene lesbare Merkmale: '+foundLabels.join(', ')+'.');
       }else{
@@ -1541,6 +1541,11 @@
         try{
           const value=await withTimeout(item.characteristic.readValue(),5000,'Zeitlimit beim Lesen: '+item.label);
           const bytes=new Uint8Array(value.buffer,value.byteOffset,value.byteLength);
+          if(item.id==='00002a19'){
+            if(bytes.length===1&&bytes[0]<=100)rows.push('Akkustand: '+bytes[0]+' % · Standard Battery Service 180F / 2A19 · '+item.source+' · Dienst '+item.service);
+            else rows.push('Akkustand: NICHT AUSWERTBAR · 2A19 lieferte '+bytes.length+' Byte bzw. einen Wert außerhalb 0–100 % · Dienst '+item.service);
+            continue;
+          }
           const decoded=new TextDecoder('utf-8').decode(bytes).replace(/\\0/g,'').trim();
           const textValue=decoded.replace(/[\\x00-\\x1F\\x7F]/g,' ').replace(/\\s+/g,' ').trim();
           rows.push(item.label+': '+(textValue||'(kein Text)')+' · HEX '+(hex(value)||'—')+' · Dienst '+item.service);
