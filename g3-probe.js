@@ -81,8 +81,31 @@
         btn.textContent='PRE_COMM / INIT-Test starten';
         btn.style.cssText+=';display:block;width:100%;margin:8px 0 0;padding:12px;font-size:13px';
         quickStart.disabled=false;
-        quickStart.title='Startet genau den vorhandenen einmaligen PRE_COMM-Test.';
-        quickStart.addEventListener('click',()=>btn.click());
+        quickStart.title='Führt bei Bedarf zuerst den lokalen Check ohne Senden aus und startet danach den einmaligen PRE_COMM-Test.';
+        quickStart.addEventListener('click',async()=>{
+          if(quickStart.disabled)return;
+          quickStart.disabled=true;
+          try{
+            if(btn.disabled){
+              const auditButton=localAuditPanel?.querySelector('button');
+              if(!auditButton)throw new Error('Der lokale PRE_COMM-Check wurde nicht gefunden.');
+              quickStart.textContent='LOKALER CHECK LÄUFT …';
+              auditButton.click();
+              let auditWait=0;
+              while(btn.disabled&&auditWait++<80)await new Promise(resolve=>setTimeout(resolve,100));
+            }
+            if(btn.disabled)throw new Error('Der lokale Check hat den PRE_COMM-Test nicht freigegeben. Bitte das Ergebnis des lokalen Checks prüfen.');
+            quickStart.textContent='PRE_COMM-TEST LÄUFT …';
+            btn.click();
+            let testWait=0;
+            while(btn.disabled&&testWait++<140)await new Promise(resolve=>setTimeout(resolve,100));
+          }catch(error){
+            s2.description.textContent='Test nicht gestartet: '+(error?.message||String(error));
+          }finally{
+            quickStart.disabled=false;
+            quickStart.textContent='G3-PRE_COMM-TEST STARTEN';
+          }
+        });
       }
       s2.card.appendChild(g3Panel);
     }else{
