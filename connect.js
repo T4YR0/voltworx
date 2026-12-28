@@ -1440,7 +1440,7 @@
       safeGattReport='Analyse nicht möglich: '+(error.message||String(error));
       resultEl.textContent=safeGattReport;
       log(isG3GattProfile?'G3 GATT-Lesecheck fehlgeschlagen':'G30 Standard-Geräteinfo-Analyse fehlgeschlagen',safeGattReport);
-    }finally{buttonEl.disabled=false;buttonEl.textContent='Standard-Geräteinfos lesend prüfen';}
+    }finally{buttonEl.disabled=false;buttonEl.textContent=isG3GattProfile?'GATT-LESECHECK STARTEN · 2A00 / 2A25':'Standard-Geräteinfos lesend prüfen';}
   };
   const render=list=>{
     const root=infoRoot();if(!root)return;
