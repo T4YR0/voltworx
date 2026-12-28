@@ -140,7 +140,7 @@
     readTitle.textContent='MAX G3 · READ-ONLY-REGISTERPROFIL';
     readTitle.style.cssText='font-size:12px;color:#39dce5;letter-spacing:.3px';
     const readIntro=doc.createElement('div');
-    readIntro.textContent='Community-bestätigtes Referenzprofil für Ninebot MAX G3 / Encryption2. Zielboard: VCU 0x16. Diese Zuordnung ist ein Kandidat für dein Gerät und noch kein Live-Nachweis an deinem Roller.';
+    readIntro.textContent='Arbeitsprofil für Ninebot MAX G3. Zielboard: VCU 0x16. Die Registerzuordnung ist ein Referenzkandidat und an deinem Roller noch nicht live bestätigt.';
     readIntro.style.cssText='font-size:10px;line-height:1.5;color:#a9bdc4;margin-top:7px';
     const registerList=doc.createElement('div');
     registerList.style.cssText='display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:9px';
@@ -205,7 +205,7 @@
     passive.style.cssText='margin:10px 0 0 34px;padding:11px;border:1px solid #31515a;border-radius:10px;background:#0d171d';
     const passiveTitle=doc.createElement('b');passiveTitle.textContent='Passiver UART-Hüllen-Audit';passiveTitle.style.cssText='font-size:12px;color:#9ce7c0';
     const passiveSummary=doc.createElement('div');passiveSummary.id='vwG3PassiveEnvelopeSummary';passiveSummary.style.cssText='font:11px/1.55 monospace;white-space:pre-wrap;overflow-wrap:anywhere;color:#c5d8dc;margin-top:8px';
-    const passiveNote=doc.createElement('div');passiveNote.textContent='Nur RX-Auswertung: Kanalzuordnung, Paketlänge, Fragmentierung sowie Häufigkeit der Sync-Bytes 5A A5 und 5A B5. 5A B5 wird nicht interpretiert. Keine Entschlüsselung, kein AUTH, kein SET_PWD und keine Schreibzugriffe.';passiveNote.style.cssText='font-size:10px;line-height:1.45;color:#91aab2;margin-top:8px';
+    const passiveNote=doc.createElement('div');passiveNote.textContent='Nur RX-Auswertung: Kanalzuordnung, Paketlänge, Fragmentierung und Bytefolgen. 5A A5 ist der BLE-Rahmenkopf; 5A B5 gehört laut aktueller Referenz zum Wi-Fi-v2-Transport und ist kein BLE-Encryption2-Nachweis. Keine Entschlüsselung, kein AUTH, kein SET_PWD und keine Schreibzugriffe.';passiveNote.style.cssText='font-size:10px;line-height:1.45;color:#91aab2;margin-top:8px';
     passive.append(passiveTitle,passiveSummary,passiveNote);
     const sessionAuditButton=doc.createElement('button');
     sessionAuditButton.type='button';
@@ -240,12 +240,12 @@
           'G3 · PASSIVER SESSION-AUDIT',
           'Dauer: 15 Sekunden · RX-Notify-Ereignisse: '+rxTotal,
           'Aktive RX-Kanäle: '+(active.length?active.map(x=>x.label).join(', '):'keiner'),
-          'Sync-Marker im Auditfenster: 5A A5 = '+markerA5+' · 5A B5 = '+markerB5,
+          'Bytefolgen im Auditfenster: 5A A5 = '+markerA5+' · 5A B5 = '+markerB5+' (Wi-Fi-v2-Kennung, kein BLE-Nachweis)',
           'Neue vollständige Legacy-Hüllen 5A A5: '+newFrames+' · Gesamt-Rahmenfehler seit Verbindung: '+report.invalid,
           '',
           ...deltas.map(x=>x.label+': +'+x.notifications+' Notify · +'+x.frames+' vollständige 5A-A5-Hüllen · +'+x.fragments+' Fragmente'),
           '',
-          'BEWERTUNG: '+(rxTotal===0?'KEINE RX-DATEN IM BEOBACHTUNGSFENSTER':(markerB5>0?'5A B5 BEOBACHTET · FORMAT/AUTH NICHT BESTÄTIGT':'RX-DATEN BEOBACHTET · KEIN 5A-B5-MARKER ERKANNT')),
+          'BEWERTUNG: '+(rxTotal===0?'KEINE RX-DATEN IM BEOBACHTUNGSFENSTER':(markerB5>0?'RX-DATEN · 5A B5 BYTEFOLGE BEOBACHTET, ABER KEIN BLE-ENCRYPTION2-NACHWEIS':'RX-DATEN BEOBACHTET · KEIN 5A-B5-BYTEFOLGE ERKANNT')),
           'Eine beobachtete Bytefolge beweist weder Session-Authentifizierung noch gültige Verschlüsselung. Es wurden keine Schlüssel abgeleitet, keine Nutzdaten entschlüsselt und keine Anfragen gesendet.',
           'Nächster technischer Schritt: Mitschnitt-/Referenzformat für Session-Antworten unabhängig verifizieren. Live-Registerabruf bleibt gesperrt.',
           '',
@@ -276,53 +276,65 @@
 
 
 
-    // Local-only profile reconciliation: the captured PRE_COMM path and the
-    // documented Gen3 Encryption2 path are distinct. Never probe the second
-    // path automatically; this audit compares constants and recorded metadata.
+    // Local-only reference reconciliation. Current protocol references
+    // distinguish BLE 0x5AA5 from Wi-Fi-v2 0x5AB5; service UUIDs alone do
+    // not identify the active scooter protocol.
     const profileAudit=doc.createElement('section');
     profileAudit.id='vwG3ProfileReconciliation';
     profileAudit.style.cssText='margin:10px 0 0 34px;padding:11px;border:1px solid #31515a;border-radius:10px;background:#0d171d';
     const profileTitle=doc.createElement('b');
-    profileTitle.textContent='G3 · PROTOKOLLPROFIL-ABGLEICH (LOKAL)';
+    profileTitle.textContent='G3 · BLE-REFERENZABGLEICH (LOKAL)';
     profileTitle.style.cssText='font-size:12px;color:#9ce7c0';
     const profileResult=doc.createElement('div');
     profileResult.style.cssText='font:11px/1.55 monospace;white-space:pre-wrap;overflow-wrap:anywhere;color:#c5d8dc;margin-top:8px';
     const profileNote=doc.createElement('div');
-    profileNote.textContent='Dieser Abgleich prüft nur fest hinterlegte UUIDs, Frame-Kennungen und die bereits dokumentierten Messwerte. Er sendet keine BLE-Daten und liest keine Schlüssel oder Auth-Parameter aus.';
+    profileNote.textContent='Abgleich aktueller Community-Referenzen mit deinen bereits erfassten GATT- und PRE_COMM-Daten. Nur lokale Auswertung: keine BLE-Anfrage, keine Schlüsselverarbeitung und keine Authentifizierung.';
     profileNote.style.cssText='font-size:10px;line-height:1.45;color:#91aab2;margin-top:8px';
     const profileButton=doc.createElement('button');
     profileButton.type='button';
-    profileButton.textContent='LOKALEN PROFILABGLEICH AUSFÜHREN · OHNE SENDEN';
+    profileButton.textContent='BLE-REFERENZABGLEICH AUSFÜHREN · OHNE SENDEN';
     profileButton.style.cssText='display:block;width:100%;margin:9px 0 0;padding:11px;border:1px solid #39dce5;border-radius:9px;background:#12343a;color:#dffcff;font-size:11px;font-weight:800';
     const runProfileAudit=()=>{
       const checks=[
         ['Legacy Nordic Service','6e400001-b5a3-f393-e0a9-e50e24dcca9e'],
         ['Legacy TX / RX','6e400002-b5a3-f393-e0a9-e50e24dcca9e / 6e400003-b5a3-f393-e0a9-e50e24dcca9e'],
-        ['Gen3 Custom Service','6e400001-0000-0000-006e-696e65626f74'],
-        ['Gen3 Custom TX / Notify','6e400002-0000-0000-006e-696e65626f74 / 6e400004-0000-0000-006e-696e65626f74']
+        ['Ninebot Custom Service','6e400001-0000-0000-006e-696e65626f74'],
+        ['Ninebot Custom TX / Notify','6e400002-0000-0000-006e-696e65626f74 / 6e400004-0000-0000-006e-696e65626f74']
       ];
       const validUUID=value=>value.split(' / ').every(uuid=>/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(uuid));
       const lines=[
         'LOKALER UUID-FORMATCHECK: '+(checks.every(x=>validUUID(x[1]))?'OK':'FEHLER'),
-        'AM ROLLER BEOBACHTET:',
-        '  PRE_COMM TX: 5A A5 · 13 Byte · Legacy TX 0002',
-        '  Antwort: Legacy RX 0003 · 43 Byte · Board 0x04',
-        '  Status: durch deinen Live-Mitschnitt bestätigt',
         '',
-        'REFERENZPROFIL GEN3 ENCRYPTION2:',
-        '  Sync: 5A B5 · Custom TX 0002 / Notify 0004',
-        '  Status: Referenzbeschreibung vorhanden, auf deinem G3 hier NICHT live bestätigt',
+        'AKTUALISIERTE BLE-REFERENZ:',
+        '  BLE Encryption2 verwendet 5A A5 als Rahmenkopf.',
+        '  5A B5 gehört zum Wi-Fi-v2-Transport, nicht zum BLE-Encryption2-Protokoll.',
+        '  5A A5 allein beweist keine Verschlüsselung; mehrere BLE-Protokollvarianten nutzen diesen Kopf.',
         '',
-        'ERGEBNIS: LEGACY-NORDIC-PRE_COMM-PFAD LIVE BESTÄTIGT',
-        'Die Referenz unterscheidet zwei Profile: Gen3 Encryption2 = 5A B5 über Ninebot Custom; Gen2-kompatibler Pfad = 5A A5 über Nordic UART.',
-        'Dein G3 hat PRE_COMM nachweislich über Legacy Nordic UART beantwortet. Das bestätigt den Kommunikationspfad, aber NICHT die Hardware-Generation des Rollers.',
-        'Die Referenz nutzt den Gen3-Custom-Pfad und kann auf den Legacy-Nordic-Pfad zurückfallen. Für deinen Roller ist bisher nur die erfolgreiche Legacy-Antwort live belegt; 5A B5 wurde nicht getestet.',
-        'Kein weiterer Live-Test nötig, um diesen Befund festzuhalten. Kein automatischer 5A-B5-Test.',
+        'AN DEINEM G3 LIVE BEOBACHTET:',
+        '  GATT: Legacy Nordic UART UND Ninebot Custom UART vorhanden.',
+        '  PRE_COMM TX: Legacy UART 0002 · 13 Byte · 5A A5.',
+        '  Antwort: Legacy UART RX 0003 · 43 Byte Notify · 30 Byte Nutzdaten.',
+        '  Quellboard 0x04 · Prüfsumme OK · Seriennummer stimmt mit GATT-Namen überein.',
+        '  Ninebot Notify 0004 / 0006: bei diesem PRE_COMM-Austausch keine Antwort.',
+        '',
+        'EINORDNUNG:',
+        '  Ein Max G3 kann beide UART-Dienste anbieten und auf den klassischen PRE_COMM-Pfad über Nordic UART antworten.',
+        '  Die vorhandenen Dienste und die PRE_COMM-Antwort legen den aktiven Encryption2-Sessionpfad noch nicht fest.',
+        '  Die aktuelle Referenz sieht einen Fallback vom klassischen Handshake auf das neuere verschlüsselte Protokoll vor.',
+        '',
+        'TRANSPORT-HINWEIS FÜR DEN NÄCHSTEN ENTWICKLUNGSSCHRITT:',
+        '  PRE_COMM mit 13 Byte prüft keine langen GATT-Schreibwerte.',
+        '  Referenzberichte dokumentieren, dass AUTH/SET_PWD bei Aufteilung eines Frames auf mehrere BLE-Schreibvorgänge verworfen werden können.',
+        '  Vor jeder späteren Freigabe muss daher die vollständige Frame-Übergabe als EIN Characteristic-Write samt MTU/Write-Verhalten separat nachgewiesen werden.',
+        '',
+        'ERGEBNIS: PRE_COMM-PFAD LIVE BESTÄTIGT · ENCRYPTION2-SESSION NOCH NICHT BESTÄTIGT',
+        'Kein weiterer PRE_COMM-Test nötig, um den bisherigen Befund festzuhalten.',
+        'Kein 5A B5-Test: 5A B5 ist keine BLE-Encryption2-Kennung. Kein AUTH, SET_PWD, PAIR oder Registerabruf.',
         '',
         'Geprüfte UUID-Konstanten:'
       ];
       checks.forEach(x=>lines.push('  '+x[0]+': '+x[1]));
-      profileResult.textContent=lines.join('\n');
+      profileResult.textContent=lines.join('\\n');
     };
     profileButton.addEventListener('click',runProfileAudit);
     profileAudit.append(profileTitle,profileResult,profileNote,profileButton);
