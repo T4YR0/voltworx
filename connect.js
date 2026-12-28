@@ -57,7 +57,7 @@
   const packets=[],events=[];
   let lastGattList=[];
   let safeGattReport='Noch nicht geprüft.';
-  let g30SerialNumber='',g30SerialReport='Noch nicht ermittelt. Seriennummer erscheint nach erfolgreicher INIT-Antwort oder über den standardisierten GATT-Wert 2A25.';
+  let g30SerialNumber='',g30SerialReport='Noch nicht ermittelt. Beim Ninebot G3 wird die Seriennummer aus der bestätigten PRE_COMM-Antwort übernommen; GATT 2A25 ist eine optionale alternative Quelle.';
   let g30HandshakeReport='Noch nicht getestet.';
   let g3PreCommReport='Noch nicht getestet. Kein G3-PRE_COMM gesendet.';
   let g3PreCommAuditReport='Noch nicht geprüft. Lokaler PRE_COMM-Aufbau wurde noch nicht auditiert.';
@@ -379,7 +379,7 @@
         'VALIDIERTES G3-READ-ONLY-PROFIL',
         'TX Legacy UART 0002 · bestätigter PRE_COMM-Antwortkanal Legacy UART RX 0003.',
         'Parallele RX-Aufzeichnung: RX 0004 und RX 0006 lieferten während der PRE_COMM-Anfrage keine Antwort.',
-        'Referenzantwort: 43 Byte Notify / 30 Byte Nutzdaten · Board 0x04 · Prüfsumme OK · Auth-Parameter 16/16 Byte geschützt · Index 0x01 · Seriennummernfeld 14/14 Byte und passend zum GATT-Namen.',
+        'Referenzantwort: 43 Byte Notify / 30 Byte Nutzdaten · Board 0x04 · Prüfsumme OK · Auth-Parameter 16/16 Byte geschützt · Index 0x01 · Seriennummernfeld 14/14 Byte. Die bestätigte PRE_COMM-Seriennummer ist die primäre G3-Geräteidentität; GATT 2A25 bleibt optional.',
         'SICHERHEITSSPERRE: AUTH, SET_PWD, PAIR sowie Konfigurations-/Fahrbefehle bleiben deaktiviert; keine Zugangsdaten oder Schlüsselbytes werden ausgegeben.',
         'Hinweis: RX-Pakete werden für jeden aktivierten Notify-Kanal mit ISO-Zeitstempel und Rohbytes erfasst; PRE_COMM-Auswertung protokolliert Parserfehler.');
     }else{
@@ -1512,7 +1512,7 @@
       const safePanel=targetDoc.createElement('section');safePanel.id='vwG30SafeGattAnalysis';safePanel.style.cssText='margin-top:10px;padding:12px;border:1px solid #29424b;border-radius:12px;background:#111b23';
       const g3GattProfile=(list||[]).some(s=>String(s.uuid).toLowerCase()==='6e400001-0000-0000-006e-696e65626f74');
       const safeTitle=targetDoc.createElement('b');safeTitle.textContent=g3GattProfile?'Ninebot G3 · GATT-Lesecheck (2A00 / 2A25)':'Ninebot · Sichere Geräteinfo-Analyse';safePanel.appendChild(safeTitle);
-      const safeHint=targetDoc.createElement('div');safeHint.style.cssText='font-size:11px;color:#a9bdc4;margin:6px 0 9px';safeHint.textContent=g3GattProfile?'Liest ausschließlich standardisierte Geräteinfos: 2A00 (Gerätename) und 2A25 (Seriennummer), zusätzlich verfügbare Modell-/Firmwarefelder. Reiner GATT-Lesezugriff; kein PRE_COMM, keine Authentifizierung und keine Schreibbefehle.':'Liest standardisierte GATT-Informationen einschließlich Seriennummer 2A25, sofern der Roller diesen Wert bereitstellt. Unbekannte oder nicht standardisierte BLE-Felder bleiben gesperrt.';safePanel.appendChild(safeHint);
+      const safeHint=targetDoc.createElement('div');safeHint.style.cssText='font-size:11px;color:#a9bdc4;margin:6px 0 9px';safeHint.textContent=g3GattProfile?'Optionaler, rein lesender Zusatzcheck für standardisierte Geräteinfos. Wenn 2A00/2A25 nicht angeboten werden, ist das kein Fehler und blockiert die Geräteidentität nicht: Die G3-Seriennummer wird aus der bestätigten PRE_COMM-Antwort übernommen. Keine UART-Nachricht und kein Schreibzugriff.':'Liest standardisierte GATT-Informationen einschließlich Seriennummer 2A25, sofern der Roller diesen Wert bereitstellt. Unbekannte oder nicht standardisierte BLE-Felder bleiben gesperrt.';safePanel.appendChild(safeHint);
       const safeRead=targetDoc.createElement('button');safeRead.id='vwG3GattReadButton';safeRead.type='button';safeRead.textContent=g3GattProfile?'GATT-LESECHECK starten':'Standard-Geräteinfos lesend prüfen';safeRead.style.cssText='display:block;width:100%;min-height:44px;padding:11px 14px;font-size:13px;font-weight:800;border:1px solid #39dce5;border-radius:9px;background:#0b343a;color:#dffeff;cursor:pointer';
       const safeResult=targetDoc.createElement('div');safeResult.id='vwG30SafeGattResult';safeResult.style.cssText='font:11px monospace;white-space:pre-wrap;overflow-wrap:anywhere;color:#9ce7c0;margin-top:8px';safeResult.textContent='Noch nicht geprüft.';
       safeRead.addEventListener('click',()=>runG30SafeGattAnalysis(list,safeRead,safeResult));safePanel.append(safeRead,safeResult);
