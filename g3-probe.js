@@ -24,6 +24,13 @@
     intro.style.cssText='padding:14px;border:1px solid #39dce5;border-radius:13px;background:linear-gradient(145deg,#10272d,#101820)';
     intro.innerHTML='<div style="font-size:10px;letter-spacing:1.4px;color:#39dce5;font-weight:700">VOLT WORX · CONNECT</div><div style="font-size:17px;font-weight:800;margin-top:5px">Ninebot G3 · Diagnoseablauf</div><div style="font-size:12px;line-height:1.55;color:#b8cbd0;margin-top:7px">Die Verbindung steht. Arbeite die Schritte von oben nach unten ab. Bereits bestätigte Prüfungen musst du nicht wiederholen.</div>';
     workflow.appendChild(intro);
+    const quickStart=doc.createElement('button');
+    quickStart.type='button';
+    quickStart.textContent='G3-PRE_COMM-TEST STARTEN';
+    quickStart.style.cssText='display:block;width:100%;padding:15px 14px;border:1px solid #39dce5;border-radius:11px;background:#12343a;color:#dffcff;font-size:14px;font-weight:900;letter-spacing:.3px;box-shadow:0 0 0 1px #39dce522';
+    quickStart.disabled=true;
+    quickStart.title='Wird aktiviert, sobald der sichere PRE_COMM-Testknopf bereit ist.';
+    workflow.appendChild(quickStart);
 
     const step=(number,title,description)=>{
       const card=doc.createElement('section');
@@ -65,7 +72,13 @@
       const hint=g3Panel.querySelector('div');
       if(hint)hint.textContent='Starte diesen Test nur, wenn du die PRE_COMM-Prüfung erneut durchführen möchtest. Dein letzter erfolgreicher Test bleibt gültig.';
       const btn=g3Panel.querySelector('button');
-      if(btn){btn.textContent='PRE_COMM / INIT-Test starten';btn.style.cssText+=';display:block;width:100%;margin:8px 0 0;padding:12px;font-size:13px'}
+      if(btn){
+        btn.textContent='PRE_COMM / INIT-Test starten';
+        btn.style.cssText+=';display:block;width:100%;margin:8px 0 0;padding:12px;font-size:13px';
+        quickStart.disabled=false;
+        quickStart.title='Startet genau den vorhandenen einmaligen PRE_COMM-Test.';
+        quickStart.addEventListener('click',()=>btn.click());
+      }
       s2.card.appendChild(g3Panel);
     }else{
       s2.description.textContent='Der PRE_COMM-Testknopf wurde in dieser Ansicht nicht gefunden. Bitte Connect-Seite neu laden; die Verbindung wird dadurch getrennt.';
