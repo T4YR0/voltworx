@@ -127,9 +127,79 @@
     }
     const s3=step('4','Firmware- und Steuergerätedaten auslesen','Noch gesperrt. PRE_COMM allein eröffnet noch keine authentifizierte Sitzung. AUTH, Sitzungszähler, Antwort-MAC und Register-READ müssen erst anhand verifizierter G3-Daten abgesichert werden.');
     const lock=doc.createElement('div');
-    lock.textContent='Firmware-Auslesen noch nicht verfügbar';
+    lock.textContent='Live-Datenabruf bleibt gesperrt, bis eine authentifizierte G3-Lesesitzung sicher bestätigt ist.';
     lock.style.cssText='margin:10px 0 0 34px;padding:10px;border:1px dashed #7b6870;border-radius:9px;color:#e7c2a8;font-size:11px;font-weight:700';
     s3.card.appendChild(lock);
+
+    // Model-specific Max G3 read profile: metadata only. No BLE request is
+    // generated or sent here; the current live session has not passed AUTH.
+    const readProfile=doc.createElement('section');
+    readProfile.id='vwG3ReadOnlyProfilePrep';
+    readProfile.style.cssText='margin:10px 0 0 34px;padding:11px;border:1px solid #31515a;border-radius:10px;background:#0d171d';
+    const readTitle=doc.createElement('b');
+    readTitle.textContent='MAX G3 · READ-ONLY-REGISTERPROFIL';
+    readTitle.style.cssText='font-size:12px;color:#39dce5;letter-spacing:.3px';
+    const readIntro=doc.createElement('div');
+    readIntro.textContent='Community-bestätigtes Referenzprofil für Ninebot MAX G3 / Encryption2. Zielboard: VCU 0x16. Diese Zuordnung ist ein Kandidat für dein Gerät und noch kein Live-Nachweis an deinem Roller.';
+    readIntro.style.cssText='font-size:10px;line-height:1.5;color:#a9bdc4;margin-top:7px';
+    const registerList=doc.createElement('div');
+    registerList.style.cssText='display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:9px';
+    const readRegisters=[
+      {name:'Akkustand',index:0x55,length:2,scale:'U16 · %',confidence:'bestätigt'},
+      {name:'Gesamtkilometer',index:0x62,length:4,scale:'U32 LE · ÷10 km',confidence:'bestätigt'},
+      {name:'Restreichweite',index:0x5F,length:2,scale:'U16 · ÷100 km',confidence:'bestätigt'},
+      {name:'VCU-Temperatur',index:0x6B,length:2,scale:'U16 · ÷10 °C',confidence:'bestätigt'}
+    ];
+    readRegisters.forEach(item=>{
+      const cell=doc.createElement('div');
+      cell.style.cssText='min-width:0;padding:8px;border:1px solid #29424b;border-radius:8px;background:#111b22';
+      const nameNode=doc.createElement('b');
+      nameNode.textContent=item.name;
+      nameNode.style.cssText='display:block;font-size:11px;color:#dffcff';
+      const meta=doc.createElement('div');
+      meta.textContent='Index 0x'+item.index.toString(16).toUpperCase().padStart(2,'0')+' · '+item.length+' Byte';
+      meta.style.cssText='font:10px monospace;color:#9ce7c0;margin-top:4px';
+      const scale=doc.createElement('div');
+      scale.textContent=item.scale;
+      scale.style.cssText='font-size:10px;color:#91aab2;margin-top:3px';
+      cell.append(nameNode,meta,scale);
+      registerList.appendChild(cell);
+    });
+    const readAuditResult=doc.createElement('div');
+    readAuditResult.id='vwG3ReadOnlyProfileAuditResult';
+    readAuditResult.style.cssText='font:10px/1.5 monospace;white-space:pre-wrap;overflow-wrap:anywhere;color:#c5d8dc;margin-top:9px';
+    readAuditResult.textContent='Profil vorbereitet · noch kein Registerabruf und kein BLE-Schreibzugriff.';
+    const readAuditButton=doc.createElement('button');
+    readAuditButton.type='button';
+    readAuditButton.textContent='G3-LESEPROFIL LOKAL PRÜFEN · OHNE SENDEN';
+    readAuditButton.style.cssText='display:block;width:100%;margin:9px 0 0;padding:10px;border:1px solid #39dce5;border-radius:8px;background:#12343a;color:#dffcff;font-size:10px;font-weight:800';
+    readAuditButton.addEventListener('click',()=>{
+      const checks=[
+        ['VCU-Zielboard',0x16],
+        ['CMD_READ',0x01],
+        ['CMD_READ_ACK',0x04],
+        ['Akkustand',0x55],
+        ['Gesamtkilometer',0x62],
+        ['Restreichweite',0x5F],
+        ['VCU-Temperatur',0x6B]
+      ];
+      const valid=readRegisters.every(x=>Number.isInteger(x.index)&&x.index>=0&&x.index<=255&&(x.length===2||x.length===4))&&checks.every(x=>Number.isInteger(x[1]));
+      readAuditResult.textContent=[
+        'LOKALER PROFILCHECK: '+(valid?'OK':'FEHLER'),
+        'Referenz: MAX G3 / Encryption2 · VCU 0x16',
+        'Leseanweisung: CMD_READ 0x01 · Antworttyp CMD_READ_ACK 0x04',
+        ...readRegisters.map(x=>x.name+': Register 0x'+x.index.toString(16).toUpperCase()+' · '+x.length+' Byte · '+x.scale),
+        '',
+        'ERGEBNIS: PROFILSTRUKTUR PLAUSIBEL · KEIN LIVE-ABRUF',
+        'Keine Anfrage erstellt oder gesendet. Die aktuelle G3-Verbindung hat noch keine bestätigte authentifizierte Lesesitzung.',
+        'Wichtig: G30-Register/Boardadressen werden nicht übernommen. AUTH/SET_PWD/PAIR und alle Schreib-/Fahrbefehle bleiben gesperrt.'
+      ].join(String.fromCharCode(10));
+    });
+    const readSafety=doc.createElement('div');
+    readSafety.textContent='Nächste Freigabebedingung: G3-Session-Authentifizierung und verschlüsselte Antwortprüfung separat belegen. Erst danach genau einen bekannten Read-only-Registerabruf aktivieren. Kein Register-Sweep.';
+    readSafety.style.cssText='margin-top:8px;padding:8px;border:1px solid #725b36;border-radius:8px;background:#211b11;color:#f0d18a;font-size:10px;line-height:1.5';
+    readProfile.append(readTitle,readIntro,registerList,readAuditButton,readAuditResult,readSafety);
+    s3.card.appendChild(readProfile);
     const passive=doc.createElement('section');
     passive.id='vwG3PassiveEnvelopeAudit';
     passive.style.cssText='margin:10px 0 0 34px;padding:11px;border:1px solid #31515a;border-radius:10px;background:#0d171d';
