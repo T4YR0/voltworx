@@ -383,7 +383,7 @@
         const serialMatch=t.match(/Seriennummer:\s*([A-Za-z0-9-]{8,20})/i);
         if(serialMatch){identity.textContent='Seriennummer: '+serialMatch[1]+' · Quelle: bestätigte PRE_COMM-Antwort · GATT 2A25 nicht erforderlich.';}
         else if(/PRE_COMM-Antwort strukturell geprüft|PRE_COMM bestätigt/i.test(t)&&/Seriennummer im Antwortpaket nicht lesbar/i.test(t)){identity.textContent='PRE_COMM-Antwort erkannt, aber kein lesbares Seriennummernfeld. GATT 2A25 bleibt optionale Ersatzquelle.';}
-        if(/PRE_COMM-Antwort kryptografisch geprüft|PRE_COMM bestätigt/i.test(t)){
+        if(/PRE_COMM-Antwort strukturell geprüft|PRE_COMM bestätigt/i.test(t)){
           s2.description.textContent='PRE_COMM-Struktur und Prüfsumme OK · Seriennummer erkannt · keine AUTH-Authentifizierung.';
         }else if(/fehlgeschlagen|Keine PRE_COMM-Antwort|Fehler/i.test(t)){
           s2.description.textContent='Test ausgeführt, aber ohne bestätigte Antwort. Bitte Diagnosebericht sichern.';
