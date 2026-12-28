@@ -616,6 +616,20 @@ test("G3 read-only register profile records independent MAX G3 VCU reference evi
 });
 
 
+test("G3 register response decoder validates little-endian formats and synthetic samples without BLE access", async () => {
+  const probe = await read("g3-probe.js");
+  assert.match(probe, /const decodeG3Register=\(item,bytes\)=>/);
+  assert.match(probe, /bytes\.length!==item\.length/);
+  assert.match(probe, /if\(item\.index===0x55\)/);
+  assert.match(probe, /if\(item\.index===0x62\)/);
+  assert.match(probe, /if\(item\.index===0x5F\)/);
+  assert.match(probe, /if\(item\.index===0x6B\)/);
+  assert.match(probe, /new Uint8Array\(\[0xD2,0x04,0,0\]\)/);
+  assert.match(probe, /Testdaten sind synthetisch/);
+  const decoder = probe.slice(probe.indexOf("const decodeG3Register="), probe.indexOf("const readSafety="));
+  assert.doesNotMatch(decoder, /writeValue|startNotifications|getCharacteristic|CMD_READ/);
+});
+
 test("G3 no-key diagnostics only read public standard GATT characteristics", async () => {
   const bridge = await read("connect.js");
   const panelStart = bridge.indexOf("const g3NoKeyPanel=");
