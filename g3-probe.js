@@ -83,7 +83,21 @@
     }else{
       s2.description.textContent='Der PRE_COMM-Testknopf wurde in dieser Ansicht nicht gefunden. Bitte Connect-Seite neu laden; die Verbindung wird dadurch getrennt.';
     }
-    const s3=step('3','Firmware- und Steuergerätedaten auslesen','Noch gesperrt. PRE_COMM allein eröffnet noch keine authentifizierte Sitzung. AUTH, Sitzungszähler, Antwort-MAC und Register-READ müssen erst anhand verifizierter G3-Daten abgesichert werden.');
+    const safeGattPanel=doc.getElementById('vwG30SafeGattAnalysis');
+    if(safeGattPanel){
+      const s3Gatt=step('3','Standardisierte Geräteinfos lesen','Optionaler, rein lesender GATT-Check für Gerätename (2A00), Seriennummer (2A25) und weitere standardisierte Gerätefelder. Keine UART-Nachricht und kein Schreibzugriff.');
+      safeGattPanel.style.margin='10px 0 0';
+      safeGattPanel.style.padding='10px 0 0';
+      safeGattPanel.style.border='0';
+      safeGattPanel.style.background='transparent';
+      const readButton=safeGattPanel.querySelector('#vwG3GattReadButton');
+      if(readButton){
+        readButton.style.cssText+=';display:block;width:100%;margin:8px 0 0;padding:12px;font-size:13px';
+        readButton.textContent='GATT-LESECHECK STARTEN · 2A00 / 2A25';
+      }
+      s3Gatt.card.appendChild(safeGattPanel);
+    }
+    const s3=step('4','Firmware- und Steuergerätedaten auslesen','Noch gesperrt. PRE_COMM allein eröffnet noch keine authentifizierte Sitzung. AUTH, Sitzungszähler, Antwort-MAC und Register-READ müssen erst anhand verifizierter G3-Daten abgesichert werden.');
     const lock=doc.createElement('div');
     lock.textContent='Firmware-Auslesen noch nicht verfügbar';
     lock.style.cssText='margin:10px 0 0 34px;padding:10px;border:1px dashed #7b6870;border-radius:9px;color:#e7c2a8;font-size:11px;font-weight:700';
