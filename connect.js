@@ -64,6 +64,7 @@
   let g3PreCommLastAttemptReport='';
   let g3PreCommAuditReport='Noch nicht geprüft. Lokaler PRE_COMM-Aufbau wurde noch nicht auditiert.';
   let g3PreCommLastResponseEvidence=null;
+  let g3PreCommSavedAt='';
   let g30CryptoDiagnosticReport='Noch nicht geprüft. Die lokale Frameprüfung erscheint nach einem INIT/PING-Test.';
   let g30InitCryptoAuditReport='Noch nicht geprüft. Die INIT-Antwort wurde noch nicht ausgewertet.';
   let g30EncryptedEnvelopes=0;
@@ -215,13 +216,14 @@
   const persistG3ConfirmedIdentity=report=>{
     try{
       if(!device?.name||!g30SerialNumber)return;
-      const record={serial:g30SerialNumber,serialReport:g30SerialReport,successReport:String(report||g3PreCommLastSuccessReport||''),savedAt:new Date().toISOString()};
+      const record={serial:g30SerialNumber,serialReport:g30SerialReport,successReport:String(report||g3PreCommLastSuccessReport||''),savedAt:new Date().toISOString(),evidenceType:'g3-precomm-readonly-structure-v1'};
       window.localStorage.setItem(g3IdentityStorageKey(device.name),JSON.stringify(record));
       g3PreCommLastSuccessReport=record.successReport;
+      g3PreCommSavedAt=record.savedAt;
     }catch(error){log('G3 Identität lokal nicht speicherbar',error?.message||String(error));}
   };
   const restoreG3ConfirmedIdentity=name=>{
-    g3PreCommLastSuccessReport='';g3PreCommLastAttemptReport='';
+    g3PreCommLastSuccessReport='';g3PreCommLastAttemptReport='';g3PreCommSavedAt='';
     try{
       const raw=window.localStorage.getItem(g3IdentityStorageKey(name));
       if(!raw)return false;
@@ -230,6 +232,7 @@
       g30SerialNumber=String(record.serial);
       g30SerialReport=String(record.serialReport||('Seriennummer: '+record.serial+' · Quelle: lokal gespeicherte bestätigte G3-PRE_COMM-Antwort'));
       g3PreCommLastSuccessReport=String(record.successReport||'');
+      g3PreCommSavedAt=String(record.savedAt||'');
       g3PreCommReport='Frühere PRE_COMM-Antwort lokal bestätigt am '+(record.savedAt||'unbekannt')+'. Noch kein neuer PRE_COMM-Versuch in dieser Verbindung.';
       return true;
     }catch(_){return false;}
@@ -929,6 +932,7 @@
             g3PreCommLastSuccessReport=resultEl.textContent;
             g3PreCommLastAttemptReport='';
             persistG3ConfirmedIdentity(g3PreCommLastSuccessReport);
+            targetDoc.dispatchEvent(new targetDoc.defaultView.Event('vw:g3-finding-updated'));
             status('Ninebot-G3-Protokoll erkannt · PRE_COMM erfolgreich.','#7fe0a2');
             log('G3 PRE_COMM bestätigt','Quellboard '+sourceBoard+' · '+received.frame.payloadLength+' Antwortbytes · '+responseAudit+(received.frame.serial?' · Seriennummer '+received.frame.serial:''));
             return true;
@@ -1721,7 +1725,23 @@
       const g3Hint=targetDoc.createElement('div');g3Hint.style.cssText='font-size:11px;color:#a9bdc4;line-height:1.5;margin:6px 0 9px';g3Hint.textContent='G3-PRE_COMM über den Legacy-UART-Kanal B5A3 (TX 0002 / RX 0003), wie in einer Max-G3-Implementierung dokumentiert. Geprüft wird ausschließlich die erste Protokollantwort. Keine SET_PWD-/AUTH-Phase, kein Pairing und keine Register- oder Fahrbefehle.';g3Panel.appendChild(g3Hint);
       const g3Result=targetDoc.createElement('div');g3Result.id='vwG3PassivePingResult';g3Result.style.cssText='font:11px monospace;white-space:pre-wrap;overflow-wrap:anywhere;color:#9ce7c0;margin-top:8px';g3Result.textContent=g3PreCommReport;
       const g3ProfileCard=targetDoc.createElement('div');g3ProfileCard.id='vwG3ValidatedProfile';g3ProfileCard.style.cssText='margin-top:12px;padding:12px;border:1px solid #31515a;border-radius:10px;background:#0b171d;color:#d9eef0;font-size:11px;line-height:1.55';
-      g3ProfileCard.innerHTML='<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap"><b style="color:#39dce5;letter-spacing:.5px">G3 · PRE_COMM-TEILPROFIL</b><span style="padding:3px 7px;border:1px solid #39dce5;border-radius:20px;color:#9ce7c0;font-size:10px">PRE_COMM bestätigt</span></div><div style="margin-top:8px"><b>Beobachteter PRE_COMM-Kommunikationsweg</b><br>TX: Legacy UART 0002 · RX: Legacy UART 0003<br>RX 0004 / RX 0006: bei der parallelen PRE_COMM-Aufzeichnung keine Antwort</div><div style="margin-top:8px"><b>PRE_COMM-Antwortstruktur · lokal ausgewertet</b><br>43 Byte Notify · 30 Byte Nutzdaten · Board 0x04 · Prüfsumme OK<br>16/16 Byte Auth-Parameter (Inhalt geschützt) · Index 0x01<br>Seriennummernfeld 14/14 Byte · stimmt mit GATT-Namen überein</div><div style="margin-top:8px;color:#9ce7c0"><b>Nächster Entwicklungsstand:</b> AUTH-Protokoll nur dokumentieren und anhand belastbarer Referenz-/Mitschnittdaten prüfen.</div><div style="margin-top:8px;padding:8px;border:1px solid #725b36;border-radius:8px;background:#211b11;color:#f0d18a"><b>GESPERRT · KEINE AUTHENTIFIZIERUNG</b><br>Kein AUTH, SET_PWD, PAIR oder Schreibzugriff auf Einstellungen/Fahrfunktionen. Der Passwortstatus wird nur als Referenz-Flag angezeigt; keine Zugangsdaten werden ausgelesen oder ausgegeben.</div>';
+      const g3FindingTitle=targetDoc.createElement('div');g3FindingTitle.style.cssText='display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap';
+      const g3FindingHeading=targetDoc.createElement('b');g3FindingHeading.style.cssText='color:#39dce5;letter-spacing:.5px';g3FindingHeading.textContent='G3 · VERIFIZIERTER READ-ONLY-BEFUND';
+      const g3FindingBadge=targetDoc.createElement('span');g3FindingBadge.style.cssText='padding:3px 7px;border:1px solid #39dce5;border-radius:20px;color:#9ce7c0;font-size:10px';
+      g3FindingTitle.append(g3FindingHeading,g3FindingBadge);g3ProfileCard.appendChild(g3FindingTitle);
+      const g3FindingSummary=targetDoc.createElement('div');g3FindingSummary.id='vwG3ConfirmedFindingSummary';g3FindingSummary.style.cssText='margin-top:8px;font:11px/1.55 monospace;white-space:pre-wrap;overflow-wrap:anywhere;color:#d9eef0';
+      const updateG3ConfirmedFinding=()=>{
+        const saved=g3PreCommLastSuccessReport;
+        g3FindingBadge.textContent=saved?'PRE_COMM bestätigt · lokal gespeichert':'Noch kein Befund gespeichert';
+        g3FindingSummary.textContent=saved
+          ?'Gerät: '+(device?.name||'Ninebot G3')+'\\nBefund gespeichert: '+(g3PreCommSavedAt?new Date(g3PreCommSavedAt).toLocaleString():'Zeitpunkt unbekannt')+'\\n\\n'+saved+'\\n\\nEinordnung: bestätigte PRE_COMM-Antwort und strukturelle Prüfsumme. Keine AUTH-Sitzung, keine Freigabe für Schreibzugriffe.'
+          :'Noch keine erfolgreiche PRE_COMM-Antwort für dieses Gerät lokal gespeichert. Nach einem erfolgreichen Test erscheint der vollständige Read-only-Befund hier.';
+      };
+      updateG3ConfirmedFinding();g3ProfileCard.appendChild(g3FindingSummary);
+      targetDoc.addEventListener('vw:g3-finding-updated',updateG3ConfirmedFinding);
+      const g3FindingSafety=targetDoc.createElement('div');g3FindingSafety.style.cssText='margin-top:8px;padding:8px;border:1px solid #725b36;border-radius:8px;background:#211b11;color:#f0d18a';
+      g3FindingSafety.textContent='SICHERHEIT: Nur PRE_COMM-Strukturprüfung. Auth-Parameter bleiben geschützt. Kein AUTH, SET_PWD, PAIR oder Schreibzugriff auf Einstellungen/Fahrfunktionen.';
+      g3ProfileCard.appendChild(g3FindingSafety);
       g3Panel.appendChild(g3ProfileCard);
       // Offline-only G3 Encryption2 protocol review. Never constructs or transmits AUTH/SET_PWD frames.
       const authReviewPanel=targetDoc.createElement('section');authReviewPanel.id='vwG3AuthProtocolReview';authReviewPanel.style.cssText='margin-top:10px;padding:12px;border:1px solid #31515a;border-radius:10px;background:#101b22;color:#d9eef0;font-size:11px;line-height:1.55';

@@ -565,3 +565,14 @@ test("G3 PRE_COMM decoder rejects short or malformed frames and accepts the refe
   assert.match(bridge, /Rahmenabschluss \/ reservierte Bytes/);
   assert.doesNotMatch(decoder, /length<22|Math\.min\(16/);
 });
+
+
+test("G3 confirmed PRE_COMM finding is persisted and presented as read-only evidence", async () => {
+  const bridge = await read("connect.js");
+  assert.match(bridge, /evidenceType:'g3-precomm-readonly-structure-v1'/);
+  assert.match(bridge, /g3PreCommSavedAt=String\(record\.savedAt\|\|''\)/);
+  assert.match(bridge, /G3 · VERIFIZIERTER READ-ONLY-BEFUND/);
+  assert.match(bridge, /PRE_COMM bestätigt · lokal gespeichert/);
+  assert.match(bridge, /Keine AUTH-Sitzung, keine Freigabe für Schreibzugriffe/);
+  assert.match(bridge, /Auth-Parameter bleiben geschützt/);
+});
