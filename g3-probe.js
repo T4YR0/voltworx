@@ -113,7 +113,7 @@
     }
     const safeGattPanel=doc.getElementById('vwG30SafeGattAnalysis');
     if(safeGattPanel){
-      const s3Gatt=step('3','Standardisierte Geräteinfos lesen','Optionaler, rein lesender GATT-Check für Gerätename (2A00), Seriennummer (2A25) und weitere standardisierte Gerätefelder. Keine UART-Nachricht und kein Schreibzugriff.');
+      const s3Gatt=step('3','Standardisierte Geräteinfos lesen','Optionaler, rein lesender GATT-Check für Gerätename (2A00), Seriennummer (2A25), Geräteinfos und den standardisierten Akkustand (Battery Service 180F / 2A19), sofern angeboten. Keine UART-Nachricht und kein Schreibzugriff.');
       safeGattPanel.style.margin='10px 0 0';
       safeGattPanel.style.padding='10px 0 0';
       safeGattPanel.style.border='0';
@@ -295,7 +295,8 @@
           '',
           'BEWERTUNG: '+(rxTotal===0?'KEINE RX-DATEN IM BEOBACHTUNGSFENSTER':(markerB5>0?'RX-DATEN · 5A B5 BYTEFOLGE BEOBACHTET, ABER KEIN BLE-ENCRYPTION2-NACHWEIS':'RX-DATEN BEOBACHTET · KEIN 5A-B5-BYTEFOLGE ERKANNT')),
           'Eine beobachtete Bytefolge beweist weder Session-Authentifizierung noch gültige Verschlüsselung. Es wurden keine Schlüssel abgeleitet, keine Nutzdaten entschlüsselt und keine Anfragen gesendet.',
-          'Nächster technischer Schritt: Mitschnitt-/Referenzformat für Session-Antworten unabhängig verifizieren. Live-Registerabruf bleibt gesperrt.',
+          'Einordnung: 0 RX ist im Leerlauf erwartbar: Die PRE_COMM-Antwort kam als Reaktion auf die einzelne Anfrage. Ein passives Fenster startet keine Session und kann keine AUTH- oder Registerantwort auslösen.',
+          'Nächster sicherer Schritt: Standardisierte GATT-Felder einschließlich Battery Service 180F / 2A19 lesend prüfen, sofern angeboten. Verschlüsselte Live-Register bleiben gesperrt, bis eine unabhängig belegte und vom Eigentümer autorisierte Lesesitzung vorliegt.',
           '',
           'Letzte erkannte Hüllen-Metadaten:',
           ...(frames.length?frames.slice(-6).map(f=>f.label+' · '+f.header+' · '+f.frameLength+' Byte · Fingerprint '+f.fingerprint+' · geänderte Bytes '+(f.changedBytes??'—')):['Keine vollständigen 5A-A5-Hüllen im Auditfenster.'])
