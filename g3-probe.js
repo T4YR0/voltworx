@@ -244,6 +244,38 @@
         ].join(String.fromCharCode(10));
       }catch(error){decodeResult.textContent='LOKALER ANTWORTDECODER: FEHLER · '+error.message;}
     });
+    const ackPayloadButton=doc.createElement('button');
+    ackPayloadButton.type='button';
+    ackPayloadButton.textContent='CMD_READ_ACK-NUTZDATEN LOKAL PRÜFEN · OHNE SENDEN';
+    ackPayloadButton.style.cssText='display:block;width:100%;margin:8px 0 0;padding:10px;border:1px solid #477d69;border-radius:8px;background:#142b25;color:#dfffea;font-size:10px;font-weight:800';
+    const ackPayloadResult=doc.createElement('div');
+    ackPayloadResult.style.cssText='font:10px/1.5 monospace;white-space:pre-wrap;overflow-wrap:anywhere;color:#c5d8dc;margin-top:8px';
+    ackPayloadResult.textContent='CMD_READ_ACK-Nutzdatenprüfung noch nicht ausgeführt.';
+    ackPayloadButton.addEventListener('click',()=>{
+      try{
+        const decoder=doc.defaultView?.VWG3ReadAckDecoder;
+        if(!decoder)throw new Error('Decoder-Modul nicht geladen.');
+        const samples=[
+          {responseType:0x04,board:0x16,register:0x55,data:new Uint8Array([75,0])},
+          {responseType:0x04,board:0x16,register:0x62,data:new Uint8Array([0xD2,0x04,0,0])},
+          {responseType:0x04,board:0x16,register:0x5F,data:new Uint8Array([0x2C,0x01])},
+          {responseType:0x04,board:0x16,register:0x6B,data:new Uint8Array([0xF6,0])}
+        ];
+        const decoded=samples.map(x=>decoder.decodeAck(x));
+        const ok=decoded.length===4&&decoded[0].value===75&&decoded[1].value===123.4&&decoded[2].value===3&&decoded[3].value===24.6;
+        let rejected=false;
+        try{decoder.decodeAck({...samples[0],responseType:0x03});}catch(_){rejected=true;}
+        if(!rejected)throw new Error('Negativtest für falschen Antworttyp fehlgeschlagen.');
+        ackPayloadResult.textContent=[
+          'CMD_READ_ACK-NUTZDATENDECODER: '+(ok?'OK':'FEHLER'),
+          ...decoded.map(x=>x.name+': '+x.value.toFixed(1)+' '+x.unit+' · Rohwert '+x.raw),
+          'Negativtest falscher Antworttyp: '+(rejected?'abgewiesen':'FEHLER'),
+          '',
+          'Synthetische normalisierte Nutzdaten · kein Roh-BLE-Frame.',
+          'Keine Prüfsummen-/Entschlüsselungsprüfung · keine BLE-Anfrage · kein Schreibzugriff.'
+        ].join(String.fromCharCode(10));
+      }catch(error){ackPayloadResult.textContent='CMD_READ_ACK-NUTZDATENDECODER: FEHLER · '+error.message;}
+    });
     const readSafety=doc.createElement('div');
     readSafety.textContent='Nächste Freigabebedingung: Registerdefinitionen anhand unabhängiger G3-Referenzdaten verifizieren und Sitzungs-/Antwortauthentizität separat belegen. Bis dahin kein Live-Registerabruf und kein Register-Sweep.';
     readSafety.style.cssText='margin-top:8px;padding:8px;border:1px solid #725b36;border-radius:8px;background:#211b11;color:#f0d18a;font-size:10px;line-height:1.5';
