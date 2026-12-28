@@ -1707,7 +1707,7 @@
         const before=Object.fromEntries(channels.map(c=>[c.uuid,packets.filter(p=>p.direction==='RX'&&String(p.characteristic).toLowerCase()===c.uuid).length]));
         const started=Date.now(),startedAt=new Date(started).toISOString();
         passiveButton.disabled=true;passiveButton.textContent='Beobachtung läuft · 15 s';
-        g3Result.textContent='Passiver 30-Sekunden-Test läuft. Alle drei RX-Kanäle werden beobachtet. VOLT WORX sendet nichts.\nGATT: verbunden\nStart: '+startedAt;
+        g3Result.textContent='Passiver 15-Sekunden-Test läuft. Alle drei RX-Kanäle werden beobachtet. VOLT WORX sendet nichts.\nGATT: verbunden\nStart: '+startedAt;
         let disconnected=false;
         try{
           for(let second=1;second<=15;second++){
@@ -1719,7 +1719,7 @@
               const now=packets.filter(p=>p.direction==='RX'&&String(p.characteristic).toLowerCase()===c.uuid).length;
               return c.label+': +'+(now-before[c.uuid]);
             });
-            g3Result.textContent='Passiver 30-Sekunden-Test läuft · '+elapsed+'/30 s\n'+counts.join('\n')+'\nGATT: verbunden · Keine Schreibzugriffe';
+            g3Result.textContent='Passiver 15-Sekunden-Test läuft · '+elapsed+'/30 s\n'+counts.join('\n')+'\nGATT: verbunden · Keine Schreibzugriffe';
           }
           const ended=Date.now(),elapsed=Math.round((ended-started)/1000);
           const lines=channels.map(c=>{
