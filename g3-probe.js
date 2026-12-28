@@ -205,8 +205,57 @@
     passive.style.cssText='margin:10px 0 0 34px;padding:11px;border:1px solid #31515a;border-radius:10px;background:#0d171d';
     const passiveTitle=doc.createElement('b');passiveTitle.textContent='Passiver UART-Hüllen-Audit';passiveTitle.style.cssText='font-size:12px;color:#9ce7c0';
     const passiveSummary=doc.createElement('div');passiveSummary.id='vwG3PassiveEnvelopeSummary';passiveSummary.style.cssText='font:11px/1.55 monospace;white-space:pre-wrap;overflow-wrap:anywhere;color:#c5d8dc;margin-top:8px';
-    const passiveNote=doc.createElement('div');passiveNote.textContent='Nur RX-Auswertung: Kanalzuordnung, Paketlänge, Fragmentierung, wiederkehrende Bytefolgen und Kanalduplikate. Keine Entschlüsselung, kein AUTH, kein SET_PWD und keine Schreibzugriffe.';passiveNote.style.cssText='font-size:10px;line-height:1.45;color:#91aab2;margin-top:8px';
+    const passiveNote=doc.createElement('div');passiveNote.textContent='Nur RX-Auswertung: Kanalzuordnung, Paketlänge, Fragmentierung sowie Häufigkeit der Sync-Bytes 5A A5 und 5A B5. 5A B5 wird nicht interpretiert. Keine Entschlüsselung, kein AUTH, kein SET_PWD und keine Schreibzugriffe.';passiveNote.style.cssText='font-size:10px;line-height:1.45;color:#91aab2;margin-top:8px';
     passive.append(passiveTitle,passiveSummary,passiveNote);
+    const sessionAuditButton=doc.createElement('button');
+    sessionAuditButton.type='button';
+    sessionAuditButton.textContent='15-S SEKUNDEN PASSIVEN SESSION-AUDIT STARTEN';
+    sessionAuditButton.style.cssText='display:block;width:100%;margin:9px 0 0;padding:11px;border:1px solid #39dce5;border-radius:9px;background:#12343a;color:#dffcff;font-size:11px;font-weight:800';
+    const sessionAuditResult=doc.createElement('div');
+    sessionAuditResult.id='vwG3PassiveSessionAuditResult';
+    sessionAuditResult.style.cssText='font:10px/1.5 monospace;white-space:pre-wrap;overflow-wrap:anywhere;color:#c5d8dc;margin-top:8px';
+    sessionAuditResult.textContent='Noch kein Session-Audit durchgeführt. Der Test beobachtet ausschließlich eingehende Notify-Daten.';
+    sessionAuditButton.addEventListener('click',async()=>{
+      if(sessionAuditButton.disabled)return;
+      const observeButton=[...(g3Panel?.querySelectorAll('button')||[])].find(b=>(b.textContent||'').includes('15 Sekunden alle RX-Kanäle beobachten'));
+      if(!observeButton){sessionAuditResult.textContent='Der passive RX-Beobachtungsknopf wurde nicht gefunden. Bitte Connect neu laden.';return;}
+      sessionAuditButton.disabled=true;
+      try{
+        sessionAuditButton.textContent='PASSIVER AUDIT LÄUFT …';
+        observeButton.click();
+        let wait=0;
+        while(observeButton.disabled&&wait++<190)await new Promise(resolve=>setTimeout(resolve,100));
+        if(observeButton.disabled)throw new Error('Die RX-Beobachtung wurde nicht rechtzeitig abgeschlossen.');
+        const report=window.VWG3PassiveEnvelope?.getReport?.();
+        if(!report)throw new Error('Passiv-Audit-Daten sind nicht verfügbar.');
+        const active=report.channels.filter(x=>x.notifications>0);
+        const rxTotal=report.channels.reduce((sum,x)=>sum+x.notifications,0);
+        const frames=report.recentFrames||[];
+        const lines=[
+          'G3 · PASSIVER SESSION-AUDIT',
+          'Dauer: 15 Sekunden · RX-Notify-Ereignisse: '+rxTotal,
+          'Aktive RX-Kanäle: '+(active.length?active.map(x=>x.label).join(', '):'keiner'),
+          'Sync-Marker in RX-Daten: 5A A5 = '+(report.markers?.['5A A5']??0)+' · 5A B5 = '+(report.markers?.['5A B5']??0),
+          'Vollständige Legacy-Hüllen 5A A5: '+report.totalFrames+' · Rahmenfehler: '+report.invalid,
+          '',
+          ...report.channels.map(x=>x.label+': '+x.notifications+' Notify · '+x.frames+' vollständige 5A-A5-Hüllen · '+x.fragments+' Fragmente · '+x.pendingBytes+' Byte Puffer'),
+          '',
+          'BEWERTUNG: '+(rxTotal===0?'KEINE RX-DATEN IM BEOBACHTUNGSFENSTER':(report.markers?.['5A B5']>0?'5A B5 BEOBACHTET · FORMAT/AUTH NICHT BESTÄTIGT':'RX-DATEN BEOBACHTET · KEIN 5A-B5-MARKER ERKANNT')),
+          'Eine beobachtete Bytefolge beweist weder Session-Authentifizierung noch gültige Verschlüsselung. Es wurden keine Schlüssel abgeleitet, keine Nutzdaten entschlüsselt und keine Anfragen gesendet.',
+          'Nächster technischer Schritt: Mitschnitt-/Referenzformat für Session-Antworten unabhängig verifizieren. Live-Registerabruf bleibt gesperrt.',
+          '',
+          'Letzte erkannte Hüllen-Metadaten:',
+          ...(frames.length?frames.slice(-6).map(f=>f.label+' · '+f.header+' · '+f.frameLength+' Byte · Fingerprint '+f.fingerprint+' · geänderte Bytes '+(f.changedBytes??'—')):['Keine vollständigen 5A-A5-Hüllen im Auditfenster.'])
+        ];
+        sessionAuditResult.textContent=lines.join(String.fromCharCode(10));
+      }catch(error){
+        sessionAuditResult.textContent='Session-Audit fehlgeschlagen: '+(error?.message||String(error));
+      }finally{
+        sessionAuditButton.disabled=false;
+        sessionAuditButton.textContent='15-S SEKUNDEN PASSIVEN SESSION-AUDIT STARTEN';
+      }
+    });
+    passive.append(sessionAuditButton,sessionAuditResult);
     const renderPassive=report=>{
       if(!report){passiveSummary.textContent='Passiv-Audit wird geladen …';return;}
       const lines=['Erkannte vollständige Hüllen: '+report.totalFrames,'Rahmenfehler: '+report.invalid,'Letzte Aktualisierung: '+(report.lastUpdate||'Noch keine'),...report.channels.map(x=>x.label+'\n  Notify: '+x.notifications+' · Frames: '+x.frames+' · Fragmente/Wartepuffer: '+x.fragments+'/'+x.pendingBytes+' Byte\n  Letzter Rahmen: '+(x.lastFrameLength===null?'—':x.lastFrameLength+' Byte ('+x.payloadLength+' Nutzdatenbyte)')+' · Trailer: '+x.trailerHex+'\n  Fingerprint: '+x.fingerprint+' · geänderte Bytes ggü. vorherigem Rahmen: '+(x.changedBytes===null?'—':x.changedBytes)+' · kanalübergreifende Treffer: '+x.crossChannelMatches)];
