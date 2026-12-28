@@ -1609,12 +1609,16 @@
       });
       root.appendChild(card);
     });
-    const customSvc=list.find(s=>s.uuid.toLowerCase()==='6e400001-0000-0000-006e-696e65626f74');
-    const g3Write=customSvc?.characteristics.find(c=>c.uuid.toLowerCase()==='6e400002-0000-0000-006e-696e65626f74')?.characteristic;
-    const g3NotifyChars=(customSvc?.characteristics||[]).filter(c=>c.properties?.notify||c.properties?.indicate).map(c=>c.characteristic);
+    // The confirmed G3 PRE_COMM response was received on the Legacy Nordic UART
+    // RX characteristic (B5A3 ... 0003). Use its matching TX characteristic
+    // (B5A3 ... 0002) for the single PRE_COMM-only probe; do not silently select
+    // the separate Ninebot service merely because it exposes similar UUID suffixes.
+    const legacySvc=list.find(s=>s.uuid.toLowerCase()==='6e400001-b5a3-f393-e0a9-e50e24dcca9e');
+    const g3Write=legacySvc?.characteristics.find(c=>c.uuid.toLowerCase()==='6e400002-b5a3-f393-e0a9-e50e24dcca9e')?.characteristic;
+    const g3NotifyChars=(legacySvc?.characteristics||[]).filter(c=>c.properties?.notify||c.properties?.indicate).map(c=>c.characteristic);
     if(g3Write&&g3NotifyChars.length){
       const probe=targetDoc.createElement('section');probe.id='vwG3LocalAuditPanel';probe.style.cssText='margin-top:10px;padding:12px;border:1px solid #29424b;border-radius:12px;background:#111b23';
-      const probeTitle=targetDoc.createElement('b');probeTitle.textContent='Ninebot G3 · Lokaler PRE_COMM-Aufbau-/Schlüsselaudit';probe.appendChild(probeTitle);
+      const probeTitle=targetDoc.createElement('b');probeTitle.textContent='Ninebot G3 · Legacy-UART PRE_COMM-Aufbau-/Schlüsselaudit';probe.appendChild(probeTitle);
       const probeCopy=targetDoc.createElement('div');probeCopy.style.cssText='font-size:11px;color:#a9bdc4;margin:6px 0 9px';probeCopy.textContent='Dieser Vorabtest baut den 13-Byte-Frame auf, prüft Header, Länge, XOR-Rückprüfung und Prüfsumme und vergleicht Schlüssel-Fingerprints. Er sendet ausdrücklich nichts an den Roller.';probe.appendChild(probeCopy);
       const probeButton=targetDoc.createElement('button');probeButton.type='button';probeButton.textContent='PRE_COMM lokal prüfen · OHNE SENDEN';probeButton.style.cssText='padding:8px 11px;font-size:12px';
       const probeResult=targetDoc.createElement('div');probeResult.id='vwG3LocalAuditResult';probeResult.style.cssText='font:11px monospace;white-space:pre-wrap;line-height:1.5;overflow-wrap:anywhere;margin-top:8px;color:#9ce7c0';probeResult.textContent=g3PreCommAuditReport;
