@@ -410,6 +410,71 @@
     s3.card.appendChild(profileAudit);
     runProfileAudit();
 
+
+    // Read-only transport capability inventory. This inspects only GATT metadata:
+    // no characteristic values, notifications, writes, pairing or authentication.
+    const transportAudit=doc.createElement('section');
+    transportAudit.id='vwG3TransportMetadataAudit';
+    transportAudit.style.cssText='margin:10px 0 0 34px;padding:11px;border:1px solid #31515a;border-radius:10px;background:#0d171d';
+    const transportTitle=doc.createElement('b');
+    transportTitle.textContent='G3 · BLE-TRANSPORT-METADATEN';
+    transportTitle.style.cssText='font-size:12px;color:#39dce5';
+    const transportNote=doc.createElement('div');
+    transportNote.textContent='Prüft nur die vom Browser freigegebenen Dienste, Characteristic-UUIDs und Eigenschaften (Read / Write / Write Without Response / Notify). Es werden keine Werte gelesen und keinerlei BLE-Daten gesendet.';
+    transportNote.style.cssText='font-size:10px;line-height:1.5;color:#a9bdc4;margin-top:7px';
+    const transportButton=doc.createElement('button');
+    transportButton.type='button';
+    transportButton.textContent='G3-TRANSPORT-METADATEN PRÜFEN · OHNE SENDEN';
+    transportButton.style.cssText='display:block;width:100%;margin:9px 0 0;padding:11px;border:1px solid #39dce5;border-radius:9px;background:#12343a;color:#dffcff;font-size:11px;font-weight:800';
+    const transportResult=doc.createElement('div');
+    transportResult.id='vwG3TransportMetadataResult';
+    transportResult.style.cssText='font:10px/1.5 monospace;white-space:pre-wrap;overflow-wrap:anywhere;color:#c5d8dc;margin-top:9px';
+    transportResult.textContent='Noch nicht geprüft.';
+    transportButton.addEventListener('click',async()=>{
+      if(transportButton.disabled)return;
+      transportButton.disabled=true;
+      transportButton.textContent='GATT-METADATEN WERDEN GELESEN …';
+      try{
+        const services=await server.getPrimaryServices();
+        const lines=['G3 · GATT-TRANSPORT-METADATEN','Dienste enumeriert: '+services.length,''];
+        let characteristicsTotal=0;
+        for(const service of services){
+          lines.push('Dienst: '+service.uuid);
+          try{
+            const chars=await service.getCharacteristics();
+            characteristicsTotal+=chars.length;
+            for(const ch of chars){
+              const p=ch.properties||{};
+              const flags=[
+                p.read?'READ':'',
+                p.write?'WRITE':'',
+                p.writeWithoutResponse?'WRITE_WITHOUT_RESPONSE':'',
+                p.notify?'NOTIFY':'',
+                p.indicate?'INDICATE':''
+              ].filter(Boolean);
+              lines.push('  '+ch.uuid+' · '+(flags.join(' / ')||'keine Standard-Eigenschaft gemeldet'));
+            }
+          }catch(error){
+            lines.push('  Characteristic-Liste nicht zugänglich: '+(error?.name||'Fehler'));
+          }
+          lines.push('');
+        }
+        lines.push('Characteristics insgesamt: '+characteristicsTotal);
+        lines.push('Einordnung: Eigenschaften beschreiben nur die GATT-Fähigkeiten, nicht die erfolgreiche Übertragung eines Protokollframes.');
+        lines.push('MTU / maximale ATT-Nutzlast: Web Bluetooth stellt den ausgehandelten MTU-Wert hier nicht zuverlässig zur Verfügung.');
+        lines.push('Keine Characteristic-Werte gelesen, keine Notify-Abos gestartet, keine BLE-Schreibzugriffe ausgeführt.');
+        lines.push('Nächster Schritt: Ergebnisse mit dem bereits bestätigten PRE_COMM-Kanal abgleichen. Lange oder geschützte Protokollframes werden nicht probeweise gesendet.');
+        transportResult.textContent=lines.join(String.fromCharCode(10));
+      }catch(error){
+        transportResult.textContent='GATT-Metadatenprüfung fehlgeschlagen: '+(error?.name||'Fehler')+' · '+(error?.message||String(error))+'\\nEs wurden keine Characteristic-Werte gelesen und keine BLE-Daten gesendet.';
+      }finally{
+        transportButton.disabled=false;
+        transportButton.textContent='G3-TRANSPORT-METADATEN ERNEUT PRÜFEN · OHNE SENDEN';
+      }
+    });
+    transportAudit.append(transportTitle,transportNote,transportButton,transportResult);
+    s3.card.appendChild(transportAudit);
+
     if(exportPanel){
       const report=step('5','Diagnosebericht','Hier kannst du den bestätigten Verbindungs- und PRE_COMM-Stand kopieren oder als TXT speichern.');
       report.card.appendChild(exportPanel);
