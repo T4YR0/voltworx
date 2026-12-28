@@ -1878,7 +1878,7 @@
         if(!device?.gatt?.connected){g3LiveResult.textContent='GATT ist getrennt. Bitte den G3 zuerst erneut verbinden.';return;}
         if(!g3Write?.characteristic||!g3Notify?.characteristic){g3LiveResult.textContent='Der bestätigte Legacy-UART-Kanal TX 0002 / RX 0003 ist nicht verfügbar.';return;}
         g3LiveButton.disabled=true;g3LiveButton.textContent='G3-Lesesitzung wird aufgebaut …';
-        let rxHandler=null,session=null,rxChain=Promise.resolve(),rxBuffer=new Uint8Array(0),pending=null;
+        let rxHandler=null,session=null,rxChain=Promise.resolve(),rxBuffer=new Uint8Array(0),pending=null,evidence=null;
         const report=[];
         const waitFrame=(command,index,timeout=5000)=>new Promise((resolve,reject)=>{
           const timer=setTimeout(()=>{if(pending?.timer===timer)pending=null;reject(new Error('Zeitüberschreitung bei Antwort CMD 0x'+command.toString(16).padStart(2,'0').toUpperCase()+', Index 0x'+index.toString(16).padStart(2,'0').toUpperCase()+'.'));},timeout);
@@ -1912,6 +1912,9 @@
             else if(writeChar.properties?.writeWithoutResponse&&typeof writeChar.writeValueWithoutResponse==='function')await writeChar.writeValueWithoutResponse(wireBytes);
             else if(typeof writeChar.writeValue==='function')await writeChar.writeValue(wireBytes);
             else throw new Error('Keine unterstützte GATT-Schreibmethode für den G3-Kanal.');
+          }catch(writeError){
+            if(pending){clearTimeout(pending.timer);pending=null;}
+            throw writeError;
           }finally{suppressSensitiveTxCapture=oldSuppress;}
           return await responsePromise;
         };
@@ -1921,7 +1924,7 @@
           if(!audit.includes('Lokaler PRE_COMM-Aufbau: OK'))throw new Error('Lokaler PRE_COMM-Audit nicht erfolgreich.');
           const probeOk=await runG3PreCommProbe(g3Write.characteristic,g3NotifyChars,preCommButton,g3Result);
           if(!probeOk)throw new Error('PRE_COMM antwortet aktuell nicht. Bitte Segway-App vollständig schließen und den G3 eingeschaltet lassen.');
-          const evidence=g3PreCommLastResponseEvidence;
+          evidence=g3PreCommLastResponseEvidence;
           if(!evidence?.authParameter||evidence.authParameter.length!==16||!evidence.serial)throw new Error('Frische PRE_COMM-Challenge oder bestätigte Seriennummer fehlt. Bitte Verbindung neu aufbauen.');
           const password=Uint8Array.from(keyText.match(/../g),x=>parseInt(x,16));
           const authParam=Uint8Array.from(evidence.authParameter);
@@ -1962,7 +1965,7 @@
         }finally{
           if(pending){const p=pending;pending=null;clearTimeout(p.timer);p.reject(new Error('Sitzung beendet.'));}
           if(rxHandler){try{g3Notify.characteristic.removeEventListener('characteristicvaluechanged',rxHandler);}catch(_){}}
-          if(evidence?.authParameter)evidence.authParameter.fill(0);
+          if(evidence?.authParameter){evidence.authParameter.fill(0);evidence.authParameter=null;}
           g3LiveButton.disabled=false;g3LiveButton.textContent='G3-LIVEWERTE LESEN · NUR LESEN';
           persistRecoverySnapshot();
         }
