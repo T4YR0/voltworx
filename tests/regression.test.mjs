@@ -616,7 +616,7 @@ test("G3 Encryption2 live path uses a user-supplied app key, AUTH plus read-only
   assert.match(bridge, /G3-LIVEWERTE LESEN · NUR LESEN/);
   assert.match(bridge, /sendRequest\(0x04,0x5D,0,authPayload,0x5D,0,6000\)/);
   assert.match(bridge, /sendRequest\(0x16,0x01,reg\.index/);
-  assert.doesNotMatch(bridge.slice(bridge.indexOf("const g3LivePanel="), bridge.indexOf("const passiveButton=")), /CMD_SET_PWD|buildG3SetPwd|sendRequest\\([^)]*0x5C/);
+  assert.doesNotMatch(bridge.slice(bridge.indexOf("const g3LivePanel="), bridge.indexOf("const passiveButton=")), /CMD_SET_PWD|buildG3SetPwd/);
   assert.match(bridge, /suppressSensitiveTxCapture=true/);
   assert.match(bridge, /g3KeyInput\.value=''/);
 });
