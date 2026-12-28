@@ -208,7 +208,7 @@
       if(!raw)return false;
       const record=JSON.parse(raw);
       if(record?.version!==G3_LOCAL_AUDIT_VERSION||typeof record.report!=='string'||!record.report.startsWith('Namensquelle:')||!record.report.includes('Lokaler PRE_COMM-Aufbau: OK'))return false;
-      g3PreCommAuditReport='FRÜHERER LOKALER AUDIT · '+(record.savedAt||'Zeitpunkt unbekannt')+'\\n'+record.report+'\\nHinweis: lokal gespeicherter Selbsttest derselben Audit-Version; bei Änderungen am Gerät oder Protokoll bitte neu prüfen. Kein BLE-Schreibzugriff.';
+      g3PreCommAuditReport='FRÜHERER LOKALER AUDIT · '+(record.savedAt||'Zeitpunkt unbekannt')+'\n'+record.report+'\nHinweis: lokal gespeicherter Selbsttest derselben Audit-Version; bei Änderungen am Gerät oder Protokoll bitte neu prüfen. Kein BLE-Schreibzugriff.';
       return true;
     }catch(_){return false;}
   };
