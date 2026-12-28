@@ -604,9 +604,9 @@
   const decodeG3PreComm=async(raw,name)=>{
     if(raw.length<13||raw[0]!==0x5A||raw[1]!==0xA5)return null;
     const length=raw[2],total=13+length,encryptedLength=4+length;
-    // The documented PRE_COMM reply contains exactly 30 payload bytes:
+    // The reference requires at least 30 payload bytes:
     // 16 auth-parameter bytes followed by the 14-byte serial field.
-    if(length!==30||total!==43||raw.length<total)return null;
+    if(length<30||raw.length<total)return null;
     // Non-SN frame tail: two reserved zero bytes, checksum, two zero bytes.
     const trailerOk=raw[total-6]===0x00&&raw[total-5]===0x00&&raw[total-2]===0x00&&raw[total-1]===0x00;
     if(!trailerOk)return null;
@@ -640,12 +640,12 @@
     if(!frame)return 'Keine PRE_COMM-Antwort in dieser Verbindung gespeichert. Zuerst den einmaligen PRE_COMM-Test ausführen.';
     const checks=[
       ['Antwort-Header 5A A5',!!frame.responseHeaderOk],
-      ['Gesamtrahmen',frame.frameLength===43],
+      ['Gesamtrahmen mindestens 43 Byte',frame.frameLength>=43],
       ['Quellboard 0x04',frame.sourceBoard===0x04],
       ['Zielkennung 0x3E',frame.target===0x3E],
       ['Befehl 0x5B',frame.command===0x5B],
       ['Antwortindex 0x01',frame.index===0x01],
-      ['Nutzdatenlänge 30 Byte',frame.payloadLength===30],
+      ['Nutzdatenlänge mindestens 30 Byte',frame.payloadLength>=30],
       ['Prüfsumme',!!frame.checksumOk&&frame.expectedChecksum===frame.receivedChecksum],
       ['Rahmenabschluss / reservierte Bytes',frame.trailerOk===true],
       ['Auth-Parameter-Feld 16/16 Byte',frame.authParameterLength===16],
@@ -655,7 +655,7 @@
     return ['G3 · PRE_COMM-ANTWORT-AUDIT · LOKALE AUSWERTUNG',
       'Geprüfte Strukturmerkmale: '+passed+'/'+checks.length,
       ...checks.map(([label,ok])=>(ok?'OK · ':'OFFEN · ')+label),
-      'Rahmenlänge: '+(frame.frameLength??'—')+' Byte · Nutzdaten: '+(frame.payloadLength??'—')+' Byte',
+      'Rahmenlänge: '+(frame.frameLength??'—')+' Byte · Nutzdaten: '+(frame.payloadLength??'—')+' Byte (Referenzminimum 43/30)',
       'Prüfsumme intern: erwartet '+(Number.isInteger(frame.expectedChecksum)?frame.expectedChecksum.toString(16).padStart(4,'0').toUpperCase():'—')+' · empfangen '+(Number.isInteger(frame.receivedChecksum)?frame.receivedChecksum.toString(16).padStart(4,'0').toUpperCase():'—'),
       'Seriennummer: '+(frame.serial?'Format plausibel · Wert nicht erneut ausgegeben':'nicht als lesbarer Wert erkannt'),
       'Grenze: ausschließlich Struktur- und Prüfsummenabgleich. Kein AUTH-, Sitzungs-, Schlüssel- oder Berechtigungsnachweis. Geschützte Auth-Parameter werden weder angezeigt noch exportiert.',
