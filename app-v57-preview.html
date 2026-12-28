@@ -3793,7 +3793,7 @@ appFrame.addEventListener("load",()=>{if(appFrame.dataset.vwReady!=="1")return;t
    if(!d.querySelector('script[data-vw-connect-bridge="1"]')&&!d.querySelector('script[data-vw-g3-probe="1"]')){
     const probe=d.createElement("script");
     probe.dataset.vwG3Probe="1";
-    probe.src=w.location.origin+"/g3-probe.js?v=20261228-g3-minimum-payload01";
+    probe.src=w.location.origin+"/g3-probe.js?v=20261228-g3-readonly-workflowfix03";
     probe.onload=()=>{
      const bridge=d.createElement("script");
      bridge.dataset.vwConnectBridge="1";

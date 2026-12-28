@@ -111,9 +111,20 @@
     }else{
       s2.description.textContent='Der PRE_COMM-Testknopf wurde in dieser Ansicht nicht gefunden. Bitte Connect-Seite neu laden; die Verbindung wird dadurch getrennt.';
     }
+    const s3Gatt=step('3','Standardisierte Geräteinfos lesen','Optionaler, rein lesender GATT-Check für öffentlich angebotene Geräteinfos und den standardisierten Akkustand, sofern verfügbar. Keine UART-Nachricht und kein Schreibzugriff.');
+    // The no-key G3 panel was previously left among the original diagnostic
+    // nodes and moved into the collapsed Technical Details section below.
+    // Promote it into the visible guided workflow so users can actually find it.
+    const noKeyPanel=doc.getElementById('vwG3NoKeyReadOnlyPanel');
+    if(noKeyPanel){
+      noKeyPanel.hidden=false;
+      noKeyPanel.style.cssText+=';display:block!important;visibility:visible!important;opacity:1;position:relative;z-index:2;margin:10px 0 0;padding:12px;border:1px solid #39dce5;border-radius:10px;background:#0d2027';
+      const noKeyButton=noKeyPanel.querySelector('#vwG3NoKeyReadOnlyButton');
+      if(noKeyButton)noKeyButton.style.cssText+=';display:block!important;visibility:visible!important;width:100%;min-height:46px;margin:9px 0;padding:12px';
+      s3Gatt.card.appendChild(noKeyPanel);
+    }
     const safeGattPanel=doc.getElementById('vwG30SafeGattAnalysis');
     if(safeGattPanel){
-      const s3Gatt=step('3','Standardisierte Geräteinfos lesen','Optionaler, rein lesender GATT-Check für Gerätename (2A00), Seriennummer (2A25), Geräteinfos und den standardisierten Akkustand (Battery Service 180F / 2A19), sofern angeboten. Keine UART-Nachricht und kein Schreibzugriff.');
       safeGattPanel.style.margin='10px 0 0';
       safeGattPanel.style.padding='10px 0 0';
       safeGattPanel.style.border='0';
@@ -417,7 +428,7 @@
     details.appendChild(summary);
     const detailBody=doc.createElement('div');detailBody.style.cssText='display:grid;gap:9px;margin-top:10px';
     for(const node of original){
-      if(node===workflow||node===g3Panel||node===localAuditPanel||node===exportPanel)continue;
+      if(node===workflow||node===g3Panel||node===localAuditPanel||node===exportPanel||node===noKeyPanel)continue;
       if(node.id==='vwG30FrameDecoder'&&node.querySelector('#vwG30FrameState'))node.hidden=true;
       if(node.id==='vwConnectLivePackets'||node.id==='vwG30FrameDecoder'||node.id==='vwG30Monitor'||node.id==='vwG30CompactSummary'||node.id==='vwG30HandshakePanel'||node.id==='vwG30CryptoAudit')detailBody.appendChild(node);
       else if(node.id!=='vwG3PassivePingPanel'&&node.id!=='vwCompactDiagnosticExport')detailBody.appendChild(node);
