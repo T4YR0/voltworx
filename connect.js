@@ -1814,7 +1814,9 @@
       const g3NoKeyButton=targetDoc.createElement('button');g3NoKeyButton.id='vwG3NoKeyReadOnlyButton';g3NoKeyButton.type='button';g3NoKeyButton.textContent='G3 OHNE CODE PRÜFEN · NUR LESEN';g3NoKeyButton.style.cssText='display:block;width:100%;min-height:46px;margin:9px 0;padding:11px;border:1px solid #39dce5;border-radius:9px;background:#0b343a;color:#dffeff;font-size:12px;font-weight:800;cursor:pointer';g3NoKeyPanel.appendChild(g3NoKeyButton);
       const g3NoKeyResult=targetDoc.createElement('div');g3NoKeyResult.id='vwG3NoKeyReadOnlyResult';g3NoKeyResult.style.cssText='font:11px/1.55 monospace;white-space:pre-wrap;overflow-wrap:anywhere;color:#cce9ec;margin-top:8px';g3NoKeyResult.textContent='Bereit. Der Check liest nur Merkmale, die das G3 ausdrücklich ohne Authentifizierung als lesbar anbietet.';g3NoKeyPanel.appendChild(g3NoKeyResult);
       g3NoKeyButton.addEventListener('click',()=>runG30SafeGattAnalysis(list,g3NoKeyButton,g3NoKeyResult));
-      g3Panel.appendChild(g3NoKeyPanel);
+      // Keep the no-key GATT check independent from the PRE_COMM panel and place it first.
+      // This prevents the PRE_COMM action from visually replacing or obscuring the intended test.
+      g3NoKeyPanel.style.cssText+=';display:block!important;visibility:visible!important;opacity:1;position:relative;z-index:2';
 
       const passiveButton=targetDoc.createElement('button');passiveButton.type='button';passiveButton.textContent='15 Sekunden alle RX-Kanäle beobachten';passiveButton.style.cssText='display:block;width:100%;margin-top:8px;padding:10px 12px;font-size:12px;font-weight:700;border:1px solid #39dce5;border-radius:8px;background:#0b343a;color:#dffeff';
       passiveButton.addEventListener('click',async()=>{
@@ -1867,7 +1869,7 @@
         missing.textContent='Legacy-UART unvollständig: '+(!g3LegacyService?'Dienst B5A3 fehlt. ':'')+(!g3Write?'TX 0002 fehlt. ':'')+(!g3Notify?'RX 0003 fehlt. ':'')+'Aktiver PRE_COMM-Test bleibt gesperrt.';
         g3Panel.appendChild(missing);preCommButton.disabled=true;
       }
-      g3Panel.append(preCommButton,passiveButton,g3Result);root.prepend(g3Panel);
+      g3Panel.append(preCommButton,passiveButton,g3Result);root.prepend(g3Panel);root.prepend(g3NoKeyPanel);
     }
       const framePanel=targetDoc.createElement('section');framePanel.id='vwG30FrameDecoder';framePanel.style.cssText='margin-top:10px;padding:12px;border:1px solid #29424b;border-radius:12px;background:#111b23';
       const frameTitle=targetDoc.createElement('b');const g3Encryption2Detected=(lastGattList||[]).some(s=>String(s.uuid).toLowerCase()==='6e400001-0000-0000-006e-696e65626f74');frameTitle.textContent=g3Encryption2Detected?'G3 · Encryption2-Frameparser':'G30 · Passiver Protokoll-Frameparser';framePanel.appendChild(frameTitle);if(g3Encryption2Detected)framePanel.hidden=true;
