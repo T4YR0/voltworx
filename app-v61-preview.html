@@ -1332,15 +1332,25 @@ function install(){
       (d.head||d.documentElement).appendChild(probe);
      }
     };
+    const loadCrypto=()=>{
+     if(!d.querySelector('script[data-vw-g3-encryption2="1"]')){
+      const crypto=d.createElement("script");
+      crypto.dataset.vwG3Encryption2="1";
+      crypto.src=new URL("/g3-encryption2.js?v=20261229-g3-encryption2-core02",location.href).href;
+      crypto.onload=loadProbe;
+      crypto.onerror=()=>{const n=d.getElementById("vwConnectStatus");if(n)n.textContent="FEHLER: G3-Encryption2-Modul konnte nicht geladen werden.";};
+      (d.head||d.documentElement).appendChild(crypto);
+     }else loadProbe();
+    };
     const loadAckDecoder=()=>{
      if(!d.querySelector('script[data-vw-g3-ack-decoder="1"]')){
       const ackDecoder=d.createElement("script");
       ackDecoder.dataset.vwG3AckDecoder="1";
       ackDecoder.src=new URL("/g3-read-ack-decoder.js?v=20261228-g3-read-ack-payload01",location.href).href;
-      ackDecoder.onload=loadProbe;
+      ackDecoder.onload=loadCrypto;
       ackDecoder.onerror=()=>{const n=d.getElementById("vwConnectStatus");if(n)n.textContent="FEHLER: G3-Antwortdecoder konnte nicht geladen werden.";};
       (d.head||d.documentElement).appendChild(ackDecoder);
-     }else loadProbe();
+     }else loadCrypto();
     };
     if(!d.querySelector('script[data-vw-g3-raw-parser="1"]')){
      const rawParser=d.createElement("script");
@@ -3870,30 +3880,40 @@ appFrame.addEventListener("load",()=>{if(appFrame.dataset.vwReady!=="1")return;t
      ackDecoder.dataset.vwG3AckDecoder="1";
      ackDecoder.src=w.location.origin+"/g3-read-ack-decoder.js?v=20261228-g3-read-ack-payload01";
      ackDecoder.onload=()=>{
-      const probe=d.createElement("script");
-      probe.dataset.vwG3Probe="1";
-      probe.src=w.location.origin+"/g3-probe.js?v=20261229-g3-rx-window03";
-      probe.onload=()=>{
-       const bridge=d.createElement("script");
-       bridge.dataset.vwConnectBridge="1";
-       bridge.src=w.location.origin+"/connect.js?v=20261229-g3-rx-window03";
-       bridge.onload=()=>{
-        const statusNode=d.getElementById("vwConnectStatus");
-        if(statusNode&&statusNode.textContent.startsWith("Bereit.")){
-         statusNode.textContent="G3-Diagnosemodul und Bluetooth-Brücke geladen · bereit.";
-        }
+      const crypto=d.createElement("script");
+      crypto.dataset.vwG3Encryption2="1";
+      crypto.src=w.location.origin+"/g3-encryption2.js?v=20261229-g3-encryption2-core02";
+      crypto.onload=()=>{
+       const probe=d.createElement("script");
+       probe.dataset.vwG3Probe="1";
+       probe.src=w.location.origin+"/g3-probe.js?v=20261229-g3-rx-window03";
+       probe.onload=()=>{
+        const bridge=d.createElement("script");
+        bridge.dataset.vwConnectBridge="1";
+        bridge.src=w.location.origin+"/connect.js?v=20261229-g3-rx-window03";
+        bridge.onload=()=>{
+         const statusNode=d.getElementById("vwConnectStatus");
+         if(statusNode&&statusNode.textContent.startsWith("Bereit.")){
+          statusNode.textContent="G3-Diagnosemodul und Bluetooth-Brücke geladen · bereit.";
+         }
+        };
+        bridge.onerror=()=>{
+         const statusNode=d.getElementById("vwConnectStatus");
+         if(statusNode)statusNode.textContent="FEHLER: Bluetooth-Brücke konnte im App-Fenster nicht geladen werden.";
+        };
+        d.head.appendChild(bridge);
        };
-       bridge.onerror=()=>{
+       probe.onerror=()=>{
         const statusNode=d.getElementById("vwConnectStatus");
-        if(statusNode)statusNode.textContent="FEHLER: Bluetooth-Brücke konnte im App-Fenster nicht geladen werden.";
+        if(statusNode)statusNode.textContent="FEHLER: G3-Diagnosemodul konnte im App-Fenster nicht geladen werden.";
        };
-       d.head.appendChild(bridge);
+       d.head.appendChild(probe);
       };
-      probe.onerror=()=>{
+      crypto.onerror=()=>{
        const statusNode=d.getElementById("vwConnectStatus");
-       if(statusNode)statusNode.textContent="FEHLER: G3-Diagnosemodul konnte im App-Fenster nicht geladen werden.";
+       if(statusNode)statusNode.textContent="FEHLER: G3-Encryption2-Modul konnte im App-Fenster nicht geladen werden.";
       };
-      d.head.appendChild(probe);
+      d.head.appendChild(crypto);
      };
      ackDecoder.onerror=()=>{
       const statusNode=d.getElementById("vwConnectStatus");
