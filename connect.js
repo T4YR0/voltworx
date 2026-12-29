@@ -427,11 +427,13 @@
     });
     if(isG3Encryption2){
       const g3PassiveReport=window.VWG3PassiveEnvelope?.getReport?.()||null;
-      const g3PassiveFrameCount=(g3PassiveReport?.channels||[]).reduce((sum,channel)=>sum+(channel.frames||0),0);
+      const g3PassiveFrameCount=g3PassiveReport?.totalFrames||0;
+      const g3FrameCounts=g3PassiveReport?.frameCounts||{'5A A5':0,'5A B5':0};
       const g3Markers=g3PassiveReport?.markers||{'5A A5':0,'5A B5':0};
       lines.push('','G3-ENCRYPTION2-ANALYSE',
-        'Vollständige passive 5A A5-Rahmen auf RX 0003/0004/0006: '+g3PassiveFrameCount,
-        'Gezählte Marker: 5A A5 '+(g3Markers['5A A5']||0)+' · 5A B5 '+(g3Markers['5A B5']||0)+' (5A B5 wird nicht geparst)',
+        'Vollständige passive Encryption2-Rahmen auf RX 0003/0004/0006: '+g3PassiveFrameCount,
+        'Rahmen nach Header: 5A A5 (Gen2) '+(g3FrameCounts['5A A5']||0)+' · 5A B5 (Gen3) '+(g3FrameCounts['5A B5']||0),
+        'Gezählte Sync-Marker in Notify-Daten: 5A A5 '+(g3Markers['5A A5']||0)+' · 5A B5 '+(g3Markers['5A B5']||0),
         'PRE_COMM-Handshake (Struktur/Prüfsumme, keine Authentifizierung): '+g3PreCommReport,
         'PRE_COMM-LOKALER AUFBAU-/SCHLÜSSELAUDIT',g3PreCommAuditReport,
         'G3-PRE_COMM-TEILPROFIL · BEOBACHTUNGEN',
@@ -1001,7 +1003,8 @@
         const cross=last?g3PassiveState.frames.filter(f=>f.fingerprint===last.fingerprint&&f.channel!==uuid).length:0;
         return {uuid,label:x.label,notifications:x.notifications,frames:x.frames,fragments:x.fragments,invalid:x.invalid,lastFrameLength:last?.frameLength??null,payloadLength:last?.payloadLength??null,trailer:last?.trailer??'—',fingerprint:last?.fingerprint??'—',changedBytes:last?.changedBytes??null,crossChannelMatches:cross,lastAt:last?.at??null,pendingBytes:parserState?.pendingBytes??0};
       });
-      return {channels,totalFrames:g3PassiveState.frames.length,invalid:g3PassiveState.invalid,lastUpdate:g3PassiveState.lastUpdate,session:g3PassiveState.session,markers:{...g3PassiveState.markers},recentFrames:g3PassiveState.frames.slice(-12).map(f=>({channel:f.channel,label:f.label,at:f.at,frameLength:f.frameLength,payloadLength:f.payloadLength,header:f.header,fingerprint:f.fingerprint,changedBytes:f.changedBytes})),interpretation:'Encryption2-Rahmen 5A A5 (Gen2) und 5A B5 (Gen3) werden erkannt und über Notify-Fragmente zusammengesetzt. Länge und Hülle werden geprüft; Prüfsumme, Entschlüsselung und Authentifizierung sind NICHT bestätigt.'};
+      const frameCounts=g3PassiveState.frames.reduce((counts,frame)=>{counts[frame.header]=(counts[frame.header]||0)+1;return counts;},{'5A A5':0,'5A B5':0});
+      return {channels,totalFrames:g3PassiveState.frames.length,frameCounts,invalid:g3PassiveState.invalid,lastUpdate:g3PassiveState.lastUpdate,session:g3PassiveState.session,markers:{...g3PassiveState.markers},recentFrames:g3PassiveState.frames.slice(-12).map(f=>({channel:f.channel,label:f.label,at:f.at,frameLength:f.frameLength,payloadLength:f.payloadLength,header:f.header,fingerprint:f.fingerprint,changedBytes:f.changedBytes})),interpretation:'Encryption2-Rahmen 5A A5 (Gen2) und 5A B5 (Gen3) werden erkannt und über Notify-Fragmente zusammengesetzt. Länge und Hülle werden geprüft; Prüfsumme, Entschlüsselung und Authentifizierung sind NICHT bestätigt.'};
     },
     set onUpdate(fn){g3PassiveState.onUpdate=typeof fn==='function'?fn:null;}
   };
