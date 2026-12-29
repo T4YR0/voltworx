@@ -6,7 +6,7 @@ const read = (path) => readFile(new URL("../" + path, import.meta.url), "utf8");
 
 test("G3 raw parser is loaded before the G3 workflow in both app iframe paths", async () => {
   const html = await read("app-v57-preview.html");
-  assert.equal((html.match(/g3-raw-frame-parser\.js\?v=20261229-g3-gen2-gen3-parser02/g) || []).length, 2);
+  assert.equal((html.match(/g3-raw-frame-parser\.js\?v=20261229-g3-observed-precomm03/g) || []).length, 2);
   assert.match(html, /rawParser\.onload=loadAckDecoder/);
 });
 
