@@ -110,5 +110,5 @@ test("observed G3 PRE_COMM metadata validator rejects a wrong channel or length"
     checksumStatus: "OK"
   });
   assert.equal(result.valid, false);
-  assert.deepEqual(result.mismatches.sort(), ["channel", "totalLength"]);
+  assert.deepEqual([...result.mismatches].sort(), ["channel", "totalLength"]);
 });
