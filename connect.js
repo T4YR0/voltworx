@@ -3,7 +3,7 @@
   // app-v55-test.html currently includes this bridge twice. Keep one live instance only.
   if(window.__VW_CONNECT_BRIDGE_ACTIVE)return;
   window.__VW_CONNECT_BRIDGE_ACTIVE=true;
-  window.__VW_CONNECT_BRIDGE_BUILD='20261229-g3-passive-capture01';
+  window.__VW_CONNECT_BRIDGE_BUILD='20261229-g3-single-run02';
   window.__VW_CONNECT_BRIDGE_DIAG={loadedAt:new Date().toISOString(),bindCount:0,clickCount:0,pointerCount:0,lastStage:'script loaded'};
   let targetWin=null,targetDoc=null,device=null,bluetoothWindow=null,active=[],busy=false;
   const clickBoundDocuments=new WeakSet();
@@ -1770,8 +1770,8 @@
         .map(c=>[String(c.uuid).toLowerCase(),c.characteristic]))).values());
       const g3Notify=g3LegacyService?.characteristics.find(c=>String(c.uuid).toLowerCase()==='6e400003-b5a3-f393-e0a9-e50e24dcca9e'&&(c.properties?.notify||c.properties?.indicate));
       const g3Panel=targetDoc.createElement('section');g3Panel.id='vwG3PassivePingPanel';g3Panel.style.cssText='margin-top:10px;padding:12px;border:1px solid #39dce5;border-radius:12px;background:#102027';
-      const g3Title=targetDoc.createElement('b');g3Title.textContent='Ninebot G3 · Encryption2 / Gen3';g3Panel.appendChild(g3Title);
-      const g3Hint=targetDoc.createElement('div');g3Hint.style.cssText='font-size:11px;color:#a9bdc4;line-height:1.5;margin:6px 0 9px';g3Hint.textContent='Der frühere Legacy-UART-PRE_COMM-Befund bleibt als separater Messpunkt erhalten. Der neue Live-Ablauf darunter nutzt das echte Gen3-Profil 5A B5 über Ninebot TX 0002 / RX 0004.';g3Panel.appendChild(g3Hint);
+      const g3Title=targetDoc.createElement('b');g3Title.textContent='Ninebot G3 · bestätigter Legacy-PRE_COMM-Pfad';g3Panel.appendChild(g3Title);
+      const g3Hint=targetDoc.createElement('div');g3Hint.style.cssText='font-size:11px;color:#a9bdc4;line-height:1.5;margin:6px 0 9px';g3Hint.textContent='Der Einmal-Check nutzt den bereits bestätigten Legacy-UART-Pfad: 13-Byte-Anfrage 5A A5 über TX 0002. RX 0003, 0004 und 0006 werden während derselben Anfrage parallel überwacht. Keine AUTH-Sitzung und keine Einstellungsänderung.';g3Panel.appendChild(g3Hint);
       const g3Result=targetDoc.createElement('div');g3Result.id='vwG3PassivePingResult';g3Result.style.cssText='font:11px monospace;white-space:pre-wrap;overflow-wrap:anywhere;color:#9ce7c0;margin-top:8px';g3Result.textContent=g3PreCommReport;
       const g3ProfileCard=targetDoc.createElement('div');g3ProfileCard.id='vwG3ValidatedProfile';g3ProfileCard.style.cssText='margin-top:12px;padding:12px;border:1px solid #31515a;border-radius:10px;background:#0b171d;color:#d9eef0;font-size:11px;line-height:1.55';
       const g3FindingTitle=targetDoc.createElement('div');g3FindingTitle.style.cssText='display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap';

@@ -22,11 +22,11 @@
     workflow.style.cssText='display:grid;gap:10px;margin:12px 0;color:#e5f7f8';
     const intro=doc.createElement('section');
     intro.style.cssText='padding:14px;border:1px solid #39dce5;border-radius:13px;background:linear-gradient(145deg,#10272d,#101820)';
-    intro.innerHTML='<div style="font-size:10px;letter-spacing:1.4px;color:#39dce5;font-weight:700">VOLT WORX · CONNECT</div><div style="font-size:17px;font-weight:800;margin-top:5px">Ninebot G3 · Diagnoseablauf</div><div style="font-size:12px;line-height:1.55;color:#b8cbd0;margin-top:7px">Die Verbindung steht. Arbeite die Schritte von oben nach unten ab. Bereits bestätigte Prüfungen musst du nicht wiederholen.</div>';
+    intro.innerHTML='<div style="font-size:10px;letter-spacing:1.4px;color:#39dce5;font-weight:700">VOLT WORX · CONNECT</div><div style="font-size:17px;font-weight:800;margin-top:5px">Ninebot G3 · Einmal-Diagnose</div><div style="font-size:12px;line-height:1.55;color:#b8cbd0;margin-top:7px">Ein Tastendruck startet den lokalen Frame-Check und genau eine PRE_COMM-Anfrage. Alle drei RX-Kanäle werden während der Anfrage automatisch mitgeschnitten. Danach steht das Ergebnis direkt hier.</div>';
     workflow.appendChild(intro);
     const quickStart=doc.createElement('button');
     quickStart.type='button';
-    quickStart.textContent='G3-PRE_COMM-TEST STARTEN';
+    quickStart.textContent='G3 EINMAL-CHECK STARTEN';
     quickStart.style.cssText='display:block;width:100%;padding:15px 14px;border:1px solid #39dce5;border-radius:11px;background:#12343a;color:#dffcff;font-size:14px;font-weight:900;letter-spacing:.3px;box-shadow:0 0 0 1px #39dce522';
     quickStart.disabled=true;
     quickStart.title='Wird aktiviert, sobald der sichere PRE_COMM-Testknopf bereit ist.';
@@ -63,7 +63,8 @@
       localAuditPanel.style.background='transparent';
       const auditButton=localAuditPanel.querySelector('button');
       if(auditButton){
-        auditButton.style.cssText+=';display:block;width:100%;margin:8px 0 0;padding:12px;font-size:13px';
+        auditButton.style.cssText+=';display:none!important';
+        auditButton.hidden=true;
       }
       s2.card.appendChild(localAuditPanel);
     }
@@ -79,9 +80,13 @@
       const btn=g3Panel.querySelector('button');
       if(btn){
         btn.textContent='PRE_COMM / INIT-Test starten';
-        btn.style.cssText+=';display:block;width:100%;margin:8px 0 0;padding:12px;font-size:13px';
+        btn.style.cssText+=';display:none!important';
+        btn.hidden=true;
+        for(const extra of g3Panel.querySelectorAll('button')){
+          if(extra!==btn&&/15 Sekunden alle RX-Kanäle beobachten/i.test(extra.textContent||'')){extra.hidden=true;extra.style.display='none';}
+        }
         quickStart.disabled=false;
-        quickStart.title='Führt bei Bedarf zuerst den lokalen Check ohne Senden aus und startet danach den einmaligen PRE_COMM-Test.';
+        quickStart.title='Ein Tastendruck: lokaler Aufbau-Check, danach genau eine PRE_COMM-Anfrage mit paralleler RX-Aufzeichnung.';
         quickStart.addEventListener('click',async()=>{
           if(quickStart.disabled)return;
           quickStart.disabled=true;
@@ -92,18 +97,23 @@
               quickStart.textContent='LOKALER CHECK LÄUFT …';
               auditButton.click();
               let auditWait=0;
-              while(btn.disabled&&auditWait++<80)await new Promise(resolve=>setTimeout(resolve,100));
+              while(btn.disabled&&auditWait++<120)await new Promise(resolve=>setTimeout(resolve,100));
             }
             if(btn.disabled)throw new Error('Der lokale Check hat den PRE_COMM-Test nicht freigegeben. Bitte das Ergebnis des lokalen Checks prüfen.');
             quickStart.textContent='PRE_COMM-TEST LÄUFT …';
             btn.click();
             let testWait=0;
-            while(btn.disabled&&testWait++<140)await new Promise(resolve=>setTimeout(resolve,100));
+            while(btn.disabled&&testWait++<240)await new Promise(resolve=>setTimeout(resolve,100));
+            if(btn.disabled)throw new Error('Die PRE_COMM-Prüfung läuft länger als erwartet. Verbindung bitte nicht trennen; Ergebnis im Diagnosebericht sichern.');
+            const outcome=doc.getElementById('vwG3PassivePingResult')?.textContent||'';
+            s2.description.textContent=/PRE_COMM-Antwort strukturell geprüft|PRE_COMM bestätigt/i.test(outcome)
+              ?'Fertig: PRE_COMM-Antwort und Prüfsumme bestätigt. Alle drei RX-Kanäle wurden während derselben Anfrage überwacht. Keine AUTH-Sitzung.'
+              :(/Keine PRE_COMM-Antwort/i.test(outcome)?'Fertig: Anfrage wurde gesendet, aber innerhalb von 10 Sekunden kam keine gültige PRE_COMM-Antwort. Die RX-Kanalbilanz steht im Ergebnis.':'Test beendet. Ergebnis steht direkt unter diesem Schritt.');
           }catch(error){
             s2.description.textContent='Test nicht gestartet: '+(error?.message||String(error));
           }finally{
             quickStart.disabled=false;
-            quickStart.textContent='G3-PRE_COMM-TEST STARTEN';
+            quickStart.textContent='G3 EINMAL-CHECK ERNEUT STARTEN';
           }
         });
       }
@@ -548,68 +558,7 @@
     s3.card.appendChild(transportAudit);
 
 
-    // Passive G3 RX capture: observes notifications already subscribed by Connect.
-    // It never sends BLE data, reads protected values, or changes the scooter.
-    const passiveCapture=doc.createElement('section');
-    passiveCapture.style.cssText='padding:12px;border:1px solid #39dce5;border-radius:12px;background:#102027;margin:10px 0';
-    const rxCaptureTitle=doc.createElement('div');
-    rxCaptureTitle.textContent='G3 · PASSIVE RX-ERFASSUNG';
-    rxCaptureTitle.style.cssText='font-size:11px;letter-spacing:1px;font-weight:900;color:#55e3e8';
-    const rxCaptureNote=doc.createElement('div');
-    rxCaptureNote.textContent='Erfasst 60 Sekunden lang ausschließlich bereits abonnierte Notify-Kanäle. Keine PRE_COMM-Wiederholung, keine BLE-Anfrage, kein Schreibzugriff und keine Ausgabe geschützter Nutzdaten.';
-    rxCaptureNote.style.cssText='font-size:11px;line-height:1.5;color:#b8cbd0;margin:7px 0';
-    const rxCaptureButton=doc.createElement('button');
-    rxCaptureButton.type='button';
-    rxCaptureButton.textContent='PASSIVE RX-ERFASSUNG STARTEN · 60 SEK.';
-    rxCaptureButton.style.cssText='display:block;width:100%;padding:12px;border:1px solid #39dce5;border-radius:9px;background:#12343a;color:#e3fdff;font-size:12px;font-weight:900';
-    const rxCaptureResult=doc.createElement('pre');
-    rxCaptureResult.style.cssText='white-space:pre-wrap;overflow-wrap:anywhere;font:10px/1.5 monospace;color:#c5d8dc;margin:9px 0 0';
-    rxCaptureResult.textContent='Bereit. Roller eingeschaltet lassen und die Bluetooth-Verbindung während der Erfassung nicht verlassen.';
-    passiveCapture.append(rxCaptureTitle,rxCaptureNote,rxCaptureButton,rxCaptureResult);
-    s3.card.appendChild(passiveCapture);
-    let rxCaptureTimer=null;
-    rxCaptureButton.addEventListener('click',()=>{
-      if(rxCaptureTimer)return;
-      const rxCaptureApi=doc.defaultView?.VWG3PassiveEnvelope;
-      if(!rxCaptureApi?.getReport) {
-        rxCaptureResult.textContent='FEHLER: Passive G3-RX-Analyse ist nicht verfügbar. Bitte Connect neu laden.';
-        return;
-      }
-      const rxCaptureBaseline=rxCaptureApi.getReport();
-      const rxCaptureStartedAt=Date.now(),rxCaptureDuration=60000;
-      const rxCaptureInitial=Object.fromEntries((rxCaptureBaseline.channels||[]).map(x=>[x.uuid,{notifications:x.notifications||0,frames:x.frames||0,fragments:x.fragments||0,invalid:x.invalid||0}]));
-      const rxCaptureInitialMarkers={...(rxCaptureBaseline.markers||{})};
-      const rxCaptureInitialFrames=rxCaptureBaseline.totalFrames||0;
-      rxCaptureButton.disabled=true;
-      rxCaptureButton.textContent='RX WIRD PASSIV ERFASST …';
-      const renderRxCapture=()=>{
-        const current=rxCaptureApi.getReport();
-        const elapsed=Math.min(rxCaptureDuration,Date.now()-rxCaptureStartedAt);
-        const remaining=Math.max(0,Math.ceil((rxCaptureDuration-elapsed)/1000));
-        const lines=['G3 · PASSIVE RX-ERFASSUNG','Status: '+(remaining?'läuft · noch '+remaining+' s':'abgeschlossen'),'Dauer: '+Math.round(elapsed/1000)+' / 60 Sekunden',''];
-        for(const channel of current.channels||[]){
-          const before=rxCaptureInitial[channel.uuid]||{notifications:0,frames:0,fragments:0,invalid:0};
-          lines.push(channel.label+':');
-          lines.push('  neue Notify-Pakete: '+Math.max(0,(channel.notifications||0)-before.notifications));
-          lines.push('  neue vollständige Rahmen: '+Math.max(0,(channel.frames||0)-before.frames));
-          lines.push('  neue Fragmentereignisse: '+Math.max(0,(channel.fragments||0)-before.fragments));
-          lines.push('  Parserfehler gesamt: '+(channel.invalid||0));
-          lines.push('  letzter RX: '+(channel.lastAt||'keiner'));
-        }
-        lines.push('','Neue Marker: 5A A5 '+Math.max(0,(current.markers?.['5A A5']||0)-(rxCaptureInitialMarkers['5A A5']||0))+' · 5A B5 '+Math.max(0,(current.markers?.['5A B5']||0)-(rxCaptureInitialMarkers['5A B5']||0)));
-        lines.push('Neue vollständige Rahmen: '+Math.max(0,(current.totalFrames||0)-rxCaptureInitialFrames));
-        lines.push('Interpretation: Marker sind nur Suchhinweise. Ein gültiger Rahmen, eine Prüfsumme/MAC oder eine AUTH-Sitzung wird dadurch nicht bestätigt.');
-        rxCaptureResult.textContent=lines.join(String.fromCharCode(10));
-        if(remaining===0){
-          clearInterval(rxCaptureTimer);rxCaptureTimer=null;
-          rxCaptureButton.disabled=false;
-          rxCaptureButton.textContent='PASSIVE RX-ERFASSUNG ERNEUT STARTEN · 60 SEK.';
-          rxCaptureResult.textContent+='\n\nFERTIG: Jetzt den kompakten BLE-Diagnosebericht erstellen und hier senden.';
-        }
-      };
-      renderRxCapture();
-      rxCaptureTimer=setInterval(renderRxCapture,500);
-    });
+    // RX channels are captured automatically during the single PRE_COMM request.
 
     if(exportPanel){
       const report=step('5','Diagnosebericht','Hier kannst du den bestätigten Verbindungs- und PRE_COMM-Stand kopieren oder als TXT speichern.');
