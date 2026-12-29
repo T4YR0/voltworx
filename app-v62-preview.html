@@ -1328,7 +1328,7 @@ function install(){
      if(!d.querySelector('script[data-vw-g3-probe="1"]')){
       const probe=d.createElement("script");
       probe.dataset.vwG3Probe="1";
-      probe.src=new URL("/g3-probe.js?v=20261229-g3-rx-window03",location.href).href;
+      probe.src=new URL("/g3-probe.js?v=20261229-g3-rx-window04",location.href).href;
       (d.head||d.documentElement).appendChild(probe);
      }
     };
@@ -3886,7 +3886,7 @@ appFrame.addEventListener("load",()=>{if(appFrame.dataset.vwReady!=="1")return;t
       crypto.onload=()=>{
        const probe=d.createElement("script");
        probe.dataset.vwG3Probe="1";
-       probe.src=w.location.origin+"/g3-probe.js?v=20261229-g3-rx-window03";
+       probe.src=w.location.origin+"/g3-probe.js?v=20261229-g3-rx-window04";
        probe.onload=()=>{
         const bridge=d.createElement("script");
         bridge.dataset.vwConnectBridge="1";
