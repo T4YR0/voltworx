@@ -574,10 +574,39 @@
     s3.card.appendChild(transportAudit);
 
 
+    // Passive UART analyzer: metadata only; no extra BLE requests or writes.
+    const uartStep=step('5','Passiver UART-Protokollanalysator','Live-Auswertung der drei Notify-Kanäle. Zeigt Fragmentierung, Rahmenlängen und Profilkandidaten; keine Rohdaten, Schlüssel oder geschützten Nutzdaten.');
+    const uartPanel=doc.createElement('div');
+    uartPanel.style.cssText='margin:10px 0 0 34px;padding:10px;border:1px solid #31515a;border-radius:9px;background:#0d171d;font:10px/1.55 monospace;color:#c5d8dc;white-space:pre-wrap;overflow-wrap:anywhere';
+    uartPanel.textContent='Warte auf passive RX-Daten …';
+    uartStep.card.appendChild(uartPanel);
+    const renderUartReport=report=>{
+      if(!report){uartPanel.textContent='Passiver Parser nicht verfügbar.';return;}
+      const rows=(report.channels||[]).map(x=>x.label+': Notify '+x.notifications+' · Rahmen '+x.frames+' · Fragmente '+x.fragments+' · Puffer '+x.pendingBytes+' B · Fehler '+x.invalid+' · zuletzt '+(x.lastFrameLength?x.lastFrameLength+' B / '+x.header:'—'));
+      uartPanel.textContent=[
+        'PASSIVE UART-ANALYSE · LIVE',
+        'Rahmen gesamt: '+report.totalFrames+' · PRE_COMM-Profilkandidaten: '+report.preCommProfileCandidates+' · nicht zugeordnet: '+report.unclassifiedFrames,
+        'Sync-Marker: 5A A5 '+report.markers['5A A5']+' · 5A B5 '+report.markers['5A B5'],
+        'Parserfehler: '+report.invalid,
+        '',
+        ...rows,
+        '',
+        'PRE_COMM-Kandidat = nur Kanal + Header + 43/30-Byte-Länge. Keine unabhängige Prüfsummen-/MAC-Prüfung in diesem Analysator.',
+        'Keine Entschlüsselung, Authentifizierung, BLE-Schreibzugriffe oder zusätzlichen Anfragen.'
+      ].join(String.fromCharCode(10));
+    };
+    const passiveApi=doc.defaultView?.VWG3PassiveEnvelope;
+    if(passiveApi){
+      passiveApi.onUpdate=renderUartReport;
+      renderUartReport(passiveApi.getReport());
+    }else{
+      uartPanel.textContent='Passiver Parser wird nach Aufbau der BLE-Brücke verfügbar.';
+    }
+
     // RX channels are captured automatically during the single PRE_COMM request.
 
     if(exportPanel){
-      const report=step('5','Diagnosebericht','Hier kannst du den bestätigten Verbindungs- und PRE_COMM-Stand kopieren oder als TXT speichern.');
+      const report=step('6','Diagnosebericht','Hier kannst du den bestätigten Verbindungs- und PRE_COMM-Stand kopieren oder als TXT speichern.');
       report.card.appendChild(exportPanel);
       exportPanel.style.margin='9px 0 0';
       exportPanel.style.padding='0';
