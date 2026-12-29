@@ -3,7 +3,7 @@
   // app-v55-test.html currently includes this bridge twice. Keep one live instance only.
   if(window.__VW_CONNECT_BRIDGE_ACTIVE)return;
   window.__VW_CONNECT_BRIDGE_ACTIVE=true;
-  window.__VW_CONNECT_BRIDGE_BUILD='20261229-g3-transport-diag01';
+  window.__VW_CONNECT_BRIDGE_BUILD='20261229-g3-gen3-handshake-matrix01';
   window.__VW_CONNECT_BRIDGE_DIAG={loadedAt:new Date().toISOString(),bindCount:0,clickCount:0,pointerCount:0,lastStage:'script loaded'};
   let targetWin=null,targetDoc=null,device=null,bluetoothWindow=null,active=[],busy=false;
   const clickBoundDocuments=new WeakSet();
@@ -1858,25 +1858,25 @@
         const rx=g3Gen3Notify?.characteristic;
         let session=null,listener=null,observer=null,pendingResolve=null,rxBuffer=new Uint8Array(0),lastTx=null,rxQuietTimer=null;
         let diagnosticStage='Klick angenommen';
-        const transport={startedAt:new Date().toISOString(),stage:diagnosticStage,txCharacteristic:'6E400002-0000-0000-006E-696E65626F74',rx004:{notifications:0,bytes:0,markersA5:0,markersB5:0},rx006:{notifications:0,bytes:0,markersA5:0,markersB5:0},writeMethod:'nicht gewählt',writeStatus:'nicht versucht',responseStatus:'noch offen'};
+        const transport={startedAt:new Date().toISOString(),stage:diagnosticStage,txCharacteristic:'6E400002-0000-0000-006E-696E65626F74',rx004:{notifications:0,bytes:0,markersA5:0,markersB5:0},rx006:{notifications:0,bytes:0,markersA5:0,markersB5:0},writeMethod:'nicht gewählt',writeStatus:'nicht versucht',responseStatus:'noch offen',responseChannel:'—',attempts:[]};
         const markerCount=(bytes,marker)=>{let n=0;for(let i=0;i<bytes.length-1;i++)if(bytes[i]===0x5A&&bytes[i+1]===marker)n++;return n;};
         const publishTransport=()=>{g3Gen3TransportReport=[
           'GEN3-CUSTOM-BLE-TRANSPORTDIAGNOSE','Start: '+(transport.startedAt||'—'),'Ablaufphase: '+(transport.stage||'unbekannt'),
           'TX: '+transport.txCharacteristic+' · Methode: '+transport.writeMethod+' · Status: '+transport.writeStatus,
           'RX 0004: '+transport.rx004.notifications+' Notify(s) · '+transport.rx004.bytes+' Byte · 5A A5 '+transport.rx004.markersA5+' · 5A B5 '+transport.rx004.markersB5,
           'RX 0006: '+transport.rx006.notifications+' Notify(s) · '+transport.rx006.bytes+' Byte · 5A A5 '+transport.rx006.markersA5+' · 5A B5 '+transport.rx006.markersB5,
-          'Antwort: '+transport.responseStatus,'Hinweis: Nutzdaten und Schlüsselbytes werden nicht exportiert.'
+          'Antwort: '+transport.responseStatus+' · Kanal: '+transport.responseChannel,'Varianten: '+(transport.attempts.join(' | ')||'keine'),'Hinweis: Nutzdaten und Schlüsselbytes werden nicht exportiert.'
         ].join('\n');};
         const join=(a,b)=>{const out=new Uint8Array(a.length+b.length);out.set(a);out.set(b,a.length);return out;};
         const same=(a,b)=>a&&b&&a.length===b.length&&a.every((v,i)=>v===b[i]);
-        const exchange=async(tx,label)=>{
+        const exchange=async(tx,label,methodOverride)=>{
           if(!device?.gatt?.connected)throw new Error('GATT-Verbindung wurde getrennt.');
           const max=Number(write?.maxWriteValueLength);
           if(Number.isFinite(max)&&max>0&&tx.length>max)throw new Error(label+': '+tx.length+' Byte überschreiten die Einmal-Schreibgrenze von '+max+' Byte. Es wird nicht fragmentiert.');
           lastTx=tx.slice();transport.startedAt=new Date().toISOString();
           transport.writeStatus='Schreibaufruf vorbereitet · '+tx.length+' Byte';
           const responsePromise=new Promise(resolve=>{pendingResolve=resolve;});
-          const method=write?.properties?.writeWithoutResponse&&typeof write.writeValueWithoutResponse==='function'?'writeValueWithoutResponse':(typeof write?.writeValueWithResponse==='function'?'writeValueWithResponse':(typeof write?.writeValue==='function'?'writeValue':null));
+          const method=methodOverride||(write?.properties?.writeWithoutResponse&&typeof write.writeValueWithoutResponse==='function'?'writeValueWithoutResponse':(typeof write?.writeValueWithResponse==='function'?'writeValueWithResponse':(typeof write?.writeValue==='function'?'writeValue':null)));
           transport.writeMethod=method||'keine';
           if(!method){transport.writeStatus='ABGEBROCHEN · keine unterstützte Schreibmethode';transport.responseStatus='keine Anfrage gesendet';publishTransport();throw new Error('Kein kompatibler Gen3-GATT-Schreibaufruf verfügbar.');}
           publishTransport();
@@ -1886,8 +1886,8 @@
           const wireTx=new WriteBytes(tx.length);wireTx.set(Array.from(tx));
           try{await withTimeout(write[method](wireTx),6000,label+' · BLE-Schreiben hängt');transport.writeStatus='BLE-Schreib-Promise erfolgreich · '+tx.length+' Byte';publishTransport();}
           catch(error){transport.writeStatus='BLE-Schreibfehler · '+(error?.message||String(error));transport.responseStatus='Schreibvorgang fehlgeschlagen';publishTransport();throw error;}
-          try{const raw=await withTimeout(responsePromise,6500,label+' · keine Daten auf RX 0004 erhalten');transport.responseStatus='RX 0004 lieferte '+raw.length+' Byte nach Notify-Stille';publishTransport();pendingResolve=null;lastTx=null;return raw;}
-          catch(error){transport.responseStatus='Timeout auf RX 0004';publishTransport();throw new Error((error?.message||String(error))+' · RX 0004: '+transport.rx004.notifications+' Notify(s)/'+transport.rx004.bytes+' Byte; RX 0006: '+transport.rx006.notifications+' Notify(s)/'+transport.rx006.bytes+' Byte.');}
+          try{const raw=await withTimeout(responsePromise,2200,label+' · keine Notify-Antwort');transport.responseStatus='Antwort mit '+raw.length+' Byte';publishTransport();pendingResolve=null;lastTx=null;return{raw,channel:transport.responseChannel};}
+          catch(error){pendingResolve=null;transport.responseStatus='Timeout';publishTransport();throw new Error((error?.message||String(error))+' · RX 0004: '+transport.rx004.notifications+' Notify(s)/'+transport.rx004.bytes+' Byte; RX 0006: '+transport.rx006.notifications+' Notify(s)/'+transport.rx006.bytes+' Byte.');}
         };
         try{
           diagnosticStage='Modulprüfung';transport.stage=diagnosticStage;publishTransport();
@@ -1905,40 +1905,58 @@
           liveAuthButton.disabled=true;liveAuthButton.textContent='Encryption2 wird lokal geprüft …';
           liveAuthResult.textContent='AES-128 / Encryption2 Selbsttest läuft. Noch keine Bluetooth-Nachricht gesendet.';
           const self=await api.selfTest();
-          if(self.aesKnownAnswer!=='OK'||self.encryption2Roundtrip!=='OK'||self.macRejection!=='OK'||self.gen3PreCommBuild!=='OK'||self.gen3PreCommMultiBlockDecode!=='OK'||self.readOnlyRegisterGuard!=='OK')throw new Error('Lokaler Encryption2-/Read-only-Selbsttest nicht vollständig bestanden.');
+          if(self.aesKnownAnswer!=='OK'||self.encryption2Roundtrip!=='OK'||self.macRejection!=='OK'||self.gen3PreCommBuild!=='OK'||self.gen3PreCommMultiBlockDecode!=='OK'||self.gen3PreCommAlternateBoard!=='OK'||self.readOnlyRegisterGuard!=='OK')throw new Error('Lokaler Encryption2-/Read-only-Selbsttest nicht vollständig bestanden.');
 
           rxBuffer=new Uint8Array(0);
-          listener=event=>{
+          const consumeNotify=(channel,event)=>{
             const dv=event.target.value,incoming=new Uint8Array(dv.buffer,dv.byteOffset,dv.byteLength);
-            transport.rx004.notifications++;transport.rx004.bytes+=incoming.length;
-            transport.rx004.markersA5+=markerCount(incoming,0xA5);transport.rx004.markersB5+=markerCount(incoming,0xB5);
-            rxBuffer=join(rxBuffer,incoming);
-            // Accumulate notifications until a short quiet window; never infer a frame length here.
+            const counter=channel==='RX 0004'?transport.rx004:transport.rx006;
+            counter.notifications++;counter.bytes+=incoming.length;
+            counter.markersA5+=markerCount(incoming,0xA5);counter.markersB5+=markerCount(incoming,0xB5);
+            transport.responseChannel=channel;rxBuffer=join(rxBuffer,incoming);
             if(rxQuietTimer)clearTimeout(rxQuietTimer);
             if(pendingResolve)rxQuietTimer=setTimeout(()=>{const resolve=pendingResolve;if(resolve){pendingResolve=null;resolve(rxBuffer.slice());}},140);
             publishTransport();
           };
-          observer=event=>{
-            const dv=event.target.value,incoming=new Uint8Array(dv.buffer,dv.byteOffset,dv.byteLength);
-            transport.rx006.notifications++;transport.rx006.bytes+=incoming.length;
-            transport.rx006.markersA5+=markerCount(incoming,0xA5);transport.rx006.markersB5+=markerCount(incoming,0xB5);
-            publishTransport();
-          };
+          listener=event=>consumeNotify('RX 0004',event);
+          observer=event=>consumeNotify('RX 0006',event);
           diagnosticStage='Gen3-RX-Listener aktivieren';transport.stage=diagnosticStage;publishTransport();
           rx.addEventListener('characteristicvaluechanged',listener);
           const rx006Char=g3Gen3Service?.characteristics.find(c=>String(c.uuid).toLowerCase()==='6e400006-0000-0000-006e-696e65626f74'&&(c.properties?.notify||c.properties?.indicate))?.characteristic;
           if(rx006Char)rx006Char.addEventListener('characteristicvaluechanged',observer);
 
           if(!g3Gen3PreCommCache||g3Gen3PreCommCache.serial!==gen3Serial){
-            diagnosticStage='Gen3-PRE_COMM-Frame aufbauen';transport.stage=diagnosticStage;publishTransport();
+            diagnosticStage='Gen3-PRE_COMM-Varianten vorbereiten';transport.stage=diagnosticStage;publishTransport();
             liveAuthButton.textContent='Gen3 PRE_COMM …';
-            liveAuthResult.textContent='Sende genau eine PRE_COMM-Anfrage über Ninebot TX 0002. Antwort kommt über RX 0004.';
-            const preCommTx=await api.buildPreComm(gen3Serial);
-            if(preCommTx.length!==13)throw new Error('Gen3-PRE_COMM-Frame hat nicht 13 Byte.');
-            diagnosticStage='Gen3-TX 0002 senden / RX 0004 abwarten';transport.stage=diagnosticStage;publishTransport();
-            const preCommRaw=await exchange(preCommTx,'Gen3 PRE_COMM');
-            const preComm=await api.decodePreComm(preCommRaw,gen3Serial);
-            g3Gen3PreCommCache={serial:preComm.serial,authParameter:preComm.authParameter.slice(),storedPassword:preComm.storedPassword,index:preComm.index};
+            liveAuthResult.textContent='Prüfe die dokumentierten Gen3-Kombinationen: Board 0x04/0x21 sowie BLE-Schreiben ohne/mit Bestätigung. Nur PRE_COMM, keine Authentifizierung.';
+            const methods=[];
+            if(write.properties?.writeWithoutResponse&&typeof write.writeValueWithoutResponse==='function')methods.push('writeValueWithoutResponse');
+            if(write.properties?.write&&typeof write.writeValueWithResponse==='function')methods.push('writeValueWithResponse');
+            if(!methods.length&&typeof write.writeValue==='function')methods.push('writeValue');
+            if(!methods.length)throw new Error('TX 0002 unterstützt keine verwendbare BLE-Schreibmethode.');
+            let accepted=null,lastAttemptError='keine Antwort';
+            for(const method of methods){
+              for(const board of [0x04,0x21]){
+                rxBuffer=new Uint8Array(0);transport.responseChannel='—';
+                diagnosticStage='Gen3-PRE_COMM · Board 0x'+board.toString(16).toUpperCase()+' · '+method;transport.stage=diagnosticStage;publishTransport();
+                const preCommTx=await api.buildPreComm(gen3Serial,board);
+                if(preCommTx.length!==13)throw new Error('Gen3-PRE_COMM-Frame hat nicht 13 Byte.');
+                try{
+                  const reply=await exchange(preCommTx,'Gen3 PRE_COMM',method);
+                  const preComm=await api.decodePreComm(reply.raw,gen3Serial,board);
+                  accepted={...preComm,board,channel:reply.channel,method};
+                  transport.attempts.push('Board 0x'+board.toString(16).toUpperCase()+' '+method+': PRE_COMM OK · '+reply.channel);
+                  break;
+                }catch(error){
+                  lastAttemptError=error?.message||String(error);
+                  transport.attempts.push('Board 0x'+board.toString(16).toUpperCase()+' '+method+': '+(lastAttemptError.includes('Timeout')?'Timeout':lastAttemptError.slice(0,90)));
+                  await new Promise(resolve=>setTimeout(resolve,180));
+                }
+              }
+              if(accepted)break;
+            }
+            if(!accepted)throw new Error('Keine gültige PRE_COMM-Antwort aus '+(methods.length*2)+' dokumentierten Gen3-Varianten. Letzter Befund: '+lastAttemptError);
+            g3Gen3PreCommCache={serial:accepted.serial,authParameter:accepted.authParameter.slice(),storedPassword:accepted.storedPassword,index:accepted.index,board:accepted.board,channel:accepted.channel,method:accepted.method};
           }
           const preComm=g3Gen3PreCommCache;
           liveAuthResult.textContent='GEN3 PRE_COMM: OK\nSeriennummer bestätigt: '+preComm.serial+'\nAuth-Parameter: 16 Byte empfangen · bleiben maskiert\nGespeichertes Pairing-Passwort: '+(preComm.storedPassword?'JA':'NEIN');
@@ -1950,7 +1968,7 @@
             return;
           }
 
-          session=new api.ReadOnlySession({sync2:0xB5,gen2:false});
+          session=new api.ReadOnlySession({sync2:0xB5,gen2:false,board:preComm.board||0x04});
           const authTx=await session.prepare(preComm.serial,preComm.authParameter,keyText);
           liveAuthInput.value='';
           if(authTx.length!==27)throw new Error('AUTH-Frame hat unerwartete Länge ('+authTx.length+' statt 27 Byte).');

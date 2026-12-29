@@ -103,36 +103,37 @@
     const p=bytes(input);if(p.length<7||p[0]!==SYNC1||(p[1]!==SYNC2_GEN2&&p[1]!==SYNC2_GEN3)||p[2]!==p.length-7)throw new Error('Klartext-Antwortframe ungültig.');
     return Object.freeze({board:p[4],command:p[5],index:p[6],payload:p.slice(7)});
   }
-  async function buildPreComm(serial){
+  async function buildPreComm(serial,board=BOARD_BLE){
     const name=String(serial||'').trim();
     if(!name)throw new Error('GATT-Gerätename/Seriennummer fehlt.');
+    if(board!==BOARD_BLE&&board!==0x21)throw new Error('Nicht freigegebenes PRE_COMM-Board.');
     const state=new CryptoState({sync2:SYNC2_GEN3,gen2:false});
     await state.setKey(new TextEncoder().encode(name),null);
-    return state.encrypt(buildFrame(BOARD_BLE,CMD_PRE_COMM,0,new Uint8Array(0),SYNC2_GEN3));
+    return state.encrypt(buildFrame(board,CMD_PRE_COMM,0,new Uint8Array(0),SYNC2_GEN3));
   }
-  async function decodePreComm(raw,serial){
+  async function decodePreComm(raw,serial,expectedBoard=BOARD_BLE){
     const name=String(serial||'').trim();
     const state=new CryptoState({sync2:SYNC2_GEN3,gen2:false});
     await state.setKey(new TextEncoder().encode(name),null);
     const plain=await state.decrypt(raw),frame=parseFrame(plain);
-    if(frame.board!==BOARD_BLE||frame.command!==CMD_PRE_COMM||frame.payload.length<30)throw new Error('Gen3-PRE_COMM-Antwort unvollständig oder falsches Board/Kommando.');
+    if(frame.board!==expectedBoard||frame.command!==CMD_PRE_COMM||frame.payload.length<30)throw new Error('Gen3-PRE_COMM-Antwort unvollständig oder falsches Board/Kommando.');
     const receivedSerial=new TextDecoder().decode(frame.payload.slice(16,30)).replace(/\0+$/g,'').trim();
     if(receivedSerial!==name)throw new Error('PRE_COMM-Seriennummer stimmt nicht mit GATT-Gerätenamen überein.');
     return Object.freeze({serial:receivedSerial,authParameter:frame.payload.slice(0,16),storedPassword:frame.index!==0,index:frame.index,replyLength:frame.payload.length});
   }
   class ReadOnlySession{
-    constructor({sync2=SYNC2_GEN3,gen2=false}={}){this.sync2=sync2;this.crypto=new CryptoState({sync2,gen2});this.serial='';this.authenticated=false;this.authParameter=null;}
+    constructor({sync2=SYNC2_GEN3,gen2=false,board=BOARD_BLE}={}){this.sync2=sync2;this.board=board;this.crypto=new CryptoState({sync2,gen2});this.serial='';this.authenticated=false;this.authParameter=null;}
     async prepare(serial,authParameter,passwordHex){
       if(!/^[A-Za-z0-9-]{8,20}$/.test(String(serial||'')))throw new Error('Keine bestätigte G3-Seriennummer vorhanden.');
       const auth=bytes(authParameter);if(auth.length!==16)throw new Error('PRE_COMM-Authparameter fehlen oder sind ungültig.');
       const password=hexToBytes(passwordHex);
       this.serial=serial;this.authParameter=auth.slice();this.crypto.setAuth(auth);this.crypto.startSession();
       await this.crypto.setKey(password,auth);
-      const serialBytes=new TextEncoder().encode(serial);if(serialBytes.length>14)throw new Error('Seriennummer ist länger als das G3-Protokollfeld (14 Byte).');const payload=new Uint8Array(14);payload.set(serialBytes);return this.crypto.encrypt(buildFrame(BOARD_BLE,CMD_AUTH,0,payload,this.sync2));
+      const serialBytes=new TextEncoder().encode(serial);if(serialBytes.length>14)throw new Error('Seriennummer ist länger als das G3-Protokollfeld (14 Byte).');const payload=new Uint8Array(14);payload.set(serialBytes);return this.crypto.encrypt(buildFrame(this.board,CMD_AUTH,0,payload,this.sync2));
     }
     async verifyAuthResponse(raw){
       const plain=await this.crypto.decrypt(raw),frame=parseFrame(plain);
-      if(frame.board!==BOARD_BLE||frame.command!==CMD_AUTH||frame.index!==1)throw new Error('AUTH nicht bestätigt · Antwortkennung/Index weicht ab.');
+      if(frame.board!==this.board||frame.command!==CMD_AUTH||frame.index!==1)throw new Error('AUTH nicht bestätigt · Antwortkennung/Index weicht ab.');
       this.authenticated=true;return Object.freeze({authenticated:true,board:frame.board,command:frame.command,index:frame.index,replyLength:frame.payload.length});
     }
     async buildRead(board,index,length){
@@ -169,11 +170,12 @@
     const preDecoded=await decodePreComm(preWire,serial);
     if(preDecoded.serial!==serial||!equal(preDecoded.authParameter,authParam)||!preDecoded.storedPassword)throw new Error('Gen3-PRE_COMM / Multi-Block-Decode-Test fehlgeschlagen.');
     const preRequest=await buildPreComm(serial);if(preRequest.length!==13||preRequest[1]!==SYNC2_GEN3)throw new Error('Gen3-PRE_COMM-Aufbau-Test fehlgeschlagen.');
+    const altPreRequest=await buildPreComm(serial,0x21),altState=new CryptoState({sync2:SYNC2_GEN3,gen2:false});await altState.setKey(serialBytes,null);const altPlain=await altState.decrypt(altPreRequest);if(parseFrame(altPlain).board!==0x21)throw new Error('Gen3-PRE_COMM-Board-0x21-Test fehlgeschlagen.');
     const guard=new ReadOnlySession({sync2:SYNC2_GEN3,gen2:false});guard.authenticated=true;
     let blocked=false;try{await guard.buildRead(BOARD_VCU,0x70,2);}catch(_){blocked=true;}
     let voltageBlocked=false;try{await guard.buildRead(BOARD_VCU,0x45,2);}catch(_){voltageBlocked=true;}
     if(!blocked||!voltageBlocked)throw new Error('Read-only-Register-Allowlist hat ein nicht bestätigtes Register nicht gesperrt.');
-    return Object.freeze({aesKnownAnswer:'OK',encryption2Roundtrip:'OK',macRejection:'OK',gen3PreCommBuild:'OK',gen3PreCommMultiBlockDecode:'OK',readOnlyRegisterGuard:'OK',scope:'Lokale Kryptografie- und PRE_COMM-Simulationstests; kein BLE-Zugriff und keine Roller-Authentifizierung.'});
+    return Object.freeze({aesKnownAnswer:'OK',encryption2Roundtrip:'OK',macRejection:'OK',gen3PreCommBuild:'OK',gen3PreCommMultiBlockDecode:'OK',readOnlyRegisterGuard:'OK',gen3PreCommAlternateBoard:'OK',scope:'Lokale Kryptografie- und PRE_COMM-Simulationstests; kein BLE-Zugriff und keine Roller-Authentifizierung.'});
   }
   return Object.freeze({CryptoState,ReadOnlySession,buildFrame,parseFrame,buildPreComm,decodePreComm,hexToBytes,selfTest,constants:Object.freeze({BOARD_BLE,BOARD_VCU,CMD_READ,CMD_READ_ACK,CMD_AUTH,SYNC2_GEN2,SYNC2_GEN3,SYNC2_WIFI_V2,READ_ONLY_REGISTERS})});
 });
