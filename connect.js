@@ -3,7 +3,7 @@
   // app-v55-test.html currently includes this bridge twice. Keep one live instance only.
   if(window.__VW_CONNECT_BRIDGE_ACTIVE)return;
   window.__VW_CONNECT_BRIDGE_ACTIVE=true;
-  window.__VW_CONNECT_BRIDGE_BUILD='20261229-g3-nordic-encryption2-auth02';
+  window.__VW_CONNECT_BRIDGE_BUILD='20261229-g3-gen3-handshake-matrix01';
   window.__VW_CONNECT_BRIDGE_DIAG={loadedAt:new Date().toISOString(),bindCount:0,clickCount:0,pointerCount:0,lastStage:'script loaded'};
   let targetWin=null,targetDoc=null,device=null,bluetoothWindow=null,active=[],busy=false;
   const clickBoundDocuments=new WeakSet();
@@ -1842,98 +1842,189 @@
       authReviewButton.addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();runAuthOfflineAudit();}});
       authReviewPanel.append(authReviewButton,authReviewResult);g3Panel.appendChild(authReviewPanel);
 
-      // G3 hardware-confirmed Encryption2 transport: Nordic UART, 5A A5 / FW_DATA.
+      // Real, user-supplied app-key authentication. The key stays in this page's
+      // memory only; no SET_PWD, PAIR, configuration or ride command is exposed.
       const liveAuthPanel=targetDoc.createElement('section');liveAuthPanel.id='vwG3ReadOnlyAuthPanel';liveAuthPanel.style.cssText='margin-top:10px;padding:13px;border:1px solid #39dce5;border-radius:11px;background:#0d2027;color:#e5f7f8';
       const liveAuthTitle=targetDoc.createElement('b');liveAuthTitle.textContent='G3 · AUTHENTIFIZIERTE READ-ONLY-SITZUNG';liveAuthTitle.style.cssText='color:#39dce5;letter-spacing:.4px';liveAuthPanel.appendChild(liveAuthTitle);
-      const liveAuthIntro=targetDoc.createElement('div');liveAuthIntro.style.cssText='font-size:11px;line-height:1.55;color:#b5c9ce;margin:7px 0 9px';liveAuthIntro.textContent='Der G3 hat PRE_COMM nachweislich über Nordic UART TX 0002 / RX 0003 mit Encryption2-Transportprofil 5A A5 beantwortet. AUTH verwendet denselben bestätigten Kanal und dieselbe Schlüssel-/Framegeneration. Ein vorhandener Segway-App-Pairing-Code ist erforderlich. Kein SET_PWD, kein PAIR und keine Konfigurations- oder Fahrbefehle.';liveAuthPanel.appendChild(liveAuthIntro);
-      const liveAuthInput=targetDoc.createElement('input');liveAuthInput.type='password';liveAuthInput.id='vwG3PairingKeyInput';liveAuthInput.autocomplete='off';liveAuthInput.autocapitalize='off';liveAuthInput.spellcheck=false;liveAuthInput.inputMode='text';liveAuthInput.placeholder='Segway-App-Pairing-Code · 32 Hex-Zeichen';liveAuthInput.maxLength=32;liveAuthInput.style.cssText='display:block;width:100%;box-sizing:border-box;min-height:44px;padding:10px 12px;border:1px solid #47717b;border-radius:8px;background:#08151b;color:#eaffff;font:14px monospace;letter-spacing:1px';
-      const liveAuthButton=targetDoc.createElement('button');liveAuthButton.type='button';liveAuthButton.textContent='G3 PRE_COMM prüfen · AUTH danach';liveAuthButton.disabled=false;liveAuthButton.title='Nutzt den bereits bestätigten Nordic-UART-Pfad 5A A5. AUTH nur mit dem eigenen 32-stelligen Segway-App-Pairing-Code.';liveAuthButton.style.cssText='display:block;width:100%;min-height:46px;margin:9px 0;padding:11px;border:1px solid #39dce5;border-radius:9px;background:#0b343a;color:#dffeff;font-size:12px;font-weight:800;cursor:pointer';
-      const liveAuthResult=targetDoc.createElement('div');liveAuthResult.id='vwG3ReadOnlyAuthResult';liveAuthResult.style.cssText='font:11px/1.55 monospace;white-space:pre-wrap;overflow-wrap:anywhere;color:#cce9ec;margin-top:8px';liveAuthResult.textContent='Bereit. PRE_COMM und AUTH verwenden denselben bestätigten Nordic-UART-Kanal. Ohne Pairing-Code bleibt es bei PRE_COMM.';
+      const liveAuthIntro=targetDoc.createElement('div');liveAuthIntro.style.cssText='font-size:11px;line-height:1.55;color:#b5c9ce;margin:7px 0 9px';liveAuthIntro.textContent='Gen3-Referenzintegration: Encryption2 über den Ninebot-Custom-Dienst (TX 0002 / RX 0004) mit BLE-Header 5A B5, AES-128 und Antwort-MAC; VCU-Board 0x16. 5A A5 gehört zum getrennten Legacy-Nordic-UART-Pfad und ist nicht der Gen3-Custom-Transport. Der erste Tastendruck sendet genau eine Gen3-PRE_COMM-Anfrage. Eine AUTH-Sitzung und Read-only-Registerabfragen folgen nur mit einem bereits rechtmäßig vorhandenen SERIAL_decrypt-Pairing-Passwort (32 Hex-Zeichen); es wird nur im Arbeitsspeicher gehalten. Ohne dieses Passwort bleibt AUTH gesperrt. Kein SET_PWD, kein PAIR und keine Konfigurations- oder Fahrbefehle.';liveAuthPanel.appendChild(liveAuthIntro);
+      const liveAuthInput=targetDoc.createElement('input');liveAuthInput.type='password';liveAuthInput.id='vwG3PairingKeyInput';liveAuthInput.autocomplete='off';liveAuthInput.autocapitalize='off';liveAuthInput.spellcheck=false;liveAuthInput.inputMode='text';liveAuthInput.placeholder='SERIAL_decrypt · 32 Hex-Zeichen';liveAuthInput.maxLength=32;liveAuthInput.style.cssText='display:block;width:100%;box-sizing:border-box;min-height:44px;padding:10px 12px;border:1px solid #47717b;border-radius:8px;background:#08151b;color:#eaffff;font:14px monospace;letter-spacing:1px';
+      const liveAuthButton=targetDoc.createElement('button');liveAuthButton.type='button';liveAuthButton.textContent='G3 GEN3 PRE_COMM starten · AUTH danach';liveAuthButton.disabled=false;liveAuthButton.title='Einmalige Gen3-PRE_COMM-Anfrage über 5A B5. AUTH und freigegebene Read-only-Register folgen nur mit dem eigenen 32-stelligen Pairing-Passwort.';liveAuthButton.style.cssText='display:block;width:100%;min-height:46px;margin:9px 0;padding:11px;border:1px solid #39dce5;border-radius:9px;background:#0b343a;color:#dffeff;font-size:12px;font-weight:800;cursor:pointer';
+      const liveAuthResult=targetDoc.createElement('div');liveAuthResult.id='vwG3ReadOnlyAuthResult';liveAuthResult.style.cssText='font:11px/1.55 monospace;white-space:pre-wrap;overflow-wrap:anywhere;color:#cce9ec;margin-top:8px';liveAuthResult.textContent='Bereit. Ein Klick sendet genau eine Gen3-PRE_COMM-Anfrage über 5A B5 auf RX 0004. Danach ist AUTH nur mit dem eigenen Pairing-Passwort möglich; ohne Passwort bleibt es bei PRE_COMM.';
+      let g3Gen3PreCommCache=null;
       liveAuthButton.addEventListener('click',async()=>{
         if(liveAuthButton.disabled)return;
         const api=targetWin?.VWG3Encryption2||window.VWG3Encryption2;
-        const write=g3Write?.characteristic;
-        const rx=g3Notify?.characteristic;
-        let session=null,listener=null,pendingResolve=null,rxBuffer=new Uint8Array(0);
-        const transport={tx:'Nordic UART TX 0002',rx:'Nordic UART RX 0003',writeStatus:'nicht versucht',responseStatus:'noch offen',writes:0};
-        const publish=()=>{g3Gen3TransportReport=['G3 · ENCRYPTION2 / NORDIC-UART-TRANSPORT','TX: '+transport.tx,'RX: '+transport.rx,'BLE-Schreibvorgänge: '+transport.writes,'Schreiben: '+transport.writeStatus,'Antwort: '+transport.responseStatus,'Profil: 5A A5 · FW_DATA · GEN2-Transportzweig der Encryption2-Referenz','Nutzdaten und Schlüsselbytes werden nicht exportiert.'].join('\n');};
+        const write=g3Gen3Write?.characteristic;
+        const rx=g3Gen3Notify?.characteristic;
+        let session=null,listener=null,observer=null,pendingResolve=null,rxBuffer=new Uint8Array(0),lastTx=null,rxQuietTimer=null;
+        let diagnosticStage='Klick angenommen';
+        const transport={startedAt:new Date().toISOString(),stage:diagnosticStage,txCharacteristic:'6E400002-0000-0000-006E-696E65626F74',rx004:{notifications:0,bytes:0,markersA5:0,markersB5:0},rx006:{notifications:0,bytes:0,markersA5:0,markersB5:0},writeMethod:'nicht gewählt',writeStatus:'nicht versucht',responseStatus:'noch offen',responseChannel:'—',attempts:[]};
+        const markerCount=(bytes,marker)=>{let n=0;for(let i=0;i<bytes.length-1;i++)if(bytes[i]===0x5A&&bytes[i+1]===marker)n++;return n;};
+        const publishTransport=()=>{g3Gen3TransportReport=[
+          'GEN3-CUSTOM-BLE-TRANSPORTDIAGNOSE','Start: '+(transport.startedAt||'—'),'Ablaufphase: '+(transport.stage||'unbekannt'),
+          'TX: '+transport.txCharacteristic+' · Methode: '+transport.writeMethod+' · Status: '+transport.writeStatus,
+          'RX 0004: '+transport.rx004.notifications+' Notify(s) · '+transport.rx004.bytes+' Byte · 5A A5 '+transport.rx004.markersA5+' · 5A B5 '+transport.rx004.markersB5,
+          'RX 0006: '+transport.rx006.notifications+' Notify(s) · '+transport.rx006.bytes+' Byte · 5A A5 '+transport.rx006.markersA5+' · 5A B5 '+transport.rx006.markersB5,
+          'Antwort: '+transport.responseStatus+' · Kanal: '+transport.responseChannel,'Varianten: '+(transport.attempts.join(' | ')||'keine'),'Hinweis: Nutzdaten und Schlüsselbytes werden nicht exportiert.'
+        ].join('\n');};
         const join=(a,b)=>{const out=new Uint8Array(a.length+b.length);out.set(a);out.set(b,a.length);return out;};
-        const exchange=async(tx,label)=>{
+        const same=(a,b)=>a&&b&&a.length===b.length&&a.every((v,i)=>v===b[i]);
+        const exchange=async(tx,label,methodOverride)=>{
           if(!device?.gatt?.connected)throw new Error('GATT-Verbindung wurde getrennt.');
           const max=Number(write?.maxWriteValueLength);
-          if(Number.isFinite(max)&&max>0&&tx.length>max)throw new Error(label+': '+tx.length+' Byte passen nicht in einen einzelnen BLE-Schreibvorgang (max. '+max+'). Es wird nicht fragmentiert.');
-          rxBuffer=new Uint8Array(0);
+          if(Number.isFinite(max)&&max>0&&tx.length>max)throw new Error(label+': '+tx.length+' Byte überschreiten die Einmal-Schreibgrenze von '+max+' Byte. Es wird nicht fragmentiert.');
+          lastTx=tx.slice();transport.startedAt=new Date().toISOString();
+          transport.writeStatus='Schreibaufruf vorbereitet · '+tx.length+' Byte';
           const responsePromise=new Promise(resolve=>{pendingResolve=resolve;});
-          const method=write?.properties?.writeWithoutResponse&&typeof write.writeValueWithoutResponse==='function'?'writeValueWithoutResponse':(write?.properties?.write&&typeof write.writeValueWithResponse==='function'?'writeValueWithResponse':(typeof write.writeValue==='function'?'writeValue':null));
-          if(!method)throw new Error('Nordic-UART-TX bietet keine unterstützte Schreibmethode.');
+          const method=methodOverride||(write?.properties?.writeWithoutResponse&&typeof write.writeValueWithoutResponse==='function'?'writeValueWithoutResponse':(typeof write?.writeValueWithResponse==='function'?'writeValueWithResponse':(typeof write?.writeValue==='function'?'writeValue':null)));
+          transport.writeMethod=method||'keine';
+          if(!method){transport.writeStatus='ABGEBROCHEN · keine unterstützte Schreibmethode';transport.responseStatus='keine Anfrage gesendet';publishTransport();throw new Error('Kein kompatibler Gen3-GATT-Schreibaufruf verfügbar.');}
+          publishTransport();
+          // Rebuild the payload as a typed-array view from the window that owns
+          // the native Web Bluetooth characteristic (Bluefy may use another realm).
           const WriteBytes=bluetoothWindow?.Uint8Array||targetWin?.Uint8Array||Uint8Array;
-          const bytes=new WriteBytes(tx.length);bytes.set(Array.from(tx));
-          transport.writeStatus=method+' · '+tx.length+' Byte';publish();
-          await withTimeout(write[method](bytes),6000,label+' · BLE-Schreiben hängt');
-          transport.writes++;transport.writeStatus='erfolgreich · '+tx.length+' Byte · ein Schreibvorgang';publish();
-          try{
-            const raw=await withTimeout(responsePromise,4000,label+' · keine Notify-Antwort');
-            pendingResolve=null;transport.responseStatus='Antwort empfangen · '+raw.length+' Byte';publish();return raw;
-          }catch(error){pendingResolve=null;transport.responseStatus='Timeout';publish();throw error;}
+          const wireTx=new WriteBytes(tx.length);wireTx.set(Array.from(tx));
+          try{await withTimeout(write[method](wireTx),6000,label+' · BLE-Schreiben hängt');transport.writeStatus='BLE-Schreib-Promise erfolgreich · '+tx.length+' Byte';publishTransport();}
+          catch(error){transport.writeStatus='BLE-Schreibfehler · '+(error?.message||String(error));transport.responseStatus='Schreibvorgang fehlgeschlagen';publishTransport();throw error;}
+          try{const raw=await withTimeout(responsePromise,2200,label+' · keine Notify-Antwort');transport.responseStatus='Antwort mit '+raw.length+' Byte';publishTransport();pendingResolve=null;lastTx=null;return{raw,channel:transport.responseChannel};}
+          catch(error){pendingResolve=null;transport.responseStatus='Timeout';publishTransport();throw new Error((error?.message||String(error))+' · RX 0004: '+transport.rx004.notifications+' Notify(s)/'+transport.rx004.bytes+' Byte; RX 0006: '+transport.rx006.notifications+' Notify(s)/'+transport.rx006.bytes+' Byte.');}
         };
         try{
-          liveAuthButton.disabled=true;liveAuthButton.textContent='Encryption2 wird geprüft …';
+          diagnosticStage='Modulprüfung';transport.stage=diagnosticStage;publishTransport();
           if(!api)throw new Error('G3-Encryption2-Modul fehlt. Seite vollständig neu laden.');
+          diagnosticStage='GATT-Verbindungsprüfung';transport.stage=diagnosticStage;publishTransport();
           if(!device?.gatt?.connected)throw new Error('Bitte zuerst den G3 verbinden.');
-          if(!write||!rx)throw new Error('Der bestätigte Nordic-UART-Kanal TX 0002 / RX 0003 fehlt.');
-          if(!(rx.properties?.notify||rx.properties?.indicate))throw new Error('Nordic-UART-RX 0003 bietet keine Notify-Funktion.');
+          diagnosticStage='Gerätename lesen';transport.stage=diagnosticStage;publishTransport();
+          const nameInfo=await readG3DeviceNameDetailed();
+          const gen3Serial=nameInfo.name;
+          if(!gen3Serial)throw new Error('GATT-Gerätename/Seriennummer fehlt.');
+          diagnosticStage='Gen3-Characteristics prüfen';transport.stage=diagnosticStage;publishTransport();
+          if(!write||!rx)throw new Error('Der echte Gen3-Dienst ist unvollständig. Erwartet TX 6E400002-0000-0000-006E-696E65626F74 und RX 6E400004-0000-0000-006E-696E65626F74.');
+          if(!(rx.properties?.notify||rx.properties?.indicate))throw new Error('Gen3-RX 0004 bietet keine Notify-/Indicate-Eigenschaft.');
+          diagnosticStage='Encryption2-Selbsttest';transport.stage=diagnosticStage;publishTransport();
+          liveAuthButton.disabled=true;liveAuthButton.textContent='Encryption2 wird lokal geprüft …';
+          liveAuthResult.textContent='AES-128 / Encryption2 Selbsttest läuft. Noch keine Bluetooth-Nachricht gesendet.';
           const self=await api.selfTest();
-          if(self.aesKnownAnswer!=='OK'||self.encryption2Roundtrip!=='OK'||self.macRejection!=='OK'||self.readOnlyRegisterGuard!=='OK')throw new Error('Encryption2-Kryptografie-/Read-only-Selbsttest nicht vollständig bestanden.');
-          const onNotify=event=>{
-            const dv=event?.target?.value;if(!dv)return;
-            const incoming=new Uint8Array(dv.buffer,dv.byteOffset,dv.byteLength);rxBuffer=join(rxBuffer,incoming);
-            let start=-1;for(let i=0;i<rxBuffer.length-1;i++){if(rxBuffer[i]===0x5A&&rxBuffer[i+1]===0xA5){start=i;break;}}
-            if(start<0){rxBuffer=rxBuffer.slice(-1);return;}
-            if(start)rxBuffer=rxBuffer.slice(start);
-            if(rxBuffer.length<3)return;
-            const total=13+rxBuffer[2];if(rxBuffer.length<total)return;
-            const frame=rxBuffer.slice(0,total);rxBuffer=rxBuffer.slice(total);
-            if(pendingResolve){const resolve=pendingResolve;pendingResolve=null;resolve(frame);}
+          if(self.aesKnownAnswer!=='OK'||self.encryption2Roundtrip!=='OK'||self.macRejection!=='OK'||self.gen3PreCommBuild!=='OK'||self.gen3PreCommMultiBlockDecode!=='OK'||self.gen3PreCommAlternateBoard!=='OK'||self.readOnlyRegisterGuard!=='OK')throw new Error('Lokaler Encryption2-/Read-only-Selbsttest nicht vollständig bestanden.');
+
+          rxBuffer=new Uint8Array(0);
+          const consumeNotify=(channel,event)=>{
+            const dv=event.target.value,incoming=new Uint8Array(dv.buffer,dv.byteOffset,dv.byteLength);
+            const counter=channel==='RX 0004'?transport.rx004:transport.rx006;
+            counter.notifications++;counter.bytes+=incoming.length;
+            counter.markersA5+=markerCount(incoming,0xA5);counter.markersB5+=markerCount(incoming,0xB5);
+            transport.responseChannel=channel;rxBuffer=join(rxBuffer,incoming);
+            if(rxQuietTimer)clearTimeout(rxQuietTimer);
+            if(pendingResolve)rxQuietTimer=setTimeout(()=>{const resolve=pendingResolve;if(resolve){pendingResolve=null;resolve(rxBuffer.slice());}},140);
+            publishTransport();
           };
-          listener=onNotify;rx.addEventListener('characteristicvaluechanged',listener);
-          const nameInfo=await readG3DeviceNameDetailed(),serial=nameInfo.name;
-          if(!serial)throw new Error('GATT-Gerätename/Seriennummer fehlt.');
+          listener=event=>consumeNotify('RX 0004',event);
+          observer=event=>consumeNotify('RX 0006',event);
+          diagnosticStage='Gen3-RX-Listener aktivieren';transport.stage=diagnosticStage;publishTransport();
+          rx.addEventListener('characteristicvaluechanged',listener);
+          const rx006Char=g3Gen3Service?.characteristics.find(c=>String(c.uuid).toLowerCase()==='6e400006-0000-0000-006e-696e65626f74'&&(c.properties?.notify||c.properties?.indicate))?.characteristic;
+          if(rx006Char)rx006Char.addEventListener('characteristicvaluechanged',observer);
+
+          if(!g3Gen3PreCommCache||g3Gen3PreCommCache.serial!==gen3Serial){
+            diagnosticStage='Gen3-PRE_COMM-Varianten vorbereiten';transport.stage=diagnosticStage;publishTransport();
+            liveAuthButton.textContent='Gen3 PRE_COMM …';
+            liveAuthResult.textContent='Prüfe die dokumentierten Gen3-Kombinationen: Board 0x04/0x21 sowie BLE-Schreiben ohne/mit Bestätigung. Nur PRE_COMM, keine Authentifizierung.';
+            const methods=[];
+            if(write.properties?.writeWithoutResponse&&typeof write.writeValueWithoutResponse==='function')methods.push('writeValueWithoutResponse');
+            if(write.properties?.write&&typeof write.writeValueWithResponse==='function')methods.push('writeValueWithResponse');
+            if(!methods.length&&typeof write.writeValue==='function')methods.push('writeValue');
+            if(!methods.length)throw new Error('TX 0002 unterstützt keine verwendbare BLE-Schreibmethode.');
+            let accepted=null,lastAttemptError='keine Antwort';
+            for(const method of methods){
+              for(const board of [0x04,0x21]){
+                rxBuffer=new Uint8Array(0);transport.responseChannel='—';
+                diagnosticStage='Gen3-PRE_COMM · Board 0x'+board.toString(16).toUpperCase()+' · '+method;transport.stage=diagnosticStage;publishTransport();
+                const preCommTx=await api.buildPreComm(gen3Serial,board);
+                if(preCommTx.length!==13)throw new Error('Gen3-PRE_COMM-Frame hat nicht 13 Byte.');
+                try{
+                  const reply=await exchange(preCommTx,'Gen3 PRE_COMM',method);
+                  const preComm=await api.decodePreComm(reply.raw,gen3Serial,board);
+                  accepted={...preComm,board,channel:reply.channel,method};
+                  transport.attempts.push('Board 0x'+board.toString(16).toUpperCase()+' '+method+': PRE_COMM OK · '+reply.channel);
+                  break;
+                }catch(error){
+                  lastAttemptError=error?.message||String(error);
+                  transport.attempts.push('Board 0x'+board.toString(16).toUpperCase()+' '+method+': '+(lastAttemptError.includes('Timeout')?'Timeout':lastAttemptError.slice(0,90)));
+                  await new Promise(resolve=>setTimeout(resolve,180));
+                }
+              }
+              if(accepted)break;
+            }
+            if(!accepted)throw new Error('Keine gültige PRE_COMM-Antwort aus '+(methods.length*2)+' dokumentierten Gen3-Varianten. Letzter Befund: '+lastAttemptError);
+            g3Gen3PreCommCache={serial:accepted.serial,authParameter:accepted.authParameter.slice(),storedPassword:accepted.storedPassword,index:accepted.index,board:accepted.board,channel:accepted.channel,method:accepted.method};
+          }
+          const preComm=g3Gen3PreCommCache;
+          liveAuthResult.textContent='GEN3 PRE_COMM: OK\nSeriennummer bestätigt: '+preComm.serial+'\nAuth-Parameter: 16 Byte empfangen · bleiben maskiert\nGespeichertes Pairing-Passwort: '+(preComm.storedPassword?'JA':'NEIN');
+          if(!preComm.storedPassword)throw new Error('PRE_COMM erfolgreich, aber kein gespeichertes Pairing-Passwort gemeldet. SET_PWD/PAIR bleibt deaktiviert.');
           const keyText=String(liveAuthInput.value||'').trim();
-          if(!/^[0-9a-fA-F]{32}$/.test(keyText))throw new Error('Vor dem AUTH-Test bitte den vorhandenen Segway-App-Pairing-Code (32 Hex-Zeichen) eintragen. Es wurde noch keine PRE_COMM-Anfrage gesendet.');
-          liveAuthResult.textContent='Sende PRE_COMM über den bereits hardwarebestätigten Nordic-UART-Kanal …';
-          const preTx=await buildG3PreComm(serial,0x04);
-          if(preTx.length!==13||preTx[0]!==0x5A||preTx[1]!==0xA5)throw new Error('PRE_COMM-Frame passt nicht zum bestätigten 5A A5-Profil.');
-          const preRaw=await exchange(preTx,'PRE_COMM');
-          const pre=await decodeG3PreComm(preRaw,serial);
-          if(!pre?.serial||pre.serial!==serial||pre.authParameter?.length!==16)throw new Error('PRE_COMM-Antwort konnte nicht vollständig geprüft werden.');
-          const preComm={serial:pre.serial,authParameter:pre.authParameter.slice(),storedPassword:pre.hasStoredPasswordFlag,board:0x04};
-          liveAuthResult.textContent='PRE_COMM bestätigt · '+preComm.serial+'\nAuth-Parameter empfangen · bleiben maskiert\nGespeichertes Pairing-Passwort: '+(preComm.storedPassword?'JA':'NEIN');
-          if(!preComm.storedPassword)throw new Error('PRE_COMM meldet kein gespeichertes Pairing-Passwort. SET_PWD/PAIR bleibt gesperrt.');
-          session=new api.ReadOnlySession({sync2:0xA5,gen2:true,board:preComm.board});
+          if(!/^[0-9a-fA-F]{32}$/.test(keyText)){
+            liveAuthResult.textContent+='\n\nPRE_COMM ist erledigt. Für AUTH fehlt das eigene SERIAL_decrypt-Pairing-Passwort (32 Hex-Zeichen). Gib es oben ein und tippe erneut. Der PRE_COMM-Schritt wird nicht wiederholt.';
+            liveAuthButton.textContent='G3 AUTH + BATTERIE-READ STARTEN';
+            return;
+          }
+
+          session=new api.ReadOnlySession({sync2:0xB5,gen2:false,board:preComm.board||0x04});
           const authTx=await session.prepare(preComm.serial,preComm.authParameter,keyText);
           liveAuthInput.value='';
           if(authTx.length!==27)throw new Error('AUTH-Frame hat unerwartete Länge ('+authTx.length+' statt 27 Byte).');
-          liveAuthResult.textContent+='\nSende vollständigen 27-Byte-AUTH-Frame als genau einen BLE-Schreibvorgang über Nordic TX 0002.';
+          liveAuthButton.textContent='AUTH wird übertragen …';
+          liveAuthResult.textContent+='\nSende genau einen vollständigen AUTH-Frame (27 Byte) als einen BLE-Schreibvorgang über Gen3 TX 0002. Kein Fragmentieren.';
           const authRaw=await exchange(authTx,'AUTH');
           const authResult=await session.verifyAuthResponse(authRaw);
-          liveAuthResult.textContent='G3 · AUTHENTIFIZIERTE READ-ONLY-SITZUNG: ERFOLGREICH\nGerät: '+preComm.serial+'\nAUTH-Antwortindex: '+authResult.index+' · Antwort-MAC gültig · Zählerprüfung OK\nLese ausschließlich das freigegebene VCU-Register 0x55 …';
-          const request=await session.buildRead(0x16,0x55,2);
-          const raw=await exchange(request,'READ 0x55');
-          const data=await session.verifyReadResponse(raw,0x16,0x55,2);
-          const value=data[0]|(data[1]<<8);
-          if(value>100)throw new Error('Akkustand außerhalb des gültigen Bereichs · Antwort verworfen.');
-          liveAuthResult.textContent='G3 · AUTHENTIFIZIERTE READ-ONLY-SITZUNG: ERFOLGREICH\nGerät: '+preComm.serial+'\nAUTH: Antwort-MAC gültig · Zählerprüfung OK\nAkkustand: '+value+' % · VCU 0x16 / Register 0x55 · READ-MAC OK\n\nKein SET_PWD, PAIR, Konfigurations- oder Fahrbefehl.';
-          status('Ninebot G3 · AUTH bestätigt · Akkustand sicher gelesen.','#7fe0a2');
-          log('G3 AUTH Read-only erfolgreich','Encryption2 5A A5 über bestätigtes Nordic UART · AUTH-MAC OK · VCU 0x16 · Register 0x55.');
+          liveAuthResult.textContent=[
+            'G3 · AUTHENTIFIZIERTE READ-ONLY-SITZUNG: ERFOLGREICH',
+            'Gerät: '+preComm.serial,
+            'Handshake: AUTH-Antwortindex 0x01 · Antwort-MAC gültig · Zählerprüfung OK',
+            'Leseboard: VCU 0x16',
+            '',
+            'Starte den bestätigten VCU-READ …'
+          ].join('\n');
+          const regs=[
+            {name:'Akkustand',index:0x55,length:2,scale:1,unit:'%',digits:0}
+          ];
+          const values=[];
+          for(const reg of regs){
+            const request=await session.buildRead(0x16,reg.index,reg.length);
+            const raw=await exchange(request,'READ 0x'+reg.index.toString(16).toUpperCase().padStart(2,'0'));
+            const data=await session.verifyReadResponse(raw,0x16,reg.index,reg.length);
+            let value=0;for(let i=0;i<data.length;i++)value+=data[i]*Math.pow(256,i);
+            if(reg.index===0x55&&value>100)throw new Error('Akkustand außerhalb des gültigen Bereichs · Antwort verworfen.');
+            const display=reg.format?reg.format(value):(value*reg.scale).toFixed(reg.digits)+(reg.unit?' '+reg.unit:'');
+            values.push(reg.name+': '+display+' · Register 0x'+reg.index.toString(16).toUpperCase().padStart(2,'0')+' · MAC OK');
+          }
+          liveAuthResult.textContent=[
+            'G3 · AUTHENTIFIZIERTE READ-ONLY-SITZUNG: ERFOLGREICH',
+            'Gerät: '+preComm.serial,
+            'Handshake: AUTH-Antwortindex '+authResult.index+' · Antwort-MAC gültig · Zählerprüfung OK',
+            'Leseboard: VCU 0x16',
+            '',
+            ...values,
+            '',
+            'Die Antwort wurde lokal entschlüsselt und kryptografisch geprüft.',
+            'Sitzungsschlüssel anschließend aus dem Arbeitsspeicher gelöscht.',
+            'Kein SET_PWD, PAIR, Konfigurations- oder Fahrbefehl.'
+          ].join('\n');
+          g3Gen3PreCommCache=null;
+          status('Ninebot G3 · AUTH bestätigt · 1 Register sicher gelesen.','#7fe0a2');
+          log('G3 AUTH Read-only erfolgreich','Gen3 BLE 5A B5 · AUTH-MAC OK · VCU 0x16 · Ein bestätigtes Register geprüft; keine Schlüsselwerte protokolliert.');
         }catch(error){
+          transport.stage='ABBRUCH: '+diagnosticStage;publishTransport();
           liveAuthInput.value='';
-          liveAuthResult.textContent='G3 AUTH / READ fehlgeschlagen\nFehler: '+(error?.message||String(error))+'\n\n'+g3Gen3TransportReport+'\n\nKein SET_PWD, PAIR oder Konfigurations-/Fahrbefehl wurde gesendet.';
-          log('G3 AUTH Read-only fehlgeschlagen',error?.message||String(error));
+          liveAuthResult.textContent='G3 GEN3 AUTH / READ fehlgeschlagen\nPhase: '+diagnosticStage+'\nFehler: '+(error?.message||String(error))+'\n\n'+g3Gen3TransportReport+'\n\nKein SET_PWD, PAIR oder Konfigurations-/Fahrbefehl wurde gesendet.';
+          log('G3 Gen3 AUTH Read-only fehlgeschlagen · '+diagnosticStage,error?.message||String(error));
         }finally{
           pendingResolve=null;
+          if(rxQuietTimer)clearTimeout(rxQuietTimer);
           if(rx&&listener)try{rx.removeEventListener('characteristicvaluechanged',listener);}catch(_){}
+          const rx006Char=g3Gen3Service?.characteristics.find(c=>String(c.uuid).toLowerCase()==='6e400006-0000-0000-006e-696e65626f74')?.characteristic;
+          if(rx006Char&&observer)try{rx006Char.removeEventListener('characteristicvaluechanged',observer);}catch(_){}
           if(session)session.close();
-          liveAuthButton.disabled=false;liveAuthButton.textContent='G3 PRE_COMM prüfen · AUTH danach';
+          liveAuthButton.disabled=false;liveAuthButton.textContent='G3 GEN3 PRE_COMM starten · AUTH danach';
         }
       });
       liveAuthInput.hidden=false;liveAuthPanel.append(liveAuthInput,liveAuthButton,liveAuthResult);
