@@ -1320,7 +1320,7 @@ function install(){
    if(statusNode)statusNode.textContent="Bluetooth-Brücke wird direkt im App-Fenster geladen …";
    const bridge=d.createElement("script");
    bridge.dataset.vwConnectBridge="1";
-   bridge.src=new URL("/connect.js?v=20261229-g3-auth-readonly05",location.href).href;
+   bridge.src=new URL("/connect.js?v=20261229-g3-auth-readonly06",location.href).href;
    bridge.onload=()=>{
     const n=d.getElementById("vwConnectStatus");
     if(n&&n.textContent.startsWith("Bluetooth-Brücke wird direkt"))n.textContent="Bluetooth-Brücke geladen · Buttonbindung wird geprüft …";
@@ -1328,7 +1328,7 @@ function install(){
      if(!d.querySelector('script[data-vw-g3-probe="1"]')){
       const probe=d.createElement("script");
       probe.dataset.vwG3Probe="1";
-      probe.src=new URL("/g3-probe.js?v=20261229-g3-auth-readonly05",location.href).href;
+      probe.src=new URL("/g3-probe.js?v=20261229-g3-auth-readonly06",location.href).href;
       (d.head||d.documentElement).appendChild(probe);
      }
     };
@@ -1355,7 +1355,7 @@ function install(){
     if(!d.querySelector('script[data-vw-g3-raw-parser="1"]')){
      const rawParser=d.createElement("script");
      rawParser.dataset.vwG3RawParser="1";
-     rawParser.src=new URL("/g3-raw-frame-parser.js?v=20261229-g3-auth-readonly05",location.href).href;
+     rawParser.src=new URL("/g3-raw-frame-parser.js?v=20261229-g3-auth-readonly06",location.href).href;
      rawParser.onload=loadAckDecoder;
      rawParser.onerror=()=>{const n=d.getElementById("vwConnectStatus");if(n)n.textContent="FEHLER: G3-Rohdatenparser konnte nicht geladen werden.";};
      (d.head||d.documentElement).appendChild(rawParser);
@@ -3886,11 +3886,11 @@ appFrame.addEventListener("load",()=>{if(appFrame.dataset.vwReady!=="1")return;t
       crypto.onload=()=>{
        const probe=d.createElement("script");
        probe.dataset.vwG3Probe="1";
-       probe.src=w.location.origin+"/g3-probe.js?v=20261229-g3-auth-readonly05";
+       probe.src=w.location.origin+"/g3-probe.js?v=20261229-g3-auth-readonly06";
        probe.onload=()=>{
         const bridge=d.createElement("script");
         bridge.dataset.vwConnectBridge="1";
-        bridge.src=w.location.origin+"/connect.js?v=20261229-g3-auth-readonly05";
+        bridge.src=w.location.origin+"/connect.js?v=20261229-g3-auth-readonly06";
         bridge.onload=()=>{
          const statusNode=d.getElementById("vwConnectStatus");
          if(statusNode&&statusNode.textContent.startsWith("Bereit.")){
@@ -3924,7 +3924,7 @@ appFrame.addEventListener("load",()=>{if(appFrame.dataset.vwReady!=="1")return;t
     if(!d.querySelector('script[data-vw-g3-raw-parser="1"]')){
      const rawParser=d.createElement("script");
      rawParser.dataset.vwG3RawParser="1";
-     rawParser.src=w.location.origin+"/g3-raw-frame-parser.js?v=20261229-g3-auth-readonly05";
+     rawParser.src=w.location.origin+"/g3-raw-frame-parser.js?v=20261229-g3-auth-readonly06";
      rawParser.onload=loadAckDecoder;
      rawParser.onerror=()=>{
       const statusNode=d.getElementById("vwConnectStatus");
