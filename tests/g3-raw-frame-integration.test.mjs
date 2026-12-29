@@ -29,14 +29,17 @@ test("G3 workflow exposes a local-only raw parser test", async () => {
   assert.match(probe, /Keine BLE-Anfrage und kein Schreibzugriff/);
 });
 
-test("G3 diagnostic report distinguishes Gen2 and Gen3 frames without stale A5-only wording", async () => {
+test("G3 diagnostic report keeps header counts separate without guessing generation", async () => {
   const bridge = await read("connect.js");
   const reportStart = bridge.indexOf("const g3PassiveReport=window.VWG3PassiveEnvelope");
   const reportEnd = bridge.indexOf("PRE_COMM-Handshake", reportStart);
   const report = bridge.slice(reportStart, reportEnd);
   assert.match(report, /frameCounts/);
-  assert.match(report, /5A A5 \(Gen2\)/);
-  assert.match(report, /5A B5 \(Gen3\)/);
+  assert.match(report, /5A A5/);
+  assert.match(report, /5A B5/);
   assert.doesNotMatch(report, /5A B5 wird nicht geparst/);
   assert.doesNotMatch(report, /Vollständige passive 5A A5-Rahmen/);
+  assert.match(report, /Header allein belegt keine Modellgeneration oder Transportrolle/);
+  assert.match(bridge, /Connect-Bridge-Build/);
+  assert.match(bridge, /2A00 \/ 2A25 \/ 2A19/);
 });
