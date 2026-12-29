@@ -32,3 +32,17 @@ test("G3 v70 preview loads the matching bridge and passive analyzer cache key", 
   assert.match(html, /20261229-g3-gatt-readonly02/);
   assert.match(html, /VOLT WORX v70/);
 });
+
+
+test("G3 passive UART capture observes the three known RX channels without BLE writes or payload export", async () => {
+  const probe = await read("g3-probe.js");
+  assert.match(probe, /vwG3PassiveUartCapture/);
+  assert.match(probe, /6e400003-b5a3-f393-e0a9-e50e24dcca9e/);
+  assert.match(probe, /6e400004-0000-0000-006e-696e65626f74/);
+  assert.match(probe, /6e400006-0000-0000-006e-696e65626f74/);
+  assert.match(probe, /25 SEKUNDEN PASSIV/i);
+  assert.match(probe, /addEventListener\('characteristicvaluechanged'/);
+  assert.doesNotMatch(probe, /writeValue(?:WithoutResponse|WithResponse)?\(/);
+  assert.doesNotMatch(probe, /startNotifications\(/);
+  assert.match(probe, /Nutzdatenexport: 0/);
+});

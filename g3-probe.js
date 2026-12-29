@@ -1,6 +1,6 @@
 /* VOLT WORX · Ninebot G3 guided Connect workflow.
- * PRE_COMM response structure/checksum have been observed. AUTH/session and firmware-register reads stay locked
- * until their framing, counters and response authentication are verified.
+ * The separate Gen3 read-only AUTH flow is available in step 4. Firmware access, pairing changes,
+ * configuration writes and drive commands remain locked; live VCU reads are limited to verified indices.
  */
 (() => {
   function mount({device,server,doc}){
@@ -24,6 +24,114 @@
     intro.style.cssText='padding:14px;border:1px solid #39dce5;border-radius:13px;background:linear-gradient(145deg,#10272d,#101820)';
     intro.innerHTML='<div style="font-size:10px;letter-spacing:1.4px;color:#39dce5;font-weight:700">VOLT WORX · CONNECT</div><div style="font-size:17px;font-weight:800;margin-top:5px">Ninebot G3 · Einmal-Diagnose</div><div style="font-size:12px;line-height:1.55;color:#b8cbd0;margin-top:7px">Ein Tastendruck startet den lokalen Frame-Check und genau eine PRE_COMM-Anfrage. Alle drei RX-Kanäle werden während der Anfrage automatisch mitgeschnitten. Danach steht das Ergebnis direkt hier.</div>';
     workflow.appendChild(intro);
+
+    // Passive G3 UART capture: listens only to already-enabled Notify channels.
+    // It never starts notifications, writes BLE data, authenticates, or exports payload bytes.
+    const passivePanel=doc.createElement('section');
+    passivePanel.id='vwG3PassiveUartCapture';
+    passivePanel.style.cssText='padding:12px;border:1px solid #31515a;border-radius:12px;background:#0d171d';
+    const passiveTitle=doc.createElement('b');
+    passiveTitle.textContent='G3 · PASSIVER UART-KANALCHECK';
+    passiveTitle.style.cssText='color:#39dce5;font-size:12px;letter-spacing:.4px';
+    const passiveHint=doc.createElement('div');
+    passiveHint.style.cssText='font-size:11px;line-height:1.5;color:#a9bdc4;margin:7px 0 9px';
+    passiveHint.textContent='Beobachtet 25 Sekunden lang ausschließlich bereits aktive RX-Notify-Kanäle (0003 / 0004 / 0006). Kein PRE_COMM, keine Anfrage, kein BLE-Schreibzugriff. Nutzdaten bleiben lokal und werden nicht angezeigt oder exportiert.';
+    const passiveButton=doc.createElement('button');
+    passiveButton.type='button';
+    passiveButton.textContent='25 SEKUNDEN PASSIV MITSCHNEIDEN';
+    passiveButton.style.cssText='display:block;width:100%;padding:11px;border:1px solid #39dce5;border-radius:9px;background:#12343a;color:#dffcff;font-size:12px;font-weight:800';
+    const passiveResult=doc.createElement('pre');
+    passiveResult.style.cssText='white-space:pre-wrap;overflow-wrap:anywhere;font:10px/1.5 monospace;color:#c5d8dc;margin:9px 0 0';
+    passiveResult.textContent='Bereit · noch kein passiver Mitschnitt.';
+    passivePanel.append(passiveTitle,passiveHint,passiveButton,passiveResult);
+    workflow.appendChild(passivePanel);
+    passiveButton.addEventListener('click',async()=>{
+      if(passiveButton.disabled)return;
+      passiveButton.disabled=true;
+      passiveButton.textContent='KANÄLE WERDEN ERMITTELT …';
+      const expected=new Map([
+        ['6e400003-b5a3-f393-e0a9-e50e24dcca9e','Legacy RX 0003'],
+        ['6e400004-0000-0000-006e-696e65626f74','Ninebot RX 0004'],
+        ['6e400006-0000-0000-006e-696e65626f74','Ninebot RX 0006']
+      ]);
+      const channels=[];
+      const states=new Map();
+      const listeners=[];
+      let ended=false;
+      const finish=()=>{
+        if(ended)return;
+        ended=true;
+        for(const [ch,fn] of listeners){try{ch.removeEventListener('characteristicvaluechanged',fn);}catch(_){}}
+        const lines=['VOLT WORX · G3 PASSIVER UART-KANALBERICHT','Dauer: 25 Sekunden · BLE-TX: 0 · AUTH: 0 · Nutzdatenexport: 0'];
+        for(const ch of channels){
+          const st=states.get(ch.uuid.toLowerCase());
+          lines.push('',st.label+' · '+ch.uuid,
+            'Notify-Pakete: '+st.notifications+' · Bytes: '+st.bytes,
+            '5A A5: '+st.a5+' · 5A B5: '+st.b5+' · vollständige Rahmenkandidaten: '+st.complete,
+            'Fragment-/Restbytes am Ende: '+st.pending);
+        }
+        const total=channels.reduce((n,ch)=>n+states.get(ch.uuid.toLowerCase()).notifications,0);
+        lines.push('',total?'RX-Aktivität erkannt. Rahmenkandidaten sind noch kein Beleg für AUTH/Encryption2.':'Keine RX-Aktivität im passiven Zeitfenster. Das ist im Leerlauf kein Verbindungsfehler.',
+          'Auswertung: ausschließlich Header-/Längenstruktur. Keine Entschlüsselung, kein Schlüsselmaterial, keine Registerabfrage.');
+        passiveResult.textContent=lines.join(String.fromCharCode(10));
+        passiveButton.disabled=false;
+        passiveButton.textContent='PASSIVEN MITSCHNITT ERNEUT STARTEN';
+      };
+      try{
+        if(!device?.gatt?.connected)throw new Error('GATT ist nicht verbunden.');
+        const services=await server.getPrimaryServices();
+        for(const svc of services){
+          const chars=await svc.getCharacteristics();
+          for(const ch of chars){
+            const id=String(ch.uuid||'').toLowerCase();
+            if(expected.has(id)&&(ch.properties?.notify||ch.properties?.indicate)){
+              channels.push(ch);
+              states.set(id,{label:expected.get(id),notifications:0,bytes:0,a5:0,b5:0,complete:0,pending:0,buffer:[]});
+            }
+          }
+        }
+        if(!channels.length)throw new Error('Keiner der drei bekannten G3-RX-Notify-Kanäle ist erreichbar.');
+        for(const ch of channels){
+          const st=states.get(ch.uuid.toLowerCase());
+          const fn=event=>{
+            const dv=event?.target?.value;
+            if(!dv)return;
+            const incoming=Array.from(new Uint8Array(dv.buffer,dv.byteOffset,dv.byteLength));
+            st.notifications++;st.bytes+=incoming.length;
+            st.buffer.push(...incoming);
+            if(st.buffer.length>8192)st.buffer=st.buffer.slice(-8192);
+            for(let i=0;i<incoming.length-1;i++){
+              if(incoming[i]===0x5A&&incoming[i+1]===0xA5)st.a5++;
+              if(incoming[i]===0x5A&&incoming[i+1]===0xB5)st.b5++;
+            }
+            let offset=0;
+            while(offset<st.buffer.length-1){
+              let start=-1;
+              for(let i=offset;i<st.buffer.length-1;i++){
+                if(st.buffer[i]===0x5A&&(st.buffer[i+1]===0xA5||st.buffer[i+1]===0xB5)){start=i;break;}
+              }
+              if(start<0){st.buffer=st.buffer.slice(-1);break;}
+              if(st.buffer.length-start<3){st.buffer=st.buffer.slice(start);break;}
+              const frameLength=13+st.buffer[start+2];
+              if(frameLength<13||frameLength>1024){offset=start+2;continue;}
+              if(st.buffer.length-start<frameLength){st.buffer=st.buffer.slice(start);break;}
+              st.complete++;offset=start+frameLength;
+            }
+            st.pending=st.buffer.length;
+          };
+          ch.addEventListener('characteristicvaluechanged',fn);
+          listeners.push([ch,fn]);
+        }
+        passiveResult.textContent='Passiver Mitschnitt läuft · '+channels.length+' RX-Kanäle · kein TX …';
+        passiveButton.textContent='MITSCHNITT LÄUFT …';
+        doc.defaultView.setTimeout(finish,25000);
+      }catch(error){
+        for(const [ch,fn] of listeners){try{ch.removeEventListener('characteristicvaluechanged',fn);}catch(_){}}
+        passiveResult.textContent='Passiver Mitschnitt nicht gestartet: '+(error?.message||String(error));
+        passiveButton.disabled=false;
+        passiveButton.textContent='25 SEKUNDEN PASSIV MITSCHNEIDEN';
+      }
+    });
     const quickStart=doc.createElement('button');
     quickStart.type='button';
     quickStart.textContent='G3 EINMAL-CHECK STARTEN';
@@ -162,11 +270,17 @@
       }
       s3Gatt.card.appendChild(safeGattPanel);
     }
-    const s3=step('4','Authentifizierte G3-Livedaten lesen','Der Connect-Bereich enthält jetzt einen separaten AUTH-Read-only-Ablauf. Er verwendet den eigenen Segway-App-Schlüssel, prüft die Antwort-MAC und liest ausschließlich vier freigegebene VCU-Register.');
+    const s3=step('4','Authentifizierte G3-Livedaten lesen','Der Connect-Bereich enthält jetzt den Gen3-Encryption2-Ablauf über den Ninebot-Custom-Dienst. Für einen bereits gebundenen Roller wird das eigene SERIAL_decrypt-Pairing-Passwort (32 Hex-Zeichen) benötigt; die Antwort-MAC wird geprüft und ausschließlich zwei verifizierte VCU-Register werden gelesen.');
     const lock=doc.createElement('div');
-    lock.textContent='AUTH + vier sichere VCU-READs: im Connect-Bereich unter „G3 · AUTHENTIFIZIERTE READ-ONLY-SITZUNG“. Ohne eigenen App-Schlüssel bleibt der Abruf gesperrt.';
+    lock.textContent='AUTH + zwei verifizierte VCU-READs: im Connect-Bereich unter „G3 · AUTHENTIFIZIERTE READ-ONLY-SITZUNG“. Ohne das vorhandene SERIAL_decrypt-Pairing-Passwort bleibt AUTH gesperrt. SET_PWD/PAIR bleibt aus.';
     lock.style.cssText='margin:10px 0 0 34px;padding:10px;border:1px dashed #7b6870;border-radius:9px;color:#e7c2a8;font-size:11px;font-weight:700';
     s3.card.appendChild(lock);
+    const authPanel=doc.getElementById('vwG3ReadOnlyAuthPanel');
+    if(authPanel){
+      authPanel.hidden=false;
+      authPanel.style.cssText+=';display:block!important;visibility:visible!important;opacity:1;position:relative;z-index:2;margin:10px 0 0;padding:12px;border:1px solid #39dce5;border-radius:10px;background:#0d2027';
+      s3.card.appendChild(authPanel);
+    }
 
     // Model-specific Max G3 read profile: metadata only. No BLE request is
     // generated or sent here; the current live session has not passed AUTH.
@@ -177,15 +291,13 @@
     readTitle.textContent='MAX G3 · READ-ONLY-REGISTERPROFIL';
     readTitle.style.cssText='font-size:12px;color:#39dce5;letter-spacing:.3px';
     const readIntro=doc.createElement('div');
-    readIntro.textContent='Unabhängig auf MAX G3-Hardware bestätigtes VCU-Profil (Board 0x16). Die Referenzwerte stammen aus zwei G3-Geräten und sind noch nicht live an deinem Roller gegengeprüft.';
+    readIntro.textContent='Hardwarebestätigtes MAX G3-VCU-Profil (Board 0x16): eine öffentliche Referenzintegration bestätigt auf zwei G3-Geräten die Register 0x55 (Akkustand) und 0x45 (Akkuspannung). Weitere Werte bleiben Kandidaten und werden nicht live abgefragt. Gen3-Encryption2 läuft über den Ninebot-Custom-Dienst TX 0002 / RX 0004. VOLT WORX verwendet für BLE den dokumentierten Header 5A A5; der abweichende B5-Ansatz einer anderen Integration wird nicht ungeprüft übernommen.';
     readIntro.style.cssText='font-size:10px;line-height:1.5;color:#a9bdc4;margin-top:7px';
     const registerList=doc.createElement('div');
     registerList.style.cssText='display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:9px';
     const readRegisters=[
-      {name:'Akkustand',index:0x55,length:2,scale:'U16 · %',confidence:'G3-Referenz bestätigt'},
-      {name:'Gesamtkilometer',index:0x62,length:4,scale:'U32 LE · ÷10 km',confidence:'G3-Referenz bestätigt'},
-      {name:'Restreichweite',index:0x5F,length:2,scale:'U16 · ÷100 km',confidence:'G3-Referenz bestätigt'},
-      {name:'VCU-Temperatur',index:0x6B,length:2,scale:'U16 · ÷10 °C',confidence:'G3-Referenz bestätigt'}
+      {name:'Akkustand',index:0x55,length:2,scale:'U16 · %',confidence:'G3 live verifiziert'},
+      {name:'Akkuspannung',index:0x45,length:2,scale:'U16 LE · ÷100 V',confidence:'G3 live verifiziert'}
     ];
     readRegisters.forEach(item=>{
       const cell=doc.createElement('div');
@@ -227,11 +339,11 @@
         'CMD_READ 0x01 · Antworttyp CMD_READ_ACK 0x04',
         ...readRegisters.map(x=>x.name+': Register 0x'+x.index.toString(16).toUpperCase().padStart(2,'0')+' · '+x.length+' Byte · '+x.scale+' · '+x.confidence),
         '',
-        'REFERENZSTATUS: vier Register sind in unabhängiger MAX G3-Referenzhardware dokumentiert.',
+        'REFERENZSTATUS: zwei Register (0x55 Akkustand, 0x45 Akkuspannung) sind laut Referenzissue verifiziert und freigegeben.',
         'LOKALER CHECK: Tabellenwerte und Datentypen stimmen mit dem eingebauten Referenzprofil überein.',
         'GRENZE: keine Live-Abfrage; keine Bestätigung an deinem konkreten G3; keine Sitzungsauthentifizierung.',
         'Quelle: github.com/BobMcGlobus/ha-ninebot · README / MAX G3 VCU-Registermap.',
-        'Keine Anfrage erstellt oder gesendet. AUTH/SET_PWD/PAIR und alle Schreib-/Fahrbefehle bleiben gesperrt.'
+        'Dieses lokale Profil-Audit sendet nichts. Keine Anfrage erstellt oder gesendet. Der separate AUTH-Read-only-Ablauf liegt oben in Schritt 4; SET_PWD/PAIR sowie Konfigurations- und Fahrbefehle bleiben gesperrt.'
       ].join(String.fromCharCode(10));
     });
     const ackPayloadButton=doc.createElement('button');
@@ -314,10 +426,10 @@
     const passive=doc.createElement('section');
     passive.id='vwG3PassiveEnvelopeAudit';
     passive.style.cssText='margin:10px 0 0 34px;padding:11px;border:1px solid #31515a;border-radius:10px;background:#0d171d';
-    const passiveTitle=doc.createElement('b');passiveTitle.textContent='Passiver UART-Hüllen-Audit';passiveTitle.style.cssText='font-size:12px;color:#9ce7c0';
+    const passiveEnvelopeTitle=doc.createElement('b');passiveEnvelopeTitle.textContent='Passiver UART-Hüllen-Audit';passiveEnvelopeTitle.style.cssText='font-size:12px;color:#9ce7c0';
     const passiveSummary=doc.createElement('div');passiveSummary.id='vwG3PassiveEnvelopeSummary';passiveSummary.style.cssText='font:11px/1.55 monospace;white-space:pre-wrap;overflow-wrap:anywhere;color:#c5d8dc;margin-top:8px';
     const passiveNote=doc.createElement('div');passiveNote.textContent='Nur RX-Auswertung: Kanalzuordnung, Paketlänge, Fragmentierung und Bytefolgen. 5A A5 ist der BLE-Rahmenkopf; 5A A5 und 5A B5 werden als getrennte Sync-Marker protokolliert. Der Header allein belegt weder Modellgeneration noch BLE-/Wi-Fi-Transport. Keine Entschlüsselung, kein AUTH, kein SET_PWD und keine Schreibzugriffe.';passiveNote.style.cssText='font-size:10px;line-height:1.45;color:#91aab2;margin-top:8px';
-    passive.append(passiveTitle,passiveSummary,passiveNote);
+    passive.append(passiveEnvelopeTitle,passiveSummary,passiveNote);
     // Expose the local-only audit result here, with a direct way to create it.
     // The local check reads the device name and builds/verifies a frame in memory;
     // it does not write to BLE or send PRE_COMM.
@@ -623,7 +735,7 @@
     details.appendChild(summary);
     const detailBody=doc.createElement('div');detailBody.style.cssText='display:grid;gap:9px;margin-top:10px';
     for(const node of original){
-      if(node===workflow||node===g3Panel||node===localAuditPanel||node===exportPanel||node===noKeyPanel)continue;
+      if(node===workflow||node===g3Panel||node===localAuditPanel||node===exportPanel||node===noKeyPanel||node.id==='vwG3ReadOnlyAuthPanel')continue;
       if(node.id==='vwG30FrameDecoder'&&node.querySelector('#vwG30FrameState'))node.hidden=true;
       if(node.id==='vwConnectLivePackets'||node.id==='vwG30FrameDecoder'||node.id==='vwG30Monitor'||node.id==='vwG30CompactSummary'||node.id==='vwG30HandshakePanel'||node.id==='vwG30CryptoAudit')detailBody.appendChild(node);
       else if(node.id!=='vwG3PassivePingPanel'&&node.id!=='vwCompactDiagnosticExport')detailBody.appendChild(node);
