@@ -45,7 +45,7 @@ test("G3 read-only session enforces a fixed VCU register allowlist", async () =>
   assert.match(crypto, /voltageBlocked/);
   assert.match(crypto, /readOnlyRegisterGuard:'OK'/);
   const probe = await read("g3-probe.js");
-  assert.match(probe, /Gen3-Custom-BLE-Dienst TX 0002 \/ RX 0004 mit 5A B5/);
+  assert.match(probe, /Ninebot-Custom-Dienst TX 0002 \/ RX 0004 mit 5A B5/);
   assert.doesNotMatch(probe, /0x45 \(Akkuspannung\)/);
 });
 
