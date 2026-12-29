@@ -869,14 +869,13 @@
       }]));
       const channelSummary=()=>notifyChars.map(ch=>{
         const s=rxStats.get(ch.uuid.toLowerCase());
-        return s.label+': '+s.notifications+' Paket(e) / '+s.bytes+' Byte · 5A-A5/B5-Kandidaten '+s.frameCandidates+' · gültige PRE_COMM-Antworten '+s.validResponses+
+        return s.label+': '+s.notifications+' Paket(e) / '+s.bytes+' Byte · 5A-A5/B5-Kandidaten '+s.frameCandidates+' · gültige PRE_COMM-Antworten '+s.validResponses+' · Phasen VOR/TX/NACH '+s.preTx+'/'+s.duringTx+'/'+s.postTx+' Pakete ('+s.phaseBytes.preTx+'/'+s.phaseBytes.duringTx+'/'+s.phaseBytes.postTx+' Byte)'+
           (s.firstAt?' · zuerst '+s.firstAt.slice(11,23)+' · zuletzt '+s.lastAt.slice(11,23):' · kein RX');
       }).join(String.fromCharCode(10))+'\n'+
         'Zeitfenster: TX '+(txStartedAt||'nicht gestartet')+' bis '+(txFinishedAt||'offen')+' · Ende '+(captureEndedAt||'offen')+'\n'+
         'Phasen je Kanal: vor TX / TX+Antwort / Nachlauf (Pakete; Bytes)';
       let capturePhase='preTx';
       let txStartedAt='',txFinishedAt='',captureEndedAt='';
-      const phaseLabel=()=>capturePhase==='preTx'?'VOR TX':capturePhase==='duringTx'?'TX / ANTWORTFENSTER':'NACHLAUF';
       let resolveFrame;
       const framePromise=new Promise(resolve=>{resolveFrame=resolve;});
       for(const ch of notifyChars){
@@ -934,8 +933,9 @@
             // Keep all three listeners alive briefly after the first valid answer so
             // packets arriving on secondary RX channels are included in the same report.
             resultEl.textContent='PRE_COMM-Antwort erkannt · zeichne weitere RX-Aktivität für 1,2 Sekunden auf …';
+            capturePhase='postTx';
             await sleep(1200);
-            capturePhase='postTx';captureEndedAt=new Date().toISOString();
+            captureEndedAt=new Date().toISOString();
             g3PreCommLastResponseEvidence=received.frame;
             const sourceBoard='0x'+received.frame.sourceBoard.toString(16).padStart(2,'0').toUpperCase();
             if(received.frame.serial)setG30Serial(received.frame.serial,'Ninebot G3 PRE_COMM · Legacy UART');
