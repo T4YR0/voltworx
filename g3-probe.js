@@ -291,13 +291,12 @@
     readTitle.textContent='MAX G3 · READ-ONLY-REGISTERPROFIL';
     readTitle.style.cssText='font-size:12px;color:#39dce5;letter-spacing:.3px';
     const readIntro=doc.createElement('div');
-    readIntro.textContent='Hardwarebestätigtes MAX G3-VCU-Profil (Board 0x16): eine öffentliche Referenzintegration bestätigt auf zwei G3-Geräten die Register 0x55 (Akkustand) und 0x45 (Akkuspannung). Weitere Werte bleiben Kandidaten und werden nicht live abgefragt. Gen3-Encryption2 läuft über den Ninebot-Custom-Dienst TX 0002 / RX 0004. VOLT WORX verwendet für BLE den dokumentierten Header 5A A5; der abweichende B5-Ansatz einer anderen Integration wird nicht ungeprüft übernommen.';
+    readIntro.textContent='Hardwarebestätigtes MAX G3-VCU-Profil (Board 0x16): Die Referenz bestätigt den Akkustand über Register 0x55. Register 0x45 ist ausdrücklich kein Akkuspannungswert; es blieb bei Lade- und Entladeprüfungen konstant und ist gesperrt. Gen3-Encryption2 läuft über den Ninebot-Custom-Dienst TX 0002 / RX 0004 mit 5A B5. Der bisherige PRE_COMM-Befund 5A A5 stammt vom getrennten Legacy-Nordic-UART-Dienst.';
     readIntro.style.cssText='font-size:10px;line-height:1.5;color:#a9bdc4;margin-top:7px';
     const registerList=doc.createElement('div');
-    registerList.style.cssText='display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:9px';
+    registerList.style.cssText='display:grid;grid-template-columns:minmax(0,1fr);gap:6px;margin-top:9px';
     const readRegisters=[
-      {name:'Akkustand',index:0x55,length:2,scale:'U16 · %',confidence:'G3 live verifiziert'},
-      {name:'Akkuspannung',index:0x45,length:2,scale:'U16 LE · ÷100 V',confidence:'G3 live verifiziert'}
+      {name:'Akkustand',index:0x55,length:2,scale:'U16 · %',confidence:'G3-Referenz bestätigt'}
     ];
     readRegisters.forEach(item=>{
       const cell=doc.createElement('div');
@@ -339,7 +338,7 @@
         'CMD_READ 0x01 · Antworttyp CMD_READ_ACK 0x04',
         ...readRegisters.map(x=>x.name+': Register 0x'+x.index.toString(16).toUpperCase().padStart(2,'0')+' · '+x.length+' Byte · '+x.scale+' · '+x.confidence),
         '',
-        'REFERENZSTATUS: zwei Register (0x55 Akkustand, 0x45 Akkuspannung) sind laut Referenzissue verifiziert und freigegeben.',
+        'REFERENZSTATUS: Nur Register 0x55 (Akkustand) ist für diesen G3-VCU-Leseweg freigegeben. 0x45 ist als Spannungsquelle widerlegt.',
         'LOKALER CHECK: Tabellenwerte und Datentypen stimmen mit dem eingebauten Referenzprofil überein.',
         'GRENZE: keine Live-Abfrage; keine Bestätigung an deinem konkreten G3; keine Sitzungsauthentifizierung.',
         'Quelle: github.com/BobMcGlobus/ha-ninebot · README / MAX G3 VCU-Registermap.',
@@ -428,7 +427,7 @@
     passive.style.cssText='margin:10px 0 0 34px;padding:11px;border:1px solid #31515a;border-radius:10px;background:#0d171d';
     const passiveEnvelopeTitle=doc.createElement('b');passiveEnvelopeTitle.textContent='Passiver UART-Hüllen-Audit';passiveEnvelopeTitle.style.cssText='font-size:12px;color:#9ce7c0';
     const passiveSummary=doc.createElement('div');passiveSummary.id='vwG3PassiveEnvelopeSummary';passiveSummary.style.cssText='font:11px/1.55 monospace;white-space:pre-wrap;overflow-wrap:anywhere;color:#c5d8dc;margin-top:8px';
-    const passiveNote=doc.createElement('div');passiveNote.textContent='Nur RX-Auswertung: Kanalzuordnung, Paketlänge, Fragmentierung und Bytefolgen. 5A A5 ist der BLE-Rahmenkopf; 5A A5 und 5A B5 werden als getrennte Sync-Marker protokolliert. Der Header allein belegt weder Modellgeneration noch BLE-/Wi-Fi-Transport. Keine Entschlüsselung, kein AUTH, kein SET_PWD und keine Schreibzugriffe.';passiveNote.style.cssText='font-size:10px;line-height:1.45;color:#91aab2;margin-top:8px';
+    const passiveNote=doc.createElement('div');passiveNote.textContent='Nur RX-Auswertung: Kanalzuordnung, Paketlänge, Fragmentierung und Bytefolgen. Gen2 nutzt im Legacy-Nordic-UART-Pfad 5A A5; der hardwaregetestete Gen3-Pfad nutzt im Ninebot-Custom-BLE-Dienst 5A B5. Der Header allein beweist keine Authentifizierung. Keine Entschlüsselung, kein AUTH, kein SET_PWD und keine Schreibzugriffe.';passiveNote.style.cssText='font-size:10px;line-height:1.45;color:#91aab2;margin-top:8px';
     passive.append(passiveEnvelopeTitle,passiveSummary,passiveNote);
     // Expose the local-only audit result here, with a direct way to create it.
     // The local check reads the device name and builds/verifies a frame in memory;
@@ -578,9 +577,9 @@
         'LOKALER UUID-FORMATCHECK: '+(checks.every(x=>validUUID(x[1]))?'OK':'FEHLER'),
         '',
         'AKTUALISIERTE BLE-REFERENZ:',
-        '  BLE Encryption2 verwendet 5A A5 als Rahmenkopf.',
-        '  5A B5 gehört zum Wi-Fi-v2-Transport, nicht zum BLE-Encryption2-Protokoll.',
-        '  5A A5 allein beweist keine Verschlüsselung; mehrere BLE-Protokollvarianten nutzen diesen Kopf.',
+        '  Gen2 / Legacy Nordic-UART: 5A A5.',
+        '  Gen3 / Ninebot-Custom-BLE: 5A B5 (hardwaregetestete Referenz).',
+        '  Der Header allein beweist weder Verschlüsselung noch Authentifizierung.',
         '',
         'AN DEINEM G3 LIVE BEOBACHTET:',
         '  GATT: Legacy Nordic UART UND Ninebot Custom UART vorhanden.',
@@ -608,7 +607,7 @@
         '',
         'ERGEBNIS: PRE_COMM-PFAD LIVE BESTÄTIGT · ENCRYPTION2-SESSION NOCH NICHT BESTÄTIGT',
         'Kein weiterer PRE_COMM-Test nötig, um den bisherigen Befund festzuhalten.',
-        'Kein 5A B5-Test: 5A B5 ist keine BLE-Encryption2-Kennung. Kein AUTH, SET_PWD, PAIR oder Registerabruf.',
+        'Gen3 5A B5 ist im Code dem Custom-BLE-Profil zugeordnet, aber an deinem Roller noch nicht hardwarebestätigt. Kein AUTH, SET_PWD, PAIR oder Registerabruf.',
         '',
         'Geprüfte UUID-Konstanten:'
       ];
