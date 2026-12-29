@@ -626,7 +626,7 @@ test("G3 register response decoder validates little-endian formats and synthetic
   assert.match(probe, /falsche Datenlänge/);
   assert.match(probe, /Synthetische normalisierte Nutzdaten/);
   const decoder = probe.slice(probe.indexOf("const ackPayloadButton="), probe.indexOf("const readSafety="));
-  assert.doesNotMatch(decoder, /writeValue|startNotifications|getCharacteristic|CMD_READ/);
+  assert.doesNotMatch(decoder, /writeValue|startNotifications|getCharacteristic|sendCommand/);
 });
 
 test("G3 no-key diagnostics only read public standard GATT characteristics", async () => {
