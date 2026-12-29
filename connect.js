@@ -434,7 +434,7 @@
       const g3Markers=g3PassiveReport?.markers||{'5A A5':0,'5A B5':0};
       lines.push('','G3-ENCRYPTION2-ANALYSE',
         'Vollständige passive Encryption2-Rahmen auf RX 0003/0004/0006: '+g3PassiveFrameCount,
-        'Rahmen nach Header: 5A A5 '+(g3FrameCounts['5A A5']||0)+' · 5A B5 '+(g3FrameCounts['5A B5']||0)+' (Header allein belegt keine Modellgeneration oder Transportrolle),
+        'Rahmen nach Header: 5A A5 '+(g3FrameCounts['5A A5']||0)+' · 5A B5 '+(g3FrameCounts['5A B5']||0)+' (Header allein belegt keine Modellgeneration oder Transportrolle)',
         'Gezählte Sync-Marker in Notify-Daten: 5A A5 '+(g3Markers['5A A5']||0)+' · 5A B5 '+(g3Markers['5A B5']||0),
         'PRE_COMM-Handshake (Struktur/Prüfsumme, keine Authentifizierung): '+g3PreCommReport,
         'PRE_COMM-LOKALER AUFBAU-/SCHLÜSSELAUDIT',g3PreCommAuditReport,
