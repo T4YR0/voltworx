@@ -24,6 +24,114 @@
     intro.style.cssText='padding:14px;border:1px solid #39dce5;border-radius:13px;background:linear-gradient(145deg,#10272d,#101820)';
     intro.innerHTML='<div style="font-size:10px;letter-spacing:1.4px;color:#39dce5;font-weight:700">VOLT WORX · CONNECT</div><div style="font-size:17px;font-weight:800;margin-top:5px">Ninebot G3 · Einmal-Diagnose</div><div style="font-size:12px;line-height:1.55;color:#b8cbd0;margin-top:7px">Ein Tastendruck startet den lokalen Frame-Check und genau eine PRE_COMM-Anfrage. Alle drei RX-Kanäle werden während der Anfrage automatisch mitgeschnitten. Danach steht das Ergebnis direkt hier.</div>';
     workflow.appendChild(intro);
+
+    // Passive G3 UART capture: listens only to already-enabled Notify channels.
+    // It never starts notifications, writes BLE data, authenticates, or exports payload bytes.
+    const passivePanel=doc.createElement('section');
+    passivePanel.id='vwG3PassiveUartCapture';
+    passivePanel.style.cssText='padding:12px;border:1px solid #31515a;border-radius:12px;background:#0d171d';
+    const passiveTitle=doc.createElement('b');
+    passiveTitle.textContent='G3 · PASSIVER UART-KANALCHECK';
+    passiveTitle.style.cssText='color:#39dce5;font-size:12px;letter-spacing:.4px';
+    const passiveHint=doc.createElement('div');
+    passiveHint.style.cssText='font-size:11px;line-height:1.5;color:#a9bdc4;margin:7px 0 9px';
+    passiveHint.textContent='Beobachtet 25 Sekunden lang ausschließlich bereits aktive RX-Notify-Kanäle (0003 / 0004 / 0006). Kein PRE_COMM, keine Anfrage, kein BLE-Schreibzugriff. Nutzdaten bleiben lokal und werden nicht angezeigt oder exportiert.';
+    const passiveButton=doc.createElement('button');
+    passiveButton.type='button';
+    passiveButton.textContent='25 SEKUNDEN PASSIV MITSCHNEIDEN';
+    passiveButton.style.cssText='display:block;width:100%;padding:11px;border:1px solid #39dce5;border-radius:9px;background:#12343a;color:#dffcff;font-size:12px;font-weight:800';
+    const passiveResult=doc.createElement('pre');
+    passiveResult.style.cssText='white-space:pre-wrap;overflow-wrap:anywhere;font:10px/1.5 monospace;color:#c5d8dc;margin:9px 0 0';
+    passiveResult.textContent='Bereit · noch kein passiver Mitschnitt.';
+    passivePanel.append(passiveTitle,passiveHint,passiveButton,passiveResult);
+    workflow.appendChild(passivePanel);
+    passiveButton.addEventListener('click',async()=>{
+      if(passiveButton.disabled)return;
+      passiveButton.disabled=true;
+      passiveButton.textContent='KANÄLE WERDEN ERMITTELT …';
+      const expected=new Map([
+        ['6e400003-b5a3-f393-e0a9-e50e24dcca9e','Legacy RX 0003'],
+        ['6e400004-0000-0000-006e-696e65626f74','Ninebot RX 0004'],
+        ['6e400006-0000-0000-006e-696e65626f74','Ninebot RX 0006']
+      ]);
+      const channels=[];
+      const states=new Map();
+      const listeners=[];
+      let ended=false;
+      const finish=()=>{
+        if(ended)return;
+        ended=true;
+        for(const [ch,fn] of listeners){try{ch.removeEventListener('characteristicvaluechanged',fn);}catch(_){}}
+        const lines=['VOLT WORX · G3 PASSIVER UART-KANALBERICHT','Dauer: 25 Sekunden · BLE-TX: 0 · AUTH: 0 · Nutzdatenexport: 0'];
+        for(const ch of channels){
+          const st=states.get(ch.uuid.toLowerCase());
+          lines.push('',st.label+' · '+ch.uuid,
+            'Notify-Pakete: '+st.notifications+' · Bytes: '+st.bytes,
+            '5A A5: '+st.a5+' · 5A B5: '+st.b5+' · vollständige Rahmenkandidaten: '+st.complete,
+            'Fragment-/Restbytes am Ende: '+st.pending);
+        }
+        const total=channels.reduce((n,ch)=>n+states.get(ch.uuid.toLowerCase()).notifications,0);
+        lines.push('',total?'RX-Aktivität erkannt. Rahmenkandidaten sind noch kein Beleg für AUTH/Encryption2.':'Keine RX-Aktivität im passiven Zeitfenster. Das ist im Leerlauf kein Verbindungsfehler.',
+          'Auswertung: ausschließlich Header-/Längenstruktur. Keine Entschlüsselung, kein Schlüsselmaterial, keine Registerabfrage.');
+        passiveResult.textContent=lines.join(String.fromCharCode(10));
+        passiveButton.disabled=false;
+        passiveButton.textContent='PASSIVEN MITSCHNITT ERNEUT STARTEN';
+      };
+      try{
+        if(!device?.gatt?.connected)throw new Error('GATT ist nicht verbunden.');
+        const services=await server.getPrimaryServices();
+        for(const svc of services){
+          const chars=await svc.getCharacteristics();
+          for(const ch of chars){
+            const id=String(ch.uuid||'').toLowerCase();
+            if(expected.has(id)&&(ch.properties?.notify||ch.properties?.indicate)){
+              channels.push(ch);
+              states.set(id,{label:expected.get(id),notifications:0,bytes:0,a5:0,b5:0,complete:0,pending:0,buffer:[]});
+            }
+          }
+        }
+        if(!channels.length)throw new Error('Keiner der drei bekannten G3-RX-Notify-Kanäle ist erreichbar.');
+        for(const ch of channels){
+          const st=states.get(ch.uuid.toLowerCase());
+          const fn=event=>{
+            const dv=event?.target?.value;
+            if(!dv)return;
+            const incoming=Array.from(new Uint8Array(dv.buffer,dv.byteOffset,dv.byteLength));
+            st.notifications++;st.bytes+=incoming.length;
+            st.buffer.push(...incoming);
+            if(st.buffer.length>8192)st.buffer=st.buffer.slice(-8192);
+            for(let i=0;i<incoming.length-1;i++){
+              if(incoming[i]===0x5A&&incoming[i+1]===0xA5)st.a5++;
+              if(incoming[i]===0x5A&&incoming[i+1]===0xB5)st.b5++;
+            }
+            let offset=0;
+            while(offset<st.buffer.length-1){
+              let start=-1;
+              for(let i=offset;i<st.buffer.length-1;i++){
+                if(st.buffer[i]===0x5A&&(st.buffer[i+1]===0xA5||st.buffer[i+1]===0xB5)){start=i;break;}
+              }
+              if(start<0){st.buffer=st.buffer.slice(-1);break;}
+              if(st.buffer.length-start<3){st.buffer=st.buffer.slice(start);break;}
+              const frameLength=13+st.buffer[start+2];
+              if(frameLength<13||frameLength>1024){offset=start+2;continue;}
+              if(st.buffer.length-start<frameLength){st.buffer=st.buffer.slice(start);break;}
+              st.complete++;offset=start+frameLength;
+            }
+            st.pending=st.buffer.length;
+          };
+          ch.addEventListener('characteristicvaluechanged',fn);
+          listeners.push([ch,fn]);
+        }
+        passiveResult.textContent='Passiver Mitschnitt läuft · '+channels.length+' RX-Kanäle · kein TX …';
+        passiveButton.textContent='MITSCHNITT LÄUFT …';
+        doc.defaultView.setTimeout(finish,25000);
+      }catch(error){
+        for(const [ch,fn] of listeners){try{ch.removeEventListener('characteristicvaluechanged',fn);}catch(_){}}
+        passiveResult.textContent='Passiver Mitschnitt nicht gestartet: '+(error?.message||String(error));
+        passiveButton.disabled=false;
+        passiveButton.textContent='25 SEKUNDEN PASSIV MITSCHNEIDEN';
+      }
+    });
     const quickStart=doc.createElement('button');
     quickStart.type='button';
     quickStart.textContent='G3 EINMAL-CHECK STARTEN';
