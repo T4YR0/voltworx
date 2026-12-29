@@ -101,7 +101,7 @@
   }
   function parseFrame(input){
     const p=bytes(input);if(p.length<7||p[0]!==SYNC1||(p[1]!==SYNC2_GEN2&&p[1]!==SYNC2_GEN3)||p[2]!==p.length-7)throw new Error('Klartext-Antwortframe ungültig.');
-    return Object.freeze({board:p[3],command:p[5],index:p[6],payload:p.slice(7)});
+    return Object.freeze({board:p[4],command:p[5],index:p[6],payload:p.slice(7)});
   }
   async function buildPreComm(serial){
     const name=String(serial||'').trim();
