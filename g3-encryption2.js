@@ -178,11 +178,15 @@
     const preRequest=await buildPreComm(serial);if(preRequest.length!==13||preRequest[1]!==SYNC2_GEN3)throw new Error('Gen3-PRE_COMM-Aufbau-Test fehlgeschlagen.');
     const altPreRequest=await buildPreComm(serial,0x21),altState=new CryptoState({sync2:SYNC2_GEN3,gen2:false});await altState.setKey(serialBytes,null);const altPlain=await altState.decrypt(altPreRequest);if(altPlain[3]!==BT_ID||altPlain[4]!==0x21)throw new Error('Gen3-PRE_COMM-Board-0x21-Test fehlgeschlagen.');
     const responseShape=parseFrame(buildResponseFrame(BOARD_BLE,CMD_PRE_COMM,1,replyPayload,SYNC2_GEN3));if(responseShape.board!==BOARD_BLE||responseShape.destination!==BT_ID)throw new Error('Gen3-Antwortadressierungstest fehlgeschlagen.');
+    const nordicSession=new ReadOnlySession({sync2:SYNC2_GEN2,gen2:true,board:BOARD_BLE});
+    const nordicAuth=await nordicSession.prepare(serial,authParam,'00112233445566778899AABBCCDDEEFF');
+    if(nordicAuth.length!==27||nordicAuth[0]!==SYNC1||nordicAuth[1]!==SYNC2_GEN2)throw new Error('G3-Nordic-Encryption2-AUTH-Build-Test fehlgeschlagen.');
+    nordicSession.close();
     const guard=new ReadOnlySession({sync2:SYNC2_GEN3,gen2:false});guard.authenticated=true;
     let blocked=false;try{await guard.buildRead(BOARD_VCU,0x70,2);}catch(_){blocked=true;}
     let voltageBlocked=false;try{await guard.buildRead(BOARD_VCU,0x45,2);}catch(_){voltageBlocked=true;}
     if(!blocked||!voltageBlocked)throw new Error('Read-only-Register-Allowlist hat ein nicht bestätigtes Register nicht gesperrt.');
-    return Object.freeze({aesKnownAnswer:'OK',encryption2Roundtrip:'OK',macRejection:'OK',gen3PreCommBuild:'OK',gen3PreCommMultiBlockDecode:'OK',readOnlyRegisterGuard:'OK',gen3PreCommAlternateBoard:'OK',gen3ResponseAddressing:'OK',scope:'Lokale Kryptografie- und PRE_COMM-Simulationstests; kein BLE-Zugriff und keine Roller-Authentifizierung.'});
+    return Object.freeze({aesKnownAnswer:'OK',encryption2Roundtrip:'OK',macRejection:'OK',gen3PreCommBuild:'OK',gen3PreCommMultiBlockDecode:'OK',readOnlyRegisterGuard:'OK',gen3PreCommAlternateBoard:'OK',gen3ResponseAddressing:'OK',g3NordicEncryption2AuthBuild:'OK',scope:'Lokale Kryptografie- und PRE_COMM-Simulationstests; kein BLE-Zugriff und keine Roller-Authentifizierung.'});
   }
   return Object.freeze({CryptoState,ReadOnlySession,buildFrame,parseFrame,buildPreComm,decodePreComm,hexToBytes,selfTest,constants:Object.freeze({BOARD_BLE,BOARD_VCU,CMD_READ,CMD_READ_ACK,CMD_AUTH,SYNC2_GEN2,SYNC2_GEN3,SYNC2_WIFI_V2,READ_ONLY_REGISTERS})});
 });
