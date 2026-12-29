@@ -344,7 +344,7 @@
         'CMD_READ 0x01 · Antworttyp CMD_READ_ACK 0x04',
         ...readRegisters.map(x=>x.name+': Register 0x'+x.index.toString(16).toUpperCase().padStart(2,'0')+' · '+x.length+' Byte · '+x.scale+' · '+x.confidence),
         '',
-        'REFERENZSTATUS: vier Register sind in unabhängiger MAX G3-Referenzhardware dokumentiert.',
+        'REFERENZSTATUS: sieben Register sind in unabhängiger MAX G3-Referenzhardware dokumentiert.',
         'LOKALER CHECK: Tabellenwerte und Datentypen stimmen mit dem eingebauten Referenzprofil überein.',
         'GRENZE: keine Live-Abfrage; keine Bestätigung an deinem konkreten G3; keine Sitzungsauthentifizierung.',
         'Quelle: github.com/BobMcGlobus/ha-ninebot · README / MAX G3 VCU-Registermap.',
