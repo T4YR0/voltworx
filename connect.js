@@ -1849,7 +1849,6 @@
       const liveAuthInput=targetDoc.createElement('input');liveAuthInput.type='password';liveAuthInput.id='vwG3PairingKeyInput';liveAuthInput.autocomplete='off';liveAuthInput.autocapitalize='off';liveAuthInput.spellcheck=false;liveAuthInput.inputMode='text';liveAuthInput.placeholder='Segway-App-Pairing-Code · 32 Hex-Zeichen';liveAuthInput.maxLength=32;liveAuthInput.style.cssText='display:block;width:100%;box-sizing:border-box;min-height:44px;padding:10px 12px;border:1px solid #47717b;border-radius:8px;background:#08151b;color:#eaffff;font:14px monospace;letter-spacing:1px';
       const liveAuthButton=targetDoc.createElement('button');liveAuthButton.type='button';liveAuthButton.textContent='G3 PRE_COMM prüfen · AUTH danach';liveAuthButton.disabled=false;liveAuthButton.title='Nutzt den bereits bestätigten Nordic-UART-Pfad 5A A5. AUTH nur mit dem eigenen 32-stelligen Segway-App-Pairing-Code.';liveAuthButton.style.cssText='display:block;width:100%;min-height:46px;margin:9px 0;padding:11px;border:1px solid #39dce5;border-radius:9px;background:#0b343a;color:#dffeff;font-size:12px;font-weight:800;cursor:pointer';
       const liveAuthResult=targetDoc.createElement('div');liveAuthResult.id='vwG3ReadOnlyAuthResult';liveAuthResult.style.cssText='font:11px/1.55 monospace;white-space:pre-wrap;overflow-wrap:anywhere;color:#cce9ec;margin-top:8px';liveAuthResult.textContent='Bereit. PRE_COMM und AUTH verwenden denselben bestätigten Nordic-UART-Kanal. Ohne Pairing-Code bleibt es bei PRE_COMM.';
-      let g3Gen3PreCommCache=null;
       liveAuthButton.addEventListener('click',async()=>{
         if(liveAuthButton.disabled)return;
         const api=targetWin?.VWG3Encryption2||window.VWG3Encryption2;
@@ -1899,23 +1898,17 @@
           listener=onNotify;rx.addEventListener('characteristicvaluechanged',listener);
           const nameInfo=await readG3DeviceNameDetailed(),serial=nameInfo.name;
           if(!serial)throw new Error('GATT-Gerätename/Seriennummer fehlt.');
-          if(!g3Gen3PreCommCache||g3Gen3PreCommCache.serial!==serial){
-            liveAuthResult.textContent='Sende PRE_COMM über den bereits hardwarebestätigten Nordic-UART-Kanal …';
-            const preTx=await buildG3PreComm(serial,0x04);
-            if(preTx.length!==13||preTx[0]!==0x5A||preTx[1]!==0xA5)throw new Error('PRE_COMM-Frame passt nicht zum bestätigten 5A A5-Profil.');
-            const preRaw=await exchange(preTx,'PRE_COMM');
-            const pre=await decodeG3PreComm(preRaw,serial);
-            if(!pre?.serial||pre.serial!==serial||pre.authParameter?.length!==16)throw new Error('PRE_COMM-Antwort konnte nicht vollständig geprüft werden.');
-            g3Gen3PreCommCache={serial:pre.serial,authParameter:pre.authParameter.slice(),storedPassword:pre.hasStoredPasswordFlag,board:0x04};
-          }
-          const preComm=g3Gen3PreCommCache;
+          const keyText=String(liveAuthInput.value||'').trim();
+          if(!/^[0-9a-fA-F]{32}$/.test(keyText))throw new Error('Vor dem AUTH-Test bitte den vorhandenen Segway-App-Pairing-Code (32 Hex-Zeichen) eintragen. Es wurde noch keine PRE_COMM-Anfrage gesendet.');
+          liveAuthResult.textContent='Sende PRE_COMM über den bereits hardwarebestätigten Nordic-UART-Kanal …';
+          const preTx=await buildG3PreComm(serial,0x04);
+          if(preTx.length!==13||preTx[0]!==0x5A||preTx[1]!==0xA5)throw new Error('PRE_COMM-Frame passt nicht zum bestätigten 5A A5-Profil.');
+          const preRaw=await exchange(preTx,'PRE_COMM');
+          const pre=await decodeG3PreComm(preRaw,serial);
+          if(!pre?.serial||pre.serial!==serial||pre.authParameter?.length!==16)throw new Error('PRE_COMM-Antwort konnte nicht vollständig geprüft werden.');
+          const preComm={serial:pre.serial,authParameter:pre.authParameter.slice(),storedPassword:pre.hasStoredPasswordFlag,board:0x04};
           liveAuthResult.textContent='PRE_COMM bestätigt · '+preComm.serial+'\nAuth-Parameter empfangen · bleiben maskiert\nGespeichertes Pairing-Passwort: '+(preComm.storedPassword?'JA':'NEIN');
           if(!preComm.storedPassword)throw new Error('PRE_COMM meldet kein gespeichertes Pairing-Passwort. SET_PWD/PAIR bleibt gesperrt.');
-          const keyText=String(liveAuthInput.value||'').trim();
-          if(!/^[0-9a-fA-F]{32}$/.test(keyText)){
-            liveAuthResult.textContent+='\n\nFür AUTH fehlt der vorhandene Segway-App-Pairing-Code (32 Hex-Zeichen). PRE_COMM ist abgeschlossen; bei erneutem Klick wird es nicht erneut gesendet.';
-            liveAuthButton.textContent='G3 AUTH + READ starten';return;
-          }
           session=new api.ReadOnlySession({sync2:0xA5,gen2:true,board:preComm.board});
           const authTx=await session.prepare(preComm.serial,preComm.authParameter,keyText);
           liveAuthInput.value='';
