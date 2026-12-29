@@ -15,7 +15,7 @@ test("active G3 PRE_COMM flow uses the reference Gen3 Custom BLE transport", asy
   assert.match(bridge, /writeValueWithResponse/);
   assert.match(bridge, /6e400002-0000-0000-006e-696e65626f74/);
   assert.match(bridge, /6e400004-0000-0000-006e-696e65626f74/);
-  assert.match(bridge, /__VW_CONNECT_BRIDGE_BUILD='20261229-g3-precomm-reference-matrix01'/);
+  assert.match(bridge, /__VW_CONNECT_BRIDGE_BUILD='20261229-g3-legacy-gen3-compare01'/);
 });
 
 test("hardware flow stops after PRE_COMM and sends no AUTH or pairing command", async () => {
@@ -71,6 +71,16 @@ test("v73 preview cache-busts the corrected bridge and loads Encryption2", async
   assert.match(html, /VOLT WORX v73/);
   assert.match(html, /g3-encryption2\.js\?v=20261229-g3-encryption2-core12/);
   assert.match(html, /connect\.js\?v=20261229-g3-precomm-reference-matrix01/);
+});
+
+test("G3 transport comparison runs Legacy PRE_COMM before Gen3 Custom-BLE and stays read-only", async () => {
+  const bridge = await read("connect.js");
+  assert.match(bridge, /G3 · LEGACY \/ GEN3 DIREKTVERGLEICH/);
+  assert.match(bridge, /preCommButton\.click\(\)[\s\S]*?liveAuthButton\.click\(\)/);
+  assert.match(bridge, /LEGACY ANTWORTET, GEN3 CUSTOM BLE NICHT/);
+  assert.match(bridge, /G3 Gen3 PRE_COMM ohne Antwort/);
+  assert.doesNotMatch(bridge, /G3 Gen3 AUTH Read-only fehlgeschlagen/);
+  assert.match(bridge, /Kein AUTH, SET_PWD, PAIR, Registerabruf oder Konfigurations-/);
 });
 
 test("bridge, crypto core and probe scripts parse", async () => {
