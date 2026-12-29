@@ -275,6 +275,12 @@
     lock.textContent='AUTH + sieben sichere VCU-READs: im Connect-Bereich unter „G3 · AUTHENTIFIZIERTE READ-ONLY-SITZUNG“. Ohne das vorhandene SERIAL_decrypt-Pairing-Passwort bleibt AUTH gesperrt. SET_PWD/PAIR bleibt aus.';
     lock.style.cssText='margin:10px 0 0 34px;padding:10px;border:1px dashed #7b6870;border-radius:9px;color:#e7c2a8;font-size:11px;font-weight:700';
     s3.card.appendChild(lock);
+    const authPanel=doc.getElementById('vwG3ReadOnlyAuthPanel');
+    if(authPanel){
+      authPanel.hidden=false;
+      authPanel.style.cssText+=';display:block!important;visibility:visible!important;opacity:1;position:relative;z-index:2;margin:10px 0 0;padding:12px;border:1px solid #39dce5;border-radius:10px;background:#0d2027';
+      s3.card.appendChild(authPanel);
+    }
 
     // Model-specific Max G3 read profile: metadata only. No BLE request is
     // generated or sent here; the current live session has not passed AUTH.
@@ -734,7 +740,7 @@
     details.appendChild(summary);
     const detailBody=doc.createElement('div');detailBody.style.cssText='display:grid;gap:9px;margin-top:10px';
     for(const node of original){
-      if(node===workflow||node===g3Panel||node===localAuditPanel||node===exportPanel||node===noKeyPanel)continue;
+      if(node===workflow||node===g3Panel||node===localAuditPanel||node===exportPanel||node===noKeyPanel||node.id==='vwG3ReadOnlyAuthPanel')continue;
       if(node.id==='vwG30FrameDecoder'&&node.querySelector('#vwG30FrameState'))node.hidden=true;
       if(node.id==='vwConnectLivePackets'||node.id==='vwG30FrameDecoder'||node.id==='vwG30Monitor'||node.id==='vwG30CompactSummary'||node.id==='vwG30HandshakePanel'||node.id==='vwG30CryptoAudit')detailBody.appendChild(node);
       else if(node.id!=='vwG3PassivePingPanel'&&node.id!=='vwCompactDiagnosticExport')detailBody.appendChild(node);
