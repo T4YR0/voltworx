@@ -270,9 +270,9 @@
       }
       s3Gatt.card.appendChild(safeGattPanel);
     }
-    const s3=step('4','Authentifizierte G3-Livedaten lesen','Der Connect-Bereich enthält jetzt einen separaten AUTH-Read-only-Ablauf. Er verwendet den eigenen Segway-App-Schlüssel, prüft die Antwort-MAC und liest ausschließlich vier freigegebene VCU-Register.');
+    const s3=step('4','Authentifizierte G3-Livedaten lesen','Der Connect-Bereich enthält jetzt den Gen3-Encryption2-Ablauf über den Ninebot-Custom-Dienst. Für einen bereits gebundenen Roller wird das eigene SERIAL_decrypt-Pairing-Passwort (32 Hex-Zeichen) benötigt; die Antwort-MAC wird geprüft und ausschließlich sieben freigegebene VCU-Register werden gelesen.');
     const lock=doc.createElement('div');
-    lock.textContent='AUTH + vier sichere VCU-READs: im Connect-Bereich unter „G3 · AUTHENTIFIZIERTE READ-ONLY-SITZUNG“. Ohne eigenen App-Schlüssel bleibt der Abruf gesperrt.';
+    lock.textContent='AUTH + sieben sichere VCU-READs: im Connect-Bereich unter „G3 · AUTHENTIFIZIERTE READ-ONLY-SITZUNG“. Ohne das vorhandene SERIAL_decrypt-Pairing-Passwort bleibt AUTH gesperrt. SET_PWD/PAIR bleibt aus.';
     lock.style.cssText='margin:10px 0 0 34px;padding:10px;border:1px dashed #7b6870;border-radius:9px;color:#e7c2a8;font-size:11px;font-weight:700';
     s3.card.appendChild(lock);
 
@@ -285,7 +285,7 @@
     readTitle.textContent='MAX G3 · READ-ONLY-REGISTERPROFIL';
     readTitle.style.cssText='font-size:12px;color:#39dce5;letter-spacing:.3px';
     const readIntro=doc.createElement('div');
-    readIntro.textContent='Unabhängig auf MAX G3-Hardware bestätigtes VCU-Profil (Board 0x16). Die Referenzwerte stammen aus zwei G3-Geräten und sind noch nicht live an deinem Roller gegengeprüft.';
+    readIntro.textContent='Hardwarebestätigtes MAX G3-VCU-Profil (Board 0x16): eine öffentliche Referenzintegration bestätigt Sensorwerte auf zwei G3-Geräten. Gen3-Encryption2 läuft über den Ninebot-Custom-Dienst TX 0002 / RX 0004. Der veröffentlichte Sync-Byte-Befund ist zwischen Quellen widersprüchlich; AUTH zählt erst nach gültiger Antwort-MAC als bestätigt.';
     readIntro.style.cssText='font-size:10px;line-height:1.5;color:#a9bdc4;margin-top:7px';
     const registerList=doc.createElement('div');
     registerList.style.cssText='display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:9px';
@@ -293,6 +293,9 @@
       {name:'Akkustand',index:0x55,length:2,scale:'U16 · %',confidence:'G3-Referenz bestätigt'},
       {name:'Gesamtkilometer',index:0x62,length:4,scale:'U32 LE · ÷10 km',confidence:'G3-Referenz bestätigt'},
       {name:'Restreichweite',index:0x5F,length:2,scale:'U16 · ÷100 km',confidence:'G3-Referenz bestätigt'},
+      {name:'Fahrmodus',index:0x5A,length:2,scale:'U16 · 1 Walk / 2 Eco / 3 Sport / 5 Drive',confidence:'G3-Referenz bestätigt'},
+      {name:'Wachzeit',index:0x64,length:4,scale:'U32 LE · Sekunden → Stunden',confidence:'G3-Referenz bestätigt'},
+      {name:'Fahrzeit',index:0x66,length:4,scale:'U32 LE · Sekunden → Stunden',confidence:'G3-Referenz bestätigt'},
       {name:'VCU-Temperatur',index:0x6B,length:2,scale:'U16 · ÷10 °C',confidence:'G3-Referenz bestätigt'}
     ];
     readRegisters.forEach(item=>{
