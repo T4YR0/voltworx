@@ -13,6 +13,9 @@ test("G3 Gen3 AUTH uses the Ninebot custom UART service and the existing user-su
   assert.match(bridge, /new api\.ReadOnlySession\(\{sync2:0xB5,gen2:false\}\)/);
   assert.match(bridge, /session\.verifyAuthResponse\(authRaw\)/);
   assert.match(bridge, /liveAuthInput\.hidden=false/);
+  const probe = await read("g3-probe.js");
+  assert.match(probe, /s3\.card\.appendChild\(authPanel\)/);
+  assert.match(probe, /node\.id==='vwG3ReadOnlyAuthPanel'/);
 });
 
 test("G3 AUTH flow reuses the active Notify channel and never enrolls a password", async () => {
