@@ -1918,7 +1918,7 @@
           const keyText=String(liveAuthInput.value||'').trim();
           if(!/^[0-9a-fA-F]{32}$/.test(keyText)){
             liveAuthResult.textContent+='\n\nPRE_COMM ist erledigt. Für AUTH fehlt das eigene SERIAL_decrypt-Pairing-Passwort (32 Hex-Zeichen). Gib es oben ein und tippe erneut. Der PRE_COMM-Schritt wird nicht wiederholt.';
-            liveAuthButton.textContent='G3 AUTH + 7 LIVE-READS STARTEN';
+            liveAuthButton.textContent='G3 AUTH + 2 LIVE-READS STARTEN';
             return;
           }
 
@@ -1936,16 +1936,11 @@
             'Handshake: AUTH-Antwortindex 0x01 · Antwort-MAC gültig · Zählerprüfung OK',
             'Leseboard: VCU 0x16',
             '',
-            'Starte sieben bestätigte VCU-READs …'
+            'Starte zwei bestätigte VCU-READs …'
           ].join('\n');
           const regs=[
             {name:'Akkustand',index:0x55,length:2,scale:1,unit:'%',digits:0},
-            {name:'Gesamtkilometer',index:0x62,length:4,scale:0.1,unit:'km',digits:1},
-            {name:'Restreichweite',index:0x5F,length:2,scale:0.01,unit:'km',digits:2},
-            {name:'Fahrmodus',index:0x5A,length:2,format:value=>({1:'Walk',2:'Eco',3:'Sport',5:'Drive'}[value]||'Unbekannt ('+value+')')},
-            {name:'Wachzeit',index:0x64,length:4,scale:1/3600,unit:'h',digits:2},
-            {name:'Fahrzeit',index:0x66,length:4,scale:1/3600,unit:'h',digits:2},
-            {name:'VCU-Temperatur',index:0x6B,length:2,scale:0.1,unit:'°C',digits:1}
+            {name:'Akkuspannung',index:0x45,length:2,scale:0.01,unit:'V',digits:2}
           ];
           const values=[];
           for(const reg of regs){
@@ -1970,8 +1965,8 @@
             'Kein SET_PWD, PAIR, Konfigurations- oder Fahrbefehl.'
           ].join('\n');
           g3Gen3PreCommCache=null;
-          status('Ninebot G3 · AUTH bestätigt · 7 Register sicher gelesen.','#7fe0a2');
-          log('G3 AUTH Read-only erfolgreich','Gen3 BLE 5A A5 · AUTH-MAC OK · VCU 0x16 · sieben Registerantworten geprüft; keine Schlüsselwerte protokolliert.');
+          status('Ninebot G3 · AUTH bestätigt · 2 Register sicher gelesen.','#7fe0a2');
+          log('G3 AUTH Read-only erfolgreich','Gen3 BLE 5A A5 · AUTH-MAC OK · VCU 0x16 · Zwei Registerantworten geprüft; keine Schlüsselwerte protokolliert.');
         }catch(error){
           liveAuthInput.value='';
           liveAuthResult.textContent='G3 GEN3 AUTH / READ fehlgeschlagen\n'+(error?.message||String(error))+'\n\nKein SET_PWD, PAIR oder Konfigurations-/Fahrbefehl wurde gesendet.';
