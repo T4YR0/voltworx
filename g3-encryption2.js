@@ -133,7 +133,14 @@
     if(!equal(plain,back))throw new Error('Encryption2-Roundtrip/MAC-Test fehlgeschlagen.');
     const damaged=wire.slice();damaged[damaged.length-3]^=1;const c=new CryptoState();c.setAuth(auth);c.startSession();await c.setKey(key,auth);
     let rejected=false;try{await c.decrypt(damaged);}catch(_){rejected=true;}if(!rejected)throw new Error('Negativtest: falscher MAC wurde nicht abgewiesen.');
-    return Object.freeze({aesKnownAnswer:'OK',encryption2Roundtrip:'OK',macRejection:'OK',scope:'Lokale Kryptografie-Selbsttests; kein BLE-Zugriff und keine Roller-Authentifizierung.'});
+    const serial='1CGBF2524C1093',serialBytes=new TextEncoder().encode(serial),authParam=Uint8Array.from({length:16},(_,i)=>0x30+i),replyPayload=concat(authParam,serialBytes,new Uint8Array(14-serialBytes.length));
+    const preTxState=new CryptoState({sync2:SYNC2_GEN3,gen2:false}),preRxState=new CryptoState({sync2:SYNC2_GEN3,gen2:false});
+    await preTxState.setKey(serialBytes,null);await preRxState.setKey(serialBytes,null);
+    const preWire=await preTxState.encrypt(buildFrame(BOARD_BLE,CMD_PRE_COMM,1,replyPayload,SYNC2_GEN3));
+    const preDecoded=await decodePreComm(preWire,serial);
+    if(preDecoded.serial!==serial||!equal(preDecoded.authParameter,authParam)||!preDecoded.storedPassword)throw new Error('Gen3-PRE_COMM / Multi-Block-Decode-Test fehlgeschlagen.');
+    const preRequest=await buildPreComm(serial);if(preRequest.length!==13||preRequest[1]!==SYNC2_GEN3)throw new Error('Gen3-PRE_COMM-Aufbau-Test fehlgeschlagen.');
+    return Object.freeze({aesKnownAnswer:'OK',encryption2Roundtrip:'OK',macRejection:'OK',gen3PreCommBuild:'OK',gen3PreCommMultiBlockDecode:'OK',scope:'Lokale Kryptografie- und PRE_COMM-Simulationstests; kein BLE-Zugriff und keine Roller-Authentifizierung.'});
   }
   return Object.freeze({CryptoState,ReadOnlySession,buildFrame,parseFrame,buildPreComm,decodePreComm,hexToBytes,selfTest,constants:Object.freeze({BOARD_BLE,BOARD_VCU,CMD_READ,CMD_READ_ACK,CMD_AUTH,SYNC2_GEN2,SYNC2_GEN3})});
 });
