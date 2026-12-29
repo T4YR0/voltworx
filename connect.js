@@ -1753,7 +1753,10 @@
       const cryptoResult=targetDoc.createElement('div');cryptoResult.id='vwG30CryptoAuditResult';cryptoResult.style.cssText='font:11px monospace;white-space:pre-wrap;overflow-wrap:anywhere;color:#b9d8dc;margin-top:8px';cryptoResult.textContent=g30CryptoDiagnosticReport;cryptoAudit.appendChild(cryptoResult);
       handshakePanel.append(handshakeButton,handshakeResult,initAudit,cryptoAudit);root.prepend(handshakePanel);
     } else if(nus||list.some(s=>['6e400001-0000-0000-006e-696e65626f74','6e400001-b5a3-f393-e0a9-e50e24dcca9e'].includes(String(s.uuid).toLowerCase()))){
-      const g3LegacyService=list.find(s=>String(s.uuid).toLowerCase()==='6e400001-b5a3-f393-e0a9-e50e24dcca9e');\n      const g3Gen3Service=list.find(s=>String(s.uuid).toLowerCase()==='6e400001-0000-0000-006e-696e65626f74');\n      const g3Gen3Write=g3Gen3Service?.characteristics.find(c=>String(c.uuid).toLowerCase()==='6e400002-0000-0000-006e-696e65626f74'&&(c.properties?.write||c.properties?.writeWithoutResponse));\n      const g3Gen3Notify=g3Gen3Service?.characteristics.find(c=>String(c.uuid).toLowerCase()==='6e400004-0000-0000-006e-696e65626f74'&&(c.properties?.notify||c.properties?.indicate));
+      const g3LegacyService=list.find(s=>String(s.uuid).toLowerCase()==='6e400001-b5a3-f393-e0a9-e50e24dcca9e');
+      const g3Gen3Service=list.find(s=>String(s.uuid).toLowerCase()==='6e400001-0000-0000-006e-696e65626f74');
+      const g3Gen3Write=g3Gen3Service?.characteristics.find(c=>String(c.uuid).toLowerCase()==='6e400002-0000-0000-006e-696e65626f74'&&(c.properties?.write||c.properties?.writeWithoutResponse));
+      const g3Gen3Notify=g3Gen3Service?.characteristics.find(c=>String(c.uuid).toLowerCase()==='6e400004-0000-0000-006e-696e65626f74'&&(c.properties?.notify||c.properties?.indicate));
       const g3Write=g3LegacyService?.characteristics.find(c=>String(c.uuid).toLowerCase()==='6e400002-b5a3-f393-e0a9-e50e24dcca9e'&&(c.properties?.write||c.properties?.writeWithoutResponse));
       // Capture every known G3 RX notification characteristic across both UART services.
       // PRE_COMM TX remains exclusively on the confirmed Legacy UART 0002 channel.
