@@ -11,7 +11,9 @@ test("G3 Gen3 AUTH uses the Ninebot custom UART service and the existing user-su
   assert.match(bridge, /6e400004-0000-0000-006e-696e65626f74/);
   assert.match(bridge, /SERIAL_decrypt/);
   assert.match(bridge, /\[0-9a-fA-F\]\{32\}/);
-  assert.match(bridge, /new api\.ReadOnlySession\(\{sync2:0xA5,gen2:false\}\)/);
+  assert.match(bridge, /new api\.ReadOnlySession\(\{sync2:0xB5,gen2:false\}\)/);
+  assert.match(bridge, /__VW_CONNECT_BRIDGE_BUILD='20261229-g3-gen3-sync-b5-readonly01'/);
+  assert.doesNotMatch(bridge, /index:0x45,length:2/);
   assert.match(bridge, /session\.verifyAuthResponse\(authRaw\)/);
   assert.match(bridge, /liveAuthInput\.hidden=false/);
   const probe = await read("g3-probe.js");
@@ -33,21 +35,26 @@ test("G3 AUTH flow reuses the active Notify channel and never enrolls a password
 
 test("G3 read-only session enforces a fixed VCU register allowlist", async () => {
   const crypto = await read("g3-encryption2.js");
-  assert.match(crypto, /SYNC2_GEN3=0xA5/);
+  assert.match(crypto, /SYNC2_GEN2=0xA5/);
+  assert.match(crypto, /SYNC2_GEN3=0xB5/);
   assert.match(crypto, /SYNC2_WIFI_V2=0xB5/);
   assert.match(crypto, /READ_ONLY_REGISTERS=new Map/);
-  for (const [index, length] of [["0x55", "2"], ["0x45", "2"]]) {
+  for (const [index, length] of [["0x55", "2"]]) {
     assert.match(crypto, new RegExp(index + "," + length));
   }
   assert.match(crypto, /READ gesperrt/);
+  assert.match(crypto, /voltageBlocked/);
   assert.match(crypto, /readOnlyRegisterGuard:'OK'/);
+  const probe = await read("g3-probe.js");
+  assert.match(probe, /Ninebot-Custom-Dienst TX 0002 \/ RX 0004 mit 5A B5/);
+  assert.doesNotMatch(probe, /0x45 \(Akkuspannung\)/);
 });
 
-test("G3 v72 preview loads the matching crypto and bridge cache versions", async () => {
-  const html = await read("app-v72-preview.html");
-  assert.match(html, /VOLT WORX v72/);
-  assert.match(html, /20261229-g3-auth-readonly07/);
-  assert.match(html, /g3-encryption2\.js\?v=20261229-g3-encryption2-core08/);
+test("G3 v73 preview loads the matching crypto and bridge cache versions", async () => {
+  const html = await read("app-v73-preview.html");
+  assert.match(html, /VOLT WORX v73/);
+  assert.match(html, /20261229-g3-gen3-sync-b5-readonly01/);
+  assert.match(html, /g3-encryption2\.js\?v=20261229-g3-encryption2-core09/);
 });
 
 test("G3 browser bridge, crypto core and workflow scripts parse as valid JavaScript", async () => {

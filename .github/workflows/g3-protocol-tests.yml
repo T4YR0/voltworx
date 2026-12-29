@@ -1,0 +1,37 @@
+name: VOLT WORX G3 Protocol Regression Tests
+
+on:
+  pull_request:
+    paths:
+      - 'connect.js'
+      - 'g3-encryption2.js'
+      - 'g3-probe.js'
+      - 'tests/**'
+      - 'docs/g3-protocol-sources.md'
+      - '.github/workflows/g3-protocol-tests.yml'
+  push:
+    branches:
+      - main
+    paths:
+      - 'connect.js'
+      - 'g3-encryption2.js'
+      - 'g3-probe.js'
+      - 'tests/**'
+      - 'docs/g3-protocol-sources.md'
+      - '.github/workflows/g3-protocol-tests.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  g3-regression:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Run G3 read-only regression tests
+        run: node --test tests/g3-auth-readonly.test.mjs

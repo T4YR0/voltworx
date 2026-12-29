@@ -3,7 +3,7 @@
   // app-v55-test.html currently includes this bridge twice. Keep one live instance only.
   if(window.__VW_CONNECT_BRIDGE_ACTIVE)return;
   window.__VW_CONNECT_BRIDGE_ACTIVE=true;
-  window.__VW_CONNECT_BRIDGE_BUILD='20261229-g3-gatt-readonly02';
+  window.__VW_CONNECT_BRIDGE_BUILD='20261229-g3-gen3-sync-b5-readonly01';
   window.__VW_CONNECT_BRIDGE_DIAG={loadedAt:new Date().toISOString(),bindCount:0,clickCount:0,pointerCount:0,lastStage:'script loaded'};
   let targetWin=null,targetDoc=null,device=null,bluetoothWindow=null,active=[],busy=false;
   const clickBoundDocuments=new WeakSet();
@@ -1918,11 +1918,11 @@
           const keyText=String(liveAuthInput.value||'').trim();
           if(!/^[0-9a-fA-F]{32}$/.test(keyText)){
             liveAuthResult.textContent+='\n\nPRE_COMM ist erledigt. Für AUTH fehlt das eigene SERIAL_decrypt-Pairing-Passwort (32 Hex-Zeichen). Gib es oben ein und tippe erneut. Der PRE_COMM-Schritt wird nicht wiederholt.';
-            liveAuthButton.textContent='G3 AUTH + 2 LIVE-READS STARTEN';
+            liveAuthButton.textContent='G3 AUTH + BATTERIE-READ STARTEN';
             return;
           }
 
-          session=new api.ReadOnlySession({sync2:0xA5,gen2:false});
+          session=new api.ReadOnlySession({sync2:0xB5,gen2:false});
           const authTx=await session.prepare(preComm.serial,preComm.authParameter,keyText);
           liveAuthInput.value='';
           if(authTx.length!==27)throw new Error('AUTH-Frame hat unerwartete Länge ('+authTx.length+' statt 27 Byte).');
@@ -1936,11 +1936,10 @@
             'Handshake: AUTH-Antwortindex 0x01 · Antwort-MAC gültig · Zählerprüfung OK',
             'Leseboard: VCU 0x16',
             '',
-            'Starte zwei bestätigte VCU-READs …'
+            'Starte den bestätigten VCU-READ …'
           ].join('\n');
           const regs=[
-            {name:'Akkustand',index:0x55,length:2,scale:1,unit:'%',digits:0},
-            {name:'Akkuspannung',index:0x45,length:2,scale:0.01,unit:'V',digits:2}
+            {name:'Akkustand',index:0x55,length:2,scale:1,unit:'%',digits:0}
           ];
           const values=[];
           for(const reg of regs){
@@ -1960,13 +1959,13 @@
             '',
             ...values,
             '',
-            'Alle Antworten wurden lokal entschlüsselt und kryptografisch geprüft.',
+            'Die Antwort wurde lokal entschlüsselt und kryptografisch geprüft.',
             'Sitzungsschlüssel anschließend aus dem Arbeitsspeicher gelöscht.',
             'Kein SET_PWD, PAIR, Konfigurations- oder Fahrbefehl.'
           ].join('\n');
           g3Gen3PreCommCache=null;
-          status('Ninebot G3 · AUTH bestätigt · 2 Register sicher gelesen.','#7fe0a2');
-          log('G3 AUTH Read-only erfolgreich','Gen3 BLE 5A A5 · AUTH-MAC OK · VCU 0x16 · Zwei Registerantworten geprüft; keine Schlüsselwerte protokolliert.');
+          status('Ninebot G3 · AUTH bestätigt · 1 Register sicher gelesen.','#7fe0a2');
+          log('G3 AUTH Read-only erfolgreich','Gen3 BLE 5A B5 · AUTH-MAC OK · VCU 0x16 · Ein bestätigtes Register geprüft; keine Schlüsselwerte protokolliert.');
         }catch(error){
           liveAuthInput.value='';
           liveAuthResult.textContent='G3 GEN3 AUTH / READ fehlgeschlagen\n'+(error?.message||String(error))+'\n\nKein SET_PWD, PAIR oder Konfigurations-/Fahrbefehl wurde gesendet.';
