@@ -3,7 +3,7 @@
   // app-v55-test.html currently includes this bridge twice. Keep one live instance only.
   if(window.__VW_CONNECT_BRIDGE_ACTIVE)return;
   window.__VW_CONNECT_BRIDGE_ACTIVE=true;
-  window.__VW_CONNECT_BRIDGE_BUILD='20261229-g3-precomm-reference-matrix01';
+  window.__VW_CONNECT_BRIDGE_BUILD='20261229-g3-legacy-gen3-compare01';
   window.__VW_CONNECT_BRIDGE_DIAG={loadedAt:new Date().toISOString(),bindCount:0,clickCount:0,pointerCount:0,lastStage:'script loaded'};
   let targetWin=null,targetDoc=null,device=null,bluetoothWindow=null,active=[],busy=false;
   const clickBoundDocuments=new WeakSet();
@@ -1982,7 +1982,7 @@
           transport.stage='ABBRUCH: '+diagnosticStage;publishTransport();
           liveAuthInput.value='';
           liveAuthResult.textContent='G3 GEN3 PRE_COMM fehlgeschlagen\nPhase: '+diagnosticStage+'\nFehler: '+(error?.message||String(error))+'\n\n'+g3Gen3TransportReport+'\n\nKein SET_PWD, PAIR oder Konfigurations-/Fahrbefehl wurde gesendet.';
-          log('G3 Gen3 AUTH Read-only fehlgeschlagen · '+diagnosticStage,error?.message||String(error));
+          log('G3 Gen3 PRE_COMM ohne Antwort · '+diagnosticStage,error?.message||String(error));
         }finally{
           pendingResolve=null;
           if(rxQuietTimer)clearTimeout(rxQuietTimer);
@@ -2022,6 +2022,96 @@
         }
         persistRecoverySnapshot();
       });
+
+      // One-click A/B diagnostic: first the previously confirmed Legacy PRE_COMM,
+      // then the documented Gen3 Custom-BLE PRE_COMM on the same live GATT connection.
+      // Both are read-only INIT requests; no AUTH, PAIR, register or drive commands.
+      const comparePanel=targetDoc.createElement('section');
+      comparePanel.id='vwG3TransportComparePanel';
+      comparePanel.style.cssText='margin:12px 0;padding:13px;border:1px solid #39dce5;border-radius:11px;background:#102027;color:#e5f7f8';
+      const compareTitle=targetDoc.createElement('b');
+      compareTitle.textContent='G3 · LEGACY / GEN3 DIREKTVERGLEICH';
+      compareTitle.style.cssText='color:#39dce5;letter-spacing:.4px';
+      const compareHint=targetDoc.createElement('div');
+      compareHint.style.cssText='font-size:11px;line-height:1.5;color:#b5c9ce;margin:7px 0 9px';
+      compareHint.textContent='Führt auf derselben Bluetooth-Verbindung zuerst genau einen PRE_COMM über Legacy UART (5A A5) und danach die dokumentierten Gen3-Custom-BLE-PRE_COMM-Varianten (5A B5) aus. Vergleicht Antwortkanäle und Schreibstatus. Nur lesende INIT-Anfragen; kein Pairing und keine Authentifizierung.';
+      const compareButton=targetDoc.createElement('button');
+      compareButton.type='button';
+      compareButton.id='vwG3TransportCompareButton';
+      compareButton.textContent='LEGACY / GEN3 DIREKTVERGLEICH STARTEN';
+      compareButton.style.cssText='display:block;width:100%;min-height:46px;margin:9px 0;padding:11px;border:1px solid #39dce5;border-radius:9px;background:#0b343a;color:#dffeff;font-size:12px;font-weight:800;cursor:pointer';
+      const compareResult=targetDoc.createElement('div');
+      compareResult.id='vwG3TransportCompareResult';
+      compareResult.style.cssText='font:11px/1.55 monospace;white-space:pre-wrap;overflow-wrap:anywhere;color:#cce9ec;margin-top:8px';
+      compareResult.textContent='Bereit. Der Vergleich startet erst nach deinem Tastendruck.';
+      comparePanel.append(compareTitle,compareHint,compareButton,compareResult);
+      compareButton.addEventListener('click',async()=>{
+        if(compareButton.disabled)return;
+        if(!device?.gatt?.connected){compareResult.textContent='Abbruch: GATT ist nicht verbunden. Bitte zuerst den Roller verbinden.';return;}
+        compareButton.disabled=true;
+        compareButton.textContent='DIREKTVERGLEICH LÄUFT …';
+        const waitForButton=async(button,timeoutMs)=>{
+          const started=Date.now();let sawBusy=button.disabled;
+          while(Date.now()-started<timeoutMs){
+            if(button.disabled)sawBusy=true;
+            else if(sawBusy)return true;
+            await new Promise(resolve=>setTimeout(resolve,100));
+          }
+          return false;
+        };
+        try{
+          if(!g3PreCommAuditReport.startsWith('Namensquelle:')||!g3PreCommAuditReport.includes('Lokaler PRE_COMM-Aufbau: OK')){
+            compareResult.textContent='Schritt 1/3 · Lokaler Frame-Audit läuft · sendet nichts …';
+            await runG3PreCommLocalAudit();
+          }
+          if(!g3PreCommAuditReport.includes('Lokaler PRE_COMM-Aufbau: OK'))throw new Error('Lokaler PRE_COMM-Audit nicht erfolgreich. Es wurde noch nichts an den Roller gesendet.');
+          preCommButton.disabled=false;
+          compareResult.textContent='Schritt 2/3 · Legacy-PRE_COMM 5A A5 läuft …';
+          preCommButton.click();
+          if(!await waitForButton(preCommButton,18000))throw new Error('Legacy-PRE_COMM wurde nicht sauber beendet. Bitte Diagnosebericht sichern.');
+          const legacyReport=g3Result.textContent||'Kein Legacy-Ergebnis verfügbar.';
+          compareResult.textContent='Legacy-Test beendet. Schritt 3/3 · Gen3-Custom-PRE_COMM 5A B5 läuft …';
+          liveAuthButton.click();
+          if(!await waitForButton(liveAuthButton,40000))throw new Error('Gen3-PRE_COMM wurde nicht sauber beendet. Bitte Diagnosebericht sichern.');
+          const gen3Report=liveAuthResult.textContent||'Kein Gen3-Ergebnis verfügbar.';
+          const legacyOk=/PRE_COMM-Antwort strukturell geprüft|PRE_COMM bestätigt/i.test(legacyReport);
+          const gen3Ok=/GEN3 PRE_COMM: ERFOLGREICH/i.test(gen3Report);
+          const legacyRx=(legacyReport.match(/Legacy RX 0003:[^\n]*/i)||[])[0]||'Legacy RX 0003: keine Zusammenfassung verfügbar';
+          const customRx=(gen3Report.match(/RX 0004:[^\n]*/i)||[])[0]||'RX 0004: siehe Gen3-Transportbericht';
+          const customRx6=(gen3Report.match(/RX 0006:[^\n]*/i)||[])[0]||'RX 0006: siehe Gen3-Transportbericht';
+          let verdict='ERGEBNIS: Beide Transporttests ohne bestätigte PRE_COMM-Antwort. Der Vergleich ist nicht entscheidend.';
+          if(legacyOk&&!gen3Ok)verdict='ERGEBNIS: LEGACY ANTWORTET, GEN3 CUSTOM BLE NICHT. Damit ist die Transport-/Kanalabweichung auf derselben Verbindung reproduziert.';
+          else if(legacyOk&&gen3Ok)verdict='ERGEBNIS: Beide Transportwege antworten. Die vorherige Gen3-Timeout-Beobachtung ist nicht reproduzierbar.';
+          else if(!legacyOk&&gen3Ok)verdict='ERGEBNIS: Gen3 Custom BLE antwortet, Legacy in diesem Lauf nicht.';
+          compareResult.textContent=[
+            'VOLT WORX · G3 LEGACY / GEN3 DIREKTVERGLEICH',
+            'Gerät: '+(g30SerialNumber||device.name||device.id||'unbekannt'),
+            'GATT während des gesamten Vergleichs: '+(device?.gatt?.connected?'verbunden':'getrennt'),
+            '',
+            'LEGACY UART · 5A A5 · TX 0002',
+            'PRE_COMM-Antwort bestätigt: '+(legacyOk?'JA':'NEIN'),
+            legacyRx,
+            '',
+            'NINEBOT CUSTOM BLE · 5A B5 · TX 0002',
+            'PRE_COMM-Antwort bestätigt: '+(gen3Ok?'JA':'NEIN'),
+            customRx,
+            customRx6,
+            '',
+            verdict,
+            '',
+            'Sicherheit: ausschließlich PRE_COMM/INIT. Kein AUTH, SET_PWD, PAIR, Registerabruf oder Konfigurations-/Fahrbefehl.'
+          ].join(String.fromCharCode(10));
+          log('G3 Legacy/Gen3 Direktvergleich abgeschlossen',verdict);
+        }catch(error){
+          compareResult.textContent='DIREKTVERGLEICH ABGEBROCHEN\n'+(error?.message||String(error))+'\n\nLegacy-Ergebnis:\n'+(g3Result.textContent||'—')+'\n\nGen3-Ergebnis:\n'+(liveAuthResult.textContent||'—')+'\n\nEs wurden ausschließlich PRE_COMM/INIT-Anfragen verwendet.';
+          log('G3 Legacy/Gen3 Direktvergleich abgebrochen',error?.message||String(error));
+        }finally{
+          compareButton.disabled=false;
+          compareButton.textContent='LEGACY / GEN3 DIREKTVERGLEICH ERNEUT STARTEN';
+          persistRecoverySnapshot();
+        }
+      });
+      root.prepend(comparePanel);
 
       // No-key G3 diagnostics: only public standard GATT reads, no auth and no BLE writes.
       const g3NoKeyPanel=targetDoc.createElement('section');g3NoKeyPanel.id='vwG3NoKeyReadOnlyPanel';g3NoKeyPanel.style.cssText='margin-top:12px;padding:13px;border:1px solid #39dce5;border-radius:11px;background:#0d2027;color:#e5f7f8';
