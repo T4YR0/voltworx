@@ -39,7 +39,7 @@ test("G3 diagnostic report keeps header counts separate without guessing generat
   assert.match(report, /5A B5/);
   assert.doesNotMatch(report, /5A B5 wird nicht geparst/);
   assert.doesNotMatch(report, /Vollständige passive 5A A5-Rahmen/);
-  assert.match(report, /Header allein belegt keine Modellgeneration oder Transportrolle/);
+  assert.match(report, /keine Modell-\/Transportzuordnung allein aus dem Header/);
   assert.match(bridge, /Connect-Bridge-Build/);
   assert.match(bridge, /2A00 \/ 2A25 \/ 2A19/);
 });
