@@ -3,7 +3,7 @@
   // app-v55-test.html currently includes this bridge twice. Keep one live instance only.
   if(window.__VW_CONNECT_BRIDGE_ACTIVE)return;
   window.__VW_CONNECT_BRIDGE_ACTIVE=true;
-  window.__VW_CONNECT_BRIDGE_BUILD='20261229-g3-next-gatt-read01';
+  window.__VW_CONNECT_BRIDGE_BUILD='20261229-g3-next-gatt-read02';
   window.__VW_CONNECT_BRIDGE_DIAG={loadedAt:new Date().toISOString(),bindCount:0,clickCount:0,pointerCount:0,lastStage:'script loaded'};
   let targetWin=null,targetDoc=null,device=null,bluetoothWindow=null,active=[],busy=false;
   const clickBoundDocuments=new WeakSet();
@@ -1500,8 +1500,8 @@
         addService(entry.service,'enumeriert');
         for(const item of (entry.characteristics||[])){
           const id=String(item.uuid||'').toLowerCase().slice(0,8);
-          if(allowed.has(id)&&item.properties?.read){
-            candidates.set(id,{id,label:allowed.get(id),characteristic:item.characteristic,service:entry.uuid,source:'enumerierter Dienst'});
+          if(allowed.has(id)&&(item.properties?.read||id==='00002a19')){
+            candidates.set(id,{id,label:allowed.get(id),characteristic:item.characteristic,service:entry.uuid,source:'enumerierter Dienst',readAdvertised:!!item.properties?.read});
           }
         }
       }
@@ -1514,8 +1514,19 @@
           const chars=await withTimeout(service.getCharacteristics(),4000,'Zeitlimit beim Auflisten: '+label);
           for(const characteristic of chars){
             const id=String(characteristic.uuid||'').toLowerCase().slice(0,8);
-            if(allowed.has(id)&&characteristic.properties?.read){
-              candidates.set(id,{id,label:allowed.get(id),characteristic,service:service.uuid,source:'direkt aufgelöster Dienst'});
+            if(allowed.has(id)&&(characteristic.properties?.read||id==='00002a19')){
+              candidates.set(id,{id,label:allowed.get(id),characteristic,service:service.uuid,source:'direkt aufgelöster Dienst',readAdvertised:!!characteristic.properties?.read});
+            }
+          }
+          // Explicit 2A19 lookup: do not silently skip Battery Level merely because
+          // the browser reports READ=false. Attempt the standard read once and record
+          // the browser/device result; this is still strictly read-only.
+          if(serviceId==='battery_service'&&!candidates.has('00002a19')){
+            try{
+              const batteryLevel=await withTimeout(service.getCharacteristic('battery_level'),4000,'Zeitlimit beim direkten Auflösen von 2A19');
+              candidates.set('00002a19',{id:'00002a19',label:allowed.get('00002a19'),characteristic:batteryLevel,service:service.uuid,source:'direkte 2A19-Auflösung',readAdvertised:!!batteryLevel.properties?.read});
+            }catch(error){
+              rows.push('2A19 direkte Characteristic-Auflösung fehlgeschlagen: '+(error?.name||'Fehler')+' · '+(error?.message||String(error)));
             }
           }
         }catch(error){
@@ -1524,6 +1535,13 @@
       }
       const foundLabels=[...candidates.values()].map(x=>x.label);
       const missing=['00002a00','00002a25','00002a19'].filter(id=>!candidates.has(id));
+      const batteryCandidate=candidates.get('00002a19');
+      if(batteryCandidate){
+        rows.push('2A19 direkt gefunden · READ-Eigenschaft vom Browser: '+(batteryCandidate.readAdvertised?'ja':'NEIN')+' · Quelle: '+batteryCandidate.source+' · Dienst '+batteryCandidate.service+'.');
+        rows.push('2A19 wird unabhängig von der gemeldeten READ-Eigenschaft einmal tatsächlich mit readValue() geprüft.');
+      }else{
+        rows.push('2A19 nicht als Characteristic auflösbar · ein readValue()-Aufruf ist deshalb in dieser GATT-Sitzung nicht möglich.');
+      }
       if(foundLabels.length){
         rows.push('Gefundene lesbare Merkmale: '+foundLabels.join(', ')+'.');
       }else{
@@ -1551,7 +1569,8 @@
           rows.push(item.label+': '+(textValue||'(kein Text)')+' · HEX '+(hex(value)||'—')+' · Dienst '+item.service);
           if(item.label==='Seriennummer')setG30Serial(textValue,'GATT 2A25');
         }catch(error){
-          rows.push(item.label+': LESEN FEHLGESCHLAGEN · '+(error.message||String(error))+' · Dienst '+item.service);
+          const permissionNote=item.id==='00002a19'?' · READ laut GATT-Metadaten: '+(item.readAdvertised?'ja':'NEIN')+' · tatsächlicher 2A19-Leseversuch wurde ausgeführt':'';
+          rows.push(item.label+': LESEN FEHLGESCHLAGEN · '+(error?.name||'Fehler')+' · '+(error.message||String(error))+permissionNote+' · Dienst '+item.service);
         }
       }
       safeGattReport=rows.join(String.fromCharCode(10));
