@@ -3,6 +3,7 @@
   // app-v55-test.html currently includes this bridge twice. Keep one live instance only.
   if(window.__VW_CONNECT_BRIDGE_ACTIVE)return;
   window.__VW_CONNECT_BRIDGE_ACTIVE=true;
+  window.__VW_CONNECT_BRIDGE_BUILD='20261229-g3-next-gatt-read01';
   window.__VW_CONNECT_BRIDGE_DIAG={loadedAt:new Date().toISOString(),bindCount:0,clickCount:0,pointerCount:0,lastStage:'script loaded'};
   let targetWin=null,targetDoc=null,device=null,bluetoothWindow=null,active=[],busy=false;
   const clickBoundDocuments=new WeakSet();
@@ -398,12 +399,13 @@
     const lines=[
       'VOLT WORX · KOMPAKTER BLE-DIAGNOSEBERICHT',
       'Erstellt: '+new Date().toISOString(),
+      'Connect-Bridge-Build: '+(window.__VW_CONNECT_BRIDGE_BUILD||'unbekannt'),
       'Gerät: '+(device?.name||device?.id||'unbekannt'),
       'GATT verbunden: '+(device?.gatt?.connected?'ja':'nein'),
       'Notify-Kanäle aktiv: '+active.length,
       'Protokollprofil: '+profileName,
       'Testprofil: '+(g30Variant==='auto'?'Automatisch':g30Variant),
-      '', isG3Encryption2?'G3-GATT-LESECHECK (2A00 / 2A25)':'G30-STANDARD-GERÄTEINFO-ANALYSE', safeGattReport,
+      '', isG3Encryption2?'G3-GATT-LESECHECK (2A00 / 2A25 / 2A19)':'G30-STANDARD-GERÄTEINFO-ANALYSE', safeGattReport,
       '', family+'-SERIENNUMMER', g30SerialReport,
       '', isG3Encryption2?'G3-PRE_COMM-INIT-TEST':'G30-INIT-PING-VERBINDUNGSTEST', isG3Encryption2?g3PreCommReport:g30HandshakeReport,
       ...(isG3Encryption2?[]:['', 'G30-PAIRING-VERBINDUNGSTEST', g30PairReport]),
@@ -432,7 +434,7 @@
       const g3Markers=g3PassiveReport?.markers||{'5A A5':0,'5A B5':0};
       lines.push('','G3-ENCRYPTION2-ANALYSE',
         'Vollständige passive Encryption2-Rahmen auf RX 0003/0004/0006: '+g3PassiveFrameCount,
-        'Rahmen nach Header: 5A A5 (Gen2) '+(g3FrameCounts['5A A5']||0)+' · 5A B5 (Gen3) '+(g3FrameCounts['5A B5']||0),
+        'Rahmen nach Header: 5A A5 '+(g3FrameCounts['5A A5']||0)+' · 5A B5 '+(g3FrameCounts['5A B5']||0)+' (Header allein belegt keine Modellgeneration oder Transportrolle),
         'Gezählte Sync-Marker in Notify-Daten: 5A A5 '+(g3Markers['5A A5']||0)+' · 5A B5 '+(g3Markers['5A B5']||0),
         'PRE_COMM-Handshake (Struktur/Prüfsumme, keine Authentifizierung): '+g3PreCommReport,
         'PRE_COMM-LOKALER AUFBAU-/SCHLÜSSELAUDIT',g3PreCommAuditReport,
@@ -1559,7 +1561,7 @@
       safeGattReport='Analyse nicht möglich: '+(error.message||String(error));
       resultEl.textContent=safeGattReport;
       log(isG3GattProfile?'G3 GATT-Lesecheck fehlgeschlagen':'G30 Standard-Geräteinfo-Analyse fehlgeschlagen',safeGattReport);
-    }finally{buttonEl.disabled=false;buttonEl.textContent=isG3GattProfile?'GATT-LESECHECK STARTEN · 2A00 / 2A25':'Standard-Geräteinfos lesend prüfen';}
+    }finally{buttonEl.disabled=false;buttonEl.textContent=isG3GattProfile?'GATT-LESECHECK · GERÄTEINFO + AKKU':'Standard-Geräteinfos lesend prüfen';}
   };
   const render=list=>{
     const root=infoRoot();if(!root)return;
@@ -1639,7 +1641,7 @@
       const g3GattProfile=(list||[]).some(s=>String(s.uuid).toLowerCase()==='6e400001-0000-0000-006e-696e65626f74');
       const safeTitle=targetDoc.createElement('b');safeTitle.textContent=g3GattProfile?'Ninebot G3 · GATT-Lesecheck (2A00 / 2A25)':'Ninebot · Sichere Geräteinfo-Analyse';safePanel.appendChild(safeTitle);
       const safeHint=targetDoc.createElement('div');safeHint.style.cssText='font-size:11px;color:#a9bdc4;margin:6px 0 9px';safeHint.textContent=g3GattProfile?'Optionaler, rein lesender Zusatzcheck für standardisierte Geräteinfos. Wenn 2A00/2A25 nicht angeboten werden, ist das kein Fehler und blockiert die Geräteidentität nicht: Die G3-Seriennummer wird aus der bestätigten PRE_COMM-Antwort übernommen. Keine UART-Nachricht und kein Schreibzugriff.':'Liest standardisierte GATT-Informationen einschließlich Seriennummer 2A25, sofern der Roller diesen Wert bereitstellt. Unbekannte oder nicht standardisierte BLE-Felder bleiben gesperrt.';safePanel.appendChild(safeHint);
-      const safeRead=targetDoc.createElement('button');safeRead.id='vwG3GattReadButton';safeRead.type='button';safeRead.textContent=g3GattProfile?'GATT-LESECHECK starten':'Standard-Geräteinfos lesend prüfen';safeRead.style.cssText='display:block;width:100%;min-height:44px;padding:11px 14px;font-size:13px;font-weight:800;border:1px solid #39dce5;border-radius:9px;background:#0b343a;color:#dffeff;cursor:pointer';
+      const safeRead=targetDoc.createElement('button');safeRead.id='vwG3GattReadButton';safeRead.type='button';safeRead.textContent=g3GattProfile?'GATT-LESECHECK · GERÄTEINFO + AKKU':'Standard-Geräteinfos lesend prüfen';safeRead.style.cssText='display:block;width:100%;min-height:44px;padding:11px 14px;font-size:13px;font-weight:800;border:1px solid #39dce5;border-radius:9px;background:#0b343a;color:#dffeff;cursor:pointer';
       const safeResult=targetDoc.createElement('div');safeResult.id='vwG30SafeGattResult';safeResult.style.cssText='font:11px monospace;white-space:pre-wrap;overflow-wrap:anywhere;color:#9ce7c0;margin-top:8px';safeResult.textContent='Noch nicht geprüft.';
       safeRead.addEventListener('click',()=>runG30SafeGattAnalysis(list,safeRead,safeResult));safePanel.append(safeRead,safeResult);
       const observe=targetDoc.createElement('button');observe.type='button';observe.textContent='15 Sekunden passiv beobachten';observe.style.cssText='padding:8px 10px;font-size:11px;margin:7px 0 0 7px';
