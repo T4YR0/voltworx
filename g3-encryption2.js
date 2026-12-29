@@ -8,7 +8,7 @@
   if(root)root.VWG3Encryption2=api;
 })(typeof globalThis!=='undefined'?globalThis:this,function(){
   'use strict';
-  const SYNC1=0x5A,SYNC2_GEN2=0xA5,SYNC2_GEN3=0xB5,BT_ID=0x3E,BOARD_BLE=0x04,BOARD_VCU=0x16;\n  const FW_DATA=Uint8Array.from([0x97,0xCF,0xB8,0x02,0x84,0x41,0x43,0xDE,0x56,0x00,0x2B,0x3B,0x34,0x78,0x0A,0x5D]);
+  const SYNC1=0x5A,SYNC2_GEN2=0xA5,SYNC2_GEN3=0xB5,BT_ID=0x3E,BOARD_BLE=0x04,BOARD_VCU=0x16,CMD_PRE_COMM=0x5B;\n  const FW_DATA=Uint8Array.from([0x97,0xCF,0xB8,0x02,0x84,0x41,0x43,0xDE,0x56,0x00,0x2B,0x3B,0x34,0x78,0x0A,0x5D]);
   const CMD_READ=0x01,CMD_READ_ACK=0x04,CMD_AUTH=0x5D;
   const ZERO16=new Uint8Array(16);
   const bytes=v=>v instanceof Uint8Array?v:new Uint8Array(v);
@@ -60,7 +60,7 @@
       const count=(raw[raw.length-2]<<8)|raw[raw.length-1],cipher=raw.slice(3,-6);
       if(count===0){
         if(this.snMode)throw new Error('Unverschlüsselter PRE_COMM-Frame nach Sitzungsstart verworfen.');
-        const stream=await aesBlock(this.key,this.ecbInput),payload=xor(cipher,stream.slice(0,cipher.length));
+        const stream=await aesBlock(this.key,this.ecbInput),parts=[];\n        for(let off=0;off<cipher.length;off+=16)parts.push(xor(cipher.slice(off,off+16),stream.slice(0,Math.min(16,cipher.length-off))));\n        const payload=concat(...parts);
         let sum=0;for(const v of payload)sum=(sum+v)&0xFFFF;const check=(~sum)&0xFFFF;
         if(raw[raw.length-4]!== (check&255)||raw[raw.length-3]!==((check>>>8)&255))throw new Error('PRE_COMM-Prüfsumme ungültig.');
         return concat(raw.slice(0,3),payload);
@@ -94,7 +94,7 @@
     return Object.freeze({board:p[3],command:p[5],index:p[6],payload:p.slice(7)});
   }
   class ReadOnlySession{
-    constructor({sync2=SYNC2_GEN2,gen2=true}={}){this.sync2=sync2;this.crypto=new CryptoState({sync2,gen2});this.serial='';this.authenticated=false;this.authParameter=null;}
+    constructor({sync2=SYNC2_GEN3,gen2=false}={}){this.sync2=sync2;this.crypto=new CryptoState({sync2,gen2});this.serial='';this.authenticated=false;this.authParameter=null;}
     async prepare(serial,authParameter,passwordHex){
       if(!/^[A-Za-z0-9-]{8,20}$/.test(String(serial||'')))throw new Error('Keine bestätigte G3-Seriennummer vorhanden.');
       const auth=bytes(authParameter);if(auth.length!==16)throw new Error('PRE_COMM-Authparameter fehlen oder sind ungültig.');
@@ -135,5 +135,5 @@
     let rejected=false;try{await c.decrypt(damaged);}catch(_){rejected=true;}if(!rejected)throw new Error('Negativtest: falscher MAC wurde nicht abgewiesen.');
     return Object.freeze({aesKnownAnswer:'OK',encryption2Roundtrip:'OK',macRejection:'OK',scope:'Lokale Kryptografie-Selbsttests; kein BLE-Zugriff und keine Roller-Authentifizierung.'});
   }
-  return Object.freeze({CryptoState,ReadOnlySession,buildFrame,parseFrame,hexToBytes,selfTest,constants:Object.freeze({BOARD_BLE,BOARD_VCU,CMD_READ,CMD_READ_ACK,CMD_AUTH,SYNC2_GEN2,SYNC2_GEN3})});
+  return Object.freeze({CryptoState,ReadOnlySession,buildFrame,parseFrame,buildPreComm,decodePreComm,hexToBytes,selfTest,constants:Object.freeze({BOARD_BLE,BOARD_VCU,CMD_READ,CMD_READ_ACK,CMD_AUTH,SYNC2_GEN2,SYNC2_GEN3})});
 });
