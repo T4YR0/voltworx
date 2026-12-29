@@ -3842,6 +3842,19 @@ appFrame.addEventListener("load",()=>{if(appFrame.dataset.vwReady!=="1")return;t
     section.querySelector("#vwConnectScan").addEventListener("click",()=>{if(typeof w.vwConnectScan==="function")w.vwConnectScan();else section.querySelector("#vwConnectStatus").textContent="Bluetooth-Schnittstelle wird geladen. Bitte erneut versuchen.";});
     section.querySelector("#vwConnectBack").addEventListener("click",()=>{if(typeof w.vwConnectBack==="function")w.vwConnectBack();});
    }
+   /* Firmware & Unlock direkt im stabilen Connect-Initializer einfügen. */
+   const connectPage=d.getElementById("vwConnectPage");
+   if(connectPage&&!d.getElementById("vwFirmwareUnlockEntry")){
+    const panel=d.createElement("section");
+    panel.id="vwFirmwareUnlockEntry";
+    panel.style.cssText="margin:14px 0;padding:16px;border:1px solid #28616a;border-radius:14px;background:linear-gradient(145deg,#142a32,#10191f);color:#eaf6f8;font:13px/1.5 Arial,sans-serif;box-shadow:0 0 18px #39dce51a";
+    panel.innerHTML='<div style="color:#39dce5;font-size:10px;font-weight:900;letter-spacing:1.3px">VOLT WORX · ERWEITERTER SERVICE</div><h2 style="margin:7px 0 5px;font-size:19px">Firmware &amp; Unlock</h2><p style="margin:0 0 12px;color:#a9bdc4">Firmwarestände, Kompatibilität und künftig unterstützte Firmware-Funktionen zentral verwalten.</p><button type="button" id="vwFirmwareUnlockButton" aria-expanded="false" style="display:flex;align-items:center;justify-content:center;gap:15px;width:100%;min-height:48px;padding:12px 10px;border:1px solid #39dce5;border-radius:10px;background:linear-gradient(110deg,#0b343a,#12323b);color:#eaffff;font-size:14px;font-weight:900;letter-spacing:.45px;cursor:pointer"><span aria-hidden="true" style="color:#39dce5;font-size:23px;line-height:1;text-shadow:0 0 9px #39dce599">ϟ</span><span>FIRMWARE &amp; UNLOCK</span><span aria-hidden="true" style="color:#39dce5;font-size:23px;line-height:1;text-shadow:0 0 9px #39dce599">ϟ</span></button><div id="vwFirmwareUnlockInfo" hidden style="margin-top:12px;padding:12px;border:1px solid #31515a;border-radius:9px;background:#0b141a;color:#c9dadd"><b style="color:#39dce5">Vorbereitung – noch nicht freigegeben</b><p style="margin:7px 0">Geplant sind Firmware-Übersicht, Geräte-/Controller-Kompatibilität und später klar getrennte, geprüfte Abläufe für unterstützte Modelle.</p><p style="margin:0;color:#f0d99b">Wichtig: Dieser Einstieg verändert aktuell keine Firmware. Es werden keine BLE-Schreibbefehle, Unlock-Vorgänge oder Flash-Aktionen ausgeführt.</p></div>';
+    const connectCard=connectPage.querySelector(".vwConnectCard");
+    if(connectCard)connectCard.insertAdjacentElement("afterend",panel);else connectPage.appendChild(panel);
+    const firmwareButton=panel.querySelector("#vwFirmwareUnlockButton");
+    const firmwareInfo=panel.querySelector("#vwFirmwareUnlockInfo");
+    firmwareButton.addEventListener("click",()=>{const open=firmwareInfo.hidden;firmwareInfo.hidden=!open;firmwareButton.setAttribute("aria-expanded",String(open));});
+   }
    const scanButton=d.getElementById("vwConnectScan");
    if(scanButton&&scanButton.dataset.vwStableScanBound!=="1"){
     scanButton.dataset.vwStableScanBound="1";
