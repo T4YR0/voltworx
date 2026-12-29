@@ -49,6 +49,7 @@ test("G3 read-only session enforces a fixed VCU register allowlist", async () =>
   assert.match(crypto, /voltageBlocked/);
   assert.match(crypto, /readOnlyRegisterGuard:'OK'/);
   assert.match(crypto, /gen3PreCommAlternateBoard:'OK'/);
+  assert.match(crypto, /gen3ResponseAddressing:'OK'/);
   const probe = await read("g3-probe.js");
   assert.match(probe, /Ninebot-Custom-Dienst TX 0002 \/ RX 0004 mit 5A B5/);
   assert.doesNotMatch(probe, /0x45 \(Akkuspannung\)/);
@@ -58,7 +59,7 @@ test("G3 v73 preview loads the matching crypto and bridge cache versions", async
   const html = await read("app-v73-preview.html");
   assert.match(html, /VOLT WORX v73/);
   assert.match(html, /20261229-g3-gen3-sync-b5-readonly01/);
-  assert.match(html, /g3-encryption2\.js\?v=20261229-g3-encryption2-core11/);
+  assert.match(html, /g3-encryption2\.js\?v=20261229-g3-encryption2-core12/);
   assert.match(html, /connect\.js\?v=20261229-g3-gen3-handshake-matrix01/);
 });
 
@@ -74,17 +75,20 @@ test("G3 browser bridge, crypto core and workflow scripts parse as valid JavaScr
 });
 
 
-test("G3 Encryption2 parser reads board after the Bluetooth ID and passes its local PRE_COMM self-test", async () => {
+test("G3 Encryption2 parser reads the source board from reply byte 3 and passes its local PRE_COMM self-test", async () => {
   const source = await read("g3-encryption2.js");
   const sandbox = { module: { exports: {} }, TextEncoder, TextDecoder, Uint8Array, crypto: webcrypto };
   sandbox.globalThis = sandbox;
   runInNewContext(source, sandbox, { filename: "g3-encryption2.js" });
   const api = sandbox.module.exports;
-  const frame = api.parseFrame(api.buildFrame(0x04, 0x5B, 1, new Uint8Array(30), 0xB5));
+  const reply = Uint8Array.of(0x5A,0xB5,30,0x04,0x3E,0x5B,1,...new Uint8Array(30));
+  const frame = api.parseFrame(reply);
   assert.equal(frame.board, 0x04);
+  assert.equal(frame.destination, 0x3E);
   assert.equal(frame.command, 0x5B);
   assert.equal(frame.index, 1);
   assert.equal(frame.payload.length, 30);
   const result = await api.selfTest();
   assert.equal(result.gen3PreCommMultiBlockDecode, "OK");
+  assert.equal(result.gen3ResponseAddressing, "OK");
 });
