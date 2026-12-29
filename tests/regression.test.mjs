@@ -554,7 +554,7 @@ test("G3 local PRE_COMM audit matches the documented 5A A5 Nordic-UART reference
   assert.ok(bridge.includes("kein AUTH-Nachweis und keine BLE-Anfrage"));
   assert.ok(!bridge.includes("Referenzkandidat SHA-1(UTF-8-Name + dataBasic)"));
   const preview = await read("app-v57-preview.html");
-  assert.ok(preview.includes("20261229-g3-gen2-gen3-parser02"));
+  assert.ok(preview.includes("20261229-g3-observed-precomm03"));
 });
 
 
@@ -666,7 +666,7 @@ test("G3 transport metadata audit enumerates GATT capabilities without reading v
   assert.ok(preview.includes("20261228-g3-read-ack-payload01"));
   const probeVersions = preview.split("g3-probe.js?v=").slice(1).map(part => part.split('"')[0]);
   assert.equal(probeVersions.length, 2);
-  assert.ok(probeVersions.every(version => version === "20261229-g3-gen2-gen3-parser02"));
+  assert.ok(probeVersions.every(version => version === "20261229-g3-observed-precomm03"));
 });
 
 test("G3 passive envelope reports the actual A5/B5 header and masks trailer bytes", async () => {
