@@ -1844,7 +1844,7 @@
       // memory only; no SET_PWD, PAIR, configuration or ride command is exposed.
       const liveAuthPanel=targetDoc.createElement('section');liveAuthPanel.id='vwG3ReadOnlyAuthPanel';liveAuthPanel.style.cssText='margin-top:10px;padding:13px;border:1px solid #39dce5;border-radius:11px;background:#0d2027;color:#e5f7f8';
       const liveAuthTitle=targetDoc.createElement('b');liveAuthTitle.textContent='G3 · AUTHENTIFIZIERTE READ-ONLY-SITZUNG';liveAuthTitle.style.cssText='color:#39dce5;letter-spacing:.4px';liveAuthPanel.appendChild(liveAuthTitle);
-      const liveAuthIntro=targetDoc.createElement('div');liveAuthIntro.style.cssText='font-size:11px;line-height:1.55;color:#b5c9ce;margin:7px 0 9px';liveAuthIntro.textContent='G3-Referenzintegration: Encryption2 über den Ninebot-Custom-Dienst (TX 0002 / RX 0004), AES-128 mit Antwort-MAC und VCU-Board 0x16. Für einen bereits mit der Segway-App verbundenen Roller wird das vorhandene Pairing-Passwort SERIAL_decrypt benötigt (32 Hex-Zeichen). Der Code bleibt nur im Arbeitsspeicher. Kein SET_PWD, kein PAIR und keine Konfigurations- oder Fahrbefehle. Veröffentlichte Quellen unterscheiden sich beim Sync-Byte; AUTH gilt erst nach echter MAC-Prüfung als bestätigt.';liveAuthPanel.appendChild(liveAuthIntro);
+      const liveAuthIntro=targetDoc.createElement('div');liveAuthIntro.style.cssText='font-size:11px;line-height:1.55;color:#b5c9ce;margin:7px 0 9px';liveAuthIntro.textContent='G3-Referenzintegration: Encryption2 über den Ninebot-Custom-Dienst (TX 0002 / RX 0004), BLE-Header 5A A5, AES-128 mit Antwort-MAC und VCU-Board 0x16. Die aktuelle BLE-Dokumentation bestätigt 5A A5; der B5-Ansatz aus einer anderen Integration wird wegen des Widerspruchs zu Wi-Fi v2 hier ausdrücklich nicht verwendet. Für einen bereits mit der Segway-App verbundenen Roller wird das vorhandene Pairing-Passwort SERIAL_decrypt benötigt (32 Hex-Zeichen). Es bleibt nur im Arbeitsspeicher. Kein SET_PWD, kein PAIR und keine Konfigurations- oder Fahrbefehle.';liveAuthPanel.appendChild(liveAuthIntro);
       const liveAuthInput=targetDoc.createElement('input');liveAuthInput.type='password';liveAuthInput.id='vwG3PairingKeyInput';liveAuthInput.autocomplete='off';liveAuthInput.autocapitalize='off';liveAuthInput.spellcheck=false;liveAuthInput.inputMode='text';liveAuthInput.placeholder='SERIAL_decrypt · 32 Hex-Zeichen';liveAuthInput.maxLength=32;liveAuthInput.style.cssText='display:block;width:100%;box-sizing:border-box;min-height:44px;padding:10px 12px;border:1px solid #47717b;border-radius:8px;background:#08151b;color:#eaffff;font:14px monospace;letter-spacing:1px';
       const liveAuthButton=targetDoc.createElement('button');liveAuthButton.type='button';liveAuthButton.textContent='G3 GEN3 PRE_COMM / AUTH + LIVE-READS';liveAuthButton.disabled=false;liveAuthButton.title='Ermittelt zuerst PRE_COMM. Mit dem eigenen 32-stelligen Pairing-Passwort folgt eine AUTH-Sitzung und ausschließlich die freigegebene VCU-READ-Liste.';liveAuthButton.style.cssText='display:block;width:100%;min-height:46px;margin:9px 0;padding:11px;border:1px solid #39dce5;border-radius:9px;background:#0b343a;color:#dffeff;font-size:12px;font-weight:800;cursor:pointer';
       const liveAuthResult=targetDoc.createElement('div');liveAuthResult.id='vwG3ReadOnlyAuthResult';liveAuthResult.style.cssText='font:11px/1.55 monospace;white-space:pre-wrap;overflow-wrap:anywhere;color:#cce9ec;margin-top:8px';liveAuthResult.textContent='Bereit. Erster Klick: Gen3-PRE_COMM auf dem Ninebot-Custom-Kanal. Danach kannst du das eigene Pairing-Passwort eingeben; es wird nicht gespeichert.';
@@ -1922,7 +1922,7 @@
             return;
           }
 
-          session=new api.ReadOnlySession({sync2:0xB5,gen2:false});
+          session=new api.ReadOnlySession({sync2:0xA5,gen2:false});
           const authTx=await session.prepare(preComm.serial,preComm.authParameter,keyText);
           liveAuthInput.value='';
           if(authTx.length!==27)throw new Error('AUTH-Frame hat unerwartete Länge ('+authTx.length+' statt 27 Byte).');
@@ -1971,7 +1971,7 @@
           ].join('\n');
           g3Gen3PreCommCache=null;
           status('Ninebot G3 · AUTH bestätigt · 7 Register sicher gelesen.','#7fe0a2');
-          log('G3 AUTH Read-only erfolgreich','Gen3 5A B5 · AUTH-MAC OK · VCU 0x16 · sieben Registerantworten geprüft; keine Schlüsselwerte protokolliert.');
+          log('G3 AUTH Read-only erfolgreich','Gen3 BLE 5A A5 · AUTH-MAC OK · VCU 0x16 · sieben Registerantworten geprüft; keine Schlüsselwerte protokolliert.');
         }catch(error){
           liveAuthInput.value='';
           liveAuthResult.textContent='G3 GEN3 AUTH / READ fehlgeschlagen\n'+(error?.message||String(error))+'\n\nKein SET_PWD, PAIR oder Konfigurations-/Fahrbefehl wurde gesendet.';
