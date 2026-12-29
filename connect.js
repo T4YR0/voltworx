@@ -1918,7 +1918,7 @@
           const keyText=String(liveAuthInput.value||'').trim();
           if(!/^[0-9a-fA-F]{32}$/.test(keyText)){
             liveAuthResult.textContent+='\n\nPRE_COMM ist erledigt. Für AUTH fehlt das eigene SERIAL_decrypt-Pairing-Passwort (32 Hex-Zeichen). Gib es oben ein und tippe erneut. Der PRE_COMM-Schritt wird nicht wiederholt.';
-            liveAuthButton.textContent='G3 AUTH + 2 LIVE-READS STARTEN';
+            liveAuthButton.textContent='G3 AUTH + BATTERIE-READ STARTEN';
             return;
           }
 
@@ -1964,7 +1964,7 @@
             'Kein SET_PWD, PAIR, Konfigurations- oder Fahrbefehl.'
           ].join('\n');
           g3Gen3PreCommCache=null;
-          status('Ninebot G3 · AUTH bestätigt · 2 Register sicher gelesen.','#7fe0a2');
+          status('Ninebot G3 · AUTH bestätigt · 1 Register sicher gelesen.','#7fe0a2');
           log('G3 AUTH Read-only erfolgreich','Gen3 BLE 5A B5 · AUTH-MAC OK · VCU 0x16 · Ein bestätigtes Register geprüft; keine Schlüsselwerte protokolliert.');
         }catch(error){
           liveAuthInput.value='';
