@@ -1328,7 +1328,7 @@ function install(){
      if(!d.querySelector('script[data-vw-g3-probe="1"]')){
       const probe=d.createElement("script");
       probe.dataset.vwG3Probe="1";
-      probe.src=new URL("/g3-probe.js?v=20261229-g3-gen2-gen3-parser02",location.href).href;
+      probe.src=new URL("/g3-probe.js?v=20261229-g3-observed-precomm03",location.href).href;
       (d.head||d.documentElement).appendChild(probe);
      }
     };
@@ -1345,7 +1345,7 @@ function install(){
     if(!d.querySelector('script[data-vw-g3-raw-parser="1"]')){
      const rawParser=d.createElement("script");
      rawParser.dataset.vwG3RawParser="1";
-     rawParser.src=new URL("/g3-raw-frame-parser.js?v=20261229-g3-gen2-gen3-parser02",location.href).href;
+     rawParser.src=new URL("/g3-raw-frame-parser.js?v=20261229-g3-observed-precomm03",location.href).href;
      rawParser.onload=loadAckDecoder;
      rawParser.onerror=()=>{const n=d.getElementById("vwConnectStatus");if(n)n.textContent="FEHLER: G3-Rohdatenparser konnte nicht geladen werden.";};
      (d.head||d.documentElement).appendChild(rawParser);
@@ -3872,7 +3872,7 @@ appFrame.addEventListener("load",()=>{if(appFrame.dataset.vwReady!=="1")return;t
      ackDecoder.onload=()=>{
       const probe=d.createElement("script");
       probe.dataset.vwG3Probe="1";
-      probe.src=w.location.origin+"/g3-probe.js?v=20261229-g3-gen2-gen3-parser02";
+      probe.src=w.location.origin+"/g3-probe.js?v=20261229-g3-observed-precomm03";
       probe.onload=()=>{
        const bridge=d.createElement("script");
        bridge.dataset.vwConnectBridge="1";
@@ -3904,7 +3904,7 @@ appFrame.addEventListener("load",()=>{if(appFrame.dataset.vwReady!=="1")return;t
     if(!d.querySelector('script[data-vw-g3-raw-parser="1"]')){
      const rawParser=d.createElement("script");
      rawParser.dataset.vwG3RawParser="1";
-     rawParser.src=w.location.origin+"/g3-raw-frame-parser.js?v=20261229-g3-gen2-gen3-parser02";
+     rawParser.src=w.location.origin+"/g3-raw-frame-parser.js?v=20261229-g3-observed-precomm03";
      rawParser.onload=loadAckDecoder;
      rawParser.onerror=()=>{
       const statusNode=d.getElementById("vwConnectStatus");
