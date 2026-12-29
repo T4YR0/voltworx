@@ -1320,7 +1320,7 @@ function install(){
    if(statusNode)statusNode.textContent="Bluetooth-Brücke wird direkt im App-Fenster geladen …";
    const bridge=d.createElement("script");
    bridge.dataset.vwConnectBridge="1";
-   bridge.src=new URL("/connect.js?v=20261229-g3-gen3-sync-b5-readonly01",location.href).href;
+   bridge.src=new URL("/connect.js?v=20261229-g3-transport-diag01",location.href).href;
    bridge.onload=()=>{
     const n=d.getElementById("vwConnectStatus");
     if(n&&n.textContent.startsWith("Bluetooth-Brücke wird direkt"))n.textContent="Bluetooth-Brücke geladen · Buttonbindung wird geprüft …";
@@ -3890,7 +3890,7 @@ appFrame.addEventListener("load",()=>{if(appFrame.dataset.vwReady!=="1")return;t
        probe.onload=()=>{
         const bridge=d.createElement("script");
         bridge.dataset.vwConnectBridge="1";
-        bridge.src=w.location.origin+"/connect.js?v=20261229-g3-gen3-sync-b5-readonly01";
+        bridge.src=w.location.origin+"/connect.js?v=20261229-g3-transport-diag01";
         bridge.onload=()=>{
          const statusNode=d.getElementById("vwConnectStatus");
          if(statusNode&&statusNode.textContent.startsWith("Bereit.")){
