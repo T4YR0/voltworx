@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { createRequire } from "node:module";
 const require = createRequire(import.meta.url);
-const { createParser, OVERHEAD } = require("../g3-raw-frame-parser.js");
+const { createParser, OVERHEAD, validateObservedPreComm } = require("../g3-raw-frame-parser.js");
 
 const frame = (payload) => {
   const bytes = new Uint8Array(OVERHEAD + payload.length);
@@ -20,6 +20,7 @@ test("G3 parser reassembles a frame split across notifications", () => {
   const second = parser.push(input.slice(7));
   assert.equal(second.frames.length, 1);
   assert.equal(second.frames[0].totalLength, input.length);
+  assert.equal(second.frames[0].overheadLength, 13);
   assert.deepEqual(second.frames[0].bytes, input);
   assert.equal(second.pendingBytes, 0);
 });
@@ -76,9 +77,38 @@ test("G3 parser rejects non-byte input", () => {
 });
 
 test("G3 parser does not claim checksum or decryption validation", () => {
-  const parser = createParser();
-  const result = parser.push(frame([0x01]));
+  const result = createParser().push(frame([0x01]));
   assert.equal(result.frames.length, 1);
   assert.equal("checksumValid" in result.frames[0], false);
   assert.equal("decrypted" in result.frames[0], false);
+});
+
+test("real G3 PRE_COMM report metadata matches the observed 43-byte Legacy UART profile", () => {
+  const result = validateObservedPreComm({
+    serial: "1CGBF2524C1093",
+    header: "5A A5",
+    channel: "6E400003-B5A3-F393-E0A9-E50E24DCCA9E",
+    totalLength: 43,
+    payloadLength: 30,
+    sourceBoard: 0x04,
+    checksumStatus: "OK"
+  });
+  assert.equal(result.valid, true);
+  assert.equal(result.overheadLength, 13);
+  assert.equal(result.scope.includes("keine Rohdaten"), true);
+  assert.equal("rawBytes" in result, false);
+});
+
+test("observed G3 PRE_COMM metadata validator rejects a wrong channel or length", () => {
+  const result = validateObservedPreComm({
+    serial: "1CGBF2524C1093",
+    header: "5A A5",
+    channel: "6E400006-0000-0000-006E-696E65626F74",
+    totalLength: 42,
+    payloadLength: 30,
+    sourceBoard: 0x04,
+    checksumStatus: "OK"
+  });
+  assert.equal(result.valid, false);
+  assert.deepEqual(result.mismatches.sort(), ["channel", "totalLength"]);
 });
