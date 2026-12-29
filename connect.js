@@ -1865,7 +1865,7 @@
           'RX 0004: '+transport.rx004.notifications+' Notify(s) · '+transport.rx004.bytes+' Byte · 5A A5 '+transport.rx004.markersA5+' · 5A B5 '+transport.rx004.markersB5,
           'RX 0006: '+transport.rx006.notifications+' Notify(s) · '+transport.rx006.bytes+' Byte · 5A A5 '+transport.rx006.markersA5+' · 5A B5 '+transport.rx006.markersB5,
           'Antwort: '+transport.responseStatus,'Hinweis: Nutzdaten und Schlüsselbytes werden nicht exportiert.'
-        ].join('\\n');};
+        ].join('\n');};
         const join=(a,b)=>{const out=new Uint8Array(a.length+b.length);out.set(a);out.set(b,a.length);return out;};
         const same=(a,b)=>a&&b&&a.length===b.length&&a.every((v,i)=>v===b[i]);
         const exchange=async(tx,label)=>{
@@ -1984,7 +1984,7 @@
         }catch(error){
           publishTransport();
           liveAuthInput.value='';
-          liveAuthResult.textContent='G3 GEN3 AUTH / READ fehlgeschlagen\n'+(error?.message||String(error))+'\n\n'+g3Gen3TransportReport+'\n\nKein SET_PWD, PAIR oder Konfigurations-/Fahrbefehl wurde gesendet();
+          liveAuthResult.textContent='G3 GEN3 AUTH / READ fehlgeschlagen\n'+(error?.message||String(error))+'\n\n'+g3Gen3TransportReport+'\n\nKein SET_PWD, PAIR oder Konfigurations-/Fahrbefehl wurde gesendet.';
           log('G3 Gen3 AUTH Read-only fehlgeschlagen',error?.message||String(error));
         }finally{
           pendingResolve=null;
