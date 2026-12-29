@@ -93,6 +93,23 @@
     const p=bytes(input);if(p.length<7||p[0]!==SYNC1||(p[1]!==SYNC2_GEN2&&p[1]!==SYNC2_GEN3)||p[2]!==p.length-7)throw new Error('Klartext-Antwortframe ungültig.');
     return Object.freeze({board:p[3],command:p[5],index:p[6],payload:p.slice(7)});
   }
+  async function buildPreComm(serial){
+    const name=String(serial||'').trim();
+    if(!name)throw new Error('GATT-Gerätename/Seriennummer fehlt.');
+    const state=new CryptoState({sync2:SYNC2_GEN3,gen2:false});
+    await state.setKey(new TextEncoder().encode(name),null);
+    return state.encrypt(buildFrame(BOARD_BLE,CMD_PRE_COMM,0,new Uint8Array(0),SYNC2_GEN3));
+  }
+  async function decodePreComm(raw,serial){
+    const name=String(serial||'').trim();
+    const state=new CryptoState({sync2:SYNC2_GEN3,gen2:false});
+    await state.setKey(new TextEncoder().encode(name),null);
+    const plain=await state.decrypt(raw),frame=parseFrame(plain);
+    if(frame.board!==BOARD_BLE||frame.command!==CMD_PRE_COMM||frame.payload.length<30)throw new Error('Gen3-PRE_COMM-Antwort unvollständig oder falsches Board/Kommando.');
+    const receivedSerial=new TextDecoder().decode(frame.payload.slice(16,30)).replace(/\\0+$/g,'').trim();
+    if(receivedSerial!==name)throw new Error('PRE_COMM-Seriennummer stimmt nicht mit GATT-Gerätenamen überein.');
+    return Object.freeze({serial:receivedSerial,authParameter:frame.payload.slice(0,16),storedPassword:frame.index!==0,index:frame.index,replyLength:frame.payload.length});
+  }
   class ReadOnlySession{
     constructor({sync2=SYNC2_GEN3,gen2=false}={}){this.sync2=sync2;this.crypto=new CryptoState({sync2,gen2});this.serial='';this.authenticated=false;this.authParameter=null;}
     async prepare(serial,authParameter,passwordHex){
