@@ -547,6 +547,70 @@
     transportAudit.append(transportTitle,transportNote,transportButton,transportResult);
     s3.card.appendChild(transportAudit);
 
+
+    // Passive G3 RX capture: observes notifications already subscribed by Connect.
+    // It never sends BLE data, reads protected values, or changes the scooter.
+    const passiveCapture=doc.createElement('section');
+    passiveCapture.style.cssText='padding:12px;border:1px solid #39dce5;border-radius:12px;background:#102027;margin:10px 0';
+    const passiveTitle=doc.createElement('div');
+    passiveTitle.textContent='G3 · PASSIVE RX-ERFASSUNG';
+    passiveTitle.style.cssText='font-size:11px;letter-spacing:1px;font-weight:900;color:#55e3e8';
+    const passiveNote=doc.createElement('div');
+    passiveNote.textContent='Erfasst 60 Sekunden lang ausschließlich bereits abonnierte Notify-Kanäle. Keine PRE_COMM-Wiederholung, keine BLE-Anfrage, kein Schreibzugriff und keine Ausgabe geschützter Nutzdaten.';
+    passiveNote.style.cssText='font-size:11px;line-height:1.5;color:#b8cbd0;margin:7px 0';
+    const passiveButton=doc.createElement('button');
+    passiveButton.type='button';
+    passiveButton.textContent='PASSIVE RX-ERFASSUNG STARTEN · 60 SEK.';
+    passiveButton.style.cssText='display:block;width:100%;padding:12px;border:1px solid #39dce5;border-radius:9px;background:#12343a;color:#e3fdff;font-size:12px;font-weight:900';
+    const passiveResult=doc.createElement('pre');
+    passiveResult.style.cssText='white-space:pre-wrap;overflow-wrap:anywhere;font:10px/1.5 monospace;color:#c5d8dc;margin:9px 0 0';
+    passiveResult.textContent='Bereit. Roller eingeschaltet lassen und die Bluetooth-Verbindung während der Erfassung nicht verlassen.';
+    passiveCapture.append(passiveTitle,passiveNote,passiveButton,passiveResult);
+    s3.card.appendChild(passiveCapture);
+    let passiveTimer=null;
+    passiveButton.addEventListener('click',()=>{
+      if(passiveTimer)return;
+      const api=doc.defaultView?.VWG3PassiveEnvelope;
+      if(!api?.getReport) {
+        passiveResult.textContent='FEHLER: Passive G3-RX-Analyse ist nicht verfügbar. Bitte Connect neu laden.';
+        return;
+      }
+      const baseline=api.getReport();
+      const start=Date.now(),duration=60000;
+      const initial=Object.fromEntries((baseline.channels||[]).map(x=>[x.uuid,{notifications:x.notifications||0,frames:x.frames||0,fragments:x.fragments||0,invalid:x.invalid||0}]));
+      const initialMarkers={...(baseline.markers||{})};
+      const initialFrames=baseline.totalFrames||0;
+      passiveButton.disabled=true;
+      passiveButton.textContent='RX WIRD PASSIV ERFASST …';
+      const render=()=>{
+        const current=api.getReport();
+        const elapsed=Math.min(duration,Date.now()-start);
+        const remaining=Math.max(0,Math.ceil((duration-elapsed)/1000));
+        const lines=['G3 · PASSIVE RX-ERFASSUNG','Status: '+(remaining?'läuft · noch '+remaining+' s':'abgeschlossen'),'Dauer: '+Math.round(elapsed/1000)+' / 60 Sekunden',''];
+        for(const channel of current.channels||[]){
+          const before=initial[channel.uuid]||{notifications:0,frames:0,fragments:0,invalid:0};
+          lines.push(channel.label+':');
+          lines.push('  neue Notify-Pakete: '+Math.max(0,(channel.notifications||0)-before.notifications));
+          lines.push('  neue vollständige Rahmen: '+Math.max(0,(channel.frames||0)-before.frames));
+          lines.push('  neue Fragmentereignisse: '+Math.max(0,(channel.fragments||0)-before.fragments));
+          lines.push('  Parserfehler gesamt: '+(channel.invalid||0));
+          lines.push('  letzter RX: '+(channel.lastAt||'keiner'));
+        }
+        lines.push('','Neue Marker: 5A A5 '+Math.max(0,(current.markers?.['5A A5']||0)-(initialMarkers['5A A5']||0))+' · 5A B5 '+Math.max(0,(current.markers?.['5A B5']||0)-(initialMarkers['5A B5']||0)));
+        lines.push('Neue vollständige Rahmen: '+Math.max(0,(current.totalFrames||0)-initialFrames));
+        lines.push('Interpretation: Marker sind nur Suchhinweise. Ein gültiger Rahmen, eine Prüfsumme/MAC oder eine AUTH-Sitzung wird dadurch nicht bestätigt.');
+        passiveResult.textContent=lines.join(String.fromCharCode(10));
+        if(remaining===0){
+          clearInterval(passiveTimer);passiveTimer=null;
+          passiveButton.disabled=false;
+          passiveButton.textContent='PASSIVE RX-ERFASSUNG ERNEUT STARTEN · 60 SEK.';
+          passiveResult.textContent+='\n\nFERTIG: Jetzt den kompakten BLE-Diagnosebericht erstellen und hier senden.';
+        }
+      };
+      render();
+      passiveTimer=setInterval(render,500);
+    });
+
     if(exportPanel){
       const report=step('5','Diagnosebericht','Hier kannst du den bestätigten Verbindungs- und PRE_COMM-Stand kopieren oder als TXT speichern.');
       report.card.appendChild(exportPanel);
