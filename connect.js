@@ -1858,7 +1858,7 @@
           liveAuthButton.disabled=true;liveAuthButton.textContent='Encryption2 wird lokal geprüft …';
           liveAuthResult.textContent='AES-128 / Encryption2 Selbsttest läuft. Noch keine Bluetooth-Nachricht gesendet.';
           const self=await api.selfTest();
-          if(self.aesKnownAnswer!=='OK'||self.encryption2Roundtrip!=='OK'||self.macRejection!=='OK')throw new Error('Lokaler Encryption2-Selbsttest nicht vollständig bestanden.');
+          if(self.aesKnownAnswer!=='OK'||self.encryption2Roundtrip!=='OK'||self.macRejection!=='OK'||self.gen3PreCommBuild!=='OK'||self.gen3PreCommMultiBlockDecode!=='OK')throw new Error('Lokaler Encryption2-Selbsttest nicht vollständig bestanden.');
           session=new api.ReadOnlySession({sync2:0xB5,gen2:false});
           rxBuffer=new Uint8Array(0);
           listener=event=>{
