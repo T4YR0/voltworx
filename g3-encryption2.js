@@ -8,7 +8,7 @@
   if(root)root.VWG3Encryption2=api;
 })(typeof globalThis!=='undefined'?globalThis:this,function(){
   'use strict';
-  const SYNC1=0x5A,SYNC2_GEN3=0xB5,BT_ID=0x3E,BOARD_BLE=0x04,BOARD_VCU=0x16;
+  const SYNC1=0x5A,SYNC2_GEN2=0xA5,SYNC2_GEN3=0xB5,BT_ID=0x3E,BOARD_BLE=0x04,BOARD_VCU=0x16;\n  const FW_DATA=Uint8Array.from([0x97,0xCF,0xB8,0x02,0x84,0x41,0x43,0xDE,0x56,0x00,0x2B,0x3B,0x34,0x78,0x0A,0x5D]);
   const CMD_READ=0x01,CMD_READ_ACK=0x04,CMD_AUTH=0x5D;
   const ZERO16=new Uint8Array(16);
   const bytes=v=>v instanceof Uint8Array?v:new Uint8Array(v);
@@ -34,16 +34,16 @@
   }
   function nonce(counter,auth){const a=new Uint8Array(8);a.set(bytes(auth).slice(0,8));return concat(u32be(counter),a,Uint8Array.of(0));}
   class CryptoState{
-    constructor(){this.key=new Uint8Array(16);this.auth=ZERO16.slice();this.counter=0;this.snMode=false;this.lastRxCounter=-1;}
+    constructor({sync2=SYNC2_GEN2,gen2=true}={}){this.key=new Uint8Array(16);this.auth=ZERO16.slice();this.counter=0;this.snMode=false;this.lastRxCounter=-1;this.sync2=sync2;this.ecbInput=gen2?FW_DATA:ZERO16;}
     async setKey(k1,k2){this.key=await deriveKey(k1,k2||null);}
     setAuth(a){if(bytes(a).length!==16)throw new Error('PRE_COMM-Authparameter muss 16 Byte lang sein.');this.auth=bytes(a).slice();}
     resetPreComm(){this.counter=0;this.snMode=false;this.lastRxCounter=-1;}
     startSession(){this.counter=1;this.snMode=true;this.lastRxCounter=-1;}
     async encrypt(plainInput){
-      const plain=bytes(plainInput);if(plain.length<7||plain[0]!==SYNC1||plain[1]!==SYNC2_GEN3||plain[2]!==plain.length-7)throw new Error('Ungültiger G3-Klartextframe.');
+      const plain=bytes(plainInput);if(plain.length<7||plain[0]!==SYNC1||plain[1]!==this.sync2||plain[2]!==plain.length-7)throw new Error('Ungültiger G3-Klartextframe.');
       const payload=plain.slice(3);
       if(!this.snMode){
-        const stream=await aesBlock(this.key,ZERO16),cipher=xor(payload,stream.slice(0,payload.length));
+        const stream=await aesBlock(this.key,this.ecbInput),cipher=xor(payload,stream.slice(0,payload.length));
         let sum=0;for(const v of payload)sum=(sum+v)&0xFFFF;const check=(~sum)&0xFFFF;
         return concat(plain.slice(0,3),cipher,Uint8Array.of(0,0,check&255,check>>>8,0,0));
       }
@@ -56,11 +56,11 @@
       return concat(plain.slice(0,3),cipher,xor(tag.slice(0,4),a0.slice(0,4)),u16le(count&0xFFFF));
     }
     async decrypt(rawInput){
-      const raw=bytes(rawInput);if(raw.length<13||raw[0]!==SYNC1||(raw[1]!==0xA5&&raw[1]!==0xB5)||raw.length!==13+raw[2])throw new Error('Ungültige Encryption2-Hülle oder Länge.');
+      const raw=bytes(rawInput);if(raw.length<13||raw[0]!==SYNC1||raw[1]!==this.sync2||raw.length!==13+raw[2])throw new Error('Ungültige Encryption2-Hülle oder Länge.');
       const count=raw[raw.length-2]|(raw[raw.length-1]<<8),cipher=raw.slice(3,-6);
       if(count===0){
         if(this.snMode)throw new Error('Unverschlüsselter PRE_COMM-Frame nach Sitzungsstart verworfen.');
-        const stream=await aesBlock(this.key,ZERO16),payload=xor(cipher,stream.slice(0,cipher.length));
+        const stream=await aesBlock(this.key,this.ecbInput),payload=xor(cipher,stream.slice(0,cipher.length));
         let sum=0;for(const v of payload)sum=(sum+v)&0xFFFF;const check=(~sum)&0xFFFF;
         if(raw[raw.length-4]!== (check&255)||raw[raw.length-3]!==((check>>>8)&255))throw new Error('PRE_COMM-Prüfsumme ungültig.');
         return concat(raw.slice(0,3),payload);
@@ -85,23 +85,23 @@
       return x.slice(0,4);
     }
   }
-  function buildFrame(board,command,index,payload=new Uint8Array(0)){
+  function buildFrame(board,command,index,payload=new Uint8Array(0),sync2=SYNC2_GEN2){
     const p=bytes(payload);if(p.length>255)throw new Error('Payload zu lang.');
-    return concat(Uint8Array.of(SYNC1,SYNC2_GEN3,p.length,BT_ID,board,command,index),p);
+    return concat(Uint8Array.of(SYNC1,sync2,p.length,BT_ID,board,command,index),p);
   }
   function parseFrame(input){
-    const p=bytes(input);if(p.length<7||p[0]!==SYNC1||p[1]!==SYNC2_GEN3||p[2]!==p.length-7)throw new Error('Klartext-Antwortframe ungültig.');
+    const p=bytes(input);if(p.length<7||p[0]!==SYNC1||(p[1]!==SYNC2_GEN2&&p[1]!==SYNC2_GEN3)||p[2]!==p.length-7)throw new Error('Klartext-Antwortframe ungültig.');
     return Object.freeze({board:p[3],command:p[5],index:p[6],payload:p.slice(7)});
   }
   class ReadOnlySession{
-    constructor(){this.crypto=new CryptoState();this.serial='';this.authenticated=false;this.authParameter=null;}
+    constructor({sync2=SYNC2_GEN2,gen2=true}={}){this.sync2=sync2;this.crypto=new CryptoState({sync2,gen2});this.serial='';this.authenticated=false;this.authParameter=null;}
     async prepare(serial,authParameter,passwordHex){
       if(!/^[A-Za-z0-9-]{8,20}$/.test(String(serial||'')))throw new Error('Keine bestätigte G3-Seriennummer vorhanden.');
       const auth=bytes(authParameter);if(auth.length!==16)throw new Error('PRE_COMM-Authparameter fehlen oder sind ungültig.');
       const password=hexToBytes(passwordHex);
       this.serial=serial;this.authParameter=auth.slice();this.crypto.setAuth(auth);this.crypto.startSession();
       await this.crypto.setKey(password,auth);
-      return this.crypto.encrypt(buildFrame(BOARD_BLE,CMD_AUTH,0,new TextEncoder().encode(serial).slice(0,14).length===14?new TextEncoder().encode(serial).slice(0,14):concat(new TextEncoder().encode(serial),new Uint8Array(14-new TextEncoder().encode(serial).length))));
+      const serialBytes=new TextEncoder().encode(serial);if(serialBytes.length>14)throw new Error('Seriennummer ist länger als das G3-Protokollfeld (14 Byte).');const payload=new Uint8Array(14);payload.set(serialBytes);return this.crypto.encrypt(buildFrame(BOARD_BLE,CMD_AUTH,0,payload,this.sync2));
     }
     async verifyAuthResponse(raw){
       const plain=await this.crypto.decrypt(raw),frame=parseFrame(plain);
@@ -112,7 +112,7 @@
       if(!this.authenticated)throw new Error('READ gesperrt: AUTH wurde nicht kryptografisch bestätigt.');
       if(![BOARD_VCU].includes(board))throw new Error('Nur das freigegebene G3-VCU-Board 0x16 ist lesbar.');
       if(!Number.isInteger(length)||length<1||length>32)throw new Error('Ungültige Leselänge.');
-      return this.crypto.encrypt(buildFrame(board,CMD_READ,index,Uint8Array.of(length)));
+      return this.crypto.encrypt(buildFrame(board,CMD_READ,index,Uint8Array.of(length),this.sync2));
     }
     async verifyReadResponse(raw,board,index,length){
       if(!this.authenticated)throw new Error('Keine authentifizierte Sitzung.');
@@ -127,7 +127,7 @@
     const encrypted=await aesBlock(key,block);
     const expected=Uint8Array.from([0x69,0xc4,0xe0,0xd8,0x6a,0x7b,0x04,0x30,0xd8,0xcd,0xb7,0x80,0x70,0xb4,0xc5,0x5a]);
     if(!equal(encrypted,expected))throw new Error('AES-128-Known-Answer-Test fehlgeschlagen.');
-    const auth=Uint8Array.from({length:16},(_,i)=>0xA0+i),a=new CryptoState(),b=new CryptoState();
+    const auth=Uint8Array.from({length:16},(_,i)=>0xA0+i),a=new CryptoState({sync2:SYNC2_GEN2,gen2:true}),b=new CryptoState({sync2:SYNC2_GEN2,gen2:true});
     a.setAuth(auth);b.setAuth(auth);a.startSession();b.startSession();await a.setKey(key,auth);await b.setKey(key,auth);
     const plain=buildFrame(BOARD_VCU,CMD_READ,0x55,Uint8Array.of(2)),wire=await a.encrypt(plain),back=await b.decrypt(wire);
     if(!equal(plain,back))throw new Error('Encryption2-Roundtrip/MAC-Test fehlgeschlagen.');
@@ -135,5 +135,5 @@
     let rejected=false;try{await c.decrypt(damaged);}catch(_){rejected=true;}if(!rejected)throw new Error('Negativtest: falscher MAC wurde nicht abgewiesen.');
     return Object.freeze({aesKnownAnswer:'OK',encryption2Roundtrip:'OK',macRejection:'OK',scope:'Lokale Kryptografie-Selbsttests; kein BLE-Zugriff und keine Roller-Authentifizierung.'});
   }
-  return Object.freeze({CryptoState,ReadOnlySession,buildFrame,parseFrame,hexToBytes,selfTest,constants:Object.freeze({BOARD_BLE,BOARD_VCU,CMD_READ,CMD_READ_ACK,CMD_AUTH})});
+  return Object.freeze({CryptoState,ReadOnlySession,buildFrame,parseFrame,hexToBytes,selfTest,constants:Object.freeze({BOARD_BLE,BOARD_VCU,CMD_READ,CMD_READ_ACK,CMD_AUTH,SYNC2_GEN2,SYNC2_GEN3})});
 });
