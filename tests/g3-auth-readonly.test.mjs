@@ -1,7 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
-import { Script } from "node:vm";
+import { Script, runInNewContext } from "node:vm";
+import { webcrypto } from "node:crypto";
 
 const read = (path) => readFile(new URL("../" + path, import.meta.url), "utf8");
 
@@ -66,4 +67,20 @@ test("G3 browser bridge, crypto core and workflow scripts parse as valid JavaScr
   assert.doesNotThrow(() => new Script(bridge, { filename: "connect.js" }));
   assert.doesNotThrow(() => new Script(crypto, { filename: "g3-encryption2.js" }));
   assert.doesNotThrow(() => new Script(probe, { filename: "g3-probe.js" }));
+});
+
+
+test("G3 Encryption2 parser reads board after the Bluetooth ID and passes its local PRE_COMM self-test", async () => {
+  const source = await read("g3-encryption2.js");
+  const sandbox = { module: { exports: {} }, TextEncoder, TextDecoder, Uint8Array, crypto: webcrypto };
+  sandbox.globalThis = sandbox;
+  runInNewContext(source, sandbox, { filename: "g3-encryption2.js" });
+  const api = sandbox.module.exports;
+  const frame = api.parseFrame(api.buildFrame(0x04, 0x5B, 1, new Uint8Array(30), 0xB5));
+  assert.equal(frame.board, 0x04);
+  assert.equal(frame.command, 0x5B);
+  assert.equal(frame.index, 1);
+  assert.equal(frame.payload.length, 30);
+  const result = await api.selfTest();
+  assert.equal(result.gen3PreCommMultiBlockDecode, "OK");
 });
