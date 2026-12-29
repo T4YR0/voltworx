@@ -70,7 +70,7 @@ test("v73 preview cache-busts the corrected bridge and loads Encryption2", async
   const html = await read("app-v73-preview.html");
   assert.match(html, /VOLT WORX v73/);
   assert.match(html, /g3-encryption2\.js\?v=20261229-g3-encryption2-core12/);
-  assert.match(html, /connect\.js\?v=20261229-g3-precomm-reference-matrix01/);
+  assert.match(html, /connect\.js\?v=20261229-g3-legacy-gen3-compare01/);
 });
 
 test("G3 transport comparison runs Legacy PRE_COMM before Gen3 Custom-BLE and stays read-only", async () => {
