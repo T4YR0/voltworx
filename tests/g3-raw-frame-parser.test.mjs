@@ -34,6 +34,10 @@ test("G3 parser extracts multiple frames from one notification", () => {
   assert.equal(result.frames.length, 2);
   assert.deepEqual(result.frames[0].bytes, a);
   assert.deepEqual(result.frames[1].bytes, b);
+  const gen3 = frame([0x30]); gen3[1] = 0xB5;
+  const gen3Result = createParser().push(gen3);
+  assert.equal(gen3Result.frames[0].header, "5A B5");
+  assert.equal(gen3Result.frames[0].generation, "Gen3");
 });
 
 test("G3 parser skips unrelated bytes and resynchronizes at the next header", () => {

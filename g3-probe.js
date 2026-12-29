@@ -259,21 +259,22 @@
         if(!parserApi)throw new Error('Rohdatenparser-Modul nicht geladen.');
         const parser=parserApi.createParser();
         const sample=new Uint8Array([0x5A,0xA5,0x03,0x11,0x22,0x33,0,0,0,0,0,0,0,0,0,0]);
+        const gen3Sample=sample.slice();gen3Sample[1]=0xB5;
         const first=parser.push(sample.slice(0,6));
         const second=parser.push(sample.slice(6));
         const multiParser=parserApi.createParser();
-        const multi=multiParser.push(new Uint8Array([...sample,...sample]));
+        const multi=multiParser.push(new Uint8Array([...sample,...gen3Sample]));
         const badParser=parserApi.createParser({maxPayloadLength:20});
         const bad=badParser.push(new Uint8Array([0x5A,0xA5,0xF0,0,0x5A,0xA5,0x00,...sample.slice(3)]));
-        const ok=first.frames.length===0&&first.pendingBytes===6&&second.frames.length===1&&second.frames[0].totalLength===16&&multi.frames.length===2&&bad.invalidFrames===1&&bad.frames.length===1;
+        const ok=first.frames.length===0&&first.pendingBytes===6&&second.frames.length===1&&second.frames[0].totalLength===16&&multi.frames.length===2&&multi.frames[1].generation==='Gen3'&&bad.invalidFrames===1&&bad.frames.length===1;
         rawParserResult.textContent=[
           'G3-ROHDATENPARSER: '+(ok?'OK':'FEHLER'),
           'Fragmentierung: '+(first.pendingBytes===6&&second.frames.length===1?'zusammengesetzt':'FEHLER'),
-          'Mehrere Frames in einem RX: '+multi.frames.length,
+          'Mehrere Frames in einem RX: '+multi.frames.length+' · Gen2 5A A5 + Gen3 5A B5 erkannt',
           'Übergroße Längenangabe: '+bad.invalidFrames+' verworfen · Folgerahmen '+bad.frames.length+' erkannt',
           '',
           'Synthetische Hüllenstruktur · kein aufgezeichneter Roller-Frame.',
-          'Geprüft: Header 5A A5 und Gesamtlänge 13 + Nutzdatenlänge.',
+          'Geprüft: Header 5A A5 (Gen2) und 5A B5 (Gen3) · Gesamtlänge 13 + Nutzdatenlänge.',
           'NICHT geprüft: Prüfsumme, Entschlüsselung, AUTH oder Sitzungsstatus.',
           'Keine BLE-Anfrage und kein Schreibzugriff.'
         ].join(String.fromCharCode(10));

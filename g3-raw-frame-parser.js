@@ -1,7 +1,7 @@
 /* VOLT WORX · Ninebot G3 raw 5A A5 envelope parser
  *
- * Observed G3 envelope layout: 5A A5, one-byte payload length, then a
- * 10-byte envelope overhead (13 bytes total plus payload). The parser only
+ * Observed Encryption2 envelope layouts: 5A A5 (Gen2) and 5A B5 (Gen3),
+ * one-byte payload length, then a 10-byte envelope overhead (13 bytes total plus payload). The parser only
  * performs stream framing and reassembly. It deliberately does not claim
  * checksum verification, decrypt, authenticate, or transmit anything.
  */
@@ -13,7 +13,7 @@
   'use strict';
 
   const HEADER_A = 0x5A;
-  const HEADER_B = 0xA5;
+  const VALID_SYNC2 = Object.freeze([0xA5, 0xB5]);
   const OVERHEAD = 13;
   const DEFAULT_MAX_PAYLOAD = 240;
   const DEFAULT_MAX_BUFFER = 4096;
@@ -44,7 +44,7 @@
       while (buffer.length >= 2 && guard++ < 512) {
         let offset = -1;
         for (let i = 0; i < buffer.length - 1; i++) {
-          if (buffer[i] === HEADER_A && buffer[i + 1] === HEADER_B) {
+          if (buffer[i] === HEADER_A && VALID_SYNC2.includes(buffer[i + 1])) {
             offset = i;
             break;
           }
@@ -76,7 +76,8 @@
 
         const bytes = buffer.slice(0, totalLength);
         frames.push(Object.freeze({
-          header: '5A A5',
+          header: '5A ' + buffer[1].toString(16).padStart(2, '0').toUpperCase(),
+          generation: buffer[1] === 0xB5 ? 'Gen3' : 'Gen2',
           payloadLength,
           totalLength,
           bytes
@@ -121,7 +122,7 @@
 
   return Object.freeze({
     HEADER_A,
-    HEADER_B,
+    VALID_SYNC2,
     OVERHEAD,
     DEFAULT_MAX_PAYLOAD,
     createParser
