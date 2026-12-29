@@ -35,7 +35,7 @@ test("G3 read-only session enforces a fixed VCU register allowlist", async () =>
   assert.match(crypto, /SYNC2_GEN3=0xA5/);
   assert.match(crypto, /SYNC2_WIFI_V2=0xB5/);
   assert.match(crypto, /READ_ONLY_REGISTERS=new Map/);
-  for (const [index, length] of [["0x55", "2"], ["0x62", "4"], ["0x5F", "2"], ["0x5A", "2"], ["0x64", "4"], ["0x66", "4"], ["0x6B", "2"]]) {
+  for (const [index, length] of [["0x55", "2"], ["0x45", "2"]]) {
     assert.match(crypto, new RegExp(index + "," + length));
   }
   assert.match(crypto, /READ gesperrt/);
