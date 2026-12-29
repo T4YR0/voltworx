@@ -109,6 +109,22 @@
             s2.description.textContent=/PRE_COMM-Antwort strukturell geprüft|PRE_COMM bestätigt/i.test(outcome)
               ?'Fertig: PRE_COMM-Antwort und Prüfsumme bestätigt. Alle drei RX-Kanäle wurden während derselben Anfrage überwacht. Keine AUTH-Sitzung.'
               :(/Keine PRE_COMM-Antwort/i.test(outcome)?'Fertig: Anfrage wurde gesendet, aber innerhalb von 10 Sekunden kam keine gültige PRE_COMM-Antwort. Die RX-Kanalbilanz steht im Ergebnis.':'Test beendet. Ergebnis steht direkt unter diesem Schritt.');
+            if(/PRE_COMM-Antwort strukturell geprüft|PRE_COMM bestätigt/i.test(outcome)){
+              const readButton=doc.getElementById('vwG3GattReadButton');
+              const readResult=doc.getElementById('vwG30SafeGattResult');
+              if(readButton&&readResult){
+                s3Gatt.description.textContent='PRE_COMM bestätigt · starte jetzt automatisch den rein lesenden Standard-GATT-Check (2A00 / 2A25 / 2A19).';
+                quickStart.textContent='GATT-LESECHECK LÄUFT …';
+                readButton.click();
+                let readWait=0;
+                while(readButton.disabled&&readWait++<320)await new Promise(resolve=>setTimeout(resolve,100));
+                s3Gatt.description.textContent=readButton.disabled
+                  ?'GATT-Lesecheck läuft länger als erwartet. Bitte Verbindung halten und den Diagnosebericht sichern.'
+                  :'GATT-Lesecheck abgeschlossen. Ergebnis: '+(readResult.textContent||'siehe Diagnosebericht').split(String.fromCharCode(10))[0];
+              }else{
+                s3Gatt.description.textContent='PRE_COMM bestätigt. Der Standard-GATT-Lesecheck ist in dieser Ansicht nicht verfügbar; es wurde nichts zusätzlich gesendet.';
+              }
+            }
           }catch(error){
             s2.description.textContent='Test nicht gestartet: '+(error?.message||String(error));
           }finally{
