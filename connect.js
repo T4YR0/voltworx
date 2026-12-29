@@ -419,7 +419,7 @@
       'Hinweis: iOS/Bluefy kann BLE im Hintergrund pausieren; diese Sicherung hält Bluetooth nicht künstlich offen.',
       ...(isG3Encryption2?[]:['', 'G30-INIT-SCHLÜSSELABLEITUNG', g30InitCryptoAuditReport]),
       ...(isG3Encryption2?[]:['', 'G30-LOKALE-PING-FRAMEPRÜFUNG', g30CryptoDiagnosticReport]),
-      'Verschlüsselte UART-Hüllen erkannt: '+g30EncryptedEnvelopes,
+      'UART-Rahmen im bisherigen Legacy-Zähler (keine Verschlüsselungsbestätigung): '+g30EncryptedEnvelopes,
       '',
       'DIENSTE / CHARACTERISTICS'
     ];
@@ -433,8 +433,8 @@
       const g3FrameCounts=g3PassiveReport?.frameCounts||{'5A A5':0,'5A B5':0};
       const g3Markers=g3PassiveReport?.markers||{'5A A5':0,'5A B5':0};
       lines.push('','G3-ENCRYPTION2-ANALYSE',
-        'Vollständige passive Encryption2-Rahmen auf RX 0003/0004/0006: '+g3PassiveFrameCount,
-        'Rahmen nach Header: 5A A5 '+(g3FrameCounts['5A A5']||0)+' · 5A B5 '+(g3FrameCounts['5A B5']||0)+' (Header allein belegt keine Modellgeneration oder Transportrolle)',
+        'Vollständige passive UART-Rahmen (noch nicht kryptografisch klassifiziert): '+g3PassiveFrameCount,
+        'Rahmen nach Sync: 5A A5 '+(g3FrameCounts['5A A5']||0)+' · 5A B5 '+(g3FrameCounts['5A B5']||0)+' (keine Modell-/Transportzuordnung allein aus dem Header)',
         'Gezählte Sync-Marker in Notify-Daten: 5A A5 '+(g3Markers['5A A5']||0)+' · 5A B5 '+(g3Markers['5A B5']||0),
         'PRE_COMM-Handshake (Struktur/Prüfsumme, keine Authentifizierung): '+g3PreCommReport,
         'PRE_COMM-LOKALER AUFBAU-/SCHLÜSSELAUDIT',g3PreCommAuditReport,
@@ -969,9 +969,9 @@
     out.textContent=variant+'\\nNinebot 5A A5: '+protocolStats.ninebot+' · Legacy 55 AA: '+protocolStats.legacy+' · Prüfsummenfehler: '+protocolStats.invalid+
       (recent.length?'\\n'+recent.map(f=>f.label+' · '+f.detail).join('\\n'):'\\nNoch keine passenden Protokollframes empfangen.');
   };
-  // G3 passive encrypted UART-envelope audit. This only inspects framing and byte-level
+  // G3 passive UART frame audit. This only inspects framing and byte-level
   // repetition across notifications; it never decrypts, authenticates, or transmits.
-  const g3PassiveState={channels:{},frames:[],invalid:0,lastUpdate:'',onUpdate:null,session:0,markers:{'5A A5':0,'5A B5':0}};
+  const g3PassiveState={channels:{},frames:[],totalFrames:0,preCommProfileCandidates:0,unclassifiedFrames:0,invalid:0,lastUpdate:'',onUpdate:null,session:0,markers:{'5A A5':0,'5A B5':0}};
   const g3PassiveChannels={
     '6e400003-b5a3-f393-e0a9-e50e24dcca9e':'Legacy UART RX 0003',
     '6e400004-0000-0000-006e-696e65626f74':'Ninebot RX 0004',
@@ -979,7 +979,7 @@
   };
   const g3Hash=bytes=>{let h=2166136261;for(const b of bytes){h^=b;h=Math.imul(h,16777619);}return(h>>>0).toString(16).padStart(8,'0').toUpperCase();};
   const g3PassivePublish=()=>{g3PassiveState.lastUpdate=new Date().toISOString();try{g3PassiveState.onUpdate?.(window.VWG3PassiveEnvelope.getReport());}catch(_){}};
-  const resetG3PassiveEnvelope=()=>{g3PassiveState.channels={};g3PassiveState.frames=[];g3PassiveState.invalid=0;g3PassiveState.lastUpdate='';g3PassiveState.markers={'5A A5':0,'5A B5':0};g3PassiveState.session++;try{g3PassiveState.onUpdate?.(window.VWG3PassiveEnvelope.getReport());}catch(_){}};
+  const resetG3PassiveEnvelope=()=>{g3PassiveState.channels={};g3PassiveState.frames=[];g3PassiveState.totalFrames=0;g3PassiveState.preCommProfileCandidates=0;g3PassiveState.unclassifiedFrames=0;g3PassiveState.invalid=0;g3PassiveState.lastUpdate='';g3PassiveState.markers={'5A A5':0,'5A B5':0};g3PassiveState.session++;try{g3PassiveState.onUpdate?.(window.VWG3PassiveEnvelope.getReport());}catch(_){}};
   const analyzeG3PassiveEnvelope=(ch,incoming)=>{
     const uuid=String(ch?.uuid||'').toLowerCase();
     if(!g3PassiveChannels[uuid])return;
@@ -1000,8 +1000,10 @@
       if(previous&&previous.frame.length===frame.bytes.length){
         changedBytes=0;for(let i=0;i<frame.bytes.length;i++)if(previous.frame[i]!==frame.bytes[i])changedBytes++;
       }
-      const record={channel:uuid,label:entry.label,at:new Date().toISOString(),frameLength:frame.totalLength,payloadLength:frame.payloadLength,header:frame.header,trailer:'6 Byte (Inhalt maskiert)',fingerprint,changedBytes,frame:frame.bytes};
-      entry.frames++;entry.last=record;g3PassiveState.frames.push(record);if(g3PassiveState.frames.length>120)g3PassiveState.frames.shift();
+      const preCommCandidate=uuid==='6e400003-b5a3-f393-e0a9-e50e24dcca9e'&&frame.header==='5A A5'&&frame.totalLength===43&&frame.payloadLength===30;
+      const frameClass=preCommCandidate?'PRE_COMM-Profilkandidat (RX 0003 · 43/30 B)':'nicht zugeordnetes 5Axx-Rahmenformat';
+      const record={channel:uuid,label:entry.label,at:new Date().toISOString(),frameLength:frame.totalLength,payloadLength:frame.payloadLength,header:frame.header,frameClass,trailer:'6 Byte (Inhalt maskiert)',fingerprint,changedBytes,frame:frame.bytes};
+      entry.frames++;entry.last=record;g3PassiveState.totalFrames++;if(preCommCandidate)g3PassiveState.preCommProfileCandidates++;else g3PassiveState.unclassifiedFrames++;g3PassiveState.frames.push(record);if(g3PassiveState.frames.length>120)g3PassiveState.frames.shift();
     }
     g3PassivePublish();
   };
@@ -1015,7 +1017,7 @@
         return {uuid,label:x.label,notifications:x.notifications,frames:x.frames,fragments:x.fragments,invalid:x.invalid,lastFrameLength:last?.frameLength??null,payloadLength:last?.payloadLength??null,trailer:last?.trailer??'—',fingerprint:last?.fingerprint??'—',changedBytes:last?.changedBytes??null,crossChannelMatches:cross,lastAt:last?.at??null,pendingBytes:parserState?.pendingBytes??0};
       });
       const frameCounts=g3PassiveState.frames.reduce((counts,frame)=>{counts[frame.header]=(counts[frame.header]||0)+1;return counts;},{'5A A5':0,'5A B5':0});
-      return {channels,totalFrames:g3PassiveState.frames.length,frameCounts,invalid:g3PassiveState.invalid,lastUpdate:g3PassiveState.lastUpdate,session:g3PassiveState.session,markers:{...g3PassiveState.markers},recentFrames:g3PassiveState.frames.slice(-12).map(f=>({channel:f.channel,label:f.label,at:f.at,frameLength:f.frameLength,payloadLength:f.payloadLength,header:f.header,fingerprint:f.fingerprint,changedBytes:f.changedBytes})),interpretation:'Encryption2-Rahmen 5A A5 (Gen2) und 5A B5 (Gen3) werden erkannt und über Notify-Fragmente zusammengesetzt. Länge und Hülle werden geprüft; Prüfsumme, Entschlüsselung und Authentifizierung sind NICHT bestätigt.'};
+      return {channels,totalFrames:g3PassiveState.totalFrames,retainedFrames:g3PassiveState.frames.length,preCommProfileCandidates:g3PassiveState.preCommProfileCandidates,unclassifiedFrames:g3PassiveState.unclassifiedFrames,frameCounts,invalid:g3PassiveState.invalid,lastUpdate:g3PassiveState.lastUpdate,session:g3PassiveState.session,markers:{...g3PassiveState.markers},recentFrames:g3PassiveState.frames.slice(-12).map(f=>({channel:f.channel,label:f.label,at:f.at,frameLength:f.frameLength,payloadLength:f.payloadLength,header:f.header,frameClass:f.frameClass,fingerprint:f.fingerprint,changedBytes:f.changedBytes})),interpretation:'Nur passive Rahmen-/Längenanalyse. Ein 5A A5 / 43-Byte / 30-Byte-Rahmen auf RX 0003 wird als PRE_COMM-Profilkandidat markiert, nicht als Encryption2 bestätigt. Andere Rahmen bleiben unklassifiziert. Keine Prüfsummen-, MAC-, Entschlüsselungs- oder AUTH-Aussage.'};
     },
     set onUpdate(fn){g3PassiveState.onUpdate=typeof fn==='function'?fn:null;}
   };
