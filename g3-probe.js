@@ -426,10 +426,10 @@
     const passive=doc.createElement('section');
     passive.id='vwG3PassiveEnvelopeAudit';
     passive.style.cssText='margin:10px 0 0 34px;padding:11px;border:1px solid #31515a;border-radius:10px;background:#0d171d';
-    const passiveTitle=doc.createElement('b');passiveTitle.textContent='Passiver UART-Hüllen-Audit';passiveTitle.style.cssText='font-size:12px;color:#9ce7c0';
+    const passiveEnvelopeTitle=doc.createElement('b');passiveEnvelopeTitle.textContent='Passiver UART-Hüllen-Audit';passiveEnvelopeTitle.style.cssText='font-size:12px;color:#9ce7c0';
     const passiveSummary=doc.createElement('div');passiveSummary.id='vwG3PassiveEnvelopeSummary';passiveSummary.style.cssText='font:11px/1.55 monospace;white-space:pre-wrap;overflow-wrap:anywhere;color:#c5d8dc;margin-top:8px';
     const passiveNote=doc.createElement('div');passiveNote.textContent='Nur RX-Auswertung: Kanalzuordnung, Paketlänge, Fragmentierung und Bytefolgen. 5A A5 ist der BLE-Rahmenkopf; 5A A5 und 5A B5 werden als getrennte Sync-Marker protokolliert. Der Header allein belegt weder Modellgeneration noch BLE-/Wi-Fi-Transport. Keine Entschlüsselung, kein AUTH, kein SET_PWD und keine Schreibzugriffe.';passiveNote.style.cssText='font-size:10px;line-height:1.45;color:#91aab2;margin-top:8px';
-    passive.append(passiveTitle,passiveSummary,passiveNote);
+    passive.append(passiveEnvelopeTitle,passiveSummary,passiveNote);
     // Expose the local-only audit result here, with a direct way to create it.
     // The local check reads the device name and builds/verifies a frame in memory;
     // it does not write to BLE or send PRE_COMM.
