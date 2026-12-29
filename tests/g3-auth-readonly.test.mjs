@@ -95,7 +95,7 @@ test("Encryption2 parser validates a simulated Gen3 PRE_COMM response", async ()
   payload.set(auth,0); payload.set(serialBytes,16);
   const txState = new api.CryptoState({sync2:0xB5,gen2:false});
   await txState.setKey(serialBytes,null);
-  const plain = api.buildFrame(0x04,0x5B,1,payload,0xB5);
+  const plain = Uint8Array.of(0x5A,0xB5,30,0x04,0x3E,0x5B,1,...payload);
   const encrypted = await txState.encrypt(plain);
   const decoded = await api.decodePreComm(encrypted,serial,0x04);
   assert.equal(decoded.serial,serial);
