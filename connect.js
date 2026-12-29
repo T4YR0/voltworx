@@ -865,13 +865,18 @@
       };
       const rxStats=new Map(notifyChars.map(ch=>[ch.uuid.toLowerCase(),{
         uuid:ch.uuid,label:channelLabels[ch.uuid.toLowerCase()]||ch.uuid,
-        notifications:0,bytes:0,frameCandidates:0,validResponses:0,firstAt:'',lastAt:''
+        notifications:0,bytes:0,frameCandidates:0,validResponses:0,firstAt:'',lastAt:'',preTx:0,duringTx:0,postTx:0,phaseBytes:{preTx:0,duringTx:0,postTx:0},partialBytes:0
       }]));
       const channelSummary=()=>notifyChars.map(ch=>{
         const s=rxStats.get(ch.uuid.toLowerCase());
         return s.label+': '+s.notifications+' Paket(e) / '+s.bytes+' Byte · 5A-A5/B5-Kandidaten '+s.frameCandidates+' · gültige PRE_COMM-Antworten '+s.validResponses+
           (s.firstAt?' · zuerst '+s.firstAt.slice(11,23)+' · zuletzt '+s.lastAt.slice(11,23):' · kein RX');
-      }).join(String.fromCharCode(10));
+      }).join(String.fromCharCode(10))+'\n'+
+        'Zeitfenster: TX '+(txStartedAt||'nicht gestartet')+' bis '+(txFinishedAt||'offen')+' · Ende '+(captureEndedAt||'offen')+'\n'+
+        'Phasen je Kanal: vor TX / TX+Antwort / Nachlauf (Pakete; Bytes)';
+      let capturePhase='preTx';
+      let txStartedAt='',txFinishedAt='',captureEndedAt='';
+      const phaseLabel=()=>capturePhase==='preTx'?'VOR TX':capturePhase==='duringTx'?'TX / ANTWORTFENSTER':'NACHLAUF';
       let resolveFrame;
       const framePromise=new Promise(resolve=>{resolveFrame=resolve;});
       for(const ch of notifyChars){
@@ -881,7 +886,7 @@
             const incoming=new Uint8Array(dv.buffer,dv.byteOffset,dv.byteLength);
             const stats=rxStats.get(ch.uuid.toLowerCase());
             const receivedAt=new Date().toISOString();
-            if(stats){stats.notifications++;stats.bytes+=incoming.length;stats.firstAt=stats.firstAt||receivedAt;stats.lastAt=receivedAt;}
+            if(stats){stats.notifications++;stats.bytes+=incoming.length;stats.firstAt=stats.firstAt||receivedAt;stats.lastAt=receivedAt;const phaseKey=capturePhase==='preTx'?'preTx':capturePhase==='duringTx'?'duringTx':'postTx';stats[phaseKey]++;stats.phaseBytes[phaseKey]+=incoming.length;}
             for(let i=0;i<incoming.length-1;i++){if(incoming[i]===0x5A&&(incoming[i+1]===0xA5||incoming[i+1]===0xB5)){if(stats)stats.frameCandidates++;i++;}}
             const markerSummary=[];
             for(let i=0;i<incoming.length-1;i++){
@@ -920,7 +925,9 @@
           // The native BLE characteristic may belong to the top-level picker window.
           // Re-create the typed array in that same JS realm (Bluefy/iOS compatibility).
           const wireRequest=new ByteArray(request.length);wireRequest.set(Array.from(request));
+          capturePhase='duringTx';txStartedAt=new Date().toISOString();
           await withTimeout(writeChar[writeMethod](wireRequest),5000,'BLE-Schreibvorgang hängt');
+          txFinishedAt=new Date().toISOString();
           log('G3 PRE_COMM TX bestätigt',board.label+' · TX '+writeChar.uuid+' · Methode '+writeMethod+' ('+writeMode+') · Eigenschaften write='+!!writeChar.properties.write+'/writeWithoutResponse='+!!writeChar.properties.writeWithoutResponse+' · '+request.length+' Byte(s): '+Array.from(request).map(v=>v.toString(16).padStart(2,'0')).join(' ').toUpperCase()+' · '+notifyChars.length+' RX-Kanäle aktiv');
           const received=await Promise.race([framePromise,sleep(10000).then(()=>null)]);
           if(received){
@@ -928,12 +935,13 @@
             // packets arriving on secondary RX channels are included in the same report.
             resultEl.textContent='PRE_COMM-Antwort erkannt · zeichne weitere RX-Aktivität für 1,2 Sekunden auf …';
             await sleep(1200);
+            capturePhase='postTx';captureEndedAt=new Date().toISOString();
             g3PreCommLastResponseEvidence=received.frame;
             const sourceBoard='0x'+received.frame.sourceBoard.toString(16).padStart(2,'0').toUpperCase();
             if(received.frame.serial)setG30Serial(received.frame.serial,'Ninebot G3 PRE_COMM · Legacy UART');
             const storedFlag=received.frame.hasStoredPasswordFlag?'gesetzt (Referenzschema: gespeichertes Passwort gemeldet)':'nicht gesetzt (Referenzschema: kein gespeichertes Passwort gemeldet)';
             const responseAudit='Antwortstruktur: Auth-Parameter '+received.frame.authParameterLength+'/16 Byte empfangen (Inhalt geschützt) · Antwortindex 0x'+received.frame.index.toString(16).padStart(2,'0').toUpperCase()+' · Passwortstatus-Flag '+storedFlag+' · Seriennummernfeld '+received.frame.serialLength+'/14 Byte.';
-            resultEl.textContent='PRE_COMM-Antwort strukturell geprüft · Prüfsumme OK (kein AUTH-Nachweis). GATT-Name: '+name+' · Antwortkanal: '+received.ch.uuid+' · Quellboard: '+sourceBoard+' · Antwortdaten: '+received.frame.payloadLength+' Bytes · Prüfsumme: OK'+(received.frame.serial?' · Seriennummer: '+received.frame.serial:' · Seriennummer im Antwortpaket nicht lesbar')+'. '+responseAudit+'\n\nRX-KANALBILANZ (inkl. 1,2 s Nachlauf):\n'+channelSummary()+'\n\nNur eine PRE_COMM-Anfrage. Keine Authentifizierung, kein AUTH, kein SET_PWD, kein PAIR und keine Einstellungen verändert.';
+            resultEl.textContent='PRE_COMM-Antwort strukturell geprüft · Prüfsumme OK (kein AUTH-Nachweis). GATT-Name: '+name+' · Antwortkanal: '+received.ch.uuid+' · Quellboard: '+sourceBoard+' · Antwortdaten: '+received.frame.payloadLength+' Bytes · Prüfsumme: OK'+(received.frame.serial?' · Seriennummer: '+received.frame.serial:' · Seriennummer im Antwortpaket nicht lesbar')+'. '+responseAudit+'\n\nRX-KANALBILANZ (inkl. 1,2 s Nachlauf):\n'+channelSummary()+'\n\nPhasenwerte: VOR TX '+Array.from(rxStats.values()).reduce((n,s)=>n+s.preTx,0)+' Pakete / '+Array.from(rxStats.values()).reduce((n,s)=>n+s.phaseBytes.preTx,0)+' Byte · TX+ANTWORT '+Array.from(rxStats.values()).reduce((n,s)=>n+s.duringTx,0)+' Pakete / '+Array.from(rxStats.values()).reduce((n,s)=>n+s.phaseBytes.duringTx,0)+' Byte · NACHLAUF '+Array.from(rxStats.values()).reduce((n,s)=>n+s.postTx,0)+' Pakete / '+Array.from(rxStats.values()).reduce((n,s)=>n+s.phaseBytes.postTx,0)+' Byte.\n\nNur eine PRE_COMM-Anfrage. Keine Authentifizierung, kein AUTH, kein SET_PWD, kein PAIR und keine Einstellungen verändert.';
             g3PreCommLastSuccessReport=resultEl.textContent;
             g3PreCommLastAttemptReport='';
             persistG3ConfirmedIdentity(g3PreCommLastSuccessReport);
@@ -943,7 +951,8 @@
             return true;
           }
       }
-      resultEl.textContent='Keine PRE_COMM-Antwort innerhalb von 10 Sekunden. GATT-Name: '+name+' · TX: '+writeChar.uuid+'\n\nRX-KANALBILANZ:\n'+channelSummary()+'\n\nAlle Notify-Kanäle wurden gleichzeitig überwacht. Keine Authentifizierung, kein AUTH, kein SET_PWD, kein PAIR.';
+      capturePhase='postTx';captureEndedAt=new Date().toISOString();
+      resultEl.textContent='Keine PRE_COMM-Antwort innerhalb von 10 Sekunden. GATT-Name: '+name+' · TX: '+writeChar.uuid+'\n\nRX-KANALBILANZ:\n'+channelSummary()+'\n\nPhasenwerte: VOR TX '+Array.from(rxStats.values()).reduce((n,s)=>n+s.preTx,0)+' Pakete / '+Array.from(rxStats.values()).reduce((n,s)=>n+s.phaseBytes.preTx,0)+' Byte · TX+ANTWORT '+Array.from(rxStats.values()).reduce((n,s)=>n+s.duringTx,0)+' Pakete / '+Array.from(rxStats.values()).reduce((n,s)=>n+s.phaseBytes.duringTx,0)+' Byte · NACHLAUF '+Array.from(rxStats.values()).reduce((n,s)=>n+s.postTx,0)+' Pakete / '+Array.from(rxStats.values()).reduce((n,s)=>n+s.phaseBytes.postTx,0)+' Byte.\n\nAlle Notify-Kanäle wurden gleichzeitig überwacht. Keine Authentifizierung, kein AUTH, kein SET_PWD, kein PAIR.';
       status('G3-Protokollprüfung ohne Antwort · keine Authentifizierung ausgeführt.','#f0d18a');
       return false;
     }finally{
