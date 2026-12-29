@@ -44,7 +44,8 @@
       const payload=plain.slice(3);
       if(!this.snMode){
         const stream=await aesBlock(this.key,this.ecbInput),parts=[];
-        for(let off=0;off<payload.length;off+=16)parts.push(xor(payload.slice(off,off+16),stream.slice(0,Math.min(16,payload.length-off))));\n        const cipher=concat(...parts);
+        for(let off=0;off<payload.length;off+=16)parts.push(xor(payload.slice(off,off+16),stream.slice(0,Math.min(16,payload.length-off))));
+        const cipher=concat(...parts);
         let sum=0;for(const v of payload)sum=(sum+v)&0xFFFF;const check=(~sum)&0xFFFF;
         return concat(plain.slice(0,3),cipher,Uint8Array.of(0,0,check&255,check>>>8,0,0));
       }
