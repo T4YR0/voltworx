@@ -65,6 +65,7 @@
   let g3PreCommLastAttemptReport='';
   let g3PreCommAuditReport='Noch nicht geprüft. Lokaler PRE_COMM-Aufbau wurde noch nicht auditiert.';
   let g3PreCommLastResponseEvidence=null;
+  let g3Gen3TransportReport='Noch kein Gen3-Custom-BLE-Schreibversuch in dieser Verbindung.';
   let g3PreCommSavedAt='';
   let g30CryptoDiagnosticReport='Noch nicht geprüft. Die lokale Frameprüfung erscheint nach einem INIT/PING-Test.';
   let g30InitCryptoAuditReport='Noch nicht geprüft. Die INIT-Antwort wurde noch nicht ausgewertet.';
@@ -437,6 +438,7 @@
         'Rahmen nach Sync: 5A A5 '+(g3FrameCounts['5A A5']||0)+' · 5A B5 '+(g3FrameCounts['5A B5']||0)+' (keine Modell-/Transportzuordnung allein aus dem Header)',
         'Gezählte Sync-Marker in Notify-Daten: 5A A5 '+(g3Markers['5A A5']||0)+' · 5A B5 '+(g3Markers['5A B5']||0),
         'PRE_COMM-Handshake (Struktur/Prüfsumme, keine Authentifizierung): '+g3PreCommReport,
+        g3Gen3TransportReport,
         'PRE_COMM-LOKALER AUFBAU-/SCHLÜSSELAUDIT',g3PreCommAuditReport,
         'G3-PRE_COMM-TEILPROFIL · BEOBACHTUNGEN',
         'TX Legacy UART 0002 · bestätigter PRE_COMM-Antwortkanal Legacy UART RX 0003.',
@@ -1854,22 +1856,33 @@
         const api=targetWin?.VWG3Encryption2||window.VWG3Encryption2;
         const write=g3Gen3Write?.characteristic;
         const rx=g3Gen3Notify?.characteristic;
-        let session=null,listener=null,pendingResolve=null,rxBuffer=new Uint8Array(0),lastTx=null;
+        let session=null,listener=null,observer=null,pendingResolve=null,rxBuffer=new Uint8Array(0),lastTx=null,rxQuietTimer=null;
+        const transport={startedAt:'',txCharacteristic:'6E400002-0000-0000-006E-696E65626F74',rx004:{notifications:0,bytes:0,markersA5:0,markersB5:0},rx006:{notifications:0,bytes:0,markersA5:0,markersB5:0},writeMethod:'nicht gewählt',writeStatus:'nicht versucht',responseStatus:'noch offen'};
+        const markerCount=(bytes,marker)=>{let n=0;for(let i=0;i<bytes.length-1;i++)if(bytes[i]===0x5A&&bytes[i+1]===marker)n++;return n;};
+        const publishTransport=()=>{g3Gen3TransportReport=[
+          'GEN3-CUSTOM-BLE-TRANSPORTDIAGNOSE','Start: '+(transport.startedAt||'—'),
+          'TX: '+transport.txCharacteristic+' · Methode: '+transport.writeMethod+' · Status: '+transport.writeStatus,
+          'RX 0004: '+transport.rx004.notifications+' Notify(s) · '+transport.rx004.bytes+' Byte · 5A A5 '+transport.rx004.markersA5+' · 5A B5 '+transport.rx004.markersB5,
+          'RX 0006: '+transport.rx006.notifications+' Notify(s) · '+transport.rx006.bytes+' Byte · 5A A5 '+transport.rx006.markersA5+' · 5A B5 '+transport.rx006.markersB5,
+          'Antwort: '+transport.responseStatus,'Hinweis: Nutzdaten und Schlüsselbytes werden nicht exportiert.'
+        ].join('\\n');};
         const join=(a,b)=>{const out=new Uint8Array(a.length+b.length);out.set(a);out.set(b,a.length);return out;};
         const same=(a,b)=>a&&b&&a.length===b.length&&a.every((v,i)=>v===b[i]);
         const exchange=async(tx,label)=>{
           if(!device?.gatt?.connected)throw new Error('GATT-Verbindung wurde getrennt.');
           const max=Number(write?.maxWriteValueLength);
           if(Number.isFinite(max)&&max>0&&tx.length>max)throw new Error(label+': '+tx.length+' Byte überschreiten die Einmal-Schreibgrenze von '+max+' Byte. Es wird nicht fragmentiert.');
-          lastTx=tx.slice();
+          lastTx=tx.slice();transport.startedAt=new Date().toISOString();
+          transport.writeStatus='Schreibaufruf vorbereitet · '+tx.length+' Byte';
           const responsePromise=new Promise(resolve=>{pendingResolve=resolve;});
-          const method=write?.properties?.writeWithoutResponse&&typeof write.writeValueWithoutResponse==='function'
-            ?'writeValueWithoutResponse'
-            :(typeof write?.writeValueWithResponse==='function'?'writeValueWithResponse':(typeof write?.writeValue==='function'?'writeValue':null));
-          if(!method)throw new Error('Kein kompatibler Gen3-GATT-Schreibaufruf verfügbar.');
-          await withTimeout(write[method](tx),6000,label+' · BLE-Schreiben hängt');
-          const raw=await withTimeout(responsePromise,6500,label+' · keine passende Gen3-Antwort erhalten');
-          pendingResolve=null;lastTx=null;return raw;
+          const method=write?.properties?.writeWithoutResponse&&typeof write.writeValueWithoutResponse==='function'?'writeValueWithoutResponse':(typeof write?.writeValueWithResponse==='function'?'writeValueWithResponse':(typeof write?.writeValue==='function'?'writeValue':null));
+          transport.writeMethod=method||'keine';
+          if(!method){transport.writeStatus='ABGEBROCHEN · keine unterstützte Schreibmethode';transport.responseStatus='keine Anfrage gesendet';publishTransport();throw new Error('Kein kompatibler Gen3-GATT-Schreibaufruf verfügbar.');}
+          publishTransport();
+          try{await withTimeout(write[method](tx),6000,label+' · BLE-Schreiben hängt');transport.writeStatus='BLE-Schreib-Promise erfolgreich · '+tx.length+' Byte';publishTransport();}
+          catch(error){transport.writeStatus='BLE-Schreibfehler · '+(error?.message||String(error));transport.responseStatus='Schreibvorgang fehlgeschlagen';publishTransport();throw error;}
+          try{const raw=await withTimeout(responsePromise,6500,label+' · keine Daten auf RX 0004 erhalten');transport.responseStatus='RX 0004 lieferte '+raw.length+' Byte nach Notify-Stille';publishTransport();pendingResolve=null;lastTx=null;return raw;}
+          catch(error){transport.responseStatus='Timeout auf RX 0004';publishTransport();throw new Error((error?.message||String(error))+' · RX 0004: '+transport.rx004.notifications+' Notify(s)/'+transport.rx004.bytes+' Byte; RX 0006: '+transport.rx006.notifications+' Notify(s)/'+transport.rx006.bytes+' Byte.');}
         };
         try{
           if(!api)throw new Error('G3-Encryption2-Modul fehlt. Seite vollständig neu laden.');
@@ -1887,21 +1900,23 @@
           rxBuffer=new Uint8Array(0);
           listener=event=>{
             const dv=event.target.value,incoming=new Uint8Array(dv.buffer,dv.byteOffset,dv.byteLength);
+            transport.rx004.notifications++;transport.rx004.bytes+=incoming.length;
+            transport.rx004.markersA5+=markerCount(incoming,0xA5);transport.rx004.markersB5+=markerCount(incoming,0xB5);
             rxBuffer=join(rxBuffer,incoming);
-            while(rxBuffer.length>=3){
-              let at=-1;
-              for(let i=0;i<rxBuffer.length-1;i++){if(rxBuffer[i]===0x5A&&(rxBuffer[i+1]===0xA5||rxBuffer[i+1]===0xB5)){at=i;break;}}
-              if(at<0){rxBuffer=rxBuffer.slice(Math.max(0,rxBuffer.length-1));return;}
-              if(at)rxBuffer=rxBuffer.slice(at);
-              const total=13+rxBuffer[2];if(rxBuffer.length<total)return;
-              const raw=rxBuffer.slice(0,total);rxBuffer=rxBuffer.slice(total);
-              if(same(raw,lastTx))continue;
-              if(pendingResolve){const resolve=pendingResolve;pendingResolve=null;resolve(raw);}
-            }
+            // Accumulate notifications until a short quiet window; never infer a frame length here.
+            if(rxQuietTimer)clearTimeout(rxQuietTimer);
+            if(pendingResolve)rxQuietTimer=setTimeout(()=>{const resolve=pendingResolve;if(resolve){pendingResolve=null;resolve(rxBuffer.slice());}},140);
+            publishTransport();
           };
-          // The main Connect bridge already owns and activates this Notify channel.
-          // Reuse it; a second startNotifications()/stopNotifications() can hang or break iOS BLE.
+          observer=event=>{
+            const dv=event.target.value,incoming=new Uint8Array(dv.buffer,dv.byteOffset,dv.byteLength);
+            transport.rx006.notifications++;transport.rx006.bytes+=incoming.length;
+            transport.rx006.markersA5+=markerCount(incoming,0xA5);transport.rx006.markersB5+=markerCount(incoming,0xB5);
+            publishTransport();
+          };
           rx.addEventListener('characteristicvaluechanged',listener);
+          const rx006Char=g3Gen3Service?.characteristics.find(c=>String(c.uuid).toLowerCase()==='6e400006-0000-0000-006e-696e65626f74'&&(c.properties?.notify||c.properties?.indicate))?.characteristic;
+          if(rx006Char)rx006Char.addEventListener('characteristicvaluechanged',observer);
 
           if(!g3Gen3PreCommCache||g3Gen3PreCommCache.serial!==gen3Serial){
             liveAuthButton.textContent='Gen3 PRE_COMM …';
@@ -1967,12 +1982,16 @@
           status('Ninebot G3 · AUTH bestätigt · 1 Register sicher gelesen.','#7fe0a2');
           log('G3 AUTH Read-only erfolgreich','Gen3 BLE 5A B5 · AUTH-MAC OK · VCU 0x16 · Ein bestätigtes Register geprüft; keine Schlüsselwerte protokolliert.');
         }catch(error){
+          publishTransport();
           liveAuthInput.value='';
-          liveAuthResult.textContent='G3 GEN3 AUTH / READ fehlgeschlagen\n'+(error?.message||String(error))+'\n\nKein SET_PWD, PAIR oder Konfigurations-/Fahrbefehl wurde gesendet.';
+          liveAuthResult.textContent='G3 GEN3 AUTH / READ fehlgeschlagen\n'+(error?.message||String(error))+'\n\n'+g3Gen3TransportReport+'\n\nKein SET_PWD, PAIR oder Konfigurations-/Fahrbefehl wurde gesendet();
           log('G3 Gen3 AUTH Read-only fehlgeschlagen',error?.message||String(error));
         }finally{
           pendingResolve=null;
+          if(rxQuietTimer)clearTimeout(rxQuietTimer);
           if(rx&&listener)try{rx.removeEventListener('characteristicvaluechanged',listener);}catch(_){}
+          const rx006Char=g3Gen3Service?.characteristics.find(c=>String(c.uuid).toLowerCase()==='6e400006-0000-0000-006e-696e65626f74')?.characteristic;
+          if(rx006Char&&observer)try{rx006Char.removeEventListener('characteristicvaluechanged',observer);}catch(_){}
           if(session)session.close();
           liveAuthButton.disabled=false;liveAuthButton.textContent='G3 GEN3 PRE_COMM starten · AUTH danach';
         }
