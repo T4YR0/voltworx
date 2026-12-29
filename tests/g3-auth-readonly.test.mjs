@@ -2,37 +2,59 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { Script, runInNewContext } from "node:vm";
-import { webcrypto } from "node:crypto";
+import { webcrypto, createHash, createCipheriv } from "node:crypto";
 
 const read = (path) => readFile(new URL("../" + path, import.meta.url), "utf8");
 
-test("G3 PRE_COMM builder uses the documented Gen3 Custom BLE transport", async () => {
+test("active G3 PRE_COMM flow uses the reference Gen3 Custom BLE transport", async () => {
   const bridge = await read("connect.js");
-  assert.match(bridge, /api\.buildPreComm\(name,board\)/);
-  assert.match(bridge, /api\.decodePreComm\(raw\.slice\(0,total\),name,board\)/);
-  assert.match(bridge, /request\[1\]!==0xB5/);
-  assert.match(bridge, /Ninebot Custom BLE · TX 0002 \/ RX 0004 · 5A B5/);
+  assert.match(bridge, /api\.buildPreComm\(gen3Serial,board\)/);
+  assert.match(bridge, /api\.decodePreComm\(reply\.raw,gen3Serial,board\)/);
+  assert.match(bridge, /for\(const board of \[0x04,0x21\]\)/);
   assert.match(bridge, /writeValueWithoutResponse/);
   assert.match(bridge, /writeValueWithResponse/);
-  assert.match(bridge, /BLE-Board 0x04/);
-  assert.match(bridge, /BLE-Board 0x21/);
+  assert.match(bridge, /6e400002-0000-0000-006e-696e65626f74/);
+  assert.match(bridge, /6e400004-0000-0000-006e-696e65626f74/);
   assert.match(bridge, /__VW_CONNECT_BRIDGE_BUILD='20261229-g3-precomm-reference-matrix01'/);
 });
 
-test("G3 hardware probe remains PRE_COMM-only", async () => {
+test("hardware flow stops after PRE_COMM and sends no AUTH or pairing command", async () => {
   const bridge = await read("connect.js");
   const start = bridge.indexOf("liveAuthButton.addEventListener('click'");
-  const end = bridge.indexOf("          transport.stage='ABBRUCH:", start);
+  const end = bridge.indexOf("      liveAuthInput.hidden=true;liveAuthPanel.append", start);
   const flow = bridge.slice(start, end);
   assert.ok(start >= 0 && end > start);
-  assert.match(flow, /buildG3PreComm/);
-  assert.match(flow, /GEN3 PRE_COMM: ERFOLGREICH/);
+  assert.match(flow, /api\.buildPreComm/);
+  assert.match(flow, /api\.decodePreComm/);
+  assert.match(flow, /G3 · GEN3 PRE_COMM: ERFOLGREICH/);
   assert.match(flow, /Kein AUTH, SET_PWD, PAIR, Registerabruf/);
-  assert.doesNotMatch(flow, /ReadOnlySession|session\.prepare|verifyAuthResponse|buildRead|exchange\(authTx/);
-  assert.doesNotMatch(flow, /CMD_SET_PWD|CMD_PAIR|buildSetPassword|sendPair|writeRegister/);
+  assert.doesNotMatch(flow, /session\.prepare|verifyAuthResponse|buildRead|CMD_SET_PWD|CMD_PAIR|buildSetPassword|sendPair|writeRegister/);
 });
 
-test("Encryption2 module has local crypto checks and read-only guards", async () => {
+test("Gen3 PRE_COMM request bytes match an independent reference implementation", async () => {
+  const source = await read("g3-encryption2.js");
+  const sandbox = { module: { exports: {} }, TextEncoder, TextDecoder, Uint8Array, crypto: webcrypto };
+  sandbox.globalThis = sandbox;
+  runInNewContext(source, sandbox, { filename: "g3-encryption2.js" });
+  const api = sandbox.module.exports;
+  const serial = "1CGBF2524C1093";
+  const nameBlock = Buffer.alloc(16);
+  Buffer.from(serial, "utf8").copy(nameBlock);
+  const keyMaterial = Buffer.concat([nameBlock, Buffer.alloc(16)]);
+  const key = createHash("sha1").update(keyMaterial).digest().subarray(0,16);
+  const cipher = createCipheriv("aes-128-ecb", key, null);
+  cipher.setAutoPadding(false);
+  const stream = Buffer.concat([cipher.update(Buffer.alloc(16)), cipher.final()]);
+  const payload = Buffer.from([0x3E,0x04,0x5B,0x00]);
+  const encrypted = Buffer.from(payload.map((value,index)=>value^stream[index]));
+  const checksum = (~payload.reduce((sum,value)=>(sum+value)&0xFFFF,0))&0xFFFF;
+  const expected = Buffer.from([0x5A,0xB5,0x00,...encrypted,0x00,0x00,checksum&0xFF,checksum>>>8,0x00,0x00]);
+  const actual = Buffer.from(await api.buildPreComm(serial,0x04));
+  assert.deepEqual(actual, expected);
+  assert.equal(actual.length,13);
+});
+
+test("Encryption2 module retains local crypto checks and read-only guards", async () => {
   const crypto = await read("g3-encryption2.js");
   assert.match(crypto, /SYNC2_GEN2=0xA5/);
   assert.match(crypto, /SYNC2_GEN3=0xB5/);
@@ -72,8 +94,7 @@ test("Encryption2 parser validates a simulated Gen3 PRE_COMM response", async ()
   const payload = new Uint8Array(30);
   payload.set(auth,0); payload.set(serialBytes,16);
   const txState = new api.CryptoState({sync2:0xB5,gen2:false});
-  const rxState = new api.CryptoState({sync2:0xB5,gen2:false});
-  await txState.setKey(serialBytes,null); await rxState.setKey(serialBytes,null);
+  await txState.setKey(serialBytes,null);
   const plain = api.buildFrame(0x04,0x5B,1,payload,0xB5);
   const encrypted = await txState.encrypt(plain);
   const decoded = await api.decodePreComm(encrypted,serial,0x04);
