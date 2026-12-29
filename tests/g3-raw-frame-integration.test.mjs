@@ -16,8 +16,9 @@ test("G3 passive RX analysis uses the streaming parser and reports checksum as u
   assert.match(block, /window\.VWG3RawFrameParser/);
   assert.match(block, /entry\.parser\.push\(incoming\)/);
   assert.match(block, /pendingBytes/);
-  assert.match(block, /5A A5 \(Gen2\) und 5A B5 \(Gen3\)/);
-  assert.match(block, /Prüfsumme, Entschlüsselung und Authentifizierung sind NICHT bestätigt/);
+  assert.match(block, /5A A5/);
+  assert.match(block, /5A B5/);
+  assert.match(block, /Keine Prüfsummen-, MAC-, Entschlüsselungs- oder AUTH-Aussage/);
   assert.doesNotMatch(block, /writeValue|startNotifications|sendCommand/);
 });
 
@@ -39,7 +40,7 @@ test("G3 diagnostic report keeps header counts separate without guessing generat
   assert.match(report, /5A B5/);
   assert.doesNotMatch(report, /5A B5 wird nicht geparst/);
   assert.doesNotMatch(report, /Vollständige passive 5A A5-Rahmen/);
-  assert.match(report, /Header allein belegt keine Modellgeneration oder Transportrolle/);
+  assert.match(report, /keine Modell-\/Transportzuordnung allein aus dem Header/);
   assert.match(bridge, /Connect-Bridge-Build/);
   assert.match(bridge, /2A00 \/ 2A25 \/ 2A19/);
 });
