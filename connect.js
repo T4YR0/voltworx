@@ -1874,7 +1874,9 @@
         try{
           if(!api)throw new Error('G3-Encryption2-Modul fehlt. Seite vollständig neu laden.');
           if(!device?.gatt?.connected)throw new Error('Bitte zuerst den G3 verbinden.');
-          if(!device?.name)throw new Error('GATT-Gerätename/Seriennummer fehlt.');
+          const nameInfo=await readG3DeviceNameDetailed();
+          const gen3Serial=nameInfo.name;
+          if(!gen3Serial)throw new Error('GATT-Gerätename/Seriennummer fehlt.');
           if(!write||!rx)throw new Error('Der echte Gen3-Dienst ist unvollständig. Erwartet TX 6E400002-0000-0000-006E-696E65626F74 und RX 6E400004-0000-0000-006E-696E65626F74.');
           if(!(rx.properties?.notify||rx.properties?.indicate))throw new Error('Gen3-RX 0004 bietet keine Notify-/Indicate-Eigenschaft.');
           liveAuthButton.disabled=true;liveAuthButton.textContent='Encryption2 wird lokal geprüft …';
@@ -1901,13 +1903,13 @@
           // Reuse it; a second startNotifications()/stopNotifications() can hang or break iOS BLE.
           rx.addEventListener('characteristicvaluechanged',listener);
 
-          if(!g3Gen3PreCommCache||g3Gen3PreCommCache.serial!==device.name){
+          if(!g3Gen3PreCommCache||g3Gen3PreCommCache.serial!==gen3Serial){
             liveAuthButton.textContent='Gen3 PRE_COMM …';
             liveAuthResult.textContent='Sende genau eine PRE_COMM-Anfrage über Ninebot TX 0002. Antwort kommt über RX 0004.';
-            const preCommTx=await api.buildPreComm(device.name);
+            const preCommTx=await api.buildPreComm(gen3Serial);
             if(preCommTx.length!==13)throw new Error('Gen3-PRE_COMM-Frame hat nicht 13 Byte.');
             const preCommRaw=await exchange(preCommTx,'Gen3 PRE_COMM');
-            const preComm=await api.decodePreComm(preCommRaw,device.name);
+            const preComm=await api.decodePreComm(preCommRaw,gen3Serial);
             g3Gen3PreCommCache={serial:preComm.serial,authParameter:preComm.authParameter.slice(),storedPassword:preComm.storedPassword,index:preComm.index};
           }
           const preComm=g3Gen3PreCommCache;
