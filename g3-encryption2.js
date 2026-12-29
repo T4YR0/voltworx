@@ -8,9 +8,9 @@
   if(root)root.VWG3Encryption2=api;
 })(typeof globalThis!=='undefined'?globalThis:this,function(){
   'use strict';
-  // The hardware-tested Gen3 BLE path uses 5A B5 on the Ninebot Custom service;
-  // the legacy Gen2 Nordic-UART path uses 5A A5. The same B5 marker also appears
-  // in Wi-Fi-v2 documentation, so the GATT service/channel identifies transport.
+  // Encryption2 supports more than one BLE transport profile. The G3 hardware
+  // evidence in this project confirms 5A A5 / FW_DATA over Nordic UART. Do not
+  // infer protocol generation from the scooter model name or service list.
   const SYNC1=0x5A,SYNC2_GEN2=0xA5,SYNC2_GEN3=0xB5,SYNC2_WIFI_V2=0xB5,BT_ID=0x3E,BOARD_BLE=0x04,BOARD_VCU=0x16,CMD_PRE_COMM=0x5B;
   const FW_DATA=Uint8Array.from([0x97,0xCF,0xB8,0x02,0x84,0x41,0x43,0xDE,0x56,0x00,0x2B,0x3B,0x34,0x78,0x0A,0x5D]);
   const CMD_READ=0x01,CMD_READ_ACK=0x04,CMD_AUTH=0x5D;
