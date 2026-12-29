@@ -6,16 +6,16 @@ import { webcrypto } from "node:crypto";
 
 const read = (path) => readFile(new URL("../" + path, import.meta.url), "utf8");
 
-test("G3 Gen3 AUTH uses the Ninebot custom UART service and the existing user-supplied pairing password", async () => {
+test("G3 AUTH follows the hardware-confirmed Nordic UART Encryption2 transport and uses the existing user-supplied pairing password", async () => {
   const bridge = await read("connect.js");
-  assert.match(bridge, /6e400002-0000-0000-006e-696e65626f74/);
-  assert.match(bridge, /6e400004-0000-0000-006e-696e65626f74/);
+  assert.match(bridge, /6e400002-b5a3-f393-e0a9-e50e24dcca9e/);
+  assert.match(bridge, /6e400003-b5a3-f393-e0a9-e50e24dcca9e/);
   assert.match(bridge, /SERIAL_decrypt/);
   assert.match(bridge, /\[0-9a-fA-F\]\{32\}/);
-  assert.match(bridge, /new api\.ReadOnlySession\(\{sync2:0xB5,gen2:false,board:preComm\.board\|\|0x04\}\)/);
+  assert.match(bridge, /new api\.ReadOnlySession\(\{sync2:0xA5,gen2:true,board:preComm\.board\}\)/);
   assert.match(bridge, /__VW_CONNECT_BRIDGE_BUILD='20261229-g3-gen3-handshake-matrix01'/);
-  assert.match(bridge, /for\(const board of \[0x04,0x21\]\)/);
-  assert.match(bridge, /consumeNotify\('RX 0006'/);
+  assert.match(bridge, /buildG3PreComm\(serial,0x04\)/);
+  assert.match(bridge, /Nordic UART RX 0003/);
   assert.doesNotMatch(bridge, /index:0x45,length:2/);
   assert.match(bridge, /session\.verifyAuthResponse\(authRaw\)/);
   assert.match(bridge, /liveAuthInput\.hidden=false/);
@@ -51,7 +51,7 @@ test("G3 read-only session enforces a fixed VCU register allowlist", async () =>
   assert.match(crypto, /gen3PreCommAlternateBoard:'OK'/);
   assert.match(crypto, /gen3ResponseAddressing:'OK'/);
   const probe = await read("g3-probe.js");
-  assert.match(probe, /Ninebot-Custom-Dienst TX 0002 \/ RX 0004 mit 5A B5/);
+  assert.match(probe, /Nordic-UART-Dienst TX 0002 \/ RX 0003 mit 5A A5/);
   assert.doesNotMatch(probe, /0x45 \(Akkuspannung\)/);
 });
 
