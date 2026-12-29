@@ -73,12 +73,12 @@ test("v73 preview cache-busts the corrected bridge and loads Encryption2", async
   assert.match(html, /connect\.js\?v=20261229-g3-legacy-gen3-finalmount01/);
 });
 
-test("G3 comparison panel mounts after the diagnostic tree is complete and is forced visible", async () => {
+test("G3 comparison panel mounts immediately when constructed, before later diagnostic rendering", async () => {
   const bridge = await read("connect.js");
   assert.match(bridge, /let g3TransportComparePanel=null/);
   assert.match(bridge, /g3TransportComparePanel=comparePanel/);
   assert.match(bridge, /if\(g3TransportComparePanel\)[\s\S]*?root\.appendChild\(g3TransportComparePanel\)/);
-  assert.match(bridge, /data-vw-visible-mount','final-render'/);
+  assert.match(bridge, /data-vw-visible-mount','immediate'/);
   assert.doesNotMatch(bridge, /root\.prepend\(comparePanel\)/);
 });
 
