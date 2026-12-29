@@ -11,6 +11,8 @@
   const SYNC1=0x5A,SYNC2_GEN2=0xA5,SYNC2_GEN3=0xB5,BT_ID=0x3E,BOARD_BLE=0x04,BOARD_VCU=0x16,CMD_PRE_COMM=0x5B;
   const FW_DATA=Uint8Array.from([0x97,0xCF,0xB8,0x02,0x84,0x41,0x43,0xDE,0x56,0x00,0x2B,0x3B,0x34,0x78,0x0A,0x5D]);
   const CMD_READ=0x01,CMD_READ_ACK=0x04,CMD_AUTH=0x5D;
+  // Read-only G3 VCU register allowlist, cross-checked against the hardware-tested HA integration.
+  const READ_ONLY_REGISTERS=new Map([[0x55,2],[0x62,4],[0x5F,2],[0x6B,2],[0x5A,2],[0x64,4],[0x66,4]]);
   const ZERO16=new Uint8Array(16);
   const bytes=v=>v instanceof Uint8Array?v:new Uint8Array(v);
   const concat=(...parts)=>{const n=parts.reduce((s,p)=>s+p.length,0),out=new Uint8Array(n);let o=0;for(const p of parts){out.set(p,o);o+=p.length;}return out;};
@@ -132,12 +134,14 @@
     }
     async buildRead(board,index,length){
       if(!this.authenticated)throw new Error('READ gesperrt: AUTH wurde nicht kryptografisch bestätigt.');
-      if(![BOARD_VCU].includes(board))throw new Error('Nur das freigegebene G3-VCU-Board 0x16 ist lesbar.');
-      if(!Number.isInteger(length)||length<1||length>32)throw new Error('Ungültige Leselänge.');
+      if(board!==BOARD_VCU)throw new Error('Nur das freigegebene G3-VCU-Board 0x16 ist lesbar.');
+      const allowedLength=READ_ONLY_REGISTERS.get(index);
+      if(!allowedLength||length!==allowedLength)throw new Error('READ gesperrt: Register 0x'+Number(index).toString(16).toUpperCase()+' ist nicht freigegeben oder hat eine falsche Länge.');
       return this.crypto.encrypt(buildFrame(board,CMD_READ,index,Uint8Array.of(length),this.sync2));
     }
     async verifyReadResponse(raw,board,index,length){
       if(!this.authenticated)throw new Error('Keine authentifizierte Sitzung.');
+      if(board!==BOARD_VCU||READ_ONLY_REGISTERS.get(index)!==length)throw new Error('READ-Antwortprüfung für nicht freigegebenes Register verweigert.');
       const frame=parseFrame(await this.crypto.decrypt(raw));
       if(frame.board!==board||frame.command!==CMD_READ_ACK||frame.index!==index||frame.payload.length!==length)throw new Error('READ-Antwort passt nicht zur Anfrage oder hat falsche Länge.');
       return frame.payload;
@@ -162,7 +166,10 @@
     const preDecoded=await decodePreComm(preWire,serial);
     if(preDecoded.serial!==serial||!equal(preDecoded.authParameter,authParam)||!preDecoded.storedPassword)throw new Error('Gen3-PRE_COMM / Multi-Block-Decode-Test fehlgeschlagen.');
     const preRequest=await buildPreComm(serial);if(preRequest.length!==13||preRequest[1]!==SYNC2_GEN3)throw new Error('Gen3-PRE_COMM-Aufbau-Test fehlgeschlagen.');
-    return Object.freeze({aesKnownAnswer:'OK',encryption2Roundtrip:'OK',macRejection:'OK',gen3PreCommBuild:'OK',gen3PreCommMultiBlockDecode:'OK',scope:'Lokale Kryptografie- und PRE_COMM-Simulationstests; kein BLE-Zugriff und keine Roller-Authentifizierung.'});
+    const guard=new ReadOnlySession({sync2:SYNC2_GEN3,gen2:false});guard.authenticated=true;
+    let blocked=false;try{await guard.buildRead(BOARD_VCU,0x70,2);}catch(_){blocked=true;}
+    if(!blocked)throw new Error('Read-only-Register-Allowlist hat ein unbekanntes Register nicht gesperrt.');
+    return Object.freeze({aesKnownAnswer:'OK',encryption2Roundtrip:'OK',macRejection:'OK',gen3PreCommBuild:'OK',gen3PreCommMultiBlockDecode:'OK',readOnlyRegisterGuard:'OK',scope:'Lokale Kryptografie- und PRE_COMM-Simulationstests; kein BLE-Zugriff und keine Roller-Authentifizierung.'});
   }
-  return Object.freeze({CryptoState,ReadOnlySession,buildFrame,parseFrame,buildPreComm,decodePreComm,hexToBytes,selfTest,constants:Object.freeze({BOARD_BLE,BOARD_VCU,CMD_READ,CMD_READ_ACK,CMD_AUTH,SYNC2_GEN2,SYNC2_GEN3})});
+  return Object.freeze({CryptoState,ReadOnlySession,buildFrame,parseFrame,buildPreComm,decodePreComm,hexToBytes,selfTest,constants:Object.freeze({BOARD_BLE,BOARD_VCU,CMD_READ,CMD_READ_ACK,CMD_AUTH,SYNC2_GEN2,SYNC2_GEN3,READ_ONLY_REGISTERS})});
 });
