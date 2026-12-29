@@ -10,7 +10,7 @@ test("G3 AUTH follows the hardware-confirmed Nordic UART Encryption2 transport a
   const bridge = await read("connect.js");
   assert.match(bridge, /6e400002-b5a3-f393-e0a9-e50e24dcca9e/);
   assert.match(bridge, /6e400003-b5a3-f393-e0a9-e50e24dcca9e/);
-  assert.match(bridge, /SERIAL_decrypt/);
+  assert.match(bridge, /Segway-App-Pairing-Code/);
   assert.match(bridge, /\[0-9a-fA-F\]\{32\}/);
   assert.match(bridge, /new api\.ReadOnlySession\(\{sync2:0xA5,gen2:true,board:preComm\.board\}\)/);
   assert.match(bridge, /__VW_CONNECT_BRIDGE_BUILD='20261229-g3-gen3-handshake-matrix01'/);
@@ -32,7 +32,7 @@ test("G3 AUTH flow reuses the active Notify channel and never enrolls a password
   assert.ok(start >= 0 && end > start);
   assert.doesNotMatch(flow, /CMD_SET_PWD|CMD_PAIR|buildSetPassword|sendPair|writeRegister/);
   assert.doesNotMatch(flow, /\.startNotifications\(|\.stopNotifications\(/);
-  assert.match(flow, /api\.buildPreComm/);
+  assert.match(flow, /buildG3PreComm/);
   assert.match(flow, /session\.buildRead\(0x16/);
 });
 
