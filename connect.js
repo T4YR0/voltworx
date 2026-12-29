@@ -970,44 +970,38 @@
   const analyzeG3PassiveEnvelope=(ch,incoming)=>{
     const uuid=String(ch?.uuid||'').toLowerCase();
     if(!g3PassiveChannels[uuid])return;
-    const entry=g3PassiveState.channels[uuid]||(g3PassiveState.channels[uuid]={label:g3PassiveChannels[uuid],notifications:0,frames:0,fragments:0,buffer:new Uint8Array(0),last:null,invalid:0});
+    const parserApi=window.VWG3RawFrameParser;
+    if(!parserApi){g3PassiveState.invalid++;g3PassivePublish();return;}
+    const entry=g3PassiveState.channels[uuid]||(g3PassiveState.channels[uuid]={label:g3PassiveChannels[uuid],notifications:0,frames:0,fragments:0,buffer:null,last:null,invalid:0});
+    if(!entry.parser)entry.parser=parserApi.createParser();
     entry.notifications++;
     for(let i=0;i<incoming.length-1;i++){if(incoming[i]===0x5A&&incoming[i+1]===0xA5)g3PassiveState.markers['5A A5']++;else if(incoming[i]===0x5A&&incoming[i+1]===0xB5)g3PassiveState.markers['5A B5']++;}
-    const joined=new Uint8Array(entry.buffer.length+incoming.length);joined.set(entry.buffer);joined.set(incoming,entry.buffer.length);
-    let buf=joined,guard=0,changed=false;
-    while(buf.length>=2&&guard++<64){
-      let offset=-1;
-      for(let i=0;i<buf.length-1;i++){if(buf[i]===0x5A&&buf[i+1]===0xA5){offset=i;break;}}
-      if(offset<0){if(buf.length>1)entry.fragments++;buf=buf.slice(Math.max(0,buf.length-1));break;}
-      if(offset)buf=buf.slice(offset);
-      if(buf.length<3)break;
-      const payloadLength=buf[2],totalLength=13+payloadLength;
-      if(payloadLength>240){entry.invalid++;g3PassiveState.invalid++;buf=buf.slice(2);changed=true;continue;}
-      if(buf.length<totalLength){entry.fragments++;break;}
-      const frame=buf.slice(0,totalLength),fingerprint=g3Hash(frame);
+    const parsed=entry.parser.push(incoming);
+    entry.invalid=parsed.invalidFrames;
+    g3PassiveState.invalid=Object.values(g3PassiveState.channels).reduce((sum,x)=>sum+(x.invalid||0),0);
+    if(parsed.pendingBytes>0)entry.fragments++;
+    for(const frame of parsed.frames){
+      const fingerprint=g3Hash(frame.bytes);
       const previous=entry.last;
       let changedBytes=null;
-      if(previous&&previous.frame.length===frame.length){
-        changedBytes=0;for(let i=0;i<frame.length;i++)if(previous.frame[i]!==frame[i])changedBytes++;
+      if(previous&&previous.frame.length===frame.bytes.length){
+        changedBytes=0;for(let i=0;i<frame.bytes.length;i++)if(previous.frame[i]!==frame.bytes[i])changedBytes++;
       }
-      const record={channel:uuid,label:entry.label,at:new Date().toISOString(),frameLength:frame.length,payloadLength,header:'5A A5',trailerHex:Array.from(frame.slice(-4),b=>b.toString(16).padStart(2,'0')).join(' ').toUpperCase(),fingerprint,changedBytes,frame};
+      const record={channel:uuid,label:entry.label,at:new Date().toISOString(),frameLength:frame.totalLength,payloadLength:frame.payloadLength,header:'5A A5',trailerHex:Array.from(frame.bytes.slice(-4),b=>b.toString(16).padStart(2,'0')).join(' ').toUpperCase(),fingerprint,changedBytes,frame:frame.bytes};
       entry.frames++;entry.last=record;g3PassiveState.frames.push(record);if(g3PassiveState.frames.length>120)g3PassiveState.frames.shift();
-      buf=buf.slice(totalLength);changed=true;
     }
-    entry.buffer=buf.slice(-512);
-    // Publish every RX notification, not only complete frames: this makes live
-    // channel activity and incomplete fragments visible while the scooter is connected.
     g3PassivePublish();
   };
   window.VWG3PassiveEnvelope={
     getReport(){
       const channels=Object.entries(g3PassiveChannels).map(([uuid,label])=>{
-        const x=g3PassiveState.channels[uuid]||{label,notifications:0,frames:0,fragments:0,invalid:0,buffer:new Uint8Array(0),last:null};
+        const x=g3PassiveState.channels[uuid]||{label,notifications:0,frames:0,fragments:0,invalid:0,last:null,parser:null};
         const last=x.last;
+        const parserState=x.parser?.getState?.();
         const cross=last?g3PassiveState.frames.filter(f=>f.fingerprint===last.fingerprint&&f.channel!==uuid).length:0;
-        return {uuid,label:x.label,notifications:x.notifications,frames:x.frames,fragments:x.fragments,invalid:x.invalid,lastFrameLength:last?.frameLength??null,payloadLength:last?.payloadLength??null,trailerHex:last?.trailerHex??'—',fingerprint:last?.fingerprint??'—',changedBytes:last?.changedBytes??null,crossChannelMatches:cross,lastAt:last?.at??null,pendingBytes:x.buffer.length};
+        return {uuid,label:x.label,notifications:x.notifications,frames:x.frames,fragments:x.fragments,invalid:x.invalid,lastFrameLength:last?.frameLength??null,payloadLength:last?.payloadLength??null,trailerHex:last?.trailerHex??'—',fingerprint:last?.fingerprint??'—',changedBytes:last?.changedBytes??null,crossChannelMatches:cross,lastAt:last?.at??null,pendingBytes:parserState?.pendingBytes??0};
       });
-      return {channels,totalFrames:g3PassiveState.frames.length,invalid:g3PassiveState.invalid,lastUpdate:g3PassiveState.lastUpdate,session:g3PassiveState.session,markers:{...g3PassiveState.markers},recentFrames:g3PassiveState.frames.slice(-12).map(f=>({channel:f.channel,label:f.label,at:f.at,frameLength:f.frameLength,payloadLength:f.payloadLength,header:f.header,fingerprint:f.fingerprint,changedBytes:f.changedBytes})),interpretation:'Nur passive Musterzählung: 5A A5 wird anhand des bekannten Legacy-Hüllenformats gerahmt. 5A B5 wird ausschließlich als Bytefolge gezählt, nicht geparst. Keine Aussage über Authentifizierung oder Entschlüsselung.'};
+      return {channels,totalFrames:g3PassiveState.frames.length,invalid:g3PassiveState.invalid,lastUpdate:g3PassiveState.lastUpdate,session:g3PassiveState.session,markers:{...g3PassiveState.markers},recentFrames:g3PassiveState.frames.slice(-12).map(f=>({channel:f.channel,label:f.label,at:f.at,frameLength:f.frameLength,payloadLength:f.payloadLength,header:f.header,fingerprint:f.fingerprint,changedBytes:f.changedBytes})),interpretation:'G3 5A A5-Rahmen werden mit dem separaten Rohdatenparser erkannt und über Notify-Fragmente zusammengesetzt. Länge und Hülle werden geprüft; Prüfsumme, Entschlüsselung und Authentifizierung sind NICHT bestätigt. 5A B5 wird nur gezählt.'};
     },
     set onUpdate(fn){g3PassiveState.onUpdate=typeof fn==='function'?fn:null;}
   };

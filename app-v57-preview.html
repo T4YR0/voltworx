@@ -1320,7 +1320,7 @@ function install(){
    if(statusNode)statusNode.textContent="Bluetooth-Brücke wird direkt im App-Fenster geladen …";
    const bridge=d.createElement("script");
    bridge.dataset.vwConnectBridge="1";
-   bridge.src=new URL("/connect.js?v=20261228-g3-legacy-transport01",location.href).href;
+   bridge.src=new URL("/connect.js?v=20261229-g3-raw-parser01",location.href).href;
    bridge.onload=()=>{
     const n=d.getElementById("vwConnectStatus");
     if(n&&n.textContent.startsWith("Bluetooth-Brücke wird direkt"))n.textContent="Bluetooth-Brücke geladen · Buttonbindung wird geprüft …";
@@ -1328,18 +1328,28 @@ function install(){
      if(!d.querySelector('script[data-vw-g3-probe="1"]')){
       const probe=d.createElement("script");
       probe.dataset.vwG3Probe="1";
-      probe.src=new URL("/g3-probe.js?v=20261229-g3-decoder-unified01",location.href).href;
+      probe.src=new URL("/g3-probe.js?v=20261229-g3-raw-parser01",location.href).href;
       (d.head||d.documentElement).appendChild(probe);
      }
     };
-    if(!d.querySelector('script[data-vw-g3-ack-decoder="1"]')){
-     const ackDecoder=d.createElement("script");
-     ackDecoder.dataset.vwG3AckDecoder="1";
-     ackDecoder.src=new URL("/g3-read-ack-decoder.js?v=20261228-g3-read-ack-payload01",location.href).href;
-     ackDecoder.onload=loadProbe;
-     ackDecoder.onerror=()=>{const n=d.getElementById("vwConnectStatus");if(n)n.textContent="FEHLER: G3-Antwortdecoder konnte nicht geladen werden.";};
-     (d.head||d.documentElement).appendChild(ackDecoder);
-    }else loadProbe();
+    const loadAckDecoder=()=>{
+     if(!d.querySelector('script[data-vw-g3-ack-decoder="1"]')){
+      const ackDecoder=d.createElement("script");
+      ackDecoder.dataset.vwG3AckDecoder="1";
+      ackDecoder.src=new URL("/g3-read-ack-decoder.js?v=20261228-g3-read-ack-payload01",location.href).href;
+      ackDecoder.onload=loadProbe;
+      ackDecoder.onerror=()=>{const n=d.getElementById("vwConnectStatus");if(n)n.textContent="FEHLER: G3-Antwortdecoder konnte nicht geladen werden.";};
+      (d.head||d.documentElement).appendChild(ackDecoder);
+     }else loadProbe();
+    };
+    if(!d.querySelector('script[data-vw-g3-raw-parser="1"]')){
+     const rawParser=d.createElement("script");
+     rawParser.dataset.vwG3RawParser="1";
+     rawParser.src=new URL("/g3-raw-frame-parser.js?v=20261229-g3-raw-parser01",location.href).href;
+     rawParser.onload=loadAckDecoder;
+     rawParser.onerror=()=>{const n=d.getElementById("vwConnectStatus");if(n)n.textContent="FEHLER: G3-Rohdatenparser konnte nicht geladen werden.";};
+     (d.head||d.documentElement).appendChild(rawParser);
+    }else loadAckDecoder();
    };
    bridge.onerror=()=>{
     const n=d.getElementById("vwConnectStatus");
@@ -3852,43 +3862,56 @@ appFrame.addEventListener("load",()=>{if(appFrame.dataset.vwReady!=="1")return;t
      else if(statusNode)statusNode.textContent="Bluetooth-Schnittstelle wird geladen. Bitte kurz warten und erneut versuchen.";
     });
    }
-   // Load the read-only ACK decoder before the G3 workflow and BLE bridge.
+   // Load the G3 raw frame parser, payload decoder, workflow, then BLE bridge.
    // Keep the same dependency order in both iframe loader paths.
    if(!d.querySelector('script[data-vw-connect-bridge="1"]')&&!d.querySelector('script[data-vw-g3-probe="1"]')){
-    const ackDecoder=d.createElement("script");
-    ackDecoder.dataset.vwG3AckDecoder="1";
-    ackDecoder.src=w.location.origin+"/g3-read-ack-decoder.js?v=20261228-g3-read-ack-payload01";
-    ackDecoder.onload=()=>{
-     const probe=d.createElement("script");
-     probe.dataset.vwG3Probe="1";
-     probe.src=w.location.origin+"/g3-probe.js?v=20261229-g3-decoder-unified01";
-     probe.onload=()=>{
-      const bridge=d.createElement("script");
-      bridge.dataset.vwConnectBridge="1";
-      bridge.src=w.location.origin+"/connect.js?v=20261228-g3-legacy-transport01";
-      bridge.onload=()=>{
-       const statusNode=d.getElementById("vwConnectStatus");
-       if(statusNode&&statusNode.textContent.startsWith("Bereit.")){
-        statusNode.textContent="G3-Diagnosemodul und Bluetooth-Brücke geladen · bereit.";
-       }
+    const loadAckDecoder=()=>{
+     const ackDecoder=d.createElement("script");
+     ackDecoder.dataset.vwG3AckDecoder="1";
+     ackDecoder.src=w.location.origin+"/g3-read-ack-decoder.js?v=20261228-g3-read-ack-payload01";
+     ackDecoder.onload=()=>{
+      const probe=d.createElement("script");
+      probe.dataset.vwG3Probe="1";
+      probe.src=w.location.origin+"/g3-probe.js?v=20261229-g3-raw-parser01";
+      probe.onload=()=>{
+       const bridge=d.createElement("script");
+       bridge.dataset.vwConnectBridge="1";
+       bridge.src=w.location.origin+"/connect.js?v=20261229-g3-raw-parser01";
+       bridge.onload=()=>{
+        const statusNode=d.getElementById("vwConnectStatus");
+        if(statusNode&&statusNode.textContent.startsWith("Bereit.")){
+         statusNode.textContent="G3-Diagnosemodul und Bluetooth-Brücke geladen · bereit.";
+        }
+       };
+       bridge.onerror=()=>{
+        const statusNode=d.getElementById("vwConnectStatus");
+        if(statusNode)statusNode.textContent="FEHLER: Bluetooth-Brücke konnte im App-Fenster nicht geladen werden.";
+       };
+       d.head.appendChild(bridge);
       };
-      bridge.onerror=()=>{
+      probe.onerror=()=>{
        const statusNode=d.getElementById("vwConnectStatus");
-       if(statusNode)statusNode.textContent="FEHLER: Bluetooth-Brücke konnte im App-Fenster nicht geladen werden.";
+       if(statusNode)statusNode.textContent="FEHLER: G3-Diagnosemodul konnte im App-Fenster nicht geladen werden.";
       };
-      d.head.appendChild(bridge);
+      d.head.appendChild(probe);
      };
-     probe.onerror=()=>{
+     ackDecoder.onerror=()=>{
       const statusNode=d.getElementById("vwConnectStatus");
-      if(statusNode)statusNode.textContent="FEHLER: G3-Diagnosemodul konnte im App-Fenster nicht geladen werden.";
+      if(statusNode)statusNode.textContent="FEHLER: G3-Antwortdecoder konnte im App-Fenster nicht geladen werden.";
      };
-     d.head.appendChild(probe);
+     d.head.appendChild(ackDecoder);
     };
-    ackDecoder.onerror=()=>{
-     const statusNode=d.getElementById("vwConnectStatus");
-     if(statusNode)statusNode.textContent="FEHLER: G3-Antwortdecoder konnte im App-Fenster nicht geladen werden.";
-    };
-    d.head.appendChild(ackDecoder);
+    if(!d.querySelector('script[data-vw-g3-raw-parser="1"]')){
+     const rawParser=d.createElement("script");
+     rawParser.dataset.vwG3RawParser="1";
+     rawParser.src=w.location.origin+"/g3-raw-frame-parser.js?v=20261229-g3-raw-parser01";
+     rawParser.onload=loadAckDecoder;
+     rawParser.onerror=()=>{
+      const statusNode=d.getElementById("vwConnectStatus");
+      if(statusNode)statusNode.textContent="FEHLER: G3-Rohdatenparser konnte im App-Fenster nicht geladen werden.";
+     };
+     d.head.appendChild(rawParser);
+    }else loadAckDecoder();
    }
    const home=d.getElementById("home"),quick=home?.querySelector(".vwDashQuick,.vwQuickGrid");
    if(quick&&!d.getElementById("vwHomeConnect")){

@@ -246,10 +246,43 @@
         ].join(String.fromCharCode(10));
       }catch(error){ackPayloadResult.textContent='CMD_READ_ACK-NUTZDATENDECODER: FEHLER · '+error.message;}
     });
+    const rawParserButton=doc.createElement('button');
+    rawParserButton.type='button';
+    rawParserButton.textContent='G3-ROHDATENPARSER LOKAL PRÜFEN · OHNE SENDEN';
+    rawParserButton.style.cssText='display:block;width:100%;margin:8px 0 0;padding:10px;border:1px solid #477d69;border-radius:8px;background:#142b25;color:#dfffea;font-size:10px;font-weight:800';
+    const rawParserResult=doc.createElement('div');
+    rawParserResult.style.cssText='font:10px/1.5 monospace;white-space:pre-wrap;overflow-wrap:anywhere;color:#c5d8dc;margin-top:8px';
+    rawParserResult.textContent='G3-Rohdatenparser noch nicht lokal geprüft.';
+    rawParserButton.addEventListener('click',()=>{
+      try{
+        const parserApi=doc.defaultView?.VWG3RawFrameParser;
+        if(!parserApi)throw new Error('Rohdatenparser-Modul nicht geladen.');
+        const parser=parserApi.createParser();
+        const sample=new Uint8Array([0x5A,0xA5,0x03,0x11,0x22,0x33,0,0,0,0,0,0,0,0,0,0]);
+        const first=parser.push(sample.slice(0,6));
+        const second=parser.push(sample.slice(6));
+        const multiParser=parserApi.createParser();
+        const multi=multiParser.push(new Uint8Array([...sample,...sample]));
+        const badParser=parserApi.createParser({maxPayloadLength:20});
+        const bad=badParser.push(new Uint8Array([0x5A,0xA5,0xF0,0,0x5A,0xA5,0x00,...sample.slice(3)]));
+        const ok=first.frames.length===0&&first.pendingBytes===6&&second.frames.length===1&&second.frames[0].totalLength===16&&multi.frames.length===2&&bad.invalidFrames===1&&bad.frames.length===1;
+        rawParserResult.textContent=[
+          'G3-ROHDATENPARSER: '+(ok?'OK':'FEHLER'),
+          'Fragmentierung: '+(first.pendingBytes===6&&second.frames.length===1?'zusammengesetzt':'FEHLER'),
+          'Mehrere Frames in einem RX: '+multi.frames.length,
+          'Übergroße Längenangabe: '+bad.invalidFrames+' verworfen · Folgerahmen '+bad.frames.length+' erkannt',
+          '',
+          'Synthetische Hüllenstruktur · kein aufgezeichneter Roller-Frame.',
+          'Geprüft: Header 5A A5 und Gesamtlänge 13 + Nutzdatenlänge.',
+          'NICHT geprüft: Prüfsumme, Entschlüsselung, AUTH oder Sitzungsstatus.',
+          'Keine BLE-Anfrage und kein Schreibzugriff.'
+        ].join(String.fromCharCode(10));
+      }catch(error){rawParserResult.textContent='G3-ROHDATENPARSER: FEHLER · '+error.message;}
+    });
     const readSafety=doc.createElement('div');
     readSafety.textContent='Nächste Freigabebedingung: Registerdefinitionen anhand unabhängiger G3-Referenzdaten verifizieren und Sitzungs-/Antwortauthentizität separat belegen. Bis dahin kein Live-Registerabruf und kein Register-Sweep.';
     readSafety.style.cssText='margin-top:8px;padding:8px;border:1px solid #725b36;border-radius:8px;background:#211b11;color:#f0d18a;font-size:10px;line-height:1.5';
-    readProfile.append(readTitle,readIntro,registerList,readAuditButton,readAuditResult,ackPayloadButton,ackPayloadResult,readSafety);
+    readProfile.append(readTitle,readIntro,registerList,readAuditButton,readAuditResult,ackPayloadButton,ackPayloadResult,rawParserButton,rawParserResult,readSafety);
     s3.card.appendChild(readProfile);
     const passive=doc.createElement('section');
     passive.id='vwG3PassiveEnvelopeAudit';
