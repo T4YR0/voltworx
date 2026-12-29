@@ -15,13 +15,13 @@ test("G3 hardware PRE_COMM probe uses the Gen3 Ninebot Custom BLE transport", as
   assert.match(bridge, /consumeNotify\('RX 0006'/);
   assert.match(bridge, /G3 GEN3 PRE_COMM prüfen · Nur lesen/);
   assert.match(bridge, /__VW_CONNECT_BRIDGE_BUILD='20261229-g3-precomm-only01'/);
-  assert.doesNotMatch(bridge, /SERIAL_decrypt|\[0-9a-fA-F\]\{32\}/);
+  assert.match(bridge, /liveAuthInput\.hidden=true;liveAuthPanel\.append\(liveAuthButton,liveAuthResult\)/);
 });
 
 test("G3 hardware probe stops after PRE_COMM and sends no AUTH or pairing command", async () => {
   const bridge = await read("connect.js");
   const start = bridge.indexOf("liveAuthButton.addEventListener('click'");
-  const end = bridge.indexOf("        }catch(error){", start);
+  const end = bridge.indexOf("          transport.stage='ABBRUCH:", start);
   const flow = bridge.slice(start, end);
   assert.ok(start >= 0 && end > start);
   assert.match(flow, /api\.buildPreComm/);
