@@ -8,7 +8,8 @@
   if(root)root.VWG3Encryption2=api;
 })(typeof globalThis!=='undefined'?globalThis:this,function(){
   'use strict';
-  const SYNC1=0x5A,SYNC2_GEN2=0xA5,SYNC2_GEN3=0xB5,BT_ID=0x3E,BOARD_BLE=0x04,BOARD_VCU=0x16,CMD_PRE_COMM=0x5B;
+  // BLE Protocol 2 / Encryption2 uses 5A A5. 5A B5 is Wi-Fi-v2 framing, not BLE.
+  const SYNC1=0x5A,SYNC2_GEN2=0xA5,SYNC2_GEN3=0xA5,SYNC2_WIFI_V2=0xB5,BT_ID=0x3E,BOARD_BLE=0x04,BOARD_VCU=0x16,CMD_PRE_COMM=0x5B;
   const FW_DATA=Uint8Array.from([0x97,0xCF,0xB8,0x02,0x84,0x41,0x43,0xDE,0x56,0x00,0x2B,0x3B,0x34,0x78,0x0A,0x5D]);
   const CMD_READ=0x01,CMD_READ_ACK=0x04,CMD_AUTH=0x5D;
   // Read-only G3 VCU register allowlist, cross-checked against the hardware-tested HA integration.
@@ -171,5 +172,5 @@
     if(!blocked)throw new Error('Read-only-Register-Allowlist hat ein unbekanntes Register nicht gesperrt.');
     return Object.freeze({aesKnownAnswer:'OK',encryption2Roundtrip:'OK',macRejection:'OK',gen3PreCommBuild:'OK',gen3PreCommMultiBlockDecode:'OK',readOnlyRegisterGuard:'OK',scope:'Lokale Kryptografie- und PRE_COMM-Simulationstests; kein BLE-Zugriff und keine Roller-Authentifizierung.'});
   }
-  return Object.freeze({CryptoState,ReadOnlySession,buildFrame,parseFrame,buildPreComm,decodePreComm,hexToBytes,selfTest,constants:Object.freeze({BOARD_BLE,BOARD_VCU,CMD_READ,CMD_READ_ACK,CMD_AUTH,SYNC2_GEN2,SYNC2_GEN3,READ_ONLY_REGISTERS})});
+  return Object.freeze({CryptoState,ReadOnlySession,buildFrame,parseFrame,buildPreComm,decodePreComm,hexToBytes,selfTest,constants:Object.freeze({BOARD_BLE,BOARD_VCU,CMD_READ,CMD_READ_ACK,CMD_AUTH,SYNC2_GEN2,SYNC2_GEN3,SYNC2_WIFI_V2,READ_ONLY_REGISTERS})});
 });
