@@ -3,7 +3,7 @@
   // app-v55-test.html currently includes this bridge twice. Keep one live instance only.
   if(window.__VW_CONNECT_BRIDGE_ACTIVE)return;
   window.__VW_CONNECT_BRIDGE_ACTIVE=true;
-  window.__VW_CONNECT_BRIDGE_BUILD='20261229-g3-gen3-auth04';
+  window.__VW_CONNECT_BRIDGE_BUILD='20261229-g3-gen3-auth05';
   window.__VW_CONNECT_BRIDGE_DIAG={loadedAt:new Date().toISOString(),bindCount:0,clickCount:0,pointerCount:0,lastStage:'script loaded'};
   let targetWin=null,targetDoc=null,device=null,bluetoothWindow=null,active=[],busy=false;
   const clickBoundDocuments=new WeakSet();
@@ -1827,10 +1827,10 @@
       // memory only; no SET_PWD, PAIR, configuration or ride command is exposed.
       const liveAuthPanel=targetDoc.createElement('section');liveAuthPanel.id='vwG3ReadOnlyAuthPanel';liveAuthPanel.style.cssText='margin-top:10px;padding:13px;border:1px solid #39dce5;border-radius:11px;background:#0d2027;color:#e5f7f8';
       const liveAuthTitle=targetDoc.createElement('b');liveAuthTitle.textContent='G3 · AUTHENTIFIZIERTE READ-ONLY-SITZUNG';liveAuthTitle.style.cssText='color:#39dce5;letter-spacing:.4px';liveAuthPanel.appendChild(liveAuthTitle);
-      const liveAuthIntro=targetDoc.createElement('div');liveAuthIntro.style.cssText='font-size:11px;line-height:1.55;color:#b5c9ce;margin:7px 0 9px';liveAuthIntro.textContent='Der echte Gen3-Handshake läuft über den Ninebot-Dienst (5A B5, TX 0002 / RX 0004). PRE_COMM wird frisch gelesen. Bei einem bereits gebundenen G3 ist für AUTH das bestehende 16-Byte-Pairing-Passwort erforderlich. Kein SET_PWD/PAIR und keine Konfigurations- oder Fahrbefehle.';liveAuthPanel.appendChild(liveAuthIntro);
-      const liveAuthInput=targetDoc.createElement('input');liveAuthInput.type='password';liveAuthInput.id='vwG3PairingKeyInput';liveAuthInput.autocomplete='off';liveAuthInput.autocapitalize='off';liveAuthInput.spellcheck=false;liveAuthInput.inputMode='text';liveAuthInput.placeholder='32 Hex-Zeichen · 16 Byte';liveAuthInput.maxLength=64;liveAuthInput.style.cssText='display:block;width:100%;box-sizing:border-box;min-height:44px;padding:10px 12px;border:1px solid #47717b;border-radius:8px;background:#08151b;color:#eaffff;font:14px monospace;letter-spacing:1px';
-      const liveAuthButton=targetDoc.createElement('button');liveAuthButton.type='button';liveAuthButton.textContent='G3 GEN3 AUTH + 4 LIVE-REGS LESEN';liveAuthButton.style.cssText='display:block;width:100%;min-height:46px;margin:9px 0;padding:11px;border:1px solid #39dce5;border-radius:9px;background:#0b343a;color:#dffeff;font-size:12px;font-weight:800;cursor:pointer';
-      const liveAuthResult=targetDoc.createElement('div');liveAuthResult.id='vwG3ReadOnlyAuthResult';liveAuthResult.style.cssText='font:11px/1.55 monospace;white-space:pre-wrap;overflow-wrap:anywhere;color:#cce9ec;margin-top:8px';liveAuthResult.textContent='Bereit · erst PRE_COMM ausführen, dann den eigenen Segway-App-Schlüssel eintragen.';
+      const liveAuthIntro=targetDoc.createElement('div');liveAuthIntro.style.cssText='font-size:11px;line-height:1.55;color:#b5c9ce;margin:7px 0 9px';liveAuthIntro.textContent='AUTH bleibt vorerst gesperrt: Der bisherige 5A-B5-Pfad ist für BLE-Encryption2 nicht unabhängig bestätigt (5A B5 gehört zum Wi-Fi-v2-Transport). Der bestätigte G3-Befund nutzt Legacy-UART PRE_COMM. Erst nach korrekter BLE-Rahmenprüfung wird hier ein echter AUTH-Test freigegeben. Kein Schlüssel nötig und keine BLE-Schreibzugriffe.';liveAuthPanel.appendChild(liveAuthIntro);
+      const liveAuthInput=targetDoc.createElement('input');liveAuthInput.type='password';liveAuthInput.id='vwG3PairingKeyInput';liveAuthInput.autocomplete='off';liveAuthInput.autocapitalize='off';liveAuthInput.spellcheck=false;liveAuthInput.inputMode='text';liveAuthInput.placeholder='Derzeit nicht erforderlich';liveAuthInput.maxLength=64;liveAuthInput.style.cssText='display:block;width:100%;box-sizing:border-box;min-height:44px;padding:10px 12px;border:1px solid #47717b;border-radius:8px;background:#08151b;color:#eaffff;font:14px monospace;letter-spacing:1px';
+      const liveAuthButton=targetDoc.createElement('button');liveAuthButton.type='button';liveAuthButton.textContent='G3 AUTH + LIVE-REGS · NOCH GESPERRT';liveAuthButton.disabled=true;liveAuthButton.title='Wird erst nach unabhängiger Verifikation des BLE-Encryption2-Handshakes freigegeben.';liveAuthButton.style.cssText='display:block;width:100%;min-height:46px;margin:9px 0;padding:11px;border:1px solid #39dce5;border-radius:9px;background:#0b343a;color:#dffeff;font-size:12px;font-weight:800;cursor:pointer';
+      const liveAuthResult=targetDoc.createElement('div');liveAuthResult.id='vwG3ReadOnlyAuthResult';liveAuthResult.style.cssText='font:11px/1.55 monospace;white-space:pre-wrap;overflow-wrap:anywhere;color:#cce9ec;margin-top:8px';liveAuthResult.textContent='Sichtbarer Platzhalter für den AUTH-Ablauf. Noch kein AUTH-Frame, keine Schlüsselabfrage und kein BLE-Schreibzugriff: Der bisherige 5A-B5-Ansatz ist für BLE nicht bestätigt.';
       liveAuthButton.addEventListener('click',async()=>{
         if(liveAuthButton.disabled)return;
         const api=targetWin?.VWG3Encryption2||window.VWG3Encryption2;
@@ -1946,7 +1946,7 @@
           liveAuthButton.disabled=false;liveAuthButton.textContent='G3 GEN3 AUTH + 4 LIVE-REGS LESEN';
         }
       });
-      liveAuthPanel.append(liveAuthInput,liveAuthButton,liveAuthResult);
+      liveAuthInput.hidden=true;liveAuthPanel.append(liveAuthButton,liveAuthResult);
       root.prepend(liveAuthPanel);
       const preCommButton=targetDoc.createElement('button');preCommButton.id='vwG3PreCommStartButton';preCommButton.type='button';preCommButton.textContent='G3 PRE_COMM / INIT-Test starten';preCommButton.disabled=true;preCommButton.style.cssText='padding:9px 12px;font-size:12px;font-weight:700;border:1px solid #39dce5;border-radius:8px;background:#0b343a;color:#dffeff';
       preCommButton.title='Zuerst den lokalen PRE_COMM-Audit erfolgreich ausführen. Erst danach wird der separate Handshake-Test freigegeben.';
