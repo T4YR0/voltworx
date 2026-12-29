@@ -62,7 +62,7 @@ test("G3 v73 preview loads the matching crypto and bridge cache versions", async
   assert.match(html, /VOLT WORX v73/);
   assert.match(html, /20261229-g3-gen3-sync-b5-readonly01/);
   assert.match(html, /g3-encryption2\.js\?v=20261229-g3-encryption2-core12/);
-  assert.match(html, /connect\.js\?v=20261229-g3-gen3-handshake-matrix01/);
+  assert.match(html, /connect\.js\?v=20261229-g3-nordic-encryption2-auth01/);
 });
 
 test("G3 browser bridge, crypto core and workflow scripts parse as valid JavaScript", async () => {
