@@ -272,7 +272,7 @@
     }
     const s3=step('4','Authentifizierte G3-Livedaten lesen','Der Connect-Bereich enthält jetzt den Gen3-Encryption2-Ablauf über den Ninebot-Custom-Dienst. Für einen bereits gebundenen Roller wird das eigene SERIAL_decrypt-Pairing-Passwort (32 Hex-Zeichen) benötigt; die Antwort-MAC wird geprüft und ausschließlich zwei verifizierte VCU-Register werden gelesen.');
     const lock=doc.createElement('div');
-    lock.textContent='AUTH + sieben sichere VCU-READs: im Connect-Bereich unter „G3 · AUTHENTIFIZIERTE READ-ONLY-SITZUNG“. Ohne das vorhandene SERIAL_decrypt-Pairing-Passwort bleibt AUTH gesperrt. SET_PWD/PAIR bleibt aus.';
+    lock.textContent='AUTH + zwei verifizierte VCU-READs: im Connect-Bereich unter „G3 · AUTHENTIFIZIERTE READ-ONLY-SITZUNG“. Ohne das vorhandene SERIAL_decrypt-Pairing-Passwort bleibt AUTH gesperrt. SET_PWD/PAIR bleibt aus.';
     lock.style.cssText='margin:10px 0 0 34px;padding:10px;border:1px dashed #7b6870;border-radius:9px;color:#e7c2a8;font-size:11px;font-weight:700';
     s3.card.appendChild(lock);
     const authPanel=doc.getElementById('vwG3ReadOnlyAuthPanel');
@@ -291,7 +291,7 @@
     readTitle.textContent='MAX G3 · READ-ONLY-REGISTERPROFIL';
     readTitle.style.cssText='font-size:12px;color:#39dce5;letter-spacing:.3px';
     const readIntro=doc.createElement('div');
-    readIntro.textContent='Hardwarebestätigtes MAX G3-VCU-Profil (Board 0x16): eine öffentliche Referenzintegration bestätigt Sensorwerte auf zwei G3-Geräten. Gen3-Encryption2 läuft über den Ninebot-Custom-Dienst TX 0002 / RX 0004. VOLT WORX verwendet für BLE den dokumentierten Header 5A A5; der abweichende B5-Ansatz einer anderen Integration wird nicht ungeprüft übernommen.';
+    readIntro.textContent='Hardwarebestätigtes MAX G3-VCU-Profil (Board 0x16): eine öffentliche Referenzintegration bestätigt auf zwei G3-Geräten die Register 0x55 (Akkustand) und 0x45 (Akkuspannung). Weitere Werte bleiben Kandidaten und werden nicht live abgefragt. Gen3-Encryption2 läuft über den Ninebot-Custom-Dienst TX 0002 / RX 0004. VOLT WORX verwendet für BLE den dokumentierten Header 5A A5; der abweichende B5-Ansatz einer anderen Integration wird nicht ungeprüft übernommen.';
     readIntro.style.cssText='font-size:10px;line-height:1.5;color:#a9bdc4;margin-top:7px';
     const registerList=doc.createElement('div');
     registerList.style.cssText='display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:9px';
@@ -339,7 +339,7 @@
         'CMD_READ 0x01 · Antworttyp CMD_READ_ACK 0x04',
         ...readRegisters.map(x=>x.name+': Register 0x'+x.index.toString(16).toUpperCase().padStart(2,'0')+' · '+x.length+' Byte · '+x.scale+' · '+x.confidence),
         '',
-        'REFERENZSTATUS: sieben Register sind in unabhängiger MAX G3-Referenzhardware dokumentiert.',
+        'REFERENZSTATUS: zwei Register (0x55 Akkustand, 0x45 Akkuspannung) sind laut Referenzissue verifiziert und freigegeben.',
         'LOKALER CHECK: Tabellenwerte und Datentypen stimmen mit dem eingebauten Referenzprofil überein.',
         'GRENZE: keine Live-Abfrage; keine Bestätigung an deinem konkreten G3; keine Sitzungsauthentifizierung.',
         'Quelle: github.com/BobMcGlobus/ha-ninebot · README / MAX G3 VCU-Registermap.',
