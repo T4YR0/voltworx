@@ -1753,7 +1753,7 @@
       const cryptoResult=targetDoc.createElement('div');cryptoResult.id='vwG30CryptoAuditResult';cryptoResult.style.cssText='font:11px monospace;white-space:pre-wrap;overflow-wrap:anywhere;color:#b9d8dc;margin-top:8px';cryptoResult.textContent=g30CryptoDiagnosticReport;cryptoAudit.appendChild(cryptoResult);
       handshakePanel.append(handshakeButton,handshakeResult,initAudit,cryptoAudit);root.prepend(handshakePanel);
     } else if(nus||list.some(s=>['6e400001-0000-0000-006e-696e65626f74','6e400001-b5a3-f393-e0a9-e50e24dcca9e'].includes(String(s.uuid).toLowerCase()))){
-      const g3LegacyService=list.find(s=>String(s.uuid).toLowerCase()==='6e400001-b5a3-f393-e0a9-e50e24dcca9e');
+      const g3LegacyService=list.find(s=>String(s.uuid).toLowerCase()==='6e400001-b5a3-f393-e0a9-e50e24dcca9e');\n      const g3Gen3Service=list.find(s=>String(s.uuid).toLowerCase()==='6e400001-0000-0000-006e-696e65626f74');\n      const g3Gen3Write=g3Gen3Service?.characteristics.find(c=>String(c.uuid).toLowerCase()==='6e400002-0000-0000-006e-696e65626f74'&&(c.properties?.write||c.properties?.writeWithoutResponse));\n      const g3Gen3Notify=g3Gen3Service?.characteristics.find(c=>String(c.uuid).toLowerCase()==='6e400004-0000-0000-006e-696e65626f74'&&(c.properties?.notify||c.properties?.indicate));
       const g3Write=g3LegacyService?.characteristics.find(c=>String(c.uuid).toLowerCase()==='6e400002-b5a3-f393-e0a9-e50e24dcca9e'&&(c.properties?.write||c.properties?.writeWithoutResponse));
       // Capture every known G3 RX notification characteristic across both UART services.
       // PRE_COMM TX remains exclusively on the confirmed Legacy UART 0002 channel.
@@ -1768,7 +1768,7 @@
       const g3Notify=g3LegacyService?.characteristics.find(c=>String(c.uuid).toLowerCase()==='6e400003-b5a3-f393-e0a9-e50e24dcca9e'&&(c.properties?.notify||c.properties?.indicate));
       const g3Panel=targetDoc.createElement('section');g3Panel.id='vwG3PassivePingPanel';g3Panel.style.cssText='margin-top:10px;padding:12px;border:1px solid #39dce5;border-radius:12px;background:#102027';
       const g3Title=targetDoc.createElement('b');g3Title.textContent='Ninebot G3 · Encryption2 / Gen3';g3Panel.appendChild(g3Title);
-      const g3Hint=targetDoc.createElement('div');g3Hint.style.cssText='font-size:11px;color:#a9bdc4;line-height:1.5;margin:6px 0 9px';g3Hint.textContent='G3-PRE_COMM über den Legacy-UART-Kanal B5A3 (TX 0002 / RX 0003), wie in einer Max-G3-Implementierung dokumentiert. Geprüft wird ausschließlich die erste Protokollantwort. Keine SET_PWD-/AUTH-Phase, kein Pairing und keine Register- oder Fahrbefehle.';g3Panel.appendChild(g3Hint);
+      const g3Hint=targetDoc.createElement('div');g3Hint.style.cssText='font-size:11px;color:#a9bdc4;line-height:1.5;margin:6px 0 9px';g3Hint.textContent='Der frühere Legacy-UART-PRE_COMM-Befund bleibt als separater Messpunkt erhalten. Der neue Live-Ablauf darunter nutzt das echte Gen3-Profil 5A B5 über Ninebot TX 0002 / RX 0004.';g3Panel.appendChild(g3Hint);
       const g3Result=targetDoc.createElement('div');g3Result.id='vwG3PassivePingResult';g3Result.style.cssText='font:11px monospace;white-space:pre-wrap;overflow-wrap:anywhere;color:#9ce7c0;margin-top:8px';g3Result.textContent=g3PreCommReport;
       const g3ProfileCard=targetDoc.createElement('div');g3ProfileCard.id='vwG3ValidatedProfile';g3ProfileCard.style.cssText='margin-top:12px;padding:12px;border:1px solid #31515a;border-radius:10px;background:#0b171d;color:#d9eef0;font-size:11px;line-height:1.55';
       const g3FindingTitle=targetDoc.createElement('div');g3FindingTitle.style.cssText='display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap';
@@ -1824,56 +1824,51 @@
       // memory only; no SET_PWD, PAIR, configuration or ride command is exposed.
       const liveAuthPanel=targetDoc.createElement('section');liveAuthPanel.id='vwG3ReadOnlyAuthPanel';liveAuthPanel.style.cssText='margin-top:10px;padding:13px;border:1px solid #39dce5;border-radius:11px;background:#0d2027;color:#e5f7f8';
       const liveAuthTitle=targetDoc.createElement('b');liveAuthTitle.textContent='G3 · AUTHENTIFIZIERTE READ-ONLY-SITZUNG';liveAuthTitle.style.cssText='color:#39dce5;letter-spacing:.4px';liveAuthPanel.appendChild(liveAuthTitle);
-      const liveAuthIntro=targetDoc.createElement('div');liveAuthIntro.style.cssText='font-size:11px;line-height:1.55;color:#b5c9ce;margin:7px 0 9px';liveAuthIntro.textContent='Dein G3 meldet bereits ein gespeichertes Pairing-Passwort. Trage hier den 16-Byte-Schlüssel aus deiner eigenen Segway-App-Sicherung ein (32 Hex-Zeichen, Eintrag <SERIAL>_decrypt). Der Schlüssel wird nicht gespeichert oder protokolliert. Es folgt ausschließlich AUTH und danach vier fest definierte VCU-READs.';liveAuthPanel.appendChild(liveAuthIntro);
+      const liveAuthIntro=targetDoc.createElement('div');liveAuthIntro.style.cssText='font-size:11px;line-height:1.55;color:#b5c9ce;margin:7px 0 9px';liveAuthIntro.textContent='Der echte Gen3-Handshake läuft über den Ninebot-Dienst (5A B5, TX 0002 / RX 0004). PRE_COMM wird frisch gelesen. Bei einem bereits gebundenen G3 ist für AUTH das bestehende 16-Byte-Pairing-Passwort erforderlich. Kein SET_PWD/PAIR und keine Konfigurations- oder Fahrbefehle.';liveAuthPanel.appendChild(liveAuthIntro);
       const liveAuthInput=targetDoc.createElement('input');liveAuthInput.type='password';liveAuthInput.id='vwG3PairingKeyInput';liveAuthInput.autocomplete='off';liveAuthInput.autocapitalize='off';liveAuthInput.spellcheck=false;liveAuthInput.inputMode='text';liveAuthInput.placeholder='32 Hex-Zeichen · 16 Byte';liveAuthInput.maxLength=64;liveAuthInput.style.cssText='display:block;width:100%;box-sizing:border-box;min-height:44px;padding:10px 12px;border:1px solid #47717b;border-radius:8px;background:#08151b;color:#eaffff;font:14px monospace;letter-spacing:1px';
-      const liveAuthButton=targetDoc.createElement('button');liveAuthButton.type='button';liveAuthButton.textContent='G3 AUTH + 4 LIVE-REGS LESEN';liveAuthButton.style.cssText='display:block;width:100%;min-height:46px;margin:9px 0;padding:11px;border:1px solid #39dce5;border-radius:9px;background:#0b343a;color:#dffeff;font-size:12px;font-weight:800;cursor:pointer';
+      const liveAuthButton=targetDoc.createElement('button');liveAuthButton.type='button';liveAuthButton.textContent='G3 GEN3 AUTH + 4 LIVE-REGS LESEN';liveAuthButton.style.cssText='display:block;width:100%;min-height:46px;margin:9px 0;padding:11px;border:1px solid #39dce5;border-radius:9px;background:#0b343a;color:#dffeff;font-size:12px;font-weight:800;cursor:pointer';
       const liveAuthResult=targetDoc.createElement('div');liveAuthResult.id='vwG3ReadOnlyAuthResult';liveAuthResult.style.cssText='font:11px/1.55 monospace;white-space:pre-wrap;overflow-wrap:anywhere;color:#cce9ec;margin-top:8px';liveAuthResult.textContent='Bereit · erst PRE_COMM ausführen, dann den eigenen Segway-App-Schlüssel eintragen.';
       liveAuthButton.addEventListener('click',async()=>{
         if(liveAuthButton.disabled)return;
         const api=targetWin?.VWG3Encryption2||window.VWG3Encryption2;
-        const evidence=g3PreCommLastResponseEvidence;
-        const write=g3Write?.characteristic;
-        const rx=g3Notify?.characteristic||g3NotifyChars.find(ch=>String(ch.uuid||'').toLowerCase()==='6e400003-b5a3-f393-e0a9-e50e24dcca9e');
+        const write=g3Gen3Write?.characteristic;
+        const rx=g3Gen3Notify?.characteristic;
         let session=null,listener=null,pendingResolve=null,rxBuffer=new Uint8Array(0),lastTx=null;
         const join=(a,b)=>{const out=new Uint8Array(a.length+b.length);out.set(a);out.set(b,a.length);return out;};
         const same=(a,b)=>a&&b&&a.length===b.length&&a.every((v,i)=>v===b[i]);
         const exchange=async(tx,label)=>{
           if(!device?.gatt?.connected)throw new Error('GATT-Verbindung wurde getrennt.');
           const max=Number(write?.maxWriteValueLength);
-          if(Number.isFinite(max)&&max>0&&tx.length>max)throw new Error(label+': '+tx.length+' Byte überschreiten die vom Browser gemeldete Einmal-Schreibgrenze von '+max+' Byte. Es wird nicht fragmentiert.');
+          if(Number.isFinite(max)&&max>0&&tx.length>max)throw new Error(label+': '+tx.length+' Byte überschreiten die Einmal-Schreibgrenze von '+max+' Byte. Es wird nicht fragmentiert.');
           lastTx=tx.slice();
           const responsePromise=new Promise(resolve=>{pendingResolve=resolve;});
           const method=write?.properties?.writeWithoutResponse&&typeof write.writeValueWithoutResponse==='function'
             ?'writeValueWithoutResponse'
             :(typeof write?.writeValueWithResponse==='function'?'writeValueWithResponse':(typeof write?.writeValue==='function'?'writeValue':null));
-          if(!method)throw new Error('Kein kompatibler GATT-Schreibaufruf verfügbar.');
+          if(!method)throw new Error('Kein kompatibler Gen3-GATT-Schreibaufruf verfügbar.');
           await withTimeout(write[method](tx),6000,label+' · BLE-Schreiben hängt');
-          const raw=await withTimeout(responsePromise,6500,label+' · keine passende G3-Antwort erhalten');
+          const raw=await withTimeout(responsePromise,6500,label+' · keine passende Gen3-Antwort erhalten');
           pendingResolve=null;lastTx=null;return raw;
         };
         try{
           if(!api)throw new Error('G3-Encryption2-Modul fehlt. Seite vollständig neu laden.');
           if(!device?.gatt?.connected)throw new Error('Bitte zuerst den G3 verbinden.');
-          if(!evidence?.authParameter||evidence.authParameter.length!==16||!evidence.serial)throw new Error('Für diese Verbindung fehlt eine frische, bestätigte PRE_COMM-Antwort. Einmal PRE_COMM ausführen.');
-          if(!write||!rx)throw new Error('Bestätigter Legacy-UART-TX/RX-Kanal fehlt.');
-          liveAuthButton.disabled=true;liveAuthButton.textContent='Kryptografie wird lokal geprüft …';
-          liveAuthResult.textContent='AES-128 / Encryption2 Selbsttest läuft. Es wurde noch nichts an den Roller gesendet.';
+          if(!device?.name)throw new Error('GATT-Gerätename/Seriennummer fehlt.');
+          if(!write||!rx)throw new Error('Der echte Gen3-Dienst ist unvollständig. Erwartet TX 6E400002-0000-0000-006E-696E65626F74 und RX 6E400004-0000-0000-006E-696E65626F74.');
+          liveAuthButton.disabled=true;liveAuthButton.textContent='Encryption2 wird lokal geprüft …';
+          liveAuthResult.textContent='AES-128 / Encryption2 Selbsttest läuft. Noch keine Bluetooth-Nachricht gesendet.';
           const self=await api.selfTest();
           if(self.aesKnownAnswer!=='OK'||self.encryption2Roundtrip!=='OK'||self.macRejection!=='OK')throw new Error('Lokaler Encryption2-Selbsttest nicht vollständig bestanden.');
-          session=new api.ReadOnlySession({sync2:0xA5,gen2:true});
-          const keyText=liveAuthInput.value;
-          const authTx=await session.prepare(evidence.serial,evidence.authParameter,keyText);
-          liveAuthInput.value='';
-          if(authTx.length!==27)throw new Error('AUTH-Frame hat unerwartete Länge ('+authTx.length+' statt 27 Byte).');
+          session=new api.ReadOnlySession({sync2:0xB5,gen2:false});
           rxBuffer=new Uint8Array(0);
           listener=event=>{
             const dv=event.target.value,incoming=new Uint8Array(dv.buffer,dv.byteOffset,dv.byteLength);
             rxBuffer=join(rxBuffer,incoming);
             while(rxBuffer.length>=3){
-              let start=-1;
-              for(let i=0;i<rxBuffer.length-1;i++){if(rxBuffer[i]===0x5A&&(rxBuffer[i+1]===0xA5||rxBuffer[i+1]===0xB5)){start=i;break;}}
-              if(start<0){rxBuffer=rxBuffer.slice(Math.max(0,rxBuffer.length-1));return;}
-              if(start)rxBuffer=rxBuffer.slice(start);
+              let at=-1;
+              for(let i=0;i<rxBuffer.length-1;i++){if(rxBuffer[i]===0x5A&&(rxBuffer[i+1]===0xA5||rxBuffer[i+1]===0xB5)){at=i;break;}}
+              if(at<0){rxBuffer=rxBuffer.slice(Math.max(0,rxBuffer.length-1));return;}
+              if(at)rxBuffer=rxBuffer.slice(at);
               const total=13+rxBuffer[2];if(rxBuffer.length<total)return;
               const raw=rxBuffer.slice(0,total);rxBuffer=rxBuffer.slice(total);
               if(same(raw,lastTx))continue;
@@ -1881,16 +1876,37 @@
             }
           };
           rx.addEventListener('characteristicvaluechanged',listener);
+          await rx.startNotifications();
+          liveAuthButton.textContent='Gen3 PRE_COMM …';
+          liveAuthResult.textContent='Sende PRE_COMM über den echten Gen3-Kanal 5A B5 / TX 0002. Antwort wird lokal entschlüsselt und geprüft.';
+          const preCommTx=await api.buildPreComm(device.name);
+          if(preCommTx.length!==13)throw new Error('Gen3-PRE_COMM-Frame hat nicht 13 Byte.');
+          const preCommRaw=await exchange(preCommTx,'Gen3 PRE_COMM');
+          const preComm=await api.decodePreComm(preCommRaw,device.name);
+          liveAuthResult.textContent='GEN3 PRE_COMM: OK\nSeriennummer bestätigt: '+preComm.serial+'\nAuth-Parameter: 16 Byte empfangen · bleiben maskiert\nGespeichertes Pairing-Passwort: '+(preComm.storedPassword?'JA':'NEIN')+'\n\n'+(preComm.storedPassword?'Für AUTH wird das bereits gespeicherte Pairing-Passwort benötigt.':'Dieses Gerät meldet kein gespeichertes Passwort. VOLT WORX startet absichtlich kein SET_PWD/PAIR.')+'\n';
+          if(!preComm.storedPassword)throw new Error('PRE_COMM erfolgreich, aber kein gespeichertes Passwort gemeldet. SET_PWD/PAIR bleibt aus Sicherheitsgründen deaktiviert.');
+          const keyText=liveAuthInput.value;
+          if(!keyText)throw new Error('PRE_COMM ist erfolgreich. Für die AUTH-Sitzung fehlt aber das bereits gespeicherte 16-Byte-Pairing-Passwort. Es wird kein Schlüssel erraten oder umgangen.');
+          const authTx=await session.prepare(preComm.serial,preComm.authParameter,keyText);
+          liveAuthInput.value='';
+          if(authTx.length!==27)throw new Error('AUTH-Frame hat unerwartete Länge ('+authTx.length+' statt 27 Byte).');
           liveAuthButton.textContent='AUTH wird übertragen …';
-          liveAuthResult.textContent='Lokale Kryptografie: OK\nSende genau einen verschlüsselten AUTH-Frame (27 Byte) über Legacy UART. Kein SET_PWD/PAIR.';
+          liveAuthResult.textContent+='\nSende genau einen vollständigen AUTH-Frame (27 Byte) als einen BLE-Schreibvorgang über Gen3 TX 0002. Kein Fragmentieren.';
           const authRaw=await exchange(authTx,'AUTH');
           const authResult=await session.verifyAuthResponse(authRaw);
-          liveAuthResult.textContent='AUTH: KRYPTografisch BESTÄTIGT\nBoard 0x'+authResult.board.toString(16).toUpperCase().padStart(2,'0')+' · Antwortindex 0x01 · Antwort-MAC gültig · Replay-Zähler akzeptiert.\n\nStarte vier freigegebene VCU-READs …';
+          liveAuthResult.textContent=[
+            'G3 · AUTHENTIFIZIERTE READ-ONLY-SITZUNG: ERFOLGREICH',
+            'Gerät: '+preComm.serial,
+            'Handshake: AUTH-Antwortindex 0x01 · Antwort-MAC gültig · Zählerprüfung OK',
+            'Leseboard: VCU 0x16',
+            '',
+            'Starte bestätigte VCU-READs …'
+          ].join('\n');
           const regs=[
             {name:'Akkustand',index:0x55,length:2,scale:1,unit:'%',digits:0},
             {name:'Gesamtkilometer',index:0x62,length:4,scale:0.1,unit:'km',digits:1},
             {name:'Restreichweite',index:0x5F,length:2,scale:0.01,unit:'km',digits:2},
-            {name:'VCU-Temperatur',index:0x6B,length:2,scale:0.1,unit:'°C',digits:1}
+            {name:'Fahrmodus (Rohwert)',index:0x5A,length:2,scale:1,unit:'',digits:0}
           ];
           const values=[];
           for(const reg of regs){
@@ -1899,12 +1915,12 @@
             const data=await session.verifyReadResponse(raw,0x16,reg.index,reg.length);
             let value=0;for(let i=0;i<data.length;i++)value+=data[i]*Math.pow(256,i);
             if(reg.index===0x55&&value>100)throw new Error('Akkustand außerhalb des gültigen Bereichs · Antwort verworfen.');
-            values.push(reg.name+': '+(value*reg.scale).toFixed(reg.digits)+' '+reg.unit+' · Register 0x'+reg.index.toString(16).toUpperCase().padStart(2,'0')+' · MAC OK');
+            values.push(reg.name+': '+(value*reg.scale).toFixed(reg.digits)+(reg.unit?' '+reg.unit:'')+' · Register 0x'+reg.index.toString(16).toUpperCase().padStart(2,'0')+' · MAC OK');
           }
           liveAuthResult.textContent=[
             'G3 · AUTHENTIFIZIERTE READ-ONLY-SITZUNG: ERFOLGREICH',
-            'Gerät: '+evidence.serial,
-            'Handshake: AUTH-Antwortindex 0x01 · Antwort-MAC gültig · Zählerprüfung OK',
+            'Gerät: '+preComm.serial,
+            'Handshake: AUTH-Antwortindex '+authResult.index+' · Antwort-MAC gültig · Zählerprüfung OK',
             'Leseboard: VCU 0x16',
             '',
             ...values,
@@ -1914,16 +1930,17 @@
             'Kein SET_PWD, PAIR, Konfigurations- oder Fahrbefehl.'
           ].join('\n');
           status('Ninebot G3 · AUTH bestätigt · 4 Register sicher gelesen.','#7fe0a2');
-          log('G3 AUTH Read-only erfolgreich','AUTH-MAC OK · VCU 0x16 · vier Registerantworten geprüft; keine Schlüsselwerte protokolliert.');
+          log('G3 AUTH Read-only erfolgreich','Gen3 5A B5 · AUTH-MAC OK · VCU 0x16 · vier Registerantworten geprüft; keine Schlüsselwerte protokolliert.');
         }catch(error){
           liveAuthInput.value='';
-          liveAuthResult.textContent='G3 AUTH / READ fehlgeschlagen\n'+(error?.message||String(error))+'\n\nEs wurde kein SET_PWD, PAIR oder Konfigurations-/Fahrbefehl gesendet.';
-          log('G3 AUTH Read-only fehlgeschlagen',error?.message||String(error));
+          liveAuthResult.textContent='G3 GEN3 AUTH / READ fehlgeschlagen\n'+(error?.message||String(error))+'\n\nKein SET_PWD, PAIR oder Konfigurations-/Fahrbefehl wurde gesendet.';
+          log('G3 Gen3 AUTH Read-only fehlgeschlagen',error?.message||String(error));
         }finally{
           pendingResolve=null;
           if(rx&&listener)try{rx.removeEventListener('characteristicvaluechanged',listener);}catch(_){}
+          if(rx)try{await rx.stopNotifications();}catch(_){}
           if(session)session.close();
-          liveAuthButton.disabled=false;liveAuthButton.textContent='G3 AUTH + 4 LIVE-REGS LESEN';
+          liveAuthButton.disabled=false;liveAuthButton.textContent='G3 GEN3 AUTH + 4 LIVE-REGS LESEN';
         }
       });
       liveAuthPanel.append(liveAuthInput,liveAuthButton,liveAuthResult);
