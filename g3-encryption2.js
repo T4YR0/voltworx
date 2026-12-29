@@ -99,9 +99,15 @@
     const p=bytes(payload);if(p.length>255)throw new Error('Payload zu lang.');
     return concat(Uint8Array.of(SYNC1,sync2,p.length,BT_ID,board,command,index),p);
   }
+  function buildResponseFrame(board,command,index,payload=new Uint8Array(0),sync2=SYNC2_GEN2){
+    const p=bytes(payload);if(p.length>255)throw new Error('Payload zu lang.');
+    return concat(Uint8Array.of(SYNC1,sync2,p.length,board,BT_ID,command,index),p);
+  }
   function parseFrame(input){
     const p=bytes(input);if(p.length<7||p[0]!==SYNC1||(p[1]!==SYNC2_GEN2&&p[1]!==SYNC2_GEN3)||p[2]!==p.length-7)throw new Error('Klartext-Antwortframe ungültig.');
-    return Object.freeze({board:p[4],command:p[5],index:p[6],payload:p.slice(7)});
+    // Replies reverse the two address fields: source board is byte 3,
+    // destination Bluetooth ID is byte 4. Requests use the opposite layout.
+    return Object.freeze({board:p[3],destination:p[4],command:p[5],index:p[6],payload:p.slice(7)});
   }
   async function buildPreComm(serial,board=BOARD_BLE){
     const name=String(serial||'').trim();
@@ -166,16 +172,17 @@
     const serial='1CGBF2524C1093',serialBytes=new TextEncoder().encode(serial),authParam=Uint8Array.from({length:16},(_,i)=>0x30+i),replyPayload=concat(authParam,serialBytes,new Uint8Array(14-serialBytes.length));
     const preTxState=new CryptoState({sync2:SYNC2_GEN3,gen2:false}),preRxState=new CryptoState({sync2:SYNC2_GEN3,gen2:false});
     await preTxState.setKey(serialBytes,null);await preRxState.setKey(serialBytes,null);
-    const preWire=await preTxState.encrypt(buildFrame(BOARD_BLE,CMD_PRE_COMM,1,replyPayload,SYNC2_GEN3));
+    const preWire=await preTxState.encrypt(buildResponseFrame(BOARD_BLE,CMD_PRE_COMM,1,replyPayload,SYNC2_GEN3));
     const preDecoded=await decodePreComm(preWire,serial);
     if(preDecoded.serial!==serial||!equal(preDecoded.authParameter,authParam)||!preDecoded.storedPassword)throw new Error('Gen3-PRE_COMM / Multi-Block-Decode-Test fehlgeschlagen.');
     const preRequest=await buildPreComm(serial);if(preRequest.length!==13||preRequest[1]!==SYNC2_GEN3)throw new Error('Gen3-PRE_COMM-Aufbau-Test fehlgeschlagen.');
-    const altPreRequest=await buildPreComm(serial,0x21),altState=new CryptoState({sync2:SYNC2_GEN3,gen2:false});await altState.setKey(serialBytes,null);const altPlain=await altState.decrypt(altPreRequest);if(parseFrame(altPlain).board!==0x21)throw new Error('Gen3-PRE_COMM-Board-0x21-Test fehlgeschlagen.');
+    const altPreRequest=await buildPreComm(serial,0x21),altState=new CryptoState({sync2:SYNC2_GEN3,gen2:false});await altState.setKey(serialBytes,null);const altPlain=await altState.decrypt(altPreRequest);if(altPlain[3]!==BT_ID||altPlain[4]!==0x21)throw new Error('Gen3-PRE_COMM-Board-0x21-Test fehlgeschlagen.');
+    const responseShape=parseFrame(buildResponseFrame(BOARD_BLE,CMD_PRE_COMM,1,replyPayload,SYNC2_GEN3));if(responseShape.board!==BOARD_BLE||responseShape.destination!==BT_ID)throw new Error('Gen3-Antwortadressierungstest fehlgeschlagen.');
     const guard=new ReadOnlySession({sync2:SYNC2_GEN3,gen2:false});guard.authenticated=true;
     let blocked=false;try{await guard.buildRead(BOARD_VCU,0x70,2);}catch(_){blocked=true;}
     let voltageBlocked=false;try{await guard.buildRead(BOARD_VCU,0x45,2);}catch(_){voltageBlocked=true;}
     if(!blocked||!voltageBlocked)throw new Error('Read-only-Register-Allowlist hat ein nicht bestätigtes Register nicht gesperrt.');
-    return Object.freeze({aesKnownAnswer:'OK',encryption2Roundtrip:'OK',macRejection:'OK',gen3PreCommBuild:'OK',gen3PreCommMultiBlockDecode:'OK',readOnlyRegisterGuard:'OK',gen3PreCommAlternateBoard:'OK',scope:'Lokale Kryptografie- und PRE_COMM-Simulationstests; kein BLE-Zugriff und keine Roller-Authentifizierung.'});
+    return Object.freeze({aesKnownAnswer:'OK',encryption2Roundtrip:'OK',macRejection:'OK',gen3PreCommBuild:'OK',gen3PreCommMultiBlockDecode:'OK',readOnlyRegisterGuard:'OK',gen3PreCommAlternateBoard:'OK',gen3ResponseAddressing:'OK',scope:'Lokale Kryptografie- und PRE_COMM-Simulationstests; kein BLE-Zugriff und keine Roller-Authentifizierung.'});
   }
   return Object.freeze({CryptoState,ReadOnlySession,buildFrame,parseFrame,buildPreComm,decodePreComm,hexToBytes,selfTest,constants:Object.freeze({BOARD_BLE,BOARD_VCU,CMD_READ,CMD_READ_ACK,CMD_AUTH,SYNC2_GEN2,SYNC2_GEN3,SYNC2_WIFI_V2,READ_ONLY_REGISTERS})});
 });
