@@ -21,7 +21,7 @@ test("G3 GATT reader only calls readValue for explicitly readable standard chara
   const end = bridge.indexOf("const render=list=>", start);
   const reader = bridge.slice(start, end);
   assert.match(reader, /allowed\.has\(id\)&&item\.properties\?\.read/);
-  assert.match(reader, /allowed\.has\(id\)&&characteristic\.properties\?\.read/);
+  assert.match(reader, /const readable=!!characteristic.properties?.read/);
   assert.match(reader, /es wird kein readValue\(\)-Aufruf erzwungen/);
   assert.doesNotMatch(reader, /id==='00002a19'/);
 });
