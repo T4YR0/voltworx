@@ -432,7 +432,7 @@
       const g3PassiveFrameCount=g3PassiveReport?.totalFrames||0;
       const g3FrameCounts=g3PassiveReport?.frameCounts||{'5A A5':0,'5A B5':0};
       const g3Markers=g3PassiveReport?.markers||{'5A A5':0,'5A B5':0};
-      lines.push('','G3-ENCRYPTION2-ANALYSE',
+      lines.push('','G3-PASSIVE-UART-ANALYSE',
         'Vollständige passive UART-Rahmen (noch nicht kryptografisch klassifiziert): '+g3PassiveFrameCount,
         'Rahmen nach Sync: 5A A5 '+(g3FrameCounts['5A A5']||0)+' · 5A B5 '+(g3FrameCounts['5A B5']||0)+' (keine Modell-/Transportzuordnung allein aus dem Header)',
         'Gezählte Sync-Marker in Notify-Daten: 5A A5 '+(g3Markers['5A A5']||0)+' · 5A B5 '+(g3Markers['5A B5']||0),
