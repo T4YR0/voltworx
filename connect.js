@@ -912,26 +912,48 @@
         ch.addEventListener('characteristicvaluechanged',onValue);
         listeners.push({ch,onValue});
       }
-      const writeMethod=writeChar.properties.writeWithoutResponse&&typeof writeChar.writeValueWithoutResponse==='function'?'writeValueWithoutResponse':(typeof writeChar.writeValue==='function'?'writeValue':null);
-      if(!writeMethod)throw new Error('Der Browser stellt keine passende BLE-Schreibmethode bereit.');
-      const writeMode=writeMethod==='writeValueWithoutResponse'?'ohne Antwort':'kompatibler writeValue-Aufruf';
+      const writeMethods=[];
+      if(writeChar.properties.writeWithoutResponse&&typeof writeChar.writeValueWithoutResponse==='function')writeMethods.push({name:'writeValueWithoutResponse',label:'ohne Antwort'});
+      if(writeChar.properties.write&&typeof writeChar.writeValueWithResponse==='function')writeMethods.push({name:'writeValueWithResponse',label:'mit Antwort'});
+      if(!writeMethods.length&&typeof writeChar.writeValue==='function')writeMethods.push({name:'writeValue',label:'Browser-kompatibel'});
+      if(!writeMethods.length)throw new Error('Der Browser stellt keine passende BLE-Schreibmethode bereit.');
       const ByteArray=bluetoothWindow?.Uint8Array||targetWin?.Uint8Array||Uint8Array;
-      const boards=[{id:0x04,label:'G3-MCU 0x04'}];
+      // Exact bounded sweep from the reference Encryption2 handshake:
+      // Gen3 (5A B5) on Ninebot Custom TX 0002, board 0x04 then 0x21,
+      // first without ATT write response, then with ATT write response.
+      // No Gen2/Nordic fallback is mixed into this Gen3-only probe.
+      const boards=[{id:0x04,label:'BLE-Board 0x04'},{id:0x21,label:'BLE-Board 0x21'}];
+      let received=null,attemptNo=0;
       for(const board of boards){
-          resultEl.textContent='Prüfe '+board.label+' · Schreiben '+writeMode+' · lausche auf '+notifyChars.length+' Notify-Kanälen …';
-          const request=await withTimeout(buildG3PreComm(name,board.id),5000,'PRE_COMM-Aufbau hängt');
-          g3PreCommAuditReport=await auditG3PreCommBuild(name,board.id,request);
-          log('G3 PRE_COMM lokaler Selbsttest',g3PreCommAuditReport.replace(/\n/g,' · '));
-          if(!g3PreCommAuditReport.startsWith('Lokaler PRE_COMM-Aufbau: OK'))throw new Error('Lokaler PRE_COMM-Aufbau/Audit ist fehlerhaft. Es wurde nichts gesendet.');
-          // The native BLE characteristic may belong to the top-level picker window.
-          // Re-create the typed array in that same JS realm (Bluefy/iOS compatibility).
+        const request=await withTimeout(buildG3PreComm(name,board.id),5000,'PRE_COMM-Aufbau hängt');
+        g3PreCommAuditReport=await auditG3PreCommBuild(name,board.id,request);
+        log('G3 PRE_COMM lokaler Selbsttest',g3PreCommAuditReport.replace(/\n/g,' · '));
+        if(!g3PreCommAuditReport.startsWith('Lokaler PRE_COMM-Aufbau: OK'))throw new Error('Lokaler PRE_COMM-Aufbau/Audit ist fehlerhaft. Es wurde nichts gesendet.');
+        for(const method of writeMethods){
+          attemptNo++;
+          resultEl.textContent='Gen3-PRE_COMM '+attemptNo+'/4 · '+board.label+' · '+method.label+' · '+notifyChars.length+' RX-Kanäle …';
           const wireRequest=new ByteArray(request.length);wireRequest.set(Array.from(request));
+          let attemptResolve;
+          const attemptReply=new Promise(resolve=>{attemptResolve=resolve;});
+          const previousResolve=resolveFrame;
+          resolveFrame=value=>{previousResolve?.(value);attemptResolve(value);};
           capturePhase='duringTx';txStartedAt=new Date().toISOString();
-          await withTimeout(writeChar[writeMethod](wireRequest),5000,'BLE-Schreibvorgang hängt');
-          txFinishedAt=new Date().toISOString();
-          log('G3 PRE_COMM TX bestätigt',board.label+' · TX '+writeChar.uuid+' · Methode '+writeMethod+' ('+writeMode+') · Eigenschaften write='+!!writeChar.properties.write+'/writeWithoutResponse='+!!writeChar.properties.writeWithoutResponse+' · '+request.length+' Byte(s): '+Array.from(request).map(v=>v.toString(16).padStart(2,'0')).join(' ').toUpperCase()+' · '+notifyChars.length+' bekannte RX-Kanäle parallel überwacht');
-          const received=await Promise.race([framePromise,sleep(10000).then(()=>null)]);
-          if(received){
+          try{
+            await withTimeout(writeChar[method.name](wireRequest),5000,'BLE-Schreibvorgang hängt');
+            txFinishedAt=new Date().toISOString();
+            log('G3 PRE_COMM TX bestätigt',board.label+' · '+method.name+' · '+request.length+' Byte(s) · 5A B5 · '+notifyChars.length+' RX-Kanäle');
+            const reply=await Promise.race([attemptReply,sleep(2500).then(()=>null)]);
+            if(reply){received=reply;break;}
+            log('G3 PRE_COMM ohne Antwort',board.label+' · '+method.name+' · 2,5 s Timeout');
+          }catch(writeError){
+            log('G3 PRE_COMM Schreibvariante fehlgeschlagen',board.label+' · '+method.name+' · '+(writeError?.message||String(writeError)));
+          }finally{
+            resolveFrame=previousResolve;
+          }
+        }
+        if(received)break;
+      }
+      if(received){
             // Keep all three listeners alive briefly after the first valid answer so
             // packets arriving on secondary RX channels are included in the same report.
             resultEl.textContent='PRE_COMM-Antwort erkannt · zeichne weitere RX-Aktivität für 1,2 Sekunden auf …';
