@@ -18,7 +18,7 @@ test("G3 passive RX analysis uses the streaming parser and reports checksum as u
   assert.match(block, /pendingBytes/);
   assert.match(block, /5A A5/);
   assert.match(block, /5A B5/);
-  assert.match(block, /Prüfsumme, Entschlüsselung und Authentifizierung sind NICHT bestätigt/);
+  assert.match(block, /Keine Prüfsummen-, MAC-, Entschlüsselungs- oder AUTH-Aussage/);
   assert.doesNotMatch(block, /writeValue|startNotifications|sendCommand/);
 });
 
