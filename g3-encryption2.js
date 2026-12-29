@@ -43,7 +43,8 @@
       const plain=bytes(plainInput);if(plain.length<7||plain[0]!==SYNC1||plain[1]!==this.sync2||plain[2]!==plain.length-7)throw new Error('Ungültiger G3-Klartextframe.');
       const payload=plain.slice(3);
       if(!this.snMode){
-        const stream=await aesBlock(this.key,this.ecbInput),parts=[];\n        for(let off=0;off<payload.length;off+=16)parts.push(xor(payload.slice(off,off+16),stream.slice(0,Math.min(16,payload.length-off))));\n        const cipher=concat(...parts);
+        const stream=await aesBlock(this.key,this.ecbInput),parts=[];
+        for(let off=0;off<payload.length;off+=16)parts.push(xor(payload.slice(off,off+16),stream.slice(0,Math.min(16,payload.length-off))));\n        const cipher=concat(...parts);
         let sum=0;for(const v of payload)sum=(sum+v)&0xFFFF;const check=(~sum)&0xFFFF;
         return concat(plain.slice(0,3),cipher,Uint8Array.of(0,0,check&255,check>>>8,0,0));
       }
@@ -60,7 +61,9 @@
       const count=(raw[raw.length-2]<<8)|raw[raw.length-1],cipher=raw.slice(3,-6);
       if(count===0){
         if(this.snMode)throw new Error('Unverschlüsselter PRE_COMM-Frame nach Sitzungsstart verworfen.');
-        const stream=await aesBlock(this.key,this.ecbInput),parts=[];\n        for(let off=0;off<cipher.length;off+=16)parts.push(xor(cipher.slice(off,off+16),stream.slice(0,Math.min(16,cipher.length-off))));\n        const payload=concat(...parts);
+        const stream=await aesBlock(this.key,this.ecbInput),parts=[];
+        for(let off=0;off<cipher.length;off+=16)parts.push(xor(cipher.slice(off,off+16),stream.slice(0,Math.min(16,cipher.length-off))));
+        const payload=concat(...parts);
         let sum=0;for(const v of payload)sum=(sum+v)&0xFFFF;const check=(~sum)&0xFFFF;
         if(raw[raw.length-4]!== (check&255)||raw[raw.length-3]!==((check>>>8)&255))throw new Error('PRE_COMM-Prüfsumme ungültig.');
         return concat(raw.slice(0,3),payload);
