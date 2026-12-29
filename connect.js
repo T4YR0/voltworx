@@ -3,7 +3,7 @@
   // app-v55-test.html currently includes this bridge twice. Keep one live instance only.
   if(window.__VW_CONNECT_BRIDGE_ACTIVE)return;
   window.__VW_CONNECT_BRIDGE_ACTIVE=true;
-  window.__VW_CONNECT_BRIDGE_BUILD='20261229-g3-next-gatt-read02';
+  window.__VW_CONNECT_BRIDGE_BUILD='20261229-g3-rx-window01';
   window.__VW_CONNECT_BRIDGE_DIAG={loadedAt:new Date().toISOString(),bindCount:0,clickCount:0,pointerCount:0,lastStage:'script loaded'};
   let targetWin=null,targetDoc=null,device=null,bluetoothWindow=null,active=[],busy=false;
   const clickBoundDocuments=new WeakSet();
