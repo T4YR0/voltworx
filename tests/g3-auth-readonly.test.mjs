@@ -10,7 +10,7 @@ test("G3 Gen3 AUTH uses the Ninebot custom UART service and the existing user-su
   assert.match(bridge, /6e400004-0000-0000-006e-696e65626f74/);
   assert.match(bridge, /SERIAL_decrypt/);
   assert.match(bridge, /\[0-9a-fA-F\]\{32\}/);
-  assert.match(bridge, /new api\.ReadOnlySession\(\{sync2:0xB5,gen2:false\}\)/);
+  assert.match(bridge, /new api\.ReadOnlySession\(\{sync2:0xA5,gen2:false\}\)/);
   assert.match(bridge, /session\.verifyAuthResponse\(authRaw\)/);
   assert.match(bridge, /liveAuthInput\.hidden=false/);
   const probe = await read("g3-probe.js");
@@ -32,6 +32,8 @@ test("G3 AUTH flow reuses the active Notify channel and never enrolls a password
 
 test("G3 read-only session enforces a fixed VCU register allowlist", async () => {
   const crypto = await read("g3-encryption2.js");
+  assert.match(crypto, /SYNC2_GEN3=0xA5/);
+  assert.match(crypto, /SYNC2_WIFI_V2=0xB5/);
   assert.match(crypto, /READ_ONLY_REGISTERS=new Map/);
   for (const [index, length] of [["0x55", "2"], ["0x62", "4"], ["0x5F", "2"], ["0x5A", "2"], ["0x64", "4"], ["0x66", "4"], ["0x6B", "2"]]) {
     assert.match(crypto, new RegExp(index + "," + length));
