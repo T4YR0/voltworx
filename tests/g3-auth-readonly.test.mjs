@@ -13,7 +13,7 @@ test("G3 AUTH follows the hardware-confirmed Nordic UART Encryption2 transport a
   assert.match(bridge, /Segway-App-Pairing-Code/);
   assert.match(bridge, /\[0-9a-fA-F\]\{32\}/);
   assert.match(bridge, /new api\.ReadOnlySession\(\{sync2:0xA5,gen2:true,board:preComm\.board\}\)/);
-  assert.match(bridge, /__VW_CONNECT_BRIDGE_BUILD='20261229-g3-nordic-encryption2-auth01'/);
+  assert.match(bridge, /__VW_CONNECT_BRIDGE_BUILD='20261229-g3-nordic-encryption2-auth02'/);
   assert.match(bridge, /buildG3PreComm\(serial,0x04\)/);
   assert.match(bridge, /Nordic UART RX 0003/);
   assert.doesNotMatch(bridge, /index:0x45,length:2/);
@@ -33,6 +33,9 @@ test("G3 AUTH flow reuses the active Notify channel and never enrolls a password
   assert.doesNotMatch(flow, /CMD_SET_PWD|CMD_PAIR|buildSetPassword|sendPair|writeRegister/);
   assert.doesNotMatch(flow, /\.startNotifications\(|\.stopNotifications\(/);
   assert.match(flow, /buildG3PreComm/);
+  assert.match(flow, /const keyText=String\(liveAuthInput\.value\|\|''\)\.trim\(\)/);
+  assert.match(flow, /const preRaw=await exchange\(preTx,'PRE_COMM'\)/);
+  assert.doesNotMatch(flow, /g3Gen3PreCommCache/);
   assert.match(flow, /Nordic UART TX 0002/);
   assert.match(flow, /Sende vollständigen 27-Byte-AUTH-Frame als genau einen BLE-Schreibvorgang/);
   assert.match(flow, /session\.buildRead\(0x16/);
@@ -62,7 +65,7 @@ test("G3 v73 preview loads the matching crypto and bridge cache versions", async
   assert.match(html, /VOLT WORX v73/);
   assert.match(html, /20261229-g3-gen3-sync-b5-readonly01/);
   assert.match(html, /g3-encryption2\.js\?v=20261229-g3-encryption2-core12/);
-  assert.match(html, /connect\.js\?v=20261229-g3-nordic-encryption2-auth01/);
+  assert.match(html, /connect\.js\?v=20261229-g3-nordic-encryption2-auth02/);
 });
 
 test("G3 browser bridge, crypto core and workflow scripts parse as valid JavaScript", async () => {
