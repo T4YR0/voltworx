@@ -1848,7 +1848,7 @@
       const liveAuthTitle=targetDoc.createElement('b');liveAuthTitle.textContent='G3 · AUTHENTIFIZIERTE READ-ONLY-SITZUNG';liveAuthTitle.style.cssText='color:#39dce5;letter-spacing:.4px';liveAuthPanel.appendChild(liveAuthTitle);
       const liveAuthIntro=targetDoc.createElement('div');liveAuthIntro.style.cssText='font-size:11px;line-height:1.55;color:#b5c9ce;margin:7px 0 9px';liveAuthIntro.textContent='Gen3-Referenzintegration: Encryption2 über den Ninebot-Custom-Dienst (TX 0002 / RX 0004) mit BLE-Header 5A B5, AES-128 und Antwort-MAC; VCU-Board 0x16. 5A A5 gehört zum getrennten Legacy-Nordic-UART-Pfad und ist nicht der Gen3-Custom-Transport. Der erste Tastendruck sendet genau eine Gen3-PRE_COMM-Anfrage. Eine AUTH-Sitzung und Read-only-Registerabfragen folgen nur mit einem bereits rechtmäßig vorhandenen SERIAL_decrypt-Pairing-Passwort (32 Hex-Zeichen); es wird nur im Arbeitsspeicher gehalten. Ohne dieses Passwort bleibt AUTH gesperrt. Kein SET_PWD, kein PAIR und keine Konfigurations- oder Fahrbefehle.';liveAuthPanel.appendChild(liveAuthIntro);
       const liveAuthInput=targetDoc.createElement('input');liveAuthInput.type='password';liveAuthInput.id='vwG3PairingKeyInput';liveAuthInput.autocomplete='off';liveAuthInput.autocapitalize='off';liveAuthInput.spellcheck=false;liveAuthInput.inputMode='text';liveAuthInput.placeholder='SERIAL_decrypt · 32 Hex-Zeichen';liveAuthInput.maxLength=32;liveAuthInput.style.cssText='display:block;width:100%;box-sizing:border-box;min-height:44px;padding:10px 12px;border:1px solid #47717b;border-radius:8px;background:#08151b;color:#eaffff;font:14px monospace;letter-spacing:1px';
-      const liveAuthButton=targetDoc.createElement('button');liveAuthButton.type='button';liveAuthButton.textContent='G3 GEN3 PRE_COMM starten · AUTH danach';liveAuthButton.disabled=false;liveAuthButton.title='Einmalige Gen3-PRE_COMM-Anfrage über 5A B5. AUTH und freigegebene Read-only-Register folgen nur mit dem eigenen 32-stelligen Pairing-Passwort.';liveAuthButton.style.cssText='display:block;width:100%;min-height:46px;margin:9px 0;padding:11px;border:1px solid #39dce5;border-radius:9px;background:#0b343a;color:#dffeff;font-size:12px;font-weight:800;cursor:pointer';
+      const liveAuthButton=targetDoc.createElement('button');liveAuthButton.type='button';liveAuthButton.textContent='G3 GEN3 PRE_COMM prüfen · Nur lesen';liveAuthButton.disabled=false;liveAuthButton.title='Einmalige Gen3-PRE_COMM-Anfrage über 5A B5. AUTH und freigegebene Read-only-Register folgen nur mit dem eigenen 32-stelligen Pairing-Passwort.';liveAuthButton.style.cssText='display:block;width:100%;min-height:46px;margin:9px 0;padding:11px;border:1px solid #39dce5;border-radius:9px;background:#0b343a;color:#dffeff;font-size:12px;font-weight:800;cursor:pointer';
       const liveAuthResult=targetDoc.createElement('div');liveAuthResult.id='vwG3ReadOnlyAuthResult';liveAuthResult.style.cssText='font:11px/1.55 monospace;white-space:pre-wrap;overflow-wrap:anywhere;color:#cce9ec;margin-top:8px';liveAuthResult.textContent='Bereit. Ein Klick sendet genau eine Gen3-PRE_COMM-Anfrage über 5A B5 auf RX 0004. Danach ist AUTH nur mit dem eigenen Pairing-Passwort möglich; ohne Passwort bleibt es bei PRE_COMM.';
       let g3Gen3PreCommCache=null;
       liveAuthButton.addEventListener('click',async()=>{
@@ -1959,63 +1959,29 @@
             g3Gen3PreCommCache={serial:accepted.serial,authParameter:accepted.authParameter.slice(),storedPassword:accepted.storedPassword,index:accepted.index,board:accepted.board,channel:accepted.channel,method:accepted.method};
           }
           const preComm=g3Gen3PreCommCache;
-          liveAuthResult.textContent='GEN3 PRE_COMM: OK\nSeriennummer bestätigt: '+preComm.serial+'\nAuth-Parameter: 16 Byte empfangen · bleiben maskiert\nGespeichertes Pairing-Passwort: '+(preComm.storedPassword?'JA':'NEIN');
-          if(!preComm.storedPassword)throw new Error('PRE_COMM erfolgreich, aber kein gespeichertes Pairing-Passwort gemeldet. SET_PWD/PAIR bleibt deaktiviert.');
-          const keyText=String(liveAuthInput.value||'').trim();
-          if(!/^[0-9a-fA-F]{32}$/.test(keyText)){
-            liveAuthResult.textContent+='\n\nPRE_COMM ist erledigt. Für AUTH fehlt das eigene SERIAL_decrypt-Pairing-Passwort (32 Hex-Zeichen). Gib es oben ein und tippe erneut. Der PRE_COMM-Schritt wird nicht wiederholt.';
-            liveAuthButton.textContent='G3 AUTH + BATTERIE-READ STARTEN';
-            return;
-          }
-
-          session=new api.ReadOnlySession({sync2:0xB5,gen2:false,board:preComm.board||0x04});
-          const authTx=await session.prepare(preComm.serial,preComm.authParameter,keyText);
           liveAuthInput.value='';
-          if(authTx.length!==27)throw new Error('AUTH-Frame hat unerwartete Länge ('+authTx.length+' statt 27 Byte).');
-          liveAuthButton.textContent='AUTH wird übertragen …';
-          liveAuthResult.textContent+='\nSende genau einen vollständigen AUTH-Frame (27 Byte) als einen BLE-Schreibvorgang über Gen3 TX 0002. Kein Fragmentieren.';
-          const authRaw=await exchange(authTx,'AUTH');
-          const authResult=await session.verifyAuthResponse(authRaw);
+          liveAuthInput.hidden=true;
           liveAuthResult.textContent=[
-            'G3 · AUTHENTIFIZIERTE READ-ONLY-SITZUNG: ERFOLGREICH',
+            'G3 · GEN3 PRE_COMM: ERFOLGREICH',
             'Gerät: '+preComm.serial,
-            'Handshake: AUTH-Antwortindex 0x01 · Antwort-MAC gültig · Zählerprüfung OK',
-            'Leseboard: VCU 0x16',
+            'Board: 0x'+preComm.board.toString(16).toUpperCase(),
+            'Antwortkanal: '+preComm.channel,
+            'Schreibmethode: '+preComm.method,
+            'Auth-Parameter: 16 Byte empfangen · bleiben maskiert',
+            'Gespeichertes Pairing-Passwort: '+(preComm.storedPassword?'JA':'NEIN'),
             '',
-            'Starte den bestätigten VCU-READ …'
-          ].join('\n');
-          const regs=[
-            {name:'Akkustand',index:0x55,length:2,scale:1,unit:'%',digits:0}
-          ];
-          const values=[];
-          for(const reg of regs){
-            const request=await session.buildRead(0x16,reg.index,reg.length);
-            const raw=await exchange(request,'READ 0x'+reg.index.toString(16).toUpperCase().padStart(2,'0'));
-            const data=await session.verifyReadResponse(raw,0x16,reg.index,reg.length);
-            let value=0;for(let i=0;i<data.length;i++)value+=data[i]*Math.pow(256,i);
-            if(reg.index===0x55&&value>100)throw new Error('Akkustand außerhalb des gültigen Bereichs · Antwort verworfen.');
-            const display=reg.format?reg.format(value):(value*reg.scale).toFixed(reg.digits)+(reg.unit?' '+reg.unit:'');
-            values.push(reg.name+': '+display+' · Register 0x'+reg.index.toString(16).toUpperCase().padStart(2,'0')+' · MAC OK');
-          }
-          liveAuthResult.textContent=[
-            'G3 · AUTHENTIFIZIERTE READ-ONLY-SITZUNG: ERFOLGREICH',
-            'Gerät: '+preComm.serial,
-            'Handshake: AUTH-Antwortindex '+authResult.index+' · Antwort-MAC gültig · Zählerprüfung OK',
-            'Leseboard: VCU 0x16',
-            '',
-            ...values,
-            '',
-            'Die Antwort wurde lokal entschlüsselt und kryptografisch geprüft.',
-            'Sitzungsschlüssel anschließend aus dem Arbeitsspeicher gelöscht.',
-            'Kein SET_PWD, PAIR, Konfigurations- oder Fahrbefehl.'
-          ].join('\n');
+            'ERGEBNIS: PRE_COMM bestätigt. Keine Sitzungsauthentifizierung durchgeführt.',
+            'Kein AUTH, SET_PWD, PAIR, Registerabruf oder Konfigurations-/Fahrbefehl gesendet.',
+            'Für diesen Test wird kein Pairing-Code benötigt.'
+          ].join('\\n');
           g3Gen3PreCommCache=null;
-          status('Ninebot G3 · AUTH bestätigt · 1 Register sicher gelesen.','#7fe0a2');
-          log('G3 AUTH Read-only erfolgreich','Gen3 BLE 5A B5 · AUTH-MAC OK · VCU 0x16 · Ein bestätigtes Register geprüft; keine Schlüsselwerte protokolliert.');
+          status('Ninebot G3 · Gen3 PRE_COMM bestätigt · keine Authentifizierung.','#7fe0a2');
+          log('G3 Gen3 PRE_COMM erfolgreich · ohne Pairing','Gen3 BLE 5A B5 · Board 0x'+preComm.board.toString(16).toUpperCase()+' · '+preComm.channel+' · kein AUTH/PAIR.');
+          return;
         }catch(error){
           transport.stage='ABBRUCH: '+diagnosticStage;publishTransport();
           liveAuthInput.value='';
-          liveAuthResult.textContent='G3 GEN3 AUTH / READ fehlgeschlagen\nPhase: '+diagnosticStage+'\nFehler: '+(error?.message||String(error))+'\n\n'+g3Gen3TransportReport+'\n\nKein SET_PWD, PAIR oder Konfigurations-/Fahrbefehl wurde gesendet.';
+          liveAuthResult.textContent='G3 GEN3 PRE_COMM fehlgeschlagen\nPhase: '+diagnosticStage+'\nFehler: '+(error?.message||String(error))+'\n\n'+g3Gen3TransportReport+'\n\nKein SET_PWD, PAIR oder Konfigurations-/Fahrbefehl wurde gesendet.';
           log('G3 Gen3 AUTH Read-only fehlgeschlagen · '+diagnosticStage,error?.message||String(error));
         }finally{
           pendingResolve=null;
@@ -2024,10 +1990,10 @@
           const rx006Char=g3Gen3Service?.characteristics.find(c=>String(c.uuid).toLowerCase()==='6e400006-0000-0000-006e-696e65626f74')?.characteristic;
           if(rx006Char&&observer)try{rx006Char.removeEventListener('characteristicvaluechanged',observer);}catch(_){}
           if(session)session.close();
-          liveAuthButton.disabled=false;liveAuthButton.textContent='G3 GEN3 PRE_COMM starten · AUTH danach';
+          liveAuthButton.disabled=false;liveAuthButton.textContent='G3 GEN3 PRE_COMM prüfen · Nur lesen';
         }
       });
-      liveAuthInput.hidden=false;liveAuthPanel.append(liveAuthInput,liveAuthButton,liveAuthResult);
+      liveAuthInput.hidden=true;liveAuthPanel.append(liveAuthButton,liveAuthResult);
       root.prepend(liveAuthPanel);
       const preCommButton=targetDoc.createElement('button');preCommButton.id='vwG3PreCommStartButton';preCommButton.type='button';preCommButton.textContent='G3 PRE_COMM / INIT-Test starten';preCommButton.disabled=true;preCommButton.style.cssText='padding:9px 12px;font-size:12px;font-weight:700;border:1px solid #39dce5;border-radius:8px;background:#0b343a;color:#dffeff';
       preCommButton.title='Zuerst den lokalen PRE_COMM-Audit erfolgreich ausführen. Erst danach wird der separate Handshake-Test freigegeben.';
