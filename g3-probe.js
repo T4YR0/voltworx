@@ -348,7 +348,7 @@
         'LOKALER CHECK: Tabellenwerte und Datentypen stimmen mit dem eingebauten Referenzprofil überein.',
         'GRENZE: keine Live-Abfrage; keine Bestätigung an deinem konkreten G3; keine Sitzungsauthentifizierung.',
         'Quelle: github.com/BobMcGlobus/ha-ninebot · README / MAX G3 VCU-Registermap.',
-        'Keine Anfrage erstellt oder gesendet. AUTH/SET_PWD/PAIR und alle Schreib-/Fahrbefehle bleiben gesperrt.'
+        'Dieses lokale Profil-Audit sendet nichts. Der separate AUTH-Read-only-Ablauf liegt oben in Schritt 4; SET_PWD/PAIR sowie Konfigurations- und Fahrbefehle bleiben gesperrt.'
       ].join(String.fromCharCode(10));
     });
     const ackPayloadButton=doc.createElement('button');
