@@ -1,6 +1,6 @@
 /* VOLT WORX · Ninebot G3 guided Connect workflow.
- * PRE_COMM response structure/checksum have been observed. AUTH/session and firmware-register reads stay locked
- * until their framing, counters and response authentication are verified.
+ * The separate Gen3 read-only AUTH flow is available in step 4. Firmware access, pairing changes,
+ * configuration writes and drive commands remain locked; live VCU reads are limited to verified indices.
  */
 (() => {
   function mount({device,server,doc}){
