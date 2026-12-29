@@ -12,7 +12,7 @@ test("G3 Gen3 AUTH uses the Ninebot custom UART service and the existing user-su
   assert.match(bridge, /SERIAL_decrypt/);
   assert.match(bridge, /\[0-9a-fA-F\]\{32\}/);
   assert.match(bridge, /new api\.ReadOnlySession\(\{sync2:0xB5,gen2:false\}\)/);
-  assert.match(bridge, /__VW_CONNECT_BRIDGE_BUILD='20261229-g3-gen3-sync-b5-readonly01'/);
+  assert.match(bridge, /__VW_CONNECT_BRIDGE_BUILD='20261229-g3-transport-diag01'/);
   assert.doesNotMatch(bridge, /index:0x45,length:2/);
   assert.match(bridge, /session\.verifyAuthResponse\(authRaw\)/);
   assert.match(bridge, /liveAuthInput\.hidden=false/);
