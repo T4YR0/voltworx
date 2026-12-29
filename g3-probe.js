@@ -270,7 +270,7 @@
       }
       s3Gatt.card.appendChild(safeGattPanel);
     }
-    const s3=step('4','Authentifizierte G3-Livedaten lesen','Der Connect-Bereich enthält jetzt den Gen3-Encryption2-Ablauf über den Ninebot-Custom-Dienst. Für einen bereits gebundenen Roller wird das eigene SERIAL_decrypt-Pairing-Passwort (32 Hex-Zeichen) benötigt; die Antwort-MAC wird geprüft und ausschließlich sieben freigegebene VCU-Register werden gelesen.');
+    const s3=step('4','Authentifizierte G3-Livedaten lesen','Der Connect-Bereich enthält jetzt den Gen3-Encryption2-Ablauf über den Ninebot-Custom-Dienst. Für einen bereits gebundenen Roller wird das eigene SERIAL_decrypt-Pairing-Passwort (32 Hex-Zeichen) benötigt; die Antwort-MAC wird geprüft und ausschließlich zwei verifizierte VCU-Register werden gelesen.');
     const lock=doc.createElement('div');
     lock.textContent='AUTH + sieben sichere VCU-READs: im Connect-Bereich unter „G3 · AUTHENTIFIZIERTE READ-ONLY-SITZUNG“. Ohne das vorhandene SERIAL_decrypt-Pairing-Passwort bleibt AUTH gesperrt. SET_PWD/PAIR bleibt aus.';
     lock.style.cssText='margin:10px 0 0 34px;padding:10px;border:1px dashed #7b6870;border-radius:9px;color:#e7c2a8;font-size:11px;font-weight:700';
@@ -296,13 +296,8 @@
     const registerList=doc.createElement('div');
     registerList.style.cssText='display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:9px';
     const readRegisters=[
-      {name:'Akkustand',index:0x55,length:2,scale:'U16 · %',confidence:'G3-Referenz bestätigt'},
-      {name:'Gesamtkilometer',index:0x62,length:4,scale:'U32 LE · ÷10 km',confidence:'G3-Referenz bestätigt'},
-      {name:'Restreichweite',index:0x5F,length:2,scale:'U16 · ÷100 km',confidence:'G3-Referenz bestätigt'},
-      {name:'Fahrmodus',index:0x5A,length:2,scale:'U16 · 1 Walk / 2 Eco / 3 Sport / 5 Drive',confidence:'G3-Referenz bestätigt'},
-      {name:'Wachzeit',index:0x64,length:4,scale:'U32 LE · Sekunden → Stunden',confidence:'G3-Referenz bestätigt'},
-      {name:'Fahrzeit',index:0x66,length:4,scale:'U32 LE · Sekunden → Stunden',confidence:'G3-Referenz bestätigt'},
-      {name:'VCU-Temperatur',index:0x6B,length:2,scale:'U16 · ÷10 °C',confidence:'G3-Referenz bestätigt'}
+      {name:'Akkustand',index:0x55,length:2,scale:'U16 · %',confidence:'G3 live verifiziert'},
+      {name:'Akkuspannung',index:0x45,length:2,scale:'U16 LE · ÷100 V',confidence:'G3 live verifiziert'}
     ];
     readRegisters.forEach(item=>{
       const cell=doc.createElement('div');
