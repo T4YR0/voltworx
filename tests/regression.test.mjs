@@ -588,7 +588,7 @@ test("G3 confirmed PRE_COMM finding is persisted and presented as read-only evid
 
 test("G3 safe GATT inspection reads the standard Battery Service level only when exposed", async () => {
   const bridge = await read("connect.js");
-  assert.match(bridge, /\['battery_service','Battery Service \(180F\)'\]/);
+  assert.match(bridge, /alias:'battery_service',uuid:'0000180f-0000-1000-8000-00805f9b34fb'/);
   assert.match(bridge, /\['00002a19','Akkustand \(Battery Service\)'\]/);
   assert.match(bridge, /item\.id==='00002a19'/);
   assert.match(bridge, /bytes\.length===1&&bytes\[0\]<=100/);
