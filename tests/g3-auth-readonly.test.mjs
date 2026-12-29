@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
+import { Script } from "node:vm";
 
 const read = (path) => readFile(new URL("../" + path, import.meta.url), "utf8");
 
@@ -47,4 +48,15 @@ test("G3 v72 preview loads the matching crypto and bridge cache versions", async
   assert.match(html, /VOLT WORX v72/);
   assert.match(html, /20261229-g3-auth-readonly04/);
   assert.match(html, /g3-encryption2\.js\?v=20261229-g3-encryption2-core08/);
+});
+
+test("G3 browser bridge, crypto core and workflow scripts parse as valid JavaScript", async () => {
+  const [bridge, crypto, probe] = await Promise.all([
+    read("connect.js"),
+    read("g3-encryption2.js"),
+    read("g3-probe.js")
+  ]);
+  assert.doesNotThrow(() => new Script(bridge, { filename: "connect.js" }));
+  assert.doesNotThrow(() => new Script(crypto, { filename: "g3-encryption2.js" }));
+  assert.doesNotThrow(() => new Script(probe, { filename: "g3-probe.js" }));
 });
