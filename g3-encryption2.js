@@ -110,7 +110,7 @@
     await state.setKey(new TextEncoder().encode(name),null);
     const plain=await state.decrypt(raw),frame=parseFrame(plain);
     if(frame.board!==BOARD_BLE||frame.command!==CMD_PRE_COMM||frame.payload.length<30)throw new Error('Gen3-PRE_COMM-Antwort unvollständig oder falsches Board/Kommando.');
-    const receivedSerial=new TextDecoder().decode(frame.payload.slice(16,30)).replace(/\\0+$/g,'').trim();
+    const receivedSerial=new TextDecoder().decode(frame.payload.slice(16,30)).replace(/\0+$/g,'').trim();
     if(receivedSerial!==name)throw new Error('PRE_COMM-Seriennummer stimmt nicht mit GATT-Gerätenamen überein.');
     return Object.freeze({serial:receivedSerial,authParameter:frame.payload.slice(0,16),storedPassword:frame.index!==0,index:frame.index,replyLength:frame.payload.length});
   }
