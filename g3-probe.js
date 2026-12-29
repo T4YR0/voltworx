@@ -208,42 +208,6 @@
         'Keine Anfrage erstellt oder gesendet. AUTH/SET_PWD/PAIR und alle Schreib-/Fahrbefehle bleiben gesperrt.'
       ].join(String.fromCharCode(10));
     });
-    const decodeButton=doc.createElement('button');
-    decodeButton.type='button';
-    decodeButton.textContent='G3-ANTWORTDECODER LOKAL TESTEN · OHNE SENDEN';
-    decodeButton.style.cssText='display:block;width:100%;margin:8px 0 0;padding:10px;border:1px solid #477d69;border-radius:8px;background:#142b25;color:#dfffea;font-size:10px;font-weight:800';
-    const decodeResult=doc.createElement('div');
-    decodeResult.style.cssText='font:10px/1.5 monospace;white-space:pre-wrap;overflow-wrap:anywhere;color:#c5d8dc;margin-top:8px';
-    decodeResult.textContent='Antwortdecoder noch nicht lokal getestet.';
-    const decodeG3Register=(item,bytes)=>{
-      if(!(bytes instanceof Uint8Array)||bytes.length!==item.length)throw new Error(item.name+': erwartete '+item.length+' Byte, erhalten '+(bytes?.length??0));
-      let raw=0;
-      for(let i=0;i<bytes.length;i++)raw+=bytes[i]*Math.pow(256,i);
-      if(item.index===0x55)return {raw,value:raw,unit:'%',valid:raw<=100};
-      if(item.index===0x62)return {raw,value:raw/10,unit:'km',valid:true};
-      if(item.index===0x5F)return {raw,value:raw/100,unit:'km',valid:true};
-      if(item.index===0x6B)return {raw,value:raw/10,unit:'°C',valid:true};
-      throw new Error('Unbekanntes Register 0x'+item.index.toString(16));
-    };
-    decodeButton.addEventListener('click',()=>{
-      const samples=[
-        {item:readRegisters[0],bytes:new Uint8Array([75,0])},
-        {item:readRegisters[1],bytes:new Uint8Array([0xD2,0x04,0,0])},
-        {item:readRegisters[2],bytes:new Uint8Array([0x2C,0x01])},
-        {item:readRegisters[3],bytes:new Uint8Array([0xF6,0])}
-      ];
-      try{
-        const decoded=samples.map(sample=>({name:sample.item.name,...decodeG3Register(sample.item,sample.bytes)}));
-        const ok=decoded.length===4&&decoded.every(x=>x.valid)&&decoded[0].value===75&&decoded[1].value===123.4&&decoded[2].value===3&&decoded[3].value===24.6;
-        decodeResult.textContent=[
-          'LOKALER ANTWORTDECODER: '+(ok?'OK':'FEHLER'),
-          ...decoded.map(x=>x.name+': '+x.value.toFixed(1)+' '+x.unit+' · Rohwert '+x.raw),
-          '',
-          'Testdaten sind synthetisch und dienen nur zur Prüfung von Byte-Reihenfolge und Skalierung.',
-          'Keine echten Rollerwerte · keine BLE-Anfrage · kein Schreibzugriff.'
-        ].join(String.fromCharCode(10));
-      }catch(error){decodeResult.textContent='LOKALER ANTWORTDECODER: FEHLER · '+error.message;}
-    });
     const ackPayloadButton=doc.createElement('button');
     ackPayloadButton.type='button';
     ackPayloadButton.textContent='CMD_READ_ACK-NUTZDATEN LOKAL PRÜFEN · OHNE SENDEN';
@@ -263,13 +227,19 @@
         ];
         const decoded=samples.map(x=>decoder.decodeAck(x));
         const ok=decoded.length===4&&decoded[0].value===75&&decoded[1].value===123.4&&decoded[2].value===3&&decoded[3].value===24.6;
-        let rejected=false;
-        try{decoder.decodeAck({...samples[0],responseType:0x03});}catch(_){rejected=true;}
-        if(!rejected)throw new Error('Negativtest für falschen Antworttyp fehlgeschlagen.');
+        const negative=[
+          ['falscher Antworttyp',()=>decoder.decodeAck({...samples[0],responseType:0x03})],
+          ['falsches Zielboard',()=>decoder.decodeAck({...samples[0],board:0x04})],
+          ['unbekanntes Register',()=>decoder.decodeAck({...samples[0],register:0x44})],
+          ['falsche Datenlänge',()=>decoder.decodeAck({...samples[0],data:new Uint8Array([75])})],
+          ['Akkustand außerhalb 0–100 %',()=>decoder.decodeAck({...samples[0],data:new Uint8Array([101,0])})]
+        ];
+        const rejected=negative.map(([label,run])=>{try{run();return {label,ok:false};}catch(_){return {label,ok:true};}});
+        if(rejected.some(x=>!x.ok))throw new Error('Mindestens ein Negativtest wurde nicht abgewiesen.');
         ackPayloadResult.textContent=[
           'CMD_READ_ACK-NUTZDATENDECODER: '+(ok?'OK':'FEHLER'),
           ...decoded.map(x=>x.name+': '+x.value.toFixed(1)+' '+x.unit+' · Rohwert '+x.raw),
-          'Negativtest falscher Antworttyp: '+(rejected?'abgewiesen':'FEHLER'),
+          ...rejected.map(x=>'Negativtest '+x.label+': '+(x.ok?'abgewiesen':'FEHLER')),
           '',
           'Synthetische normalisierte Nutzdaten · kein Roh-BLE-Frame.',
           'Keine Prüfsummen-/Entschlüsselungsprüfung · keine BLE-Anfrage · kein Schreibzugriff.'
@@ -279,7 +249,7 @@
     const readSafety=doc.createElement('div');
     readSafety.textContent='Nächste Freigabebedingung: Registerdefinitionen anhand unabhängiger G3-Referenzdaten verifizieren und Sitzungs-/Antwortauthentizität separat belegen. Bis dahin kein Live-Registerabruf und kein Register-Sweep.';
     readSafety.style.cssText='margin-top:8px;padding:8px;border:1px solid #725b36;border-radius:8px;background:#211b11;color:#f0d18a;font-size:10px;line-height:1.5';
-    readProfile.append(readTitle,readIntro,registerList,readAuditButton,readAuditResult,decodeButton,decodeResult,ackPayloadButton,ackPayloadResult,readSafety);
+    readProfile.append(readTitle,readIntro,registerList,readAuditButton,readAuditResult,ackPayloadButton,ackPayloadResult,readSafety);
     s3.card.appendChild(readProfile);
     const passive=doc.createElement('section');
     passive.id='vwG3PassiveEnvelopeAudit';
