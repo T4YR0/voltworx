@@ -1857,10 +1857,11 @@
         const write=g3Gen3Write?.characteristic;
         const rx=g3Gen3Notify?.characteristic;
         let session=null,listener=null,observer=null,pendingResolve=null,rxBuffer=new Uint8Array(0),lastTx=null,rxQuietTimer=null;
-        const transport={startedAt:'',txCharacteristic:'6E400002-0000-0000-006E-696E65626F74',rx004:{notifications:0,bytes:0,markersA5:0,markersB5:0},rx006:{notifications:0,bytes:0,markersA5:0,markersB5:0},writeMethod:'nicht gewählt',writeStatus:'nicht versucht',responseStatus:'noch offen'};
+        let diagnosticStage='Klick angenommen';
+        const transport={startedAt:new Date().toISOString(),stage:diagnosticStage,txCharacteristic:'6E400002-0000-0000-006E-696E65626F74',rx004:{notifications:0,bytes:0,markersA5:0,markersB5:0},rx006:{notifications:0,bytes:0,markersA5:0,markersB5:0},writeMethod:'nicht gewählt',writeStatus:'nicht versucht',responseStatus:'noch offen'};
         const markerCount=(bytes,marker)=>{let n=0;for(let i=0;i<bytes.length-1;i++)if(bytes[i]===0x5A&&bytes[i+1]===marker)n++;return n;};
         const publishTransport=()=>{g3Gen3TransportReport=[
-          'GEN3-CUSTOM-BLE-TRANSPORTDIAGNOSE','Start: '+(transport.startedAt||'—'),
+          'GEN3-CUSTOM-BLE-TRANSPORTDIAGNOSE','Start: '+(transport.startedAt||'—'),'Ablaufphase: '+(transport.stage||'unbekannt'),
           'TX: '+transport.txCharacteristic+' · Methode: '+transport.writeMethod+' · Status: '+transport.writeStatus,
           'RX 0004: '+transport.rx004.notifications+' Notify(s) · '+transport.rx004.bytes+' Byte · 5A A5 '+transport.rx004.markersA5+' · 5A B5 '+transport.rx004.markersB5,
           'RX 0006: '+transport.rx006.notifications+' Notify(s) · '+transport.rx006.bytes+' Byte · 5A A5 '+transport.rx006.markersA5+' · 5A B5 '+transport.rx006.markersB5,
@@ -1885,13 +1886,18 @@
           catch(error){transport.responseStatus='Timeout auf RX 0004';publishTransport();throw new Error((error?.message||String(error))+' · RX 0004: '+transport.rx004.notifications+' Notify(s)/'+transport.rx004.bytes+' Byte; RX 0006: '+transport.rx006.notifications+' Notify(s)/'+transport.rx006.bytes+' Byte.');}
         };
         try{
+          diagnosticStage='Modulprüfung';transport.stage=diagnosticStage;publishTransport();
           if(!api)throw new Error('G3-Encryption2-Modul fehlt. Seite vollständig neu laden.');
+          diagnosticStage='GATT-Verbindungsprüfung';transport.stage=diagnosticStage;publishTransport();
           if(!device?.gatt?.connected)throw new Error('Bitte zuerst den G3 verbinden.');
+          diagnosticStage='Gerätename lesen';transport.stage=diagnosticStage;publishTransport();
           const nameInfo=await readG3DeviceNameDetailed();
           const gen3Serial=nameInfo.name;
           if(!gen3Serial)throw new Error('GATT-Gerätename/Seriennummer fehlt.');
+          diagnosticStage='Gen3-Characteristics prüfen';transport.stage=diagnosticStage;publishTransport();
           if(!write||!rx)throw new Error('Der echte Gen3-Dienst ist unvollständig. Erwartet TX 6E400002-0000-0000-006E-696E65626F74 und RX 6E400004-0000-0000-006E-696E65626F74.');
           if(!(rx.properties?.notify||rx.properties?.indicate))throw new Error('Gen3-RX 0004 bietet keine Notify-/Indicate-Eigenschaft.');
+          diagnosticStage='Encryption2-Selbsttest';transport.stage=diagnosticStage;publishTransport();
           liveAuthButton.disabled=true;liveAuthButton.textContent='Encryption2 wird lokal geprüft …';
           liveAuthResult.textContent='AES-128 / Encryption2 Selbsttest läuft. Noch keine Bluetooth-Nachricht gesendet.';
           const self=await api.selfTest();
@@ -1914,15 +1920,18 @@
             transport.rx006.markersA5+=markerCount(incoming,0xA5);transport.rx006.markersB5+=markerCount(incoming,0xB5);
             publishTransport();
           };
+          diagnosticStage='Gen3-RX-Listener aktivieren';transport.stage=diagnosticStage;publishTransport();
           rx.addEventListener('characteristicvaluechanged',listener);
           const rx006Char=g3Gen3Service?.characteristics.find(c=>String(c.uuid).toLowerCase()==='6e400006-0000-0000-006e-696e65626f74'&&(c.properties?.notify||c.properties?.indicate))?.characteristic;
           if(rx006Char)rx006Char.addEventListener('characteristicvaluechanged',observer);
 
           if(!g3Gen3PreCommCache||g3Gen3PreCommCache.serial!==gen3Serial){
+            diagnosticStage='Gen3-PRE_COMM-Frame aufbauen';transport.stage=diagnosticStage;publishTransport();
             liveAuthButton.textContent='Gen3 PRE_COMM …';
             liveAuthResult.textContent='Sende genau eine PRE_COMM-Anfrage über Ninebot TX 0002. Antwort kommt über RX 0004.';
             const preCommTx=await api.buildPreComm(gen3Serial);
             if(preCommTx.length!==13)throw new Error('Gen3-PRE_COMM-Frame hat nicht 13 Byte.');
+            diagnosticStage='Gen3-TX 0002 senden / RX 0004 abwarten';transport.stage=diagnosticStage;publishTransport();
             const preCommRaw=await exchange(preCommTx,'Gen3 PRE_COMM');
             const preComm=await api.decodePreComm(preCommRaw,gen3Serial);
             g3Gen3PreCommCache={serial:preComm.serial,authParameter:preComm.authParameter.slice(),storedPassword:preComm.storedPassword,index:preComm.index};
@@ -1982,10 +1991,10 @@
           status('Ninebot G3 · AUTH bestätigt · 1 Register sicher gelesen.','#7fe0a2');
           log('G3 AUTH Read-only erfolgreich','Gen3 BLE 5A B5 · AUTH-MAC OK · VCU 0x16 · Ein bestätigtes Register geprüft; keine Schlüsselwerte protokolliert.');
         }catch(error){
-          publishTransport();
+          transport.stage='ABBRUCH: '+diagnosticStage;publishTransport();
           liveAuthInput.value='';
-          liveAuthResult.textContent='G3 GEN3 AUTH / READ fehlgeschlagen\n'+(error?.message||String(error))+'\n\n'+g3Gen3TransportReport+'\n\nKein SET_PWD, PAIR oder Konfigurations-/Fahrbefehl wurde gesendet.';
-          log('G3 Gen3 AUTH Read-only fehlgeschlagen',error?.message||String(error));
+          liveAuthResult.textContent='G3 GEN3 AUTH / READ fehlgeschlagen\nPhase: '+diagnosticStage+'\nFehler: '+(error?.message||String(error))+'\n\n'+g3Gen3TransportReport+'\n\nKein SET_PWD, PAIR oder Konfigurations-/Fahrbefehl wurde gesendet.';
+          log('G3 Gen3 AUTH Read-only fehlgeschlagen · '+diagnosticStage,error?.message||String(error));
         }finally{
           pendingResolve=null;
           if(rxQuietTimer)clearTimeout(rxQuietTimer);
