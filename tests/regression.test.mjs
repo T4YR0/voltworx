@@ -231,7 +231,7 @@ test("G30 safe GATT analysis reads standard descriptive fields and only the stan
 
 test("G30 standard info analysis resolves optional standard services and includes result in compact report", async () => {
   const bridge = await read("connect.js");
-  assert.match(bridge, /device.gatt.getPrimaryService(lookup)/);
+  assert.ok(bridge.includes('device.gatt.getPrimaryService(lookup)'));
   assert.match(bridge, /generic_access/);
   assert.match(bridge, /device_information/);
   assert.match(bridge, /G30-STANDARD-GERÄTEINFO-ANALYSE/);
