@@ -668,3 +668,12 @@ test("G3 transport metadata audit enumerates GATT capabilities without reading v
   assert.equal(probeVersions.length, 2);
   assert.ok(probeVersions.every(version => version === "20261229-g3-gen2-gen3-parser02"));
 });
+
+test("G3 passive envelope reports the actual A5/B5 header and masks trailer bytes", async () => {
+  const bridge = await read("connect.js");
+  assert.match(bridge, /header:frame\.header/);
+  assert.match(bridge, /trailer:'6 Byte \(Inhalt maskiert\)'/);
+  assert.doesNotMatch(bridge, /trailerHex:Array\.from\(frame\.bytes\.slice\(-4\)/);
+  assert.match(bridge, /5A-A5\/B5-Kandidaten/);
+  assert.match(bridge, /incoming\[i\+1\]===0xB5/);
+});

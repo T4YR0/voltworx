@@ -865,7 +865,7 @@
       }]));
       const channelSummary=()=>notifyChars.map(ch=>{
         const s=rxStats.get(ch.uuid.toLowerCase());
-        return s.label+': '+s.notifications+' Paket(e) / '+s.bytes+' Byte · 5A-A5-Kandidaten '+s.frameCandidates+' · gültige PRE_COMM-Antworten '+s.validResponses+
+        return s.label+': '+s.notifications+' Paket(e) / '+s.bytes+' Byte · 5A-A5/B5-Kandidaten '+s.frameCandidates+' · gültige PRE_COMM-Antworten '+s.validResponses+
           (s.firstAt?' · zuerst '+s.firstAt.slice(11,23)+' · zuletzt '+s.lastAt.slice(11,23):' · kein RX');
       }).join(String.fromCharCode(10));
       let resolveFrame;
@@ -878,7 +878,7 @@
             const stats=rxStats.get(ch.uuid.toLowerCase());
             const receivedAt=new Date().toISOString();
             if(stats){stats.notifications++;stats.bytes+=incoming.length;stats.firstAt=stats.firstAt||receivedAt;stats.lastAt=receivedAt;}
-            for(let i=0;i<incoming.length-1;i++)if(incoming[i]===0x5A&&incoming[i+1]===0xA5){if(stats)stats.frameCandidates++;break;}
+            for(let i=0;i<incoming.length-1;i++){if(incoming[i]===0x5A&&(incoming[i+1]===0xA5||incoming[i+1]===0xB5)){if(stats)stats.frameCandidates++;i++;}}
             const markerSummary=[];
             for(let i=0;i<incoming.length-1;i++){
               if(incoming[i]===0x5A&&incoming[i+1]===0xA5)markerSummary.push('5A A5');
@@ -987,7 +987,7 @@
       if(previous&&previous.frame.length===frame.bytes.length){
         changedBytes=0;for(let i=0;i<frame.bytes.length;i++)if(previous.frame[i]!==frame.bytes[i])changedBytes++;
       }
-      const record={channel:uuid,label:entry.label,at:new Date().toISOString(),frameLength:frame.totalLength,payloadLength:frame.payloadLength,header:'5A A5',trailerHex:Array.from(frame.bytes.slice(-4),b=>b.toString(16).padStart(2,'0')).join(' ').toUpperCase(),fingerprint,changedBytes,frame:frame.bytes};
+      const record={channel:uuid,label:entry.label,at:new Date().toISOString(),frameLength:frame.totalLength,payloadLength:frame.payloadLength,header:frame.header,trailer:'6 Byte (Inhalt maskiert)',fingerprint,changedBytes,frame:frame.bytes};
       entry.frames++;entry.last=record;g3PassiveState.frames.push(record);if(g3PassiveState.frames.length>120)g3PassiveState.frames.shift();
     }
     g3PassivePublish();
@@ -999,7 +999,7 @@
         const last=x.last;
         const parserState=x.parser?.getState?.();
         const cross=last?g3PassiveState.frames.filter(f=>f.fingerprint===last.fingerprint&&f.channel!==uuid).length:0;
-        return {uuid,label:x.label,notifications:x.notifications,frames:x.frames,fragments:x.fragments,invalid:x.invalid,lastFrameLength:last?.frameLength??null,payloadLength:last?.payloadLength??null,trailerHex:last?.trailerHex??'—',fingerprint:last?.fingerprint??'—',changedBytes:last?.changedBytes??null,crossChannelMatches:cross,lastAt:last?.at??null,pendingBytes:parserState?.pendingBytes??0};
+        return {uuid,label:x.label,notifications:x.notifications,frames:x.frames,fragments:x.fragments,invalid:x.invalid,lastFrameLength:last?.frameLength??null,payloadLength:last?.payloadLength??null,trailer:last?.trailer??'—',fingerprint:last?.fingerprint??'—',changedBytes:last?.changedBytes??null,crossChannelMatches:cross,lastAt:last?.at??null,pendingBytes:parserState?.pendingBytes??0};
       });
       return {channels,totalFrames:g3PassiveState.frames.length,invalid:g3PassiveState.invalid,lastUpdate:g3PassiveState.lastUpdate,session:g3PassiveState.session,markers:{...g3PassiveState.markers},recentFrames:g3PassiveState.frames.slice(-12).map(f=>({channel:f.channel,label:f.label,at:f.at,frameLength:f.frameLength,payloadLength:f.payloadLength,header:f.header,fingerprint:f.fingerprint,changedBytes:f.changedBytes})),interpretation:'Encryption2-Rahmen 5A A5 (Gen2) und 5A B5 (Gen3) werden erkannt und über Notify-Fragmente zusammengesetzt. Länge und Hülle werden geprüft; Prüfsumme, Entschlüsselung und Authentifizierung sind NICHT bestätigt.'};
     },
