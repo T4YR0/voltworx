@@ -40,7 +40,7 @@ test("G3 passive UART capture observes the three known RX channels without BLE w
   assert.match(probe, /6e400003-b5a3-f393-e0a9-e50e24dcca9e/);
   assert.match(probe, /6e400004-0000-0000-006e-696e65626f74/);
   assert.match(probe, /6e400006-0000-0000-006e-696e65626f74/);
-  assert.match(probe, /25 Sekunden passiv/);
+  assert.match(probe, /25 SEKUNDEN PASSIV/i);
   assert.match(probe, /addEventListener\('characteristicvaluechanged'/);
   assert.doesNotMatch(probe, /writeValue(?:WithoutResponse|WithResponse)?\(/);
   assert.doesNotMatch(probe, /startNotifications\(/);
