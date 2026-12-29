@@ -3,7 +3,7 @@
   // app-v55-test.html currently includes this bridge twice. Keep one live instance only.
   if(window.__VW_CONNECT_BRIDGE_ACTIVE)return;
   window.__VW_CONNECT_BRIDGE_ACTIVE=true;
-  window.__VW_CONNECT_BRIDGE_BUILD='20261229-g3-rx-window01';
+  window.__VW_CONNECT_BRIDGE_BUILD='20261229-g3-rx-window02';
   window.__VW_CONNECT_BRIDGE_DIAG={loadedAt:new Date().toISOString(),bindCount:0,clickCount:0,pointerCount:0,lastStage:'script loaded'};
   let targetWin=null,targetDoc=null,device=null,bluetoothWindow=null,active=[],busy=false;
   const clickBoundDocuments=new WeakSet();
@@ -927,7 +927,7 @@
           capturePhase='duringTx';txStartedAt=new Date().toISOString();
           await withTimeout(writeChar[writeMethod](wireRequest),5000,'BLE-Schreibvorgang hängt');
           txFinishedAt=new Date().toISOString();
-          log('G3 PRE_COMM TX bestätigt',board.label+' · TX '+writeChar.uuid+' · Methode '+writeMethod+' ('+writeMode+') · Eigenschaften write='+!!writeChar.properties.write+'/writeWithoutResponse='+!!writeChar.properties.writeWithoutResponse+' · '+request.length+' Byte(s): '+Array.from(request).map(v=>v.toString(16).padStart(2,'0')).join(' ').toUpperCase()+' · '+notifyChars.length+' RX-Kanäle aktiv');
+          log('G3 PRE_COMM TX bestätigt',board.label+' · TX '+writeChar.uuid+' · Methode '+writeMethod+' ('+writeMode+') · Eigenschaften write='+!!writeChar.properties.write+'/writeWithoutResponse='+!!writeChar.properties.writeWithoutResponse+' · '+request.length+' Byte(s): '+Array.from(request).map(v=>v.toString(16).padStart(2,'0')).join(' ').toUpperCase()+' · '+notifyChars.length+' bekannte RX-Kanäle parallel überwacht');
           const received=await Promise.race([framePromise,sleep(10000).then(()=>null)]);
           if(received){
             // Keep all three listeners alive briefly after the first valid answer so
@@ -1755,8 +1755,16 @@
     } else if(nus||list.some(s=>['6e400001-0000-0000-006e-696e65626f74','6e400001-b5a3-f393-e0a9-e50e24dcca9e'].includes(String(s.uuid).toLowerCase()))){
       const g3LegacyService=list.find(s=>String(s.uuid).toLowerCase()==='6e400001-b5a3-f393-e0a9-e50e24dcca9e');
       const g3Write=g3LegacyService?.characteristics.find(c=>String(c.uuid).toLowerCase()==='6e400002-b5a3-f393-e0a9-e50e24dcca9e'&&(c.properties?.write||c.properties?.writeWithoutResponse));
-      const g3Notify=g3LegacyService?.characteristics.find(c=>String(c.uuid).toLowerCase()==='6e400003-b5a3-f393-e0a9-e50e24dcca9e'&&(c.properties?.notify||c.properties?.indicate));
-      const g3NotifyChars=g3Notify?[g3Notify.characteristic]:[];
+      // Capture every known G3 RX notification characteristic across both UART services.
+      // PRE_COMM TX remains exclusively on the confirmed Legacy UART 0002 channel.
+      const g3RxUuids=new Set([
+        '6e400003-b5a3-f393-e0a9-e50e24dcca9e',
+        '6e400004-0000-0000-006e-696e65626f74',
+        '6e400006-0000-0000-006e-696e65626f74'
+      ]);
+      const g3NotifyChars=Array.from(new Map(list.flatMap(s=>(s.characteristics||[])
+        .filter(c=>g3RxUuids.has(String(c.uuid).toLowerCase())&&(c.properties?.notify||c.properties?.indicate)&&c.characteristic)
+        .map(c=>[String(c.uuid).toLowerCase(),c.characteristic]))).values());
       const g3Panel=targetDoc.createElement('section');g3Panel.id='vwG3PassivePingPanel';g3Panel.style.cssText='margin-top:10px;padding:12px;border:1px solid #39dce5;border-radius:12px;background:#102027';
       const g3Title=targetDoc.createElement('b');g3Title.textContent='Ninebot G3 · Encryption2 / Gen3';g3Panel.appendChild(g3Title);
       const g3Hint=targetDoc.createElement('div');g3Hint.style.cssText='font-size:11px;color:#a9bdc4;line-height:1.5;margin:6px 0 9px';g3Hint.textContent='G3-PRE_COMM über den Legacy-UART-Kanal B5A3 (TX 0002 / RX 0003), wie in einer Max-G3-Implementierung dokumentiert. Geprüft wird ausschließlich die erste Protokollantwort. Keine SET_PWD-/AUTH-Phase, kein Pairing und keine Register- oder Fahrbefehle.';g3Panel.appendChild(g3Hint);
