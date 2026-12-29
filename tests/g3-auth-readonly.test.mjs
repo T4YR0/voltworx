@@ -73,6 +73,15 @@ test("v73 preview cache-busts the corrected bridge and loads Encryption2", async
   assert.match(html, /connect\.js\?v=20261229-g3-legacy-gen3-compare01/);
 });
 
+test("G3 comparison panel mounts after the diagnostic tree is complete and is forced visible", async () => {
+  const bridge = await read("connect.js");
+  assert.match(bridge, /let g3TransportComparePanel=null/);
+  assert.match(bridge, /g3TransportComparePanel=comparePanel/);
+  assert.match(bridge, /if\(g3TransportComparePanel\)[\s\S]*?root\.appendChild\(g3TransportComparePanel\)/);
+  assert.match(bridge, /data-vw-visible-mount','final-render'/);
+  assert.doesNotMatch(bridge, /root\.prepend\(comparePanel\)/);
+});
+
 test("G3 transport comparison runs Legacy PRE_COMM before Gen3 Custom-BLE and stays read-only", async () => {
   const bridge = await read("connect.js");
   assert.match(bridge, /G3 · LEGACY \/ GEN3 DIREKTVERGLEICH/);
