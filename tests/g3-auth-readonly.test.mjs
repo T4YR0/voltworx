@@ -12,6 +12,7 @@ test("G3 Gen3 AUTH uses the Ninebot custom UART service and the existing user-su
   assert.match(bridge, /SERIAL_decrypt/);
   assert.match(bridge, /\[0-9a-fA-F\]\{32\}/);
   assert.match(bridge, /new api\.ReadOnlySession\(\{sync2:0xB5,gen2:false\}\)/);
+  assert.match(bridge, /__VW_CONNECT_BRIDGE_BUILD='20261229-g3-gen3-sync-b5-readonly01'/);
   assert.doesNotMatch(bridge, /index:0x45,length:2/);
   assert.match(bridge, /session\.verifyAuthResponse\(authRaw\)/);
   assert.match(bridge, /liveAuthInput\.hidden=false/);
@@ -49,7 +50,7 @@ test("G3 read-only session enforces a fixed VCU register allowlist", async () =>
   assert.doesNotMatch(probe, /0x45 \(Akkuspannung\)/);
 });
 
-test("G3 v72 preview loads the matching crypto and bridge cache versions", async () => {
+test("G3 v73 preview loads the matching crypto and bridge cache versions", async () => {
   const html = await read("app-v73-preview.html");
   assert.match(html, /VOLT WORX v73/);
   assert.match(html, /20261229-g3-gen3-sync-b5-readonly01/);
