@@ -291,7 +291,7 @@
     readTitle.textContent='MAX G3 · READ-ONLY-REGISTERPROFIL';
     readTitle.style.cssText='font-size:12px;color:#39dce5;letter-spacing:.3px';
     const readIntro=doc.createElement('div');
-    readIntro.textContent='Hardwarebestätigtes MAX G3-VCU-Profil (Board 0x16): Die Referenz bestätigt den Akkustand über Register 0x55. Register 0x45 ist ausdrücklich kein Akkuspannungswert; es blieb bei Lade- und Entladeprüfungen konstant und ist gesperrt. Gen3-Encryption2 läuft über den Nordic-UART-Dienst TX 0002 / RX 0003 mit 5A A5. Der bisherige PRE_COMM-Befund 5A A5 stammt vom getrennten Legacy-Nordic-UART-Dienst.';
+    readIntro.textContent='Hardwarebestätigtes MAX G3-VCU-Profil (Board 0x16): Die Referenz bestätigt den Akkustand über Register 0x55. Register 0x45 ist ausdrücklich kein Akkuspannungswert; es blieb bei Lade- und Entladeprüfungen konstant und ist gesperrt. Gen3-Encryption2 läuft über den Ninebot-Custom-Dienst TX 0002 / RX 0004 mit 5A B5. Der bisherige PRE_COMM-Befund 5A A5 stammt vom getrennten Legacy-Nordic-UART-Dienst.';
     readIntro.style.cssText='font-size:10px;line-height:1.5;color:#a9bdc4;margin-top:7px';
     const registerList=doc.createElement('div');
     registerList.style.cssText='display:grid;grid-template-columns:minmax(0,1fr);gap:6px;margin-top:9px';
