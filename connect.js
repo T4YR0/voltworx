@@ -1880,7 +1880,11 @@
           transport.writeMethod=method||'keine';
           if(!method){transport.writeStatus='ABGEBROCHEN · keine unterstützte Schreibmethode';transport.responseStatus='keine Anfrage gesendet';publishTransport();throw new Error('Kein kompatibler Gen3-GATT-Schreibaufruf verfügbar.');}
           publishTransport();
-          try{await withTimeout(write[method](tx),6000,label+' · BLE-Schreiben hängt');transport.writeStatus='BLE-Schreib-Promise erfolgreich · '+tx.length+' Byte';publishTransport();}
+          // Rebuild the payload as a typed-array view from the window that owns
+          // the native Web Bluetooth characteristic (Bluefy may use another realm).
+          const WriteBytes=bluetoothWindow?.Uint8Array||targetWin?.Uint8Array||Uint8Array;
+          const wireTx=new WriteBytes(tx.length);wireTx.set(Array.from(tx));
+          try{await withTimeout(write[method](wireTx),6000,label+' · BLE-Schreiben hängt');transport.writeStatus='BLE-Schreib-Promise erfolgreich · '+tx.length+' Byte';publishTransport();}
           catch(error){transport.writeStatus='BLE-Schreibfehler · '+(error?.message||String(error));transport.responseStatus='Schreibvorgang fehlgeschlagen';publishTransport();throw error;}
           try{const raw=await withTimeout(responsePromise,6500,label+' · keine Daten auf RX 0004 erhalten');transport.responseStatus='RX 0004 lieferte '+raw.length+' Byte nach Notify-Stille';publishTransport();pendingResolve=null;lastTx=null;return raw;}
           catch(error){transport.responseStatus='Timeout auf RX 0004';publishTransport();throw new Error((error?.message||String(error))+' · RX 0004: '+transport.rx004.notifications+' Notify(s)/'+transport.rx004.bytes+' Byte; RX 0006: '+transport.rx006.notifications+' Notify(s)/'+transport.rx006.bytes+' Byte.');}
