@@ -13,7 +13,7 @@ test("G3 AUTH follows the hardware-confirmed Nordic UART Encryption2 transport a
   assert.match(bridge, /Segway-App-Pairing-Code/);
   assert.match(bridge, /\[0-9a-fA-F\]\{32\}/);
   assert.match(bridge, /new api\.ReadOnlySession\(\{sync2:0xA5,gen2:true,board:preComm\.board\}\)/);
-  assert.match(bridge, /__VW_CONNECT_BRIDGE_BUILD='20261229-g3-gen3-handshake-matrix01'/);
+  assert.match(bridge, /__VW_CONNECT_BRIDGE_BUILD='20261229-g3-nordic-encryption2-auth01'/);
   assert.match(bridge, /buildG3PreComm\(serial,0x04\)/);
   assert.match(bridge, /Nordic UART RX 0003/);
   assert.doesNotMatch(bridge, /index:0x45,length:2/);
@@ -33,6 +33,8 @@ test("G3 AUTH flow reuses the active Notify channel and never enrolls a password
   assert.doesNotMatch(flow, /CMD_SET_PWD|CMD_PAIR|buildSetPassword|sendPair|writeRegister/);
   assert.doesNotMatch(flow, /\.startNotifications\(|\.stopNotifications\(/);
   assert.match(flow, /buildG3PreComm/);
+  assert.match(flow, /Nordic UART TX 0002/);
+  assert.match(flow, /Sende vollständigen 27-Byte-AUTH-Frame als genau einen BLE-Schreibvorgang/);
   assert.match(flow, /session\.buildRead\(0x16/);
 });
 
@@ -91,4 +93,5 @@ test("G3 Encryption2 parser reads the source board from reply byte 3 and passes 
   const result = await api.selfTest();
   assert.equal(result.gen3PreCommMultiBlockDecode, "OK");
   assert.equal(result.gen3ResponseAddressing, "OK");
+  assert.equal(result.g3NordicEncryption2AuthBuild, "OK");
 });
