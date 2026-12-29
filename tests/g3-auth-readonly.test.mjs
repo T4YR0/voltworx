@@ -1,0 +1,45 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+
+const read = (path) => readFile(new URL("../" + path, import.meta.url), "utf8");
+
+test("G3 Gen3 AUTH uses the Ninebot custom UART service and the existing user-supplied pairing password", async () => {
+  const bridge = await read("connect.js");
+  assert.match(bridge, /6e400002-0000-0000-006e-696e65626f74/);
+  assert.match(bridge, /6e400004-0000-0000-006e-696e65626f74/);
+  assert.match(bridge, /SERIAL_decrypt/);
+  assert.match(bridge, /\[0-9a-fA-F\]\{32\}/);
+  assert.match(bridge, /new api\.ReadOnlySession\(\{sync2:0xB5,gen2:false\}\)/);
+  assert.match(bridge, /session\.verifyAuthResponse\(authRaw\)/);
+  assert.match(bridge, /liveAuthInput\.hidden=false/);
+});
+
+test("G3 AUTH flow reuses the active Notify channel and never enrolls a password", async () => {
+  const bridge = await read("connect.js");
+  const start = bridge.indexOf("liveAuthButton.addEventListener('click'");
+  const end = bridge.indexOf("liveAuthInput.hidden=false", start);
+  const flow = bridge.slice(start, end);
+  assert.ok(start >= 0 && end > start);
+  assert.doesNotMatch(flow, /CMD_SET_PWD|CMD_PAIR|buildSetPassword|sendPair|writeRegister/);
+  assert.doesNotMatch(flow, /\.startNotifications\(|\.stopNotifications\(/);
+  assert.match(flow, /api\.buildPreComm/);
+  assert.match(flow, /session\.buildRead\(0x16/);
+});
+
+test("G3 read-only session enforces a fixed VCU register allowlist", async () => {
+  const crypto = await read("g3-encryption2.js");
+  assert.match(crypto, /READ_ONLY_REGISTERS=new Map/);
+  for (const [index, length] of [["0x55", "2"], ["0x62", "4"], ["0x5F", "2"], ["0x5A", "2"], ["0x64", "4"], ["0x66", "4"], ["0x6B", "2"]]) {
+    assert.match(crypto, new RegExp(index + "," + length));
+  }
+  assert.match(crypto, /READ gesperrt/);
+  assert.match(crypto, /readOnlyRegisterGuard:'OK'/);
+});
+
+test("G3 v72 preview loads the matching crypto and bridge cache versions", async () => {
+  const html = await read("app-v72-preview.html");
+  assert.match(html, /VOLT WORX v72/);
+  assert.match(html, /20261229-g3-auth-readonly02/);
+  assert.match(html, /g3-encryption2\.js\?v=20261229-g3-encryption2-core06/);
+});
