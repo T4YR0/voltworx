@@ -45,6 +45,6 @@ test("G3 read-only session enforces a fixed VCU register allowlist", async () =>
 test("G3 v72 preview loads the matching crypto and bridge cache versions", async () => {
   const html = await read("app-v72-preview.html");
   assert.match(html, /VOLT WORX v72/);
-  assert.match(html, /20261229-g3-auth-readonly03/);
-  assert.match(html, /g3-encryption2\.js\?v=20261229-g3-encryption2-core07/);
+  assert.match(html, /20261229-g3-auth-readonly04/);
+  assert.match(html, /g3-encryption2\.js\?v=20261229-g3-encryption2-core08/);
 });
