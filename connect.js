@@ -3,7 +3,7 @@
   // app-v55-test.html currently includes this bridge twice. Keep one live instance only.
   if(window.__VW_CONNECT_BRIDGE_ACTIVE)return;
   window.__VW_CONNECT_BRIDGE_ACTIVE=true;
-  window.__VW_CONNECT_BRIDGE_BUILD='20261229-g3-gatt-readonly01';
+  window.__VW_CONNECT_BRIDGE_BUILD='20261229-g3-gatt-readonly02';
   window.__VW_CONNECT_BRIDGE_DIAG={loadedAt:new Date().toISOString(),bindCount:0,clickCount:0,pointerCount:0,lastStage:'script loaded'};
   let targetWin=null,targetDoc=null,device=null,bluetoothWindow=null,active=[],busy=false;
   const clickBoundDocuments=new WeakSet();
@@ -1511,48 +1511,63 @@
         addService(entry.service,'enumeriert');
         for(const item of (entry.characteristics||[])){
           const id=String(item.uuid||'').toLowerCase().slice(0,8);
-          if(allowed.has(id)&&(item.properties?.read||id==='00002a19')){
+          if(allowed.has(id)&&item.properties?.read){
             candidates.set(id,{id,label:allowed.get(id),characteristic:item.characteristic,service:entry.uuid,source:'enumerierter Dienst',readAdvertised:!!item.properties?.read});
           }
         }
       }
-      // Then explicitly resolve the two standard services. Some iOS wrappers
-      // omit them from getPrimaryServices() despite exposing them by UUID.
-      for(const [serviceId,label] of [['generic_access','Generic Access'],['device_information','Device Information'],['battery_service','Battery Service (180F)']]){
+      // Resolve standard services by both Web Bluetooth aliases and canonical UUIDs.
+      // Bluefy/iOS wrappers may accept one form while rejecting the other.
+      const standardServices=[
+        {alias:'generic_access',uuid:'00001800-0000-1000-8000-00805f9b34fb',label:'Generic Access'},
+        {alias:'device_information',uuid:'0000180a-0000-1000-8000-00805f9b34fb',label:'Device Information'},
+        {alias:'battery_service',uuid:'0000180f-0000-1000-8000-00805f9b34fb',label:'Battery Service (180F)'}
+      ];
+      for(const spec of standardServices){
+        let service=null;
+        const failures=[];
+        for(const lookup of [spec.alias,spec.uuid]){
+          try{
+            service=await withTimeout(device.gatt.getPrimaryService(lookup),4000,'Zeitlimit beim Auflösen: '+spec.label+' ('+lookup+')');
+            if(service)break;
+          }catch(error){
+            failures.push(lookup+' → '+(error?.name||'Fehler')+': '+(error?.message||String(error)));
+          }
+        }
+        if(!service){
+          rows.push(spec.label+' nicht erreichbar · Alias und UUID geprüft: '+failures.join(' | '));
+          continue;
+        }
+        addService(service,'direkt aufgelöst');
+        let chars=[];
         try{
-          const service=await withTimeout(device.gatt.getPrimaryService(serviceId),4000,'Zeitlimit beim Auflösen: '+label);
-          addService(service,'direkt aufgelöst');
-          const chars=await withTimeout(service.getCharacteristics(),4000,'Zeitlimit beim Auflisten: '+label);
-          for(const characteristic of chars){
-            const id=String(characteristic.uuid||'').toLowerCase().slice(0,8);
-            if(allowed.has(id)&&(characteristic.properties?.read||id==='00002a19')){
-              candidates.set(id,{id,label:allowed.get(id),characteristic,service:service.uuid,source:'direkt aufgelöster Dienst',readAdvertised:!!characteristic.properties?.read});
-            }
-          }
-          // Explicit 2A19 lookup: do not silently skip Battery Level merely because
-          // the browser reports READ=false. Attempt the standard read once and record
-          // the browser/device result; this is still strictly read-only.
-          if(serviceId==='battery_service'&&!candidates.has('00002a19')){
-            try{
-              const batteryLevel=await withTimeout(service.getCharacteristic('battery_level'),4000,'Zeitlimit beim direkten Auflösen von 2A19');
-              candidates.set('00002a19',{id:'00002a19',label:allowed.get('00002a19'),characteristic:batteryLevel,service:service.uuid,source:'direkte 2A19-Auflösung',readAdvertised:!!batteryLevel.properties?.read});
-            }catch(error){
-              rows.push('2A19 direkte Characteristic-Auflösung fehlgeschlagen: '+(error?.name||'Fehler')+' · '+(error?.message||String(error)));
-            }
-          }
+          chars=await withTimeout(service.getCharacteristics(),4000,'Zeitlimit beim Auflisten: '+spec.label);
         }catch(error){
-          rows.push(label+'-Dienst nicht direkt erreichbar: '+(error.message||String(error)));
+          rows.push(spec.label+' erreichbar, Characteristic-Auflistung fehlgeschlagen · '+(error?.name||'Fehler')+': '+(error?.message||String(error)));
+          continue;
+        }
+        for(const characteristic of chars){
+          const id=String(characteristic.uuid||'').toLowerCase().slice(0,8);
+          if(allowed.has(id)){
+            const readable=!!characteristic.properties?.read;
+            if(readable){
+              candidates.set(id,{id,label:allowed.get(id),characteristic,service:service.uuid,source:'direkt aufgelöster Dienst',readAdvertised:true});
+            }else{
+              rows.push(allowed.get(id)+' gefunden, aber READ wird nicht angeboten · '+characteristic.uuid+' · Dienst '+service.uuid);
+            }
+          }
         }
       }
       const foundLabels=[...candidates.values()].map(x=>x.label);
       const missing=['00002a00','00002a25','00002a19'].filter(id=>!candidates.has(id));
       const batteryCandidate=candidates.get('00002a19');
       if(batteryCandidate){
-        rows.push('2A19 direkt gefunden · READ-Eigenschaft vom Browser: '+(batteryCandidate.readAdvertised?'ja':'NEIN')+' · Quelle: '+batteryCandidate.source+' · Dienst '+batteryCandidate.service+'.');
-        rows.push('2A19 wird unabhängig von der gemeldeten READ-Eigenschaft einmal tatsächlich mit readValue() geprüft.');
+        rows.push('2A19 gefunden und READ ausdrücklich angeboten · Quelle: '+batteryCandidate.source+' · Dienst '+batteryCandidate.service+'.');
       }else{
-        rows.push('2A19 nicht als Characteristic auflösbar · ein readValue()-Aufruf ist deshalb in dieser GATT-Sitzung nicht möglich.');
+        rows.push('2A19 nicht als lesbare Characteristic verfügbar · es wird kein readValue()-Aufruf erzwungen.');
       }
+      rows.push('Standarddienste wurden jeweils per Web-Bluetooth-Alias und kanonischer UUID aufgelöst.');
+      rows.push('Verbindungsfreigabe: optionalServices '+services.length+' Einträge beim requestDevice angefordert.');
       if(foundLabels.length){
         rows.push('Gefundene lesbare Merkmale: '+foundLabels.join(', ')+'.');
       }else{
@@ -1580,7 +1595,7 @@
           rows.push(item.label+': '+(textValue||'(kein Text)')+' · HEX '+(hex(value)||'—')+' · Dienst '+item.service);
           if(item.label==='Seriennummer')setG30Serial(textValue,'GATT 2A25');
         }catch(error){
-          const permissionNote=item.id==='00002a19'?' · READ laut GATT-Metadaten: '+(item.readAdvertised?'ja':'NEIN')+' · tatsächlicher 2A19-Leseversuch wurde ausgeführt':'';
+          const permissionNote='';
           rows.push(item.label+': LESEN FEHLGESCHLAGEN · '+(error?.name||'Fehler')+' · '+(error.message||String(error))+permissionNote+' · Dienst '+item.service);
         }
       }
