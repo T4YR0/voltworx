@@ -3,7 +3,7 @@
   // app-v55-test.html currently includes this bridge twice. Keep one live instance only.
   if(window.__VW_CONNECT_BRIDGE_ACTIVE)return;
   window.__VW_CONNECT_BRIDGE_ACTIVE=true;
-  window.__VW_CONNECT_BRIDGE_BUILD='20261229-g3-gen3-auth03';
+  window.__VW_CONNECT_BRIDGE_BUILD='20261229-g3-gen3-auth04';
   window.__VW_CONNECT_BRIDGE_DIAG={loadedAt:new Date().toISOString(),bindCount:0,clickCount:0,pointerCount:0,lastStage:'script loaded'};
   let targetWin=null,targetDoc=null,device=null,bluetoothWindow=null,active=[],busy=false;
   const clickBoundDocuments=new WeakSet();
@@ -1909,7 +1909,7 @@
             {name:'Akkustand',index:0x55,length:2,scale:1,unit:'%',digits:0},
             {name:'Gesamtkilometer',index:0x62,length:4,scale:0.1,unit:'km',digits:1},
             {name:'Restreichweite',index:0x5F,length:2,scale:0.01,unit:'km',digits:2},
-            {name:'Fahrmodus (Rohwert)',index:0x5A,length:2,scale:1,unit:'',digits:0}
+            {name:'VCU-Temperatur',index:0x6B,length:2,scale:0.1,unit:'°C',digits:1}
           ];
           const values=[];
           for(const reg of regs){
@@ -1947,7 +1947,7 @@
         }
       });
       liveAuthPanel.append(liveAuthInput,liveAuthButton,liveAuthResult);
-      g3Panel.appendChild(liveAuthPanel);
+      root.prepend(liveAuthPanel);
       const preCommButton=targetDoc.createElement('button');preCommButton.id='vwG3PreCommStartButton';preCommButton.type='button';preCommButton.textContent='G3 PRE_COMM / INIT-Test starten';preCommButton.disabled=true;preCommButton.style.cssText='padding:9px 12px;font-size:12px;font-weight:700;border:1px solid #39dce5;border-radius:8px;background:#0b343a;color:#dffeff';
       preCommButton.title='Zuerst den lokalen PRE_COMM-Audit erfolgreich ausführen. Erst danach wird der separate Handshake-Test freigegeben.';
       preCommButton.addEventListener('click',async()=>{
