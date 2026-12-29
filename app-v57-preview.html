@@ -1328,7 +1328,7 @@ function install(){
      if(!d.querySelector('script[data-vw-g3-probe="1"]')){
       const probe=d.createElement("script");
       probe.dataset.vwG3Probe="1";
-      probe.src=new URL("/g3-probe.js?v=20261228-g3-ack-visible01",location.href).href;
+      probe.src=new URL("/g3-probe.js?v=20261229-g3-decoder-unified01",location.href).href;
       (d.head||d.documentElement).appendChild(probe);
      }
     };
@@ -3861,7 +3861,7 @@ appFrame.addEventListener("load",()=>{if(appFrame.dataset.vwReady!=="1")return;t
     ackDecoder.onload=()=>{
      const probe=d.createElement("script");
      probe.dataset.vwG3Probe="1";
-     probe.src=w.location.origin+"/g3-probe.js?v=20261228-g3-ack-visible01";
+     probe.src=w.location.origin+"/g3-probe.js?v=20261229-g3-decoder-unified01";
      probe.onload=()=>{
       const bridge=d.createElement("script");
       bridge.dataset.vwConnectBridge="1";
