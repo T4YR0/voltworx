@@ -608,7 +608,7 @@ test("G3 read-only register profile records independent MAX G3 VCU reference evi
   assert.match(probe, /Hardwarebestätigtes MAX G3-VCU-Profil/);
   assert.match(probe, /G3 live verifiziert/);
   assert.match(probe, /VCU-Board 0x16/);
-  assert.match(probe, /REFERENZSTATUS: zwei Register (0x55 Akkustand, 0x45 Akkuspannung) sind laut Referenzissue verifiziert und freigegeben/);
+  assert.ok(probe.includes("REFERENZSTATUS: zwei Register (0x55 Akkustand, 0x45 Akkuspannung) sind laut Referenzissue verifiziert und freigegeben."));
   assert.match(probe, /keine Live-Abfrage/);
   assert.match(probe, /Keine Anfrage erstellt oder gesendet/);
   const localAudit = probe.slice(probe.indexOf("readAuditButton.addEventListener"), probe.indexOf("const readSafety="));
