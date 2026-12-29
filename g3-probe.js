@@ -136,9 +136,9 @@
       }
       s3Gatt.card.appendChild(safeGattPanel);
     }
-    const s3=step('4','Firmware- und Steuergerätedaten auslesen','Noch gesperrt. PRE_COMM allein eröffnet noch keine authentifizierte Sitzung. AUTH, Sitzungszähler, Antwort-MAC und Register-READ müssen erst anhand verifizierter G3-Daten abgesichert werden.');
+    const s3=step('4','Authentifizierte G3-Livedaten lesen','Der Connect-Bereich enthält jetzt einen separaten AUTH-Read-only-Ablauf. Er verwendet den eigenen Segway-App-Schlüssel, prüft die Antwort-MAC und liest ausschließlich vier freigegebene VCU-Register.');
     const lock=doc.createElement('div');
-    lock.textContent='Live-Datenabruf bleibt gesperrt, bis eine authentifizierte G3-Lesesitzung sicher bestätigt ist.';
+    lock.textContent='AUTH + vier sichere VCU-READs: im Connect-Bereich unter „G3 · AUTHENTIFIZIERTE READ-ONLY-SITZUNG“. Ohne eigenen App-Schlüssel bleibt der Abruf gesperrt.';
     lock.style.cssText='margin:10px 0 0 34px;padding:10px;border:1px dashed #7b6870;border-radius:9px;color:#e7c2a8;font-size:11px;font-weight:700';
     s3.card.appendChild(lock);
 
