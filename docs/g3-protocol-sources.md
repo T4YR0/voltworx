@@ -12,12 +12,12 @@ Stand: 29.12.2026
 ## Independent protocol references
 
 - [segMod README](https://github.com/MacintoshKeyboardHacking/segMod) and [segMod wiki architecture](https://github-wiki-see.page/m/MacintoshKeyboardHacking/segMod/wiki/Architecture) describe the X3 ECU layout, BLE/UART relationship, and the Ninebot UART transport. The wiki explicitly calls itself incomplete and potentially inaccurate; use it as architecture context, not as proof of a complete G3 auth flow. The repository README states MIT licensing.
-- [Segway-Ninebot BLE protocol documentation](https://nootnooot.codeberg.page/segway-ninebot-ble/) documents AES-128 CTR-like encryption and CBC-MAC. Its current framing note says BLE protocol variants use `5A A5` and reserves `5A B5` for Wi-Fi v2.
-- The hardware-tested `ha-ninebot` G3 implementation instead labels its custom-service Gen3 path `5A B5`. This conflicts with the Codeberg framing note and with VOLT WORX's separately observed legacy Nordic-UART PRE_COMM result. Therefore the two transports are kept separate: legacy RX `0003` is not treated as proof of the Gen3 custom-service session. Gen3 AUTH is accepted only after the actual response MAC and counter validate.
+- [Segway-Ninebot BLE protocol documentation](https://nootnooot.codeberg.page/segway-ninebot-ble/) documents AES-128 CTR-like encryption and CBC-MAC. Its 2026-04-04 changelog cites decompilation of the official app and explicitly corrects the BLE header to `5A A5` for Protocol 2, Encryption2 and Encryption3; `5A B5` is reserved for Wi-Fi v2.
+- The hardware-tested `ha-ninebot` G3 integration is valuable for its real-device register map and existing-app-password flow, but its source labels a Gen3 BLE path `5A B5`. That conflicts with the official-app decompilation above. VOLT WORX therefore uses `5A A5` for BLE and does not send the conflicting B5 candidate. The legacy Nordic-UART PRE_COMM result is kept separate from the encrypted G3 custom-service session. AUTH is accepted only after the actual response MAC and counter validate.
 
 ## VOLT WORX safety boundary
 
-- Gen3 PRE_COMM may be sent over the Ninebot custom service to obtain the challenge.
+- Gen3 PRE_COMM may be sent over the Ninebot custom service using the BLE `5A A5` frame marker to obtain the challenge.
 - AUTH uses only the existing user-supplied pairing password.
 - After AUTH, only the seven allowlisted VCU READ registers above may be requested.
 - No SET_PWD, PAIR, configuration writes, firmware operations, or drive commands are exposed.
