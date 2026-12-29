@@ -132,7 +132,7 @@
       const readButton=safeGattPanel.querySelector('#vwG3GattReadButton');
       if(readButton){
         readButton.style.cssText+=';display:block;width:100%;margin:8px 0 0;padding:12px;font-size:13px';
-        readButton.textContent='GATT-LESECHECK STARTEN · 2A00 / 2A25';
+        readButton.textContent='G3 GATT-LESECHECK STARTEN · GERÄTEINFO + AKKU';
       }
       s3Gatt.card.appendChild(safeGattPanel);
     }
@@ -290,7 +290,7 @@
     passive.style.cssText='margin:10px 0 0 34px;padding:11px;border:1px solid #31515a;border-radius:10px;background:#0d171d';
     const passiveTitle=doc.createElement('b');passiveTitle.textContent='Passiver UART-Hüllen-Audit';passiveTitle.style.cssText='font-size:12px;color:#9ce7c0';
     const passiveSummary=doc.createElement('div');passiveSummary.id='vwG3PassiveEnvelopeSummary';passiveSummary.style.cssText='font:11px/1.55 monospace;white-space:pre-wrap;overflow-wrap:anywhere;color:#c5d8dc;margin-top:8px';
-    const passiveNote=doc.createElement('div');passiveNote.textContent='Nur RX-Auswertung: Kanalzuordnung, Paketlänge, Fragmentierung und Bytefolgen. 5A A5 ist der BLE-Rahmenkopf; 5A B5 gehört laut aktueller Referenz zum Wi-Fi-v2-Transport und ist kein BLE-Encryption2-Nachweis. Keine Entschlüsselung, kein AUTH, kein SET_PWD und keine Schreibzugriffe.';passiveNote.style.cssText='font-size:10px;line-height:1.45;color:#91aab2;margin-top:8px';
+    const passiveNote=doc.createElement('div');passiveNote.textContent='Nur RX-Auswertung: Kanalzuordnung, Paketlänge, Fragmentierung und Bytefolgen. 5A A5 ist der BLE-Rahmenkopf; 5A A5 und 5A B5 werden als getrennte Sync-Marker protokolliert. Der Header allein belegt weder Modellgeneration noch BLE-/Wi-Fi-Transport. Keine Entschlüsselung, kein AUTH, kein SET_PWD und keine Schreibzugriffe.';passiveNote.style.cssText='font-size:10px;line-height:1.45;color:#91aab2;margin-top:8px';
     passive.append(passiveTitle,passiveSummary,passiveNote);
     // Expose the local-only audit result here, with a direct way to create it.
     // The local check reads the device name and builds/verifies a frame in memory;
@@ -373,8 +373,8 @@
           'G3 · PASSIVER SESSION-AUDIT',
           'Dauer: 15 Sekunden · RX-Notify-Ereignisse: '+rxTotal,
           'Aktive RX-Kanäle: '+(active.length?active.map(x=>x.label).join(', '):'keiner'),
-          'Bytefolgen im Auditfenster: 5A A5 = '+markerA5+' · 5A B5 = '+markerB5+' (Wi-Fi-v2-Kennung, kein BLE-Nachweis)',
-          'Neue vollständige Legacy-Hüllen 5A A5: '+newFrames+' · Gesamt-Rahmenfehler seit Verbindung: '+report.invalid,
+          'Sync-Marker im Auditfenster: 5A A5 = '+markerA5+' · 5A B5 = '+markerB5+' (Header allein belegt keine Generation/Transportrolle)',
+          'Neue vollständige Rahmen aller erkannten Header: '+newFrames+' · Gesamt-Rahmenfehler seit Verbindung: '+report.invalid,
           '',
           ...deltas.map(x=>x.label+': +'+x.notifications+' Notify · +'+x.frames+' vollständige 5A-A5-Hüllen · +'+x.fragments+' Fragmente'),
           '',
