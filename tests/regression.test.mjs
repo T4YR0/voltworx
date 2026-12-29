@@ -605,10 +605,10 @@ test("G3 passive audit explains that an idle zero-RX window cannot start a sessi
 
 test("G3 read-only register profile records independent MAX G3 VCU reference evidence without enabling live reads", async () => {
   const probe = await read("g3-probe.js");
-  assert.match(probe, /Unabhängig auf MAX G3-Hardware bestätigtes VCU-Profil/);
+  assert.match(probe, /Hardwarebestätigtes MAX G3-VCU-Profil/);
   assert.match(probe, /G3-Referenz bestätigt/);
   assert.match(probe, /VCU-Board 0x16/);
-  assert.match(probe, /REFERENZSTATUS: vier Register sind in unabhängiger MAX G3-Referenzhardware dokumentiert/);
+  assert.match(probe, /REFERENZSTATUS: sieben Register sind in unabhängiger MAX G3-Referenzhardware dokumentiert/);
   assert.match(probe, /keine Live-Abfrage/);
   assert.match(probe, /Keine Anfrage erstellt oder gesendet/);
   const localAudit = probe.slice(probe.indexOf("readAuditButton.addEventListener"), probe.indexOf("const readSafety="));
