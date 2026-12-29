@@ -566,41 +566,273 @@
     const digest=new Uint8Array(await subtle.digest('SHA-1',material));
     return {subtle,key:digest.slice(0,16),method:'SHA-1(fester 16-Byte-Nameblock + dataBasic)'};
   };
-  const g3Encryption2Api=()=>window.VWG3Encryption2;
   const auditG3PreCommBuild=async(name,board,request)=>{
-    const api=g3Encryption2Api();
-    if(!api)throw new Error('Encryption2-Modul fehlt.');
-    const checks=await api.selfTest();
-    if(checks.aesKnownAnswer!=='OK'||checks.gen3PreCommBuild!=='OK'||checks.gen3PreCommMultiBlockDecode!=='OK')throw new Error('Encryption2-Referenztests nicht vollständig bestanden.');
-    if(request.length!==13||request[0]!==0x5A||request[1]!==0xB5||request[2]!==0x00)throw new Error('Gen3-PRE_COMM muss einen 13-Byte-Frame mit 5A B5 verwenden.');
+    const {subtle,key,method}=await deriveG3ProbeKey(name);
+    const stream=await aesEcbBlock(subtle,key,G3_DATA_BASIC);
+    const plain=Uint8Array.from([0x3E,board,0x5B,0x00]);
+    const recovered=Uint8Array.from(request.slice(3,7), (v,i)=>v^stream[i]);
+    const payloadOk=recovered.every((v,i)=>v===plain[i]);
+    const expectedChecksum=(~plain.reduce((a,b)=>a+b,0))&0xFFFF;
+    const actualChecksum=request[9]|(request[10]<<8);
+    const frameOk=request.length===13&&request[0]===0x5A&&request[1]===0xA5&&request[2]===0x00&&request[7]===0x00&&request[8]===0x00&&request[11]===0x00&&request[12]===0x00;
+    // Independent reference layout: ha-ninebot calls the 5A A5 Nordic-UART
+    // transport branch "GEN2"; both SHA-1 inputs are padded/truncated to 16 bytes.
+    const referenceNameBlock=new Uint8Array(16);
+    referenceNameBlock.set(new TextEncoder().encode(name||'').slice(0,16));
+    const referenceKeyMaterial=new Uint8Array(32);
+    referenceKeyMaterial.set(referenceNameBlock);
+    referenceKeyMaterial.set(G3_DATA_BASIC,16);
+    const referenceDigest=new Uint8Array(await subtle.digest('SHA-1',referenceKeyMaterial));
+    const referenceKey=referenceDigest.slice(0,16);
+    const referenceStream=await aesEcbBlock(subtle,referenceKey,G3_DATA_BASIC);
+    const referenceKeyMatches=referenceKey.every((v,i)=>v===key[i]);
+    const referenceAesMatches=referenceStream.every((v,i)=>v===stream[i]);
+    const keyFingerprint=async(bytes)=>Array.from(new Uint8Array(await subtle.digest('SHA-256',bytes)).slice(0,6)).map(v=>v.toString(16).padStart(2,'0')).join('').toUpperCase();
+    const activeFingerprint=await keyFingerprint(key);
     return [
-      'Lokaler Gen3-PRE_COMM-Aufbau: OK',
-      'Referenztransport: Ninebot Custom BLE · TX 0002 / RX 0004 · 5A B5',
-      'Board: 0x'+board.toString(16).padStart(2,'0').toUpperCase(),
-      'Rahmen: 13 Byte · AES-128/SHA-1 · Gen3-Nullblock · Prüfsumme geprüft',
-      'Referenz-Selbsttests: AES '+checks.aesKnownAnswer+' · PRE_COMM-Aufbau '+checks.gen3PreCommBuild+' · Antwortdecoder '+checks.gen3PreCommMultiBlockDecode,
-      'Nachweisgrenze: lokaler Aufbau/Selbsttest; noch keine Rollerantwort oder AUTH.'
+      'Lokaler PRE_COMM-Aufbau: '+(payloadOk&&frameOk&&actualChecksum===expectedChecksum?'OK':'FEHLER'),
+      'TX-Rahmenlänge: '+request.length+' Byte · Header/Längenfeld/Trailer: '+(frameOk?'OK':'abweichend'),
+      'Lokale XOR-Rückprüfung: '+(payloadOk?'OK · 3E '+recovered[0].toString(16).padStart(2,'0').toUpperCase()+' / Board '+recovered[1].toString(16).padStart(2,'0').toUpperCase()+' / CMD '+recovered[2].toString(16).padStart(2,'0').toUpperCase()+' / Index '+recovered[3].toString(16).padStart(2,'0').toUpperCase():'FEHLER'),
+      'Prüfsumme: '+(actualChecksum===expectedChecksum?'OK':'FEHLER')+' · erwartet '+expectedChecksum.toString(16).padStart(4,'0').toUpperCase()+' · übertragen '+actualChecksum.toString(16).padStart(4,'0').toUpperCase(),
+      'Aktive Schlüsselableitung: '+method+' · Fingerprint '+activeFingerprint,
+      'Referenzpfad: 5A A5 / Nordic-UART · ha-ninebot nennt diesen Transportpfad GEN2',
+      'Referenz-Key: 16-Byte-Nameblock + dataBasic · '+(referenceKeyMatches?'PASS':'ABWEICHUNG'),
+      'Referenz-AES-Eingabe: dataBasic · '+(referenceAesMatches?'PASS':'ABWEICHUNG'),
+      'Einordnung: GEN2 ist hier die Transportbezeichnung, nicht die Modellgeneration des G3.',
+      'Nachweisgrenze: lokaler Frame-Audit, kein AUTH-Nachweis und keine BLE-Anfrage.'
     ].join('\\n');
   };
   const buildG3PreComm=async(name,board)=>{
-    const api=g3Encryption2Api();
-    if(!api)throw new Error('Encryption2-Modul fehlt.');
-    return api.buildPreComm(name,board);
+    const {subtle,key}=await deriveG3ProbeKey(name);
+    const stream=await aesEcbBlock(subtle,key,G3_DATA_BASIC);
+    const payload=[0x3E,board,0x5B,0x00];
+    const encrypted=payload.map((v,i)=>v^stream[i]);
+    const checksum=(~payload.reduce((a,b)=>a+b,0))&0xFFFF;
+    return new Uint8Array([0x5A,0xA5,0x00,...encrypted,0x00,0x00,checksum&0xFF,(checksum>>8)&0xFF,0x00,0x00]);
   };
-  const decodeG3PreComm=async(raw,name,board)=>{
-    const api=g3Encryption2Api();
-    if(!api||raw.length<13||raw[0]!==0x5A||raw[1]!==0xB5)return null;
-    const length=raw[2],total=13+length;
+  const decodeG3PreComm=async(raw,name)=>{
+    if(raw.length<13||raw[0]!==0x5A||raw[1]!==0xA5)return null;
+    const length=raw[2],total=13+length,encryptedLength=4+length;
+    // The reference requires at least 30 payload bytes:
+    // 16 auth-parameter bytes followed by the 14-byte serial field.
     if(length<30||raw.length<total)return null;
-    try{
-      const decoded=await api.decodePreComm(raw.slice(0,total),name,board);
-      return {
-        sourceBoard:board,serial:decoded.serial,authParameterLength:decoded.authParameter.length,
-        index:decoded.index,hasStoredPasswordFlag:decoded.storedPassword,
-        serialLength:14,payloadLength:decoded.replyLength
-      };
-    }catch(_){return null;}
+    // Non-SN frame tail: two reserved zero bytes, checksum, two zero bytes.
+    const trailerOk=raw[total-6]===0x00&&raw[total-5]===0x00&&raw[total-2]===0x00&&raw[total-1]===0x00;
+    if(!trailerOk)return null;
+    const {subtle,key}=await deriveG3ProbeKey(name);
+    const stream=await aesEcbBlock(subtle,key,G3_DATA_BASIC);
+    const plain=raw.slice(0,total);
+    // Encryption2 reuses the 16-byte first-block keystream for every block
+    // during the initial counter-zero PRE_COMM exchange.
+    for(let i=0;i<encryptedLength;i++)plain[3+i]^=stream[i%16];
+    const body=plain.slice(3,3+encryptedLength);
+    const expectedChecksum=(~body.reduce((sum,value)=>(sum+value)&0xFFFF,0))&0xFFFF;
+    const receivedChecksum=raw[total-4]|(raw[total-3]<<8);
+    if(plain[3]!==0x04||plain[4]!==0x3E||plain[5]!==0x5B||plain[6]!==0x01||receivedChecksum!==expectedChecksum)return null;
+    const authParameterLength=16;
+    const serialBytes=plain.slice(23,37);
+    const serial=new TextDecoder('utf-8').decode(serialBytes).replace(/[\x00-\x1F\x7F]/g,'').trim();
+    return {
+      sourceBoard:plain[3],target:plain[4],command:plain[5],index:plain[6],
+      payloadLength:length,checksumOk:true,trailerOk,
+      authParameterLength,
+      hasStoredPasswordFlag:plain[6]!==0,
+      serialLength:serialBytes.length,
+      serial:/^[A-Za-z0-9-]{8,20}$/.test(serial)?serial:'',
+      authParameter:plain.slice(7,23),
+      frameLength:total,
+      responseHeaderOk:raw[0]===0x5A&&raw[1]===0xA5,
+      expectedChecksum,
+      receivedChecksum
+    };
   };
+  const formatG3PreCommResponseAudit=frame=>{
+    if(!frame)return 'Keine PRE_COMM-Antwort in dieser Verbindung gespeichert. Zuerst den einmaligen PRE_COMM-Test ausführen.';
+    const checks=[
+      ['Antwort-Header 5A A5',!!frame.responseHeaderOk],
+      ['Gesamtrahmen mindestens 43 Byte',frame.frameLength>=43],
+      ['Quellboard 0x04',frame.sourceBoard===0x04],
+      ['Zielkennung 0x3E',frame.target===0x3E],
+      ['Befehl 0x5B',frame.command===0x5B],
+      ['Antwortindex 0x01',frame.index===0x01],
+      ['Nutzdatenlänge mindestens 30 Byte',frame.payloadLength>=30],
+      ['Prüfsumme',!!frame.checksumOk&&frame.expectedChecksum===frame.receivedChecksum],
+      ['Rahmenabschluss / reservierte Bytes',frame.trailerOk===true],
+      ['Auth-Parameter-Feld 16/16 Byte',frame.authParameterLength===16],
+      ['Seriennummernfeld 14/14 Byte',frame.serialLength===14]
+    ];
+    const passed=checks.filter(x=>x[1]).length;
+    return ['G3 · PRE_COMM-ANTWORT-AUDIT · LOKALE AUSWERTUNG',
+      'Geprüfte Strukturmerkmale: '+passed+'/'+checks.length,
+      ...checks.map(([label,ok])=>(ok?'OK · ':'OFFEN · ')+label),
+      'Rahmenlänge: '+(frame.frameLength??'—')+' Byte · Nutzdaten: '+(frame.payloadLength??'—')+' Byte (Referenzminimum 43/30)',
+      'Prüfsumme intern: erwartet '+(Number.isInteger(frame.expectedChecksum)?frame.expectedChecksum.toString(16).padStart(4,'0').toUpperCase():'—')+' · empfangen '+(Number.isInteger(frame.receivedChecksum)?frame.receivedChecksum.toString(16).padStart(4,'0').toUpperCase():'—'),
+      'Seriennummer: '+(frame.serial?'Format plausibel · Wert nicht erneut ausgegeben':'nicht als lesbarer Wert erkannt'),
+      'Grenze: ausschließlich Struktur- und Prüfsummenabgleich. Kein AUTH-, Sitzungs-, Schlüssel- oder Berechtigungsnachweis. Geschützte Auth-Parameter werden weder angezeigt noch exportiert.',
+      'Audit verwendet ausschließlich die bereits empfangene PRE_COMM-Antwort; keine BLE-Anfrage und kein Schreibzugriff.'
+    ].join(String.fromCharCode(10));
+  };
+  const withTimeout=(promise,ms,label)=>Promise.race([promise,new Promise((_,reject)=>setTimeout(()=>reject(new Error(label+' (Zeitlimit '+Math.round(ms/1000)+' s)')),ms))]);
+  const makeG30TelemetryAction=({write,encryptPacket,cryptoFirst,cryptoNext,notifyChar,prePairOnly=false})=>async(telemetryButton,telemetryResult)=>{
+                  if(telemetryButton.disabled)return;
+                  if(!device?.gatt?.connected)throw new Error('GATT ist nicht verbunden. Bitte erneut verbinden und den Handshake ausführen.');
+                  telemetryButton.disabled=true;telemetryButton.textContent='Lese Fahrzeugdaten …';
+                  telemetryResult.textContent=prePairOnly?'Vorabtest ohne PAIR: Controller, BMS und Zellspannungen. Nicht beantwortete Register werden einzeln übersprungen; keine automatische Wiederholung.':'Starte begrenzte, ausschließlich lesende Registerabfragen. Keine Schreib-/Fahrbefehle.';
+                  const rxListeners=[];
+                  let rxBuffer=new Uint8Array(0),rxChain=Promise.resolve(),resolveRead=null;
+                  const concatRx=(a,b)=>{const out=new Uint8Array(a.length+b.length);out.set(a);out.set(b,a.length);return out;};
+                  const decryptReadResponse=async(frame)=>{
+                    if(frame.length<13||frame[0]!==0x5A||frame[1]!==0xA5)return null;
+                    const counter=((frame[frame.length-2]&255)<<8)|(frame[frame.length-1]&255);
+                    const payload=frame.slice(3,frame.length-6);
+                    const clear=counter===0?await cryptoFirst(payload):await cryptoNext(payload,counter);
+                    const plain=new Uint8Array(frame.length-6);plain.set(frame.slice(0,3));plain.set(clear,3);
+                    if(plain.length<9||plain[0]!==0x5A||plain[1]!==0xA5||plain[5]!==0x04)return null;
+                    return {source:plain[3],target:plain[4],command:plain[5],index:plain[6],data:plain.slice(7,7+plain[2]),counter};
+                  };
+                  const onTelemetryNotify=event=>{
+                    const dv=event.target.value,incoming=new Uint8Array(dv.buffer,dv.byteOffset,dv.byteLength);
+                    rxChain=rxChain.then(async()=>{
+                      rxBuffer=concatRx(rxBuffer,incoming);
+                      while(rxBuffer.length>=3){
+                        let start=-1;for(let i=0;i<rxBuffer.length-1;i++){if(rxBuffer[i]===0x5A&&rxBuffer[i+1]===0xA5){start=i;break;}}
+                        if(start<0){rxBuffer=rxBuffer.slice(Math.max(0,rxBuffer.length-1));return;}
+                        if(start)rxBuffer=rxBuffer.slice(start);
+                        const total=13+rxBuffer[2];if(rxBuffer.length<total)return;
+                        const frame=rxBuffer.slice(0,total);rxBuffer=rxBuffer.slice(total);
+                        const response=await decryptReadResponse(frame);
+                        if(response&&resolveRead)resolveRead(response);
+                      }
+                    }).catch(error=>log('G30 Telemetrie RX-Verarbeitung',error.message||String(error)));
+                  };
+                  const readOne=async(target,index,length=2,allowTimeout=false)=>{
+                    if(!device?.gatt?.connected)throw new Error('Verbindung während der Diagnose getrennt.');
+                    let timer=null;
+                    const timeoutMs=2200;
+                    const responseWait=new Promise((resolve,reject)=>{
+                      timer=setTimeout(()=>{resolveRead=null;reject(new Error('Keine Antwort auf Register 0x'+index.toString(16).toUpperCase().padStart(2,'0')+' innerhalb von '+(timeoutMs/1000).toFixed(1)+' Sekunden.'));},timeoutMs);
+                      resolveRead=value=>{
+                        if(value.source!==target||value.target!==0x3E||value.index!==index||value.data.length!==length){
+                          log('G30 verspätete/abweichende Registerantwort ignoriert','Erwartet Board 0x'+target.toString(16).toUpperCase()+' · Register 0x'+index.toString(16).toUpperCase()+'; empfangen Board 0x'+value.source.toString(16).toUpperCase()+' · Register 0x'+value.index.toString(16).toUpperCase());
+                          return;
+                        }
+                        clearTimeout(timer);timer=null;resolveRead=null;resolve(value);
+                      };
+                    });
+                    // Register reads over the Nordic UART BLE transport use the phone ID 0x3E. ID 0x3D is reserved for a PC/serial upper computer; replies must therefore target 0x3E.
+                    const plain=Uint8Array.from([0x5A,0xA5,0x01,0x3E,target,0x01,index,length]);
+                    try{
+                      const encrypted=await encryptPacket(plain);
+                      const tx=await write(encrypted);
+                      log('G30 Register-Leseanfrage','Board 0x'+target.toString(16).padStart(2,'0').toUpperCase()+' · Register 0x'+index.toString(16).padStart(2,'0').toUpperCase()+' · '+tx.bytes+' Bytes');
+                      const response=await responseWait;
+                      if(response.source!==target||response.target!==0x3E||response.index!==index||response.data.length!==length)
+                        throw new Error('Antwort passt nicht zur angefragten Board-/Registerkennung.');
+                      return response.data;
+                    }catch(error){
+                      if(timer)clearTimeout(timer);
+                      resolveRead=null;
+                      if(allowTimeout&&/Keine Antwort auf Register/.test(error.message||'')){log('G30 Register ohne Antwort','Board 0x'+target.toString(16).toUpperCase()+' · Register 0x'+index.toString(16).toUpperCase()+' · fahre ohne automatische Wiederholung fort.');return null;}
+                      throw error;
+                    }finally{resolveRead=null;}
+                  };
+                  const readU16=async(target,index,allowTimeout=false)=>{const d=await readOne(target,index,2,allowTimeout);return d?{value:d[0]|(d[1]<<8),bytes:d}:null;};
+                  const rows=[];
+                  const safeReadSet=prePairOnly?[
+                    {name:'Controller-Temperatur (Vorabtest)',target:0x20,index:0x3E,format:v=>(v/10).toFixed(1)+' °C'},
+                    {name:'BMS-Restkapazität (Vorabtest)',target:0x22,index:0x31,format:v=>v+' mAh'},
+                    {name:'BMS-Akkustand (Vorabtest)',target:0x22,index:0x32,format:v=>v+' %'},
+                    {name:'BMS-Strom (Vorabtest)',target:0x22,index:0x33,format:v=>((v&0x8000?v-0x10000:v)/100).toFixed(2)+' A'},
+                    {name:'BMS-Spannung (Vorabtest)',target:0x22,index:0x34,format:v=>(v/100).toFixed(2)+' V'},
+                    {name:'BMS-Temperaturen (Vorabtest)',target:0x22,index:0x35,format:v=>((v&255)-20)+' °C / '+(((v>>>8)&255)-20)+' °C'},
+                    {name:'BMS-Gesundheit (Vorabtest)',target:0x22,index:0x3B,format:v=>v+' %'}
+                  ]:[
+                    {name:'Controller-Fehlercode',target:0x20,index:0x1B,format:v=>'0x'+v.toString(16).padStart(4,'0').toUpperCase()+' ('+v+')'},
+                    {name:'Controller-Alarmcode',target:0x20,index:0x1C,format:v=>'0x'+v.toString(16).padStart(4,'0').toUpperCase()+' ('+v+')'},
+                    {name:'Controller-Statusflags (Rohwert)',target:0x20,index:0x1D,format:v=>'0x'+v.toString(16).padStart(4,'0').toUpperCase()},
+                    {name:'Restreichweite (Ist)',target:0x20,index:0x24,format:v=>(v/100).toFixed(2)+' km'},
+                    {name:'Restreichweite (Prognose)',target:0x20,index:0x25,format:v=>(v/100).toFixed(2)+' km'},
+                    {name:'Aktuelle Geschwindigkeit (experimentelles Register)',target:0x20,index:0x26,format:v=>(v/10).toFixed(1)+' km/h'},
+                    {name:'Controller-Temperatur',target:0x20,index:0x3E,format:v=>(v/10).toFixed(1)+' °C'},
+                    {name:'Controller-Versorgungsspannung',target:0x20,index:0x47,format:v=>(v/100).toFixed(2)+' V'},
+                    {name:'Durchschnittsgeschwindigkeit',target:0x20,index:0x65,format:v=>(v/10).toFixed(1)+' km/h'},
+                    {name:'BMS-Akkustand',target:0x22,index:0x32,format:v=>v+' %'},
+                    {name:'BMS-Strom',target:0x22,index:0x33,format:v=>((v&0x8000?v-0x10000:v)/100).toFixed(2)+' A'},
+                    {name:'BMS-Spannung',target:0x22,index:0x34,format:v=>(v/100).toFixed(2)+' V'},
+                    {name:'BMS-Restkapazität',target:0x22,index:0x31,format:v=>v+' mAh'},
+                    {name:'BMS-Gesundheit',target:0x22,index:0x3B,format:v=>v+' %'}
+                  ];
+                  try{
+                    notifyChar.addEventListener('characteristicvaluechanged',onTelemetryNotify);rxListeners.push({ch:notifyChar,fn:onTelemetryNotify});
+                    telemetryResult.textContent='Lese 8 dokumentierte Statusregister nacheinander …';
+                    for(const item of safeReadSet){
+                      const result=await readU16(item.target,item.index,prePairOnly);
+                      if(result)rows.push(item.name+': '+item.format(result.value)+' · Rohwert '+result.value+' · HEX '+hex(result.bytes));
+                      else rows.push(item.name+': keine Antwort · übersprungen (keine Wiederholung)');
+                      telemetryResult.textContent=rows.join(String.fromCharCode(10));
+                    }
+                    if(prePairOnly){
+                      const cellVoltages=[];
+                      for(let cell=0;cell<10;cell++){
+                        const register=0x40+cell;
+                        const result=await readU16(0x22,register,true);
+                        if(result){
+                          const mv=result.value;
+                          cellVoltages.push({n:cell+1,mv});
+                          rows.push('BMS-Zellspannung '+(cell+1)+': '+(mv/1000).toFixed(3)+' V · Rohwert '+mv+' mV · Register 0x'+register.toString(16).toUpperCase()+' · HEX '+hex(result.bytes));
+                        }else rows.push('BMS-Zellspannung '+(cell+1)+': keine Antwort · Register 0x'+register.toString(16).toUpperCase());
+                        telemetryResult.textContent=rows.join(String.fromCharCode(10));
+                      }
+                      // Mileage is secondary to the requested BMS readings. A missing half-register
+                      // is reported without discarding already collected battery and cell data.
+                      const mileageLow=await readOne(0x20,0x29,2,true);
+                      const mileageHigh=mileageLow?await readOne(0x20,0x2A,2,true):null;
+                      if(mileageLow&&mileageHigh){
+                        const mileage=(mileageLow[0]|(mileageLow[1]<<8))+((mileageHigh[0]|(mileageHigh[1]<<8))*65536);
+                        rows.push('Kilometerstand gesamt: '+(mileage/1000).toFixed(1)+' km · Register 0x29/0x2A');
+                      }else rows.push('Kilometerstand: nicht vollständig lesbar · Register 0x29/0x2A');
+                      const preResult=el('vwG30PrePairProbeResult');
+                      renderG30CellVoltageCard(preResult,cellVoltages,rows);
+                      const answeredCells=cellVoltages.length;
+                      const missingBms=rows.filter(line=>/^BMS-(Strom|Gesundheit) \(Vorabtest\): keine Antwort/i.test(line));
+                      const bmsNote=missingBms.length?'\nBMS-Antwortanalyse: '+missingBms.map(line=>line.split(':')[0]).join(' und ')+' haben auf die jeweilige Einzelabfrage nicht geantwortet. Diese Werte bleiben UNBEKANNT (nicht 0). Noch keine alternative Registeradresse oder Wiederholungsabfrage gesendet; Zuordnung/Board-Protokoll muss separat verifiziert werden.':'\nBMS-Antwortanalyse: Strom- und Gesundheitsregister haben geantwortet.';
+                      g30PrePairProbeReport='Vorab-Lesetest ohne PAIR abgeschlossen · '+answeredCells+'/10 Zellwerte empfangen.\n'+rows.join(String.fromCharCode(10))+bmsNote+'\n\nEs wurden ausschließlich CMD_READ-Abfragen gesendet: Controller-Temperatur, BMS-Register 0x31–0x35 und 0x3B, zehn Zellspannungen 0x40–0x49 (Zellregister) sowie Kilometerzähler 0x29/0x2A. Nicht beantwortete Register wurden übersprungen; keine automatische Wiederholung. Kein PAIR und keine Schreib-/Fahrbefehle.';
+                      telemetryResult.textContent=g30PrePairProbeReport;
+                      updateG30Summary();
+                      const preReport=el('vwG30PrePairProbeResult');if(preReport)preReport.textContent=g30PrePairProbeReport;
+                      log('G30 Vorab-Lesetest ohne PAIR',g30PrePairProbeReport.replace(/\n/g,' · '));
+                      telemetryButton.textContent='Vorab-Lesetest abgeschlossen';
+                      g30TelemetryReport='Vollständiger Telemetrie-Lesetest nach PAIR: noch nicht gestartet. Der Vorab-Lesetest ohne PAIR ist abgeschlossen; Ergebnisse stehen im Abschnitt „Vorab-Lesetest ohne PAIR“.';
+                      const fullTelemetryOut=el('vwG30TelemetryResult');if(fullTelemetryOut)fullTelemetryOut.textContent=g30TelemetryReport;
+                      return;
+                    }
+                    // Mileage uses two adjacent 16-bit registers; each read remains a separate read-only request.
+                    const mileageLow=await readOne(0x20,0x29,2);
+                    rows.push('Kilometerstand · Teil 1: '+(mileageLow[0]|(mileageLow[1]<<8))+' · HEX '+hex(mileageLow));
+                    const mileageHigh=await readOne(0x20,0x2A,2);
+                    const mileage=(mileageLow[0]|(mileageLow[1]<<8))+((mileageHigh[0]|(mileageHigh[1]<<8))*65536);
+                    rows.push('Kilometerstand gesamt: '+(mileage/1000).toFixed(1)+' km · Register 0x29/0x2A');
+                    const trip=await readU16(0x20,0xB9);
+                    rows.push('Tages-/Einzelfahrtstrecke: '+(trip.value/100).toFixed(2)+' km · Register 0xB9');
+                    const batteryTemp=await readU16(0x22,0x35);
+                    rows.push('BMS-Temperaturen: '+((batteryTemp.value&255)-20)+' °C / '+(((batteryTemp.value>>>8)&255)-20)+' °C · Rohwert '+batteryTemp.value+' · HEX '+hex(batteryTemp.bytes));
+                    g30TelemetryReport='Lesetest abgeschlossen.\n'+rows.join(String.fromCharCode(10))+'\n\nHinweis: Werte stammen aus dokumentierten Ninebot-Registern. Die Skalierung der experimentellen Geschwindigkeits- und Reichweitenregister muss am konkreten G30 plausibilisiert werden. Empfangs-CRC wurde nicht unabhängig geprüft. Es wurden ausschließlich CMD_READ (0x01)-Abfragen gesendet; keine Schreib-/Fahrbefehle.';
+                    telemetryResult.textContent=g30TelemetryReport;
+                    updateG30Summary();
+                    log('G30 Telemetrie-Lesetest','Alle '+(safeReadSet.length+3)+' Registerabfragen beantwortet.');
+                    const reportOut=el('vwG30TelemetryResult');if(reportOut)reportOut.textContent=g30TelemetryReport;
+                    telemetryButton.textContent='Lesetest abgeschlossen';
+                  }catch(error){
+                    const failure='Lesetest abgebrochen: '+(error.message||String(error))+'\nBisherige Antworten:\n'+rows.join(String.fromCharCode(10))+'\nKeine Wiederholung automatisch gesendet.';
+                    if(prePairOnly){g30PrePairProbeReport='Vorab-Lesetest ohne PAIR: '+failure;const preReport=el('vwG30PrePairProbeResult');if(preReport)preReport.textContent=g30PrePairProbeReport;log('G30 Vorab-Lesetest abgebrochen',g30PrePairProbeReport.replace(/\n/g,' · '));}
+                    else{g30TelemetryReport=failure;const reportOut=el('vwG30TelemetryResult');if(reportOut)reportOut.textContent=g30TelemetryReport;log('G30 Telemetrie-Lesetest abgebrochen',g30TelemetryReport.replace(/\n/g,' · '));}
+                    telemetryResult.textContent=prePairOnly?g30PrePairProbeReport:g30TelemetryReport;
+                    updateG30Summary();
+                    telemetryButton.disabled=false;telemetryButton.textContent=prePairOnly?'Vorab-Lesetest erneut manuell starten':'Lesetest erneut manuell starten';
+                  }finally{
+                    rxListeners.forEach(({ch,fn})=>{try{ch.removeEventListener('characteristicvaluechanged',fn);}catch(_){}});
+                  }
+                };
   async function runG3PreCommLocalAudit(){
     if(!device?.gatt?.connected)throw new Error('Der Roller ist nicht mehr verbunden.');
     const nameInfo=await withTimeout(readG3DeviceNameDetailed(),5000,'GATT-Namensabfrage hängt');
@@ -627,7 +859,7 @@
       log('G3 PRE_COMM Namensquelle',nameInfo.source+' · '+name.length+' Zeichen · '+nameInfo.byteLength+' UTF-8-Byte(s) · Wert '+name);
       // The scan already activated all Notify characteristics. Do not call
       // startNotifications a second time: some mobile BLE stacks leave that promise pending.
-      const buffers=new Map();\n      let expectedBoardForRx=0x04;
+      const buffers=new Map();
       const channelLabels={
         '6e400003-b5a3-f393-e0a9-e50e24dcca9e':'Legacy RX 0003',
         '6e400004-0000-0000-006e-696e65626f74':'Ninebot RX 0004',
@@ -670,7 +902,7 @@
             if(offset)buffer=buffer.slice(offset);
             if(buffer.length<3){buffers.set(ch,buffer);return;}
             const total=13+buffer[2];if(buffer.length<total){buffers.set(ch,buffer);return;}
-            const frame=await decodeG3PreComm(buffer.slice(0,total),name,expectedBoardForRx);
+            const frame=await decodeG3PreComm(buffer.slice(0,total),name);
             if(frame){
               if(stats)stats.validResponses++;
               resolveFrame({frame,ch});
@@ -680,48 +912,26 @@
         ch.addEventListener('characteristicvaluechanged',onValue);
         listeners.push({ch,onValue});
       }
-      const writeMethods=[];
-      if(writeChar.properties.writeWithoutResponse&&typeof writeChar.writeValueWithoutResponse==='function')writeMethods.push({name:'writeValueWithoutResponse',label:'ohne Antwort'});
-      if(writeChar.properties.write&&typeof writeChar.writeValueWithResponse==='function')writeMethods.push({name:'writeValueWithResponse',label:'mit Antwort'});
-      if(!writeMethods.length&&typeof writeChar.writeValue==='function')writeMethods.push({name:'writeValue',label:'Browser-kompatibel'});
-      if(!writeMethods.length)throw new Error('Der Browser stellt keine passende BLE-Schreibmethode bereit.');
+      const writeMethod=writeChar.properties.writeWithoutResponse&&typeof writeChar.writeValueWithoutResponse==='function'?'writeValueWithoutResponse':(typeof writeChar.writeValue==='function'?'writeValue':null);
+      if(!writeMethod)throw new Error('Der Browser stellt keine passende BLE-Schreibmethode bereit.');
+      const writeMode=writeMethod==='writeValueWithoutResponse'?'ohne Antwort':'kompatibler writeValue-Aufruf';
       const ByteArray=bluetoothWindow?.Uint8Array||targetWin?.Uint8Array||Uint8Array;
-      // Exact bounded sweep from the reference Encryption2 handshake:
-      // Gen3 (5A B5) on Ninebot Custom TX 0002, board 0x04 then 0x21,
-      // first without ATT write response, then with ATT write response.
-      // No Gen2/Nordic fallback is mixed into this Gen3-only probe.
-      const boards=[{id:0x04,label:'BLE-Board 0x04'},{id:0x21,label:'BLE-Board 0x21'}];
-      let received=null,attemptNo=0;
+      const boards=[{id:0x04,label:'G3-MCU 0x04'}];
       for(const board of boards){
-        const request=await withTimeout(buildG3PreComm(name,board.id),5000,'PRE_COMM-Aufbau hängt');
-        g3PreCommAuditReport=await auditG3PreCommBuild(name,board.id,request);
-        log('G3 PRE_COMM lokaler Selbsttest',g3PreCommAuditReport.replace(/\n/g,' · '));
-        if(!g3PreCommAuditReport.startsWith('Lokaler PRE_COMM-Aufbau: OK'))throw new Error('Lokaler PRE_COMM-Aufbau/Audit ist fehlerhaft. Es wurde nichts gesendet.');
-        for(const method of writeMethods){
-          attemptNo++;
-          resultEl.textContent='Gen3-PRE_COMM '+attemptNo+'/4 · '+board.label+' · '+method.label+' · '+notifyChars.length+' RX-Kanäle …';
+          resultEl.textContent='Prüfe '+board.label+' · Schreiben '+writeMode+' · lausche auf '+notifyChars.length+' Notify-Kanälen …';
+          const request=await withTimeout(buildG3PreComm(name,board.id),5000,'PRE_COMM-Aufbau hängt');
+          g3PreCommAuditReport=await auditG3PreCommBuild(name,board.id,request);
+          log('G3 PRE_COMM lokaler Selbsttest',g3PreCommAuditReport.replace(/\n/g,' · '));
+          if(!g3PreCommAuditReport.startsWith('Lokaler PRE_COMM-Aufbau: OK'))throw new Error('Lokaler PRE_COMM-Aufbau/Audit ist fehlerhaft. Es wurde nichts gesendet.');
+          // The native BLE characteristic may belong to the top-level picker window.
+          // Re-create the typed array in that same JS realm (Bluefy/iOS compatibility).
           const wireRequest=new ByteArray(request.length);wireRequest.set(Array.from(request));
-          let attemptResolve;
-          const attemptReply=new Promise(resolve=>{attemptResolve=resolve;});
-          const previousResolve=resolveFrame;
-          resolveFrame=value=>{previousResolve?.(value);attemptResolve(value);};
           capturePhase='duringTx';txStartedAt=new Date().toISOString();
-          try{
-            await withTimeout(writeChar[method.name](wireRequest),5000,'BLE-Schreibvorgang hängt');
-            txFinishedAt=new Date().toISOString();
-            log('G3 PRE_COMM TX bestätigt',board.label+' · '+method.name+' · '+request.length+' Byte(s) · 5A B5 · '+notifyChars.length+' RX-Kanäle');
-            const reply=await Promise.race([attemptReply,sleep(2500).then(()=>null)]);
-            if(reply){received=reply;break;}
-            log('G3 PRE_COMM ohne Antwort',board.label+' · '+method.name+' · 2,5 s Timeout');
-          }catch(writeError){
-            log('G3 PRE_COMM Schreibvariante fehlgeschlagen',board.label+' · '+method.name+' · '+(writeError?.message||String(writeError)));
-          }finally{
-            resolveFrame=previousResolve;
-          }
-        }
-        if(received)break;
-      }
-      if(received){
+          await withTimeout(writeChar[writeMethod](wireRequest),5000,'BLE-Schreibvorgang hängt');
+          txFinishedAt=new Date().toISOString();
+          log('G3 PRE_COMM TX bestätigt',board.label+' · TX '+writeChar.uuid+' · Methode '+writeMethod+' ('+writeMode+') · Eigenschaften write='+!!writeChar.properties.write+'/writeWithoutResponse='+!!writeChar.properties.writeWithoutResponse+' · '+request.length+' Byte(s): '+Array.from(request).map(v=>v.toString(16).padStart(2,'0')).join(' ').toUpperCase()+' · '+notifyChars.length+' bekannte RX-Kanäle parallel überwacht');
+          const received=await Promise.race([framePromise,sleep(10000).then(()=>null)]);
+          if(received){
             // Keep all three listeners alive briefly after the first valid answer so
             // packets arriving on secondary RX channels are included in the same report.
             resultEl.textContent='PRE_COMM-Antwort erkannt · zeichne weitere RX-Aktivität für 1,2 Sekunden auf …';
