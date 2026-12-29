@@ -16,7 +16,7 @@
   const equal=(a,b)=>a.length===b.length&&a.every((v,i)=>v===b[i]);
   const hexToBytes=s=>{const x=String(s||'').replace(/\s+/g,'');if(!/^[0-9a-fA-F]{32}$/.test(x))throw new Error('Der Segway-Pairing-Code muss genau 32 Hex-Zeichen (16 Byte) enthalten.');return Uint8Array.from(x.match(/../g),v=>parseInt(v,16));};
   const u32be=n=>Uint8Array.of((n>>>24)&255,(n>>>16)&255,(n>>>8)&255,n&255);
-  const u16le=n=>Uint8Array.of(n&255,(n>>>8)&255);
+  const u16be=n=>Uint8Array.of((n>>>8)&255,n&255);
   const xor=(a,b)=>Uint8Array.from(a,(v,i)=>v^b[i]);
   const subtle=()=>{const c=globalThis.crypto||globalThis.msCrypto;if(!c?.subtle)throw new Error('WebCrypto (AES/SHA-1) ist in diesem Browser nicht verfügbar.');return c.subtle;};
   async function sha1(data){return new Uint8Array(await subtle().digest('SHA-1',bytes(data)));}
@@ -53,11 +53,11 @@
         cipher.set(xor(payload.slice(off,off+16),stream.slice(0,Math.min(16,payload.length-off))),off);
       }
       const a0=await aesBlock(this.key,concat(Uint8Array.of(1),n,Uint8Array.of(0,0)));
-      return concat(plain.slice(0,3),cipher,xor(tag.slice(0,4),a0.slice(0,4)),u16le(count&0xFFFF));
+      return concat(plain.slice(0,3),cipher,xor(tag.slice(0,4),a0.slice(0,4)),u16be(count&0xFFFF));
     }
     async decrypt(rawInput){
       const raw=bytes(rawInput);if(raw.length<13||raw[0]!==SYNC1||raw[1]!==this.sync2||raw.length!==13+raw[2])throw new Error('Ungültige Encryption2-Hülle oder Länge.');
-      const count=raw[raw.length-2]|(raw[raw.length-1]<<8),cipher=raw.slice(3,-6);
+      const count=(raw[raw.length-2]<<8)|raw[raw.length-1],cipher=raw.slice(3,-6);
       if(count===0){
         if(this.snMode)throw new Error('Unverschlüsselter PRE_COMM-Frame nach Sitzungsstart verworfen.');
         const stream=await aesBlock(this.key,this.ecbInput),payload=xor(cipher,stream.slice(0,cipher.length));
@@ -120,7 +120,7 @@
       if(frame.board!==board||frame.command!==CMD_READ_ACK||frame.index!==index||frame.payload.length!==length)throw new Error('READ-Antwort passt nicht zur Anfrage oder hat falsche Länge.');
       return frame.payload;
     }
-    close(){this.authenticated=false;this.authParameter=null;this.serial='';this.crypto.resetPreComm();this.crypto.setAuth(ZERO16);}
+    close(){this.authenticated=false;this.authParameter=null;this.serial='';this.crypto.key.fill(0);this.crypto.auth.fill(0);this.crypto.counter=0;this.crypto.lastRxCounter=-1;this.crypto.snMode=false;}
   }
   async function selfTest(){
     const key=Uint8Array.from({length:16},(_,i)=>i),block=Uint8Array.from([0x00,0x11,0x22,0x33,0x44,0x55,0x66,0x77,0x88,0x99,0xaa,0xbb,0xcc,0xdd,0xee,0xff]);
