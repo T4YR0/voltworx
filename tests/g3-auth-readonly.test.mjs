@@ -15,7 +15,7 @@ test("active G3 PRE_COMM flow uses the reference Gen3 Custom BLE transport", asy
   assert.match(bridge, /writeValueWithResponse/);
   assert.match(bridge, /6e400002-0000-0000-006e-696e65626f74/);
   assert.match(bridge, /6e400004-0000-0000-006e-696e65626f74/);
-  assert.match(bridge, /__VW_CONNECT_BRIDGE_BUILD='20261230-g3-legacy-auth-preflight-visible04'/);
+  assert.match(bridge, /__VW_CONNECT_BRIDGE_BUILD='20261230-g3-legacy-auth-preflight-visible05'/);
 });
 
 test("hardware flow stops after PRE_COMM and sends no AUTH or pairing command", async () => {
@@ -70,7 +70,7 @@ test("v73 preview cache-busts the corrected bridge and loads Encryption2", async
   const html = await read("app-v73-preview.html");
   assert.match(html, /VOLT WORX v73/);
   assert.match(html, /g3-encryption2\.js\?v=20261229-g3-encryption2-core12/);
-  assert.match(html, /connect\.js\?v=20261230-g3-legacy-auth-preflight-visible04/);
+  assert.match(html, /connect\.js\?v=20261230-g3-legacy-auth-preflight-visible05/);
 });
 
 test("G3 comparison panel has a stable visible mount before protocol-specific rendering", async () => {
@@ -441,16 +441,16 @@ test("Connect UI prepares Legacy AUTH locally from confirmed PRE_COMM and never 
 
 test("Connect bridge cache-busts the Legacy AUTH preflight UI", async () => {
   const [bridge, html] = await Promise.all([read("connect.js"), read("app-v73-preview.html")]);
-  assert.match(bridge, /__VW_CONNECT_BRIDGE_BUILD='20261230-g3-legacy-auth-preflight-visible04'/);
-  assert.match(html, /connect\.js\?v=20261230-g3-legacy-auth-preflight-visible04/);
+  assert.match(bridge, /__VW_CONNECT_BRIDGE_BUILD='20261230-g3-legacy-auth-preflight-visible05'/);
+  assert.match(html, /connect\.js\?v=20261230-g3-legacy-auth-preflight-visible05/);
 });
-test("Legacy AUTH preflight is a standalone visible card directly below the Gen3 session card", async () => {
+test("Legacy AUTH preflight is inside the Gen3 session card directly below its explanation", async () => {
   const bridge = await read("connect.js");
-  const gen3Mount = bridge.indexOf("root.prepend(liveAuthPanel)");
-  const preflightMount = bridge.indexOf("root.insertBefore(legacyAuthPreflight,liveAuthPanel.nextSibling)");
+  const intro = bridge.indexOf("liveAuthPanel.appendChild(liveAuthIntro)");
+  const preflight = bridge.indexOf("liveAuthPanel.appendChild(legacyAuthPreflight)");
   const gen3Button = bridge.indexOf("liveAuthPanel.append(liveAuthButton,liveAuthResult)");
-  assert.ok(gen3Button >= 0 && gen3Mount > gen3Button && preflightMount > gen3Mount);
-  assert.doesNotMatch(bridge, /liveAuthPanel\.appendChild\(legacyAuthPreflight\)/);
+  assert.ok(intro >= 0 && preflight > intro && gen3Button > preflight);
+  assert.doesNotMatch(bridge, /root\.insertBefore\(legacyAuthPreflight/);
   assert.match(bridge, /legacyAuthPreflight\.id='vwG3LegacyAuthPreflight'/);
-  assert.match(bridge, /__VW_CONNECT_BRIDGE_BUILD='20261230-g3-legacy-auth-preflight-visible04'/);
+  assert.match(bridge, /__VW_CONNECT_BRIDGE_BUILD='20261230-g3-legacy-auth-preflight-visible05'/);
 });

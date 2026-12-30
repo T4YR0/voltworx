@@ -3,7 +3,7 @@
   // app-v55-test.html currently includes this bridge twice. Keep one live instance only.
   if(window.__VW_CONNECT_BRIDGE_ACTIVE)return;
   window.__VW_CONNECT_BRIDGE_ACTIVE=true;
-  window.__VW_CONNECT_BRIDGE_BUILD='20261230-g3-legacy-auth-preflight-visible04';
+  window.__VW_CONNECT_BRIDGE_BUILD='20261230-g3-legacy-auth-preflight-visible05';
   window.__VW_CONNECT_BRIDGE_DIAG={loadedAt:new Date().toISOString(),bindCount:0,clickCount:0,pointerCount:0,lastStage:'script loaded'};
   let targetWin=null,targetDoc=null,device=null,bluetoothWindow=null,active=[],busy=false;
   const clickBoundDocuments=new WeakSet();
@@ -1881,8 +1881,7 @@
       const liveAuthPanel=targetDoc.createElement('section');liveAuthPanel.id='vwG3ReadOnlyAuthPanel';liveAuthPanel.style.cssText='margin-top:10px;padding:13px;border:1px solid #39dce5;border-radius:11px;background:#0d2027;color:#e5f7f8';
       const liveAuthTitle=targetDoc.createElement('b');liveAuthTitle.textContent='G3 · AUTHENTIFIZIERTE READ-ONLY-SITZUNG';liveAuthTitle.style.cssText='color:#39dce5;letter-spacing:.4px';liveAuthPanel.appendChild(liveAuthTitle);
       const liveAuthIntro=targetDoc.createElement('div');liveAuthIntro.style.cssText='font-size:11px;line-height:1.55;color:#b5c9ce;margin:7px 0 9px';liveAuthIntro.textContent='Gen3-Referenzintegration: Encryption2 über den Ninebot-Custom-Dienst (TX 0002 / RX 0004) mit BLE-Header 5A B5, AES-128 und Antwort-MAC; VCU-Board 0x16. 5A A5 gehört zum getrennten Legacy-Nordic-UART-Pfad und ist nicht der Gen3-Custom-Transport. Der erste Tastendruck sendet genau eine Gen3-PRE_COMM-Anfrage. Eine AUTH-Sitzung und Read-only-Registerabfragen folgen nur mit einem bereits rechtmäßig vorhandenen SERIAL_decrypt-Pairing-Passwort (32 Hex-Zeichen); es wird nur im Arbeitsspeicher gehalten. Ohne dieses Passwort bleibt AUTH gesperrt. Kein SET_PWD, kein PAIR und keine Konfigurations- oder Fahrbefehle.';liveAuthPanel.appendChild(liveAuthIntro);
-      // Keep the Legacy preflight inside the visible Gen3 card, directly below its explanation.
-      // Legacy G3 AUTH preflight: creates and audits a 27-byte frame locally only.
+      // Legacy G3 AUTH preflight: mounted directly below the Gen3 explanation in the same card.
       // It deliberately never calls a GATT write method.
       const legacyAuthPreflight=targetDoc.createElement('section');legacyAuthPreflight.id='vwG3LegacyAuthPreflight';legacyAuthPreflight.style.cssText='margin-top:10px;padding:12px;border:1px solid #31515a;border-radius:10px;background:#101b22;color:#d9eef0;font-size:11px;line-height:1.55';
       const legacyAuthTitle=targetDoc.createElement('b');legacyAuthTitle.textContent='G3 · LEGACY AUTH-RAHMEN VORBEREITEN';legacyAuthTitle.style.cssText='color:#39dce5;letter-spacing:.5px';legacyAuthPreflight.appendChild(legacyAuthTitle);
@@ -1890,6 +1889,7 @@
       const legacyAuthInput=targetDoc.createElement('input');legacyAuthInput.type='password';legacyAuthInput.id='vwG3LegacyPairingPassword';legacyAuthInput.autocomplete='off';legacyAuthInput.autocapitalize='off';legacyAuthInput.spellcheck=false;legacyAuthInput.inputMode='text';legacyAuthInput.maxLength=32;legacyAuthInput.placeholder='Vorhandenes Pairing-Passwort · 32 Hex-Zeichen';legacyAuthInput.style.cssText='display:block;width:100%;box-sizing:border-box;min-height:44px;padding:10px 12px;border:1px solid #47717b;border-radius:8px;background:#08151b;color:#eaffff;font:14px monospace;letter-spacing:1px';legacyAuthPreflight.appendChild(legacyAuthInput);
       const legacyAuthButton=targetDoc.createElement('button');legacyAuthButton.type='button';legacyAuthButton.id='vwG3LegacyAuthPrepareButton';legacyAuthButton.textContent='AUTH-RAHMEN LOKAL PRÜFEN · NICHT SENDEN';legacyAuthButton.disabled=true;legacyAuthButton.style.cssText='display:block;width:100%;min-height:44px;margin:9px 0;padding:10px;border:1px solid #39dce5;border-radius:9px;background:#0b343a;color:#dffeff;font-size:11px;font-weight:800;cursor:pointer';legacyAuthPreflight.appendChild(legacyAuthButton);
       const legacyAuthResult=targetDoc.createElement('div');legacyAuthResult.id='vwG3LegacyAuthPrepareResult';legacyAuthResult.style.cssText='font:11px monospace;white-space:pre-wrap;overflow-wrap:anywhere;color:#9ce7c0;margin-top:8px';legacyAuthResult.textContent='Wartet auf eine bestätigte Legacy-PRE_COMM-Antwort. Kein AUTH wird gesendet.';legacyAuthPreflight.appendChild(legacyAuthResult);
+      liveAuthPanel.appendChild(legacyAuthPreflight);
       const updateLegacyAuthPreflight=()=>{
         const ready=!!(g3PreCommLastResponseEvidence&&g3PreCommLastResponseEvidence.checksumOk&&g3PreCommLastResponseEvidence.responseHeaderOk&&g3PreCommLastResponseEvidence.authParameterLength===16);
         legacyAuthButton.disabled=!ready;
@@ -1929,8 +1929,7 @@
       });
       targetDoc.addEventListener('vw:g3-finding-updated',updateLegacyAuthPreflight);
       updateLegacyAuthPreflight();
-      // Mount the preflight as its own visible card immediately below the Gen3 session card.
-      // This keeps it independent of the inner panel's layout and later child updates.
+      // The preflight is a child of the Gen3 session card, immediately after its explanation.
       const liveAuthInput=targetDoc.createElement('input');liveAuthInput.type='password';liveAuthInput.id='vwG3PairingKeyInput';liveAuthInput.autocomplete='off';liveAuthInput.autocapitalize='off';liveAuthInput.spellcheck=false;liveAuthInput.inputMode='text';liveAuthInput.placeholder='SERIAL_decrypt · 32 Hex-Zeichen';liveAuthInput.maxLength=32;liveAuthInput.style.cssText='display:block;width:100%;box-sizing:border-box;min-height:44px;padding:10px 12px;border:1px solid #47717b;border-radius:8px;background:#08151b;color:#eaffff;font:14px monospace;letter-spacing:1px';
       const liveAuthButton=targetDoc.createElement('button');liveAuthButton.type='button';liveAuthButton.textContent='G3 GEN3 PRE_COMM prüfen · Nur lesen';liveAuthButton.disabled=false;liveAuthButton.title='Einmalige Gen3-PRE_COMM-Anfrage über 5A B5. Dieser Test endet hier; kein Pairing-Code erforderlich.';liveAuthButton.style.cssText='display:block;width:100%;min-height:46px;margin:9px 0;padding:11px;border:1px solid #39dce5;border-radius:9px;background:#0b343a;color:#dffeff;font-size:12px;font-weight:800;cursor:pointer';
       const liveAuthResult=targetDoc.createElement('div');liveAuthResult.id='vwG3ReadOnlyAuthResult';liveAuthResult.style.cssText='font:11px/1.55 monospace;white-space:pre-wrap;overflow-wrap:anywhere;color:#cce9ec;margin-top:8px';liveAuthResult.textContent='Bereit. Ein Klick sendet genau eine Gen3-PRE_COMM-Anfrage über 5A B5 auf RX 0004. Danach ist AUTH nur mit dem eigenen Pairing-Passwort möglich; ohne Passwort bleibt es bei PRE_COMM.';
@@ -2079,7 +2078,6 @@
       });
       liveAuthInput.hidden=true;liveAuthPanel.append(liveAuthButton,liveAuthResult);
       root.prepend(liveAuthPanel);
-      root.insertBefore(legacyAuthPreflight,liveAuthPanel.nextSibling);
       const preCommButton=targetDoc.createElement('button');preCommButton.id='vwG3PreCommStartButton';preCommButton.type='button';preCommButton.textContent='G3 PRE_COMM / INIT-Test starten';preCommButton.disabled=true;preCommButton.style.cssText='padding:9px 12px;font-size:12px;font-weight:700;border:1px solid #39dce5;border-radius:8px;background:#0b343a;color:#dffeff';
       preCommButton.title='Zuerst den lokalen PRE_COMM-Audit erfolgreich ausführen. Erst danach wird der separate Handshake-Test freigegeben.';
       preCommButton.addEventListener('click',async()=>{
