@@ -3,7 +3,7 @@
   // app-v55-test.html currently includes this bridge twice. Keep one live instance only.
   if(window.__VW_CONNECT_BRIDGE_ACTIVE)return;
   window.__VW_CONNECT_BRIDGE_ACTIVE=true;
-  window.__VW_CONNECT_BRIDGE_BUILD='20261229-g3-legacy-gen3-finalmount01';
+  window.__VW_CONNECT_BRIDGE_BUILD='20261229-g3-legacy-gen3-immediate01';
   window.__VW_CONNECT_BRIDGE_DIAG={loadedAt:new Date().toISOString(),bindCount:0,clickCount:0,pointerCount:0,lastStage:'script loaded'};
   let targetWin=null,targetDoc=null,device=null,bluetoothWindow=null,active=[],busy=false;
   const clickBoundDocuments=new WeakSet();
@@ -2113,6 +2113,15 @@
         }
       });
       g3TransportComparePanel=comparePanel;
+      // Mount immediately at construction time. Do not depend on later renderLive()
+      // or diagnostic widgets completing successfully before this control is visible.
+      comparePanel.style.display='block';
+      comparePanel.style.visibility='visible';
+      comparePanel.style.opacity='1';
+      comparePanel.style.position='relative';
+      comparePanel.style.zIndex='4';
+      comparePanel.setAttribute('data-vw-visible-mount','immediate');
+      root.appendChild(comparePanel);
 
       // No-key G3 diagnostics: only public standard GATT reads, no auth and no BLE writes.
       const g3NoKeyPanel=targetDoc.createElement('section');g3NoKeyPanel.id='vwG3NoKeyReadOnlyPanel';g3NoKeyPanel.style.cssText='margin-top:12px;padding:13px;border:1px solid #39dce5;border-radius:11px;background:#0d2027;color:#e5f7f8';
@@ -2198,17 +2207,6 @@
     const lh=targetDoc.createElement('b');lh.textContent='Live-Empfang (RX)';live.appendChild(lh);
     const lp=targetDoc.createElement('div');lp.id='vwConnectLivePacketList';lp.style.cssText='font:11px monospace;overflow-wrap:anywhere;margin-top:7px;color:#9ce7c0';lp.textContent='Noch keine Notify-Daten empfangen.';live.appendChild(lp);root.appendChild(live);
     renderLive();
-    // Mount the A/B panel only after the complete diagnostic tree is built.
-    // This avoids later root prepends/rebuilds hiding or displacing the panel.
-    if(g3TransportComparePanel){
-      g3TransportComparePanel.style.display='block';
-      g3TransportComparePanel.style.visibility='visible';
-      g3TransportComparePanel.style.opacity='1';
-      g3TransportComparePanel.style.position='relative';
-      g3TransportComparePanel.style.zIndex='4';
-      g3TransportComparePanel.setAttribute('data-vw-visible-mount','final-render');
-      root.appendChild(g3TransportComparePanel);
-    }
   };
   async function scan(){
     if(busy)return;busy=true;
