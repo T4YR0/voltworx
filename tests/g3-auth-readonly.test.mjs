@@ -372,7 +372,7 @@ test("Legacy G3 PRE_COMM evidence can prepare an AUTH frame without transmitting
   const authFrame = Buffer.from(await session.prepareFromPreComm(evidence, password));
   assert.equal(authFrame.length, 27);
   assert.deepEqual(Array.from(authFrame.slice(0, 3)), [0x5a, 0xa5, 14]);
-  assert.equal(authFrame[2], 0);
+  assert.equal(authFrame[2], 14);
   assert.equal(session.authenticated, false, "preparing AUTH must not mark the session authenticated");
   assert.deepEqual(Array.from(authFrame), Array.from(refEncryption2({
     plain: Buffer.from([0x5a,0xa5,14,0x3e,0x04,0x5d,0,...Buffer.from(serial,"utf8"),...Buffer.alloc(14-Buffer.byteLength(serial))]),
