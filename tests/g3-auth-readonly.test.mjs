@@ -15,7 +15,7 @@ test("active G3 PRE_COMM flow uses the reference Gen3 Custom BLE transport", asy
   assert.match(bridge, /writeValueWithResponse/);
   assert.match(bridge, /6e400002-0000-0000-006e-696e65626f74/);
   assert.match(bridge, /6e400004-0000-0000-006e-696e65626f74/);
-  assert.match(bridge, /__VW_CONNECT_BRIDGE_BUILD='20261230-g3-legacy-auth-preflight-ui01'/);
+  assert.match(bridge, /__VW_CONNECT_BRIDGE_BUILD='20261230-g3-legacy-auth-preflight-visible02'/);
 });
 
 test("hardware flow stops after PRE_COMM and sends no AUTH or pairing command", async () => {
@@ -70,7 +70,7 @@ test("v73 preview cache-busts the corrected bridge and loads Encryption2", async
   const html = await read("app-v73-preview.html");
   assert.match(html, /VOLT WORX v73/);
   assert.match(html, /g3-encryption2\.js\?v=20261229-g3-encryption2-core12/);
-  assert.match(html, /connect\.js\?v=20261230-g3-legacy-auth-preflight-ui01/);
+  assert.match(html, /connect\.js\?v=20261230-g3-legacy-auth-preflight-visible02/);
 });
 
 test("G3 comparison panel has a stable visible mount before protocol-specific rendering", async () => {
@@ -429,6 +429,7 @@ test("Connect UI prepares Legacy AUTH locally from confirmed PRE_COMM and never 
   const flow = bridge.slice(start, end);
   assert.ok(start >= 0 && end > start);
   assert.match(bridge, /vwG3LegacyAuthPreflight/);
+  assert.ok(bridge.indexOf("G3 · LEGACY AUTH-RAHMEN VORBEREITEN") < bridge.indexOf("G3 · AUTH-PROTOKOLL / OFFLINE-PRÜFUNG"), "AUTH preflight card must appear near the top of the G3 panel, before the longer offline audit");
   assert.match(bridge, /api\.ReadOnlySession/);
   assert.match(flow, /prepareFromPreComm\(g3PreCommLastResponseEvidence,password\)/);
   assert.match(flow, /checkSingleWriteCapacity/);
@@ -440,6 +441,6 @@ test("Connect UI prepares Legacy AUTH locally from confirmed PRE_COMM and never 
 
 test("Connect bridge cache-busts the Legacy AUTH preflight UI", async () => {
   const [bridge, html] = await Promise.all([read("connect.js"), read("app-v73-preview.html")]);
-  assert.match(bridge, /__VW_CONNECT_BRIDGE_BUILD='20261230-g3-legacy-auth-preflight-ui01'/);
-  assert.match(html, /connect\.js\?v=20261230-g3-legacy-auth-preflight-ui01/);
+  assert.match(bridge, /__VW_CONNECT_BRIDGE_BUILD='20261230-g3-legacy-auth-preflight-visible02'/);
+  assert.match(html, /connect\.js\?v=20261230-g3-legacy-auth-preflight-visible02/);
 });
