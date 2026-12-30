@@ -2305,7 +2305,7 @@
   const attachDisconnectHandler=chosen=>{
     if(!chosen||chosen.__vwDisconnectHandlerBound)return;
     chosen.__vwDisconnectHandlerBound=true;
-    chosen.addEventListener('gattserverdisconnected',()=>{
+    device.addEventListener('gattserverdisconnected',()=>{
       if(device!==chosen)return;
       lastGattDisconnectAt=new Date().toISOString();
       active=[];
@@ -2356,7 +2356,7 @@
           if(window.VWG3Probe?.mount)window.VWG3Probe.mount({device:candidate,server,doc:targetDoc});
           reconnectAttempts=0;
           log('BLE-Verbindung automatisch wiederhergestellt',reason+' · '+list.length+' Dienst(e) · '+active.length+' Notify-Kanal/Kanäle');
-          status('Bluetooth wieder verbunden · '+(candidate.name||'Roller')+' · '+list.length+' BLE-Dienste · Notify aktiv. Frühere Messwerte bleiben erhalten.','#7fe0a2');
+          status('Bluetooth wieder verbunden · '+(candidate.name||'Roller')+' · '+list.length+' BLE-Dienste · Notify aktiv. Bisherige Messwerte bleiben gespeichert.','#7fe0a2');
           updateG30Monitor();persistRecoverySnapshot();
           return;
         }catch(error){
