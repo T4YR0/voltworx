@@ -450,7 +450,7 @@ test("Legacy AUTH preflight is inside the Gen3 session card directly below its e
   const preflight = bridge.indexOf("liveAuthPanel.appendChild(legacyAuthPreflight)");
   const gen3Button = bridge.indexOf("liveAuthPanel.append(liveAuthButton,liveAuthResult)");
   assert.ok(intro >= 0 && preflight > intro && gen3Button > preflight);
-  assert.doesNotMatch(bridge, /root\\.insertBefore\\(legacyAuthPreflight/);
-  assert.match(bridge, /legacyAuthPreflight\\.id='vwG3LegacyAuthPreflight'/);
+  assert.doesNotMatch(bridge, /root\.insertBefore\(legacyAuthPreflight/);
+  assert.match(bridge, /legacyAuthPreflight\.id='vwG3LegacyAuthPreflight'/);
   assert.match(bridge, /__VW_CONNECT_BRIDGE_BUILD='20261230-g3-legacy-auth-preflight-visible05'/);
 });
