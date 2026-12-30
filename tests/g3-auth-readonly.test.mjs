@@ -351,3 +351,73 @@ test("Legacy 5AA5 read-only session completes AUTH then one allowlisted READ in 
   session.close();
   assert.equal(session.authenticated, false);
 });
+
+
+test("Legacy G3 PRE_COMM evidence can prepare an AUTH frame without transmitting it", async () => {
+  const source = await read("g3-encryption2.js");
+  const sandbox = { module: { exports: {} }, TextEncoder, TextDecoder, Uint8Array, crypto: webcrypto };
+  sandbox.globalThis = sandbox;
+  runInNewContext(source, sandbox, { filename: "g3-encryption2.js" });
+  const api = sandbox.module.exports;
+  const serial = "1CGBF2524C1093";
+  const auth = Uint8Array.from({ length: 16 }, (_, i) => 0x40 + i);
+  const evidence = {
+    sourceBoard: 0x04, target: 0x3e, command: 0x5b, index: 1,
+    serial, authParameter: auth, authParameterLength: 16,
+    hasStoredPasswordFlag: true, checksumOk: true,
+    responseHeaderOk: true, trailerOk: true,
+  };
+  const password = "00112233445566778899AABBCCDDEEFF";
+  const session = new api.ReadOnlySession({ sync2: 0xa5, gen2: true, board: 0x04 });
+  const authFrame = Buffer.from(await session.prepareFromPreComm(evidence, password));
+  assert.equal(authFrame.length, 27);
+  assert.deepEqual(Array.from(authFrame.slice(0, 3)), [0x5a, 0xa5, 14]);
+  assert.equal(authFrame[5], 0x5d);
+  assert.equal(authFrame[6], 0);
+  assert.equal(session.authenticated, false, "preparing AUTH must not mark the session authenticated");
+  assert.deepEqual(Array.from(authFrame), Array.from(refEncryption2({
+    plain: Buffer.from([0x5a,0xa5,14,0x3e,0x04,0x5d,0,...Buffer.from(serial,"utf8"),...Buffer.alloc(14-Buffer.byteLength(serial))]),
+    key1: Buffer.from(password,"hex"), key2: auth, auth, gen2: true, counter: 2,
+  })));
+  session.close();
+});
+
+test("AUTH single-write preflight blocks unknown or insufficient BLE capacity", async () => {
+  const source = await read("g3-encryption2.js");
+  const sandbox = { module: { exports: {} }, TextEncoder, TextDecoder, Uint8Array, crypto: webcrypto };
+  sandbox.globalThis = sandbox;
+  runInNewContext(source, sandbox, { filename: "g3-encryption2.js" });
+  const api = sandbox.module.exports;
+  const frame = new Uint8Array(27);
+  const writeChar = max => ({
+    maxWriteValueLength: max,
+    properties: { writeWithoutResponse: true },
+    writeValueWithoutResponse: async () => {},
+  });
+  assert.equal(api.checkSingleWriteCapacity(writeChar(undefined), frame).ok, false);
+  assert.equal(api.checkSingleWriteCapacity(writeChar(20), frame).ok, false);
+  assert.equal(api.checkSingleWriteCapacity(writeChar(26), frame).ok, false);
+  assert.equal(api.checkSingleWriteCapacity(writeChar(27), frame).ok, true);
+  assert.equal(api.checkSingleWriteCapacity({}, frame).ok, false);
+});
+
+test("Legacy AUTH preflight rejects untrusted or incomplete PRE_COMM evidence", async () => {
+  const source = await read("g3-encryption2.js");
+  const sandbox = { module: { exports: {} }, TextEncoder, TextDecoder, Uint8Array, crypto: webcrypto };
+  sandbox.globalThis = sandbox;
+  runInNewContext(source, sandbox, { filename: "g3-encryption2.js" });
+  const api = sandbox.module.exports;
+  const base = {
+    sourceBoard: 0x04, target: 0x3e, command: 0x5b, index: 1,
+    serial: "1CGBF2524C1093", authParameter: new Uint8Array(16),
+    authParameterLength: 16, hasStoredPasswordFlag: true,
+    checksumOk: true, responseHeaderOk: true, trailerOk: true,
+  };
+  const session = new api.ReadOnlySession({ sync2: 0xa5, gen2: true, board: 0x04 });
+  const password = "00112233445566778899AABBCCDDEEFF";
+  await assert.rejects(() => session.prepareFromPreComm({...base, checksumOk:false}, password), /strukturell bestätigt/);
+  await assert.rejects(() => session.prepareFromPreComm({...base, hasStoredPasswordFlag:false}, password), /gespeichertes Pairing-Passwort/);
+  await assert.rejects(() => session.prepareFromPreComm({...base, sourceBoard:0x21}, password), /Board/);
+  await assert.rejects(() => session.prepareFromPreComm({...base, authParameter:new Uint8Array(15)}, password), /Auth-Parameter/);
+  session.close();
+});
