@@ -3,7 +3,7 @@
   // app-v55-test.html currently includes this bridge twice. Keep one live instance only.
   if(window.__VW_CONNECT_BRIDGE_ACTIVE)return;
   window.__VW_CONNECT_BRIDGE_ACTIVE=true;
-  window.__VW_CONNECT_BRIDGE_BUILD='20261230-g3-compare-visible-anchor01';
+  window.__VW_CONNECT_BRIDGE_BUILD='20261230-g3-compare-always-visible-button01';
   window.__VW_CONNECT_BRIDGE_DIAG={loadedAt:new Date().toISOString(),bindCount:0,clickCount:0,pointerCount:0,lastStage:'script loaded'};
   let targetWin=null,targetDoc=null,device=null,bluetoothWindow=null,active=[],busy=false;
   const clickBoundDocuments=new WeakSet();
@@ -1627,6 +1627,23 @@
     g3CompareMountHint.style.cssText='font-size:11px;line-height:1.5;color:#b5c9ce;margin-top:6px';
     g3CompareMountHint.textContent='Vergleichsbereich wird für die erkannte G3-Verbindung vorbereitet. Nur PRE_COMM/INIT – kein Pairing und keine Authentifizierung.';
     g3CompareMount.appendChild(g3CompareMountHint);
+    // Always expose the comparison entry point, even when the protocol-specific
+    // panel below cannot be constructed. Delegate to the full handler when present.
+    const g3CompareEntryButton=targetDoc.createElement('button');
+    g3CompareEntryButton.type='button';
+    g3CompareEntryButton.id='vwG3TransportCompareEntryButton';
+    g3CompareEntryButton.textContent='LEGACY / GEN3 DIREKTVERGLEICH STARTEN';
+    g3CompareEntryButton.style.cssText='display:block!important;visibility:visible!important;width:100%;min-height:46px;margin:10px 0 0;padding:11px;border:1px solid #39dce5;border-radius:9px;background:#0b343a;color:#dffeff;font-size:12px;font-weight:800;cursor:pointer';
+    const g3CompareEntryResult=targetDoc.createElement('div');
+    g3CompareEntryResult.id='vwG3TransportCompareEntryResult';
+    g3CompareEntryResult.style.cssText='font:11px/1.5 monospace;white-space:pre-wrap;overflow-wrap:anywhere;color:#cce9ec;margin-top:7px';
+    g3CompareEntryResult.textContent='Bereit · startet ausschließlich PRE_COMM/INIT.';
+    g3CompareEntryButton.addEventListener('click',()=>{
+      const actual=targetDoc.getElementById('vwG3TransportCompareButton');
+      if(actual&&actual!==g3CompareEntryButton){actual.click();return;}
+      g3CompareEntryResult.textContent='Vergleich aktuell nicht verfügbar: Der Legacy-UART-Vergleichskanal wurde in dieser GATT-Verbindung nicht vollständig erkannt. Bitte Verbindung prüfen.';
+    });
+    g3CompareMount.append(g3CompareEntryButton,g3CompareEntryResult);
     root.appendChild(g3CompareMount);
     const title=targetDoc.createElement('div');title.style.cssText='padding:12px;border:1px solid #29424b;border-radius:12px;margin-top:12px';
     const heading=targetDoc.createElement('b');heading.textContent='Erkannte BLE-Dienste';title.appendChild(heading);
