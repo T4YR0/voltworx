@@ -429,7 +429,7 @@ test("Connect UI prepares Legacy AUTH locally from confirmed PRE_COMM and never 
   const flow = bridge.slice(start, end);
   assert.ok(start >= 0 && end > start);
   assert.match(bridge, /vwG3LegacyAuthPreflight/);
-  assert.ok(bridge.indexOf("G3 · LEGACY AUTH-RAHMEN VORBEREITEN") < bridge.indexOf("G3 · AUTH-PROTOKOLL / OFFLINE-PRÜFUNG"), "AUTH preflight card must appear near the top of the G3 panel, before the longer offline audit");
+  assert.ok(bridge.indexOf("liveAuthPanel.appendChild(liveAuthIntro)") < bridge.indexOf("G3 · LEGACY AUTH-RAHMEN VORBEREITEN") && bridge.indexOf("G3 · LEGACY AUTH-RAHMEN VORBEREITEN") < bridge.indexOf("liveAuthPanel.append(liveAuthButton,liveAuthResult)"), "AUTH preflight must appear directly inside the visible Gen3 card before its PRE_COMM button");
   assert.match(bridge, /api\.ReadOnlySession/);
   assert.match(flow, /prepareFromPreComm\(g3PreCommLastResponseEvidence,password\)/);
   assert.match(flow, /checkSingleWriteCapacity/);
