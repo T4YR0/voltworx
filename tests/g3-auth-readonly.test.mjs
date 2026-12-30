@@ -252,3 +252,48 @@ test("Encryption2 rejects replayed counters and damaged authentication tags in b
     await assert.rejects(() => freshReceiver.decrypt(damaged), /MAC/);
   }
 });
+
+
+test("ReadOnlySession completes a simulated AUTH-to-READ exchange before allowing telemetry", async () => {
+  const source = await read("g3-encryption2.js");
+  const sandbox = { module: { exports: {} }, TextEncoder, TextDecoder, Uint8Array, crypto: webcrypto };
+  sandbox.globalThis = sandbox;
+  runInNewContext(source, sandbox, { filename: "g3-encryption2.js" });
+  const api = sandbox.module.exports;
+  const serial = "1CGBF2524C1093";
+  const password = Buffer.from("102132435465768798A9BACBDCEDFE0F", "hex");
+  const auth = Buffer.from("A0A1A2A3A4A5A6A7A8A9AAABACADAEAF", "hex");
+  const authHex = password.toString("hex");
+  const session = new api.ReadOnlySession({ sync2: 0xa5, gen2: true, board: 0x04 });
+
+  await assert.rejects(() => session.buildRead(0x16, 0x55, 2), /AUTH/);
+  const authWire = Buffer.from(await session.prepare(serial, auth, authHex));
+  const serialField = Buffer.alloc(14); Buffer.from(serial, "utf8").copy(serialField);
+  const authPlain = Buffer.concat([Buffer.from([0x5a, 0xa5, 14, 0x3e, 0x04, 0x5d, 0]), serialField]);
+  assert.deepEqual(authWire, refEncryption2({
+    plain: authPlain, key1: password, key2: auth, auth, gen2: true, counter: 2,
+  }), "AUTH frame matches independent reference");
+
+  const authReplyPlain = Buffer.from([0x5a, 0xa5, 0, 0x04, 0x3e, 0x5d, 1]);
+  const authReply = refEncryption2({
+    plain: authReplyPlain, key1: password, key2: auth, auth, gen2: true, counter: 2,
+  });
+  const authResult = await session.verifyAuthResponse(authReply);
+  assert.equal(authResult.authenticated, true);
+
+  const readWire = Buffer.from(await session.buildRead(0x16, 0x55, 2));
+  const readPlain = Buffer.from([0x5a, 0xa5, 1, 0x3e, 0x16, 0x01, 0x55, 2]);
+  assert.deepEqual(readWire, refEncryption2({
+    plain: readPlain, key1: password, key2: auth, auth, gen2: true, counter: 3,
+  }), "first READ frame follows authenticated AUTH exchange");
+
+  const readReplyPlain = Buffer.from([0x5a, 0xa5, 2, 0x16, 0x3e, 0x04, 0x55, 87, 0]);
+  const readReply = refEncryption2({
+    plain: readReplyPlain, key1: password, key2: auth, auth, gen2: true, counter: 3,
+  });
+  const value = Buffer.from(await session.verifyReadResponse(readReply, 0x16, 0x55, 2));
+  assert.deepEqual(value, Buffer.from([87, 0]));
+  await assert.rejects(() => session.buildRead(0x16, 0x45, 2), /nicht freigegeben/);
+  session.close();
+  assert.equal(session.authenticated, false);
+});
