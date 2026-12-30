@@ -420,3 +420,26 @@ test("Legacy AUTH preflight rejects untrusted or incomplete PRE_COMM evidence", 
   await assert.rejects(() => session.prepareFromPreComm({...base, authParameter:new Uint8Array(15)}, password), /Auth-Parameter/);
   session.close();
 });
+
+
+test("Connect UI prepares Legacy AUTH locally from confirmed PRE_COMM and never transmits it", async () => {
+  const bridge = await read("connect.js");
+  const start = bridge.indexOf("legacyAuthButton.addEventListener('click'");
+  const end = bridge.indexOf("targetDoc.addEventListener('vw:g3-finding-updated',updateLegacyAuthPreflight)", start);
+  const flow = bridge.slice(start, end);
+  assert.ok(start >= 0 && end > start);
+  assert.match(bridge, /vwG3LegacyAuthPreflight/);
+  assert.match(bridge, /api\.ReadOnlySession/);
+  assert.match(flow, /prepareFromPreComm\(g3PreCommLastResponseEvidence,password\)/);
+  assert.match(flow, /checkSingleWriteCapacity/);
+  assert.match(flow, /frame\.fill\(0\)/);
+  assert.match(flow, /session\.close\(\)/);
+  assert.doesNotMatch(flow, /writeValueWithoutResponse|writeValueWithResponse|\.writeValue\(/);
+  assert.match(flow, /Kein BLE-Schreibaufruf erfolgt/);
+});
+
+test("Connect bridge cache-busts the Legacy AUTH preflight UI", async () => {
+  const [bridge, html] = await Promise.all([read("connect.js"), read("app-v73-preview.html")]);
+  assert.match(bridge, /__VW_CONNECT_BRIDGE_BUILD='20261230-g3-legacy-auth-preflight-ui01'/);
+  assert.match(html, /connect\.js\?v=20261230-g3-legacy-auth-preflight-ui01/);
+});
