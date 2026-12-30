@@ -127,3 +127,173 @@ test("Encryption2 parser validates a simulated Gen3 PRE_COMM response", async ()
   assert.equal(result.gen3PreCommMultiBlockDecode,"OK");
   assert.equal(result.gen3ResponseAddressing,"OK");
 });
+
+
+// Independent byte-for-byte reference for BobMcGlobus/ha-ninebot crypto_v2.py.
+// Kept in the test suite (not production code) so production and oracle do not
+// share AES, SHA-1, nonce, CTR-like, or CBC-MAC implementation code.
+const refXor = (a, b) => Buffer.from(a.map((v, i) => v ^ b[i]));
+const refAesBlock = (key, block) => {
+  const cipher = createCipheriv("aes-128-ecb", key, null);
+  cipher.setAutoPadding(false);
+  return Buffer.concat([cipher.update(block), cipher.final()]);
+};
+const refDeriveKey = (key1, key2) => {
+  const a = Buffer.alloc(16), b = Buffer.alloc(16);
+  Buffer.from(key1).copy(a, 0, 0, 16);
+  if (key2) Buffer.from(key2).copy(b, 0, 0, 16);
+  return createHash("sha1").update(Buffer.concat([a, b])).digest().subarray(0, 16);
+};
+const refNonce = (counter, auth) => {
+  const n = Buffer.alloc(13);
+  n.writeUInt32BE(counter, 0);
+  Buffer.from(auth).copy(n, 4, 0, 8);
+  return n;
+};
+const refEncryption2 = ({ plain, key1, key2 = null, auth = Buffer.alloc(16), gen2 = false, counter = 0 }) => {
+  const key = refDeriveKey(key1, key2);
+  const payload = Buffer.from(plain).subarray(3);
+  const header = Buffer.from(plain).subarray(0, 3);
+  const fwData = Buffer.from("97CFB802844143DE56002B3B34780A5D", "hex");
+  if (counter === 0) {
+    const stream = refAesBlock(key, gen2 ? fwData : Buffer.alloc(16));
+    const encrypted = Buffer.concat(Array.from({ length: Math.ceil(payload.length / 16) }, (_, i) =>
+      refXor(payload.subarray(i * 16, Math.min(payload.length, (i + 1) * 16)), stream.subarray(0, Math.min(16, payload.length - i * 16)))
+    ));
+    const sum = payload.reduce((s, v) => (s + v) & 0xffff, 0);
+    const check = (~sum) & 0xffff;
+    return Buffer.concat([header, encrypted, Buffer.from([0, 0, check & 255, check >>> 8, 0, 0])]);
+  }
+  const nonce = refNonce(counter, auth);
+  const b0 = Buffer.concat([Buffer.from([0x59]), nonce, Buffer.from([0, payload.length & 255])]);
+  let x = refAesBlock(key, b0);
+  x = refAesBlock(key, refXor(x, Buffer.concat([header, Buffer.alloc(13)])));
+  for (let off = 0; off < payload.length; off += 16) {
+    const block = Buffer.alloc(16);
+    payload.copy(block, 0, off, Math.min(payload.length, off + 16));
+    x = refAesBlock(key, refXor(x, block));
+  }
+  const tag = x.subarray(0, 4);
+  const encryptedParts = [];
+  for (let off = 0, index = 1; off < payload.length; off += 16, index++) {
+    const stream = refAesBlock(key, Buffer.concat([Buffer.from([1]), nonce, Buffer.from([0, index & 255])]));
+    encryptedParts.push(refXor(payload.subarray(off, Math.min(payload.length, off + 16)), stream.subarray(0, Math.min(16, payload.length - off))));
+  }
+  const a0 = refAesBlock(key, Buffer.concat([Buffer.from([1]), nonce, Buffer.from([0, 0])]));
+  const encryptedTag = refXor(tag, a0.subarray(0, 4));
+  const count = Buffer.alloc(2); count.writeUInt16BE(counter & 0xffff);
+  return Buffer.concat([header, ...encryptedParts, encryptedTag, count]);
+};
+
+test("VOLT WORX Encryption2 matches independent ha-ninebot vectors for both transports", async () => {
+  const source = await read("g3-encryption2.js");
+  const sandbox = { module: { exports: {} }, TextEncoder, TextDecoder, Uint8Array, crypto: webcrypto };
+  sandbox.globalThis = sandbox;
+  runInNewContext(source, sandbox, { filename: "g3-encryption2.js" });
+  const api = sandbox.module.exports;
+  const serial = Buffer.from("1CGBF2524C1093", "utf8");
+  const auth = Buffer.from(Array.from({ length: 16 }, (_, i) => 0xa0 + i));
+  const password = Buffer.from(Array.from({ length: 16 }, (_, i) => 0x10 + i));
+  const fwData = Buffer.from("97CFB802844143DE56002B3B34780A5D", "hex");
+
+  for (const profile of [
+    { name: "Legacy Nordic / 5AA5", sync2: 0xa5, gen2: true, key2: fwData },
+    { name: "Ninebot Custom / 5AB5", sync2: 0xb5, gen2: false, key2: null },
+  ]) {
+    const plainPre = Buffer.from([0x5a, profile.sync2, 0, 0x3e, 0x04, 0x5b, 0]);
+    const localPre = new api.CryptoState({ sync2: profile.sync2, gen2: profile.gen2 });
+    await localPre.setKey(serial, profile.key2);
+    const actualPre = Buffer.from(await localPre.encrypt(plainPre));
+    const expectedPre = refEncryption2({ plain: plainPre, key1: serial, key2: profile.key2, gen2: profile.gen2 });
+    assert.deepEqual(actualPre, expectedPre, profile.name + " PRE_COMM bytes");
+
+    const plainRead = Buffer.from([0x5a, profile.sync2, 3, 0x3e, 0x16, 0x01, 0x55, 2, 0, 0]);
+    const localTx = new api.CryptoState({ sync2: profile.sync2, gen2: profile.gen2 });
+    await localTx.setKey(password, auth);
+    localTx.setAuth(auth);
+    localTx.startSession();
+    const actualSession = Buffer.from(await localTx.encrypt(plainRead));
+    const expectedSession = refEncryption2({
+      plain: plainRead, key1: password, key2: auth, auth, gen2: profile.gen2, counter: 2,
+    });
+    assert.deepEqual(actualSession, expectedSession, profile.name + " authenticated-session bytes");
+
+    const localRx = new api.CryptoState({ sync2: profile.sync2, gen2: profile.gen2 });
+    await localRx.setKey(password, auth);
+    localRx.setAuth(auth);
+    localRx.startSession();
+    const independentlyGeneratedReply = refEncryption2({
+      plain: Buffer.from([0x5a, profile.sync2, 2, 0x16, 0x3e, 0x04, 0x55, 87, 0]),
+      key1: password, key2: auth, auth, gen2: profile.gen2, counter: 2,
+    });
+    const decoded = Buffer.from(await localRx.decrypt(independentlyGeneratedReply));
+    assert.deepEqual(decoded, Buffer.from([0x5a, profile.sync2, 2, 0x16, 0x3e, 0x04, 0x55, 87, 0]), profile.name + " independent reply decode");
+  }
+});
+
+test("Encryption2 rejects replayed counters and damaged authentication tags in both profiles", async () => {
+  const source = await read("g3-encryption2.js");
+  const sandbox = { module: { exports: {} }, TextEncoder, TextDecoder, Uint8Array, crypto: webcrypto };
+  sandbox.globalThis = sandbox;
+  runInNewContext(source, sandbox, { filename: "g3-encryption2.js" });
+  const api = sandbox.module.exports;
+  const key = Buffer.from("00112233445566778899AABBCCDDEEFF", "hex");
+  const auth = Buffer.from("A0A1A2A3A4A5A6A7A8A9AAABACADAEAF", "hex");
+  for (const profile of [{ sync2: 0xa5, gen2: true }, { sync2: 0xb5, gen2: false }]) {
+    const plain = Buffer.from([0x5a, profile.sync2, 2, 0x3e, 0x16, 0x01, 0x55, 2, 0]);
+    const wire = refEncryption2({ plain, key1: key, key2: auth, auth, gen2: profile.gen2, counter: 2 });
+    const receiver = new api.CryptoState(profile);
+    await receiver.setKey(key, auth); receiver.setAuth(auth); receiver.startSession();
+    assert.deepEqual(Buffer.from(await receiver.decrypt(wire)), plain);
+    await assert.rejects(() => receiver.decrypt(wire), /Replay|Zähler/);
+    const damaged = Buffer.from(wire); damaged[damaged.length - 3] ^= 0x80;
+    const freshReceiver = new api.CryptoState(profile);
+    await freshReceiver.setKey(key, auth); freshReceiver.setAuth(auth); freshReceiver.startSession();
+    await assert.rejects(() => freshReceiver.decrypt(damaged), /MAC/);
+  }
+});
+
+
+test("ReadOnlySession completes a simulated AUTH-to-READ exchange before allowing telemetry", async () => {
+  const source = await read("g3-encryption2.js");
+  const sandbox = { module: { exports: {} }, TextEncoder, TextDecoder, Uint8Array, crypto: webcrypto };
+  sandbox.globalThis = sandbox;
+  runInNewContext(source, sandbox, { filename: "g3-encryption2.js" });
+  const api = sandbox.module.exports;
+  const serial = "1CGBF2524C1093";
+  const password = Buffer.from("102132435465768798A9BACBDCEDFE0F", "hex");
+  const auth = Buffer.from("A0A1A2A3A4A5A6A7A8A9AAABACADAEAF", "hex");
+  const authHex = password.toString("hex");
+  const session = new api.ReadOnlySession({ sync2: 0xa5, gen2: true, board: 0x04 });
+
+  await assert.rejects(() => session.buildRead(0x16, 0x55, 2), /AUTH/);
+  const authWire = Buffer.from(await session.prepare(serial, auth, authHex));
+  const serialField = Buffer.alloc(14); Buffer.from(serial, "utf8").copy(serialField);
+  const authPlain = Buffer.concat([Buffer.from([0x5a, 0xa5, 14, 0x3e, 0x04, 0x5d, 0]), serialField]);
+  assert.deepEqual(authWire, refEncryption2({
+    plain: authPlain, key1: password, key2: auth, auth, gen2: true, counter: 2,
+  }), "AUTH frame matches independent reference");
+
+  const authReplyPlain = Buffer.from([0x5a, 0xa5, 0, 0x04, 0x3e, 0x5d, 1]);
+  const authReply = refEncryption2({
+    plain: authReplyPlain, key1: password, key2: auth, auth, gen2: true, counter: 2,
+  });
+  const authResult = await session.verifyAuthResponse(authReply);
+  assert.equal(authResult.authenticated, true);
+
+  const readWire = Buffer.from(await session.buildRead(0x16, 0x55, 2));
+  const readPlain = Buffer.from([0x5a, 0xa5, 1, 0x3e, 0x16, 0x01, 0x55, 2]);
+  assert.deepEqual(readWire, refEncryption2({
+    plain: readPlain, key1: password, key2: auth, auth, gen2: true, counter: 3,
+  }), "first READ frame follows authenticated AUTH exchange");
+
+  const readReplyPlain = Buffer.from([0x5a, 0xa5, 2, 0x16, 0x3e, 0x04, 0x55, 87, 0]);
+  const readReply = refEncryption2({
+    plain: readReplyPlain, key1: password, key2: auth, auth, gen2: true, counter: 3,
+  });
+  const value = Buffer.from(await session.verifyReadResponse(readReply, 0x16, 0x55, 2));
+  assert.deepEqual(value, Buffer.from([87, 0]));
+  await assert.rejects(() => session.buildRead(0x16, 0x45, 2), /nicht freigegeben/);
+  session.close();
+  assert.equal(session.authenticated, false);
+});
