@@ -127,6 +127,19 @@
     if(receivedSerial!==name)throw new Error('PRE_COMM-Seriennummer stimmt nicht mit GATT-Gerätenamen überein.');
     return Object.freeze({serial:receivedSerial,authParameter:frame.payload.slice(0,16),storedPassword:frame.index!==0,index:frame.index,replyLength:frame.payload.length});
   }
+  function checkSingleWriteCapacity(characteristic,frame){
+    const frameLength=bytes(frame).length;
+    const max=Number(characteristic?.maxWriteValueLength);
+    const hasMethod=!!(characteristic&&(
+      (characteristic.properties?.writeWithoutResponse&&typeof characteristic.writeValueWithoutResponse==='function')||
+      (characteristic.properties?.write&&typeof characteristic.writeValueWithResponse==='function')||
+      typeof characteristic.writeValue==='function'
+    ));
+    if(!hasMethod)return Object.freeze({ok:false,frameLength,maxWriteValueLength:Number.isFinite(max)?max:null,reason:'Keine unterstützte GATT-Schreibmethode.'});
+    if(!Number.isInteger(max)||max<=0)return Object.freeze({ok:false,frameLength,maxWriteValueLength:null,reason:'Maximale Einmal-Schreiblänge unbekannt; Übertragung bleibt gesperrt.'});
+    if(frameLength>max)return Object.freeze({ok:false,frameLength,maxWriteValueLength:max,reason:'AUTH-Rahmen überschreitet die Einmal-Schreiblänge; keine Fragmentierung.'});
+    return Object.freeze({ok:true,frameLength,maxWriteValueLength:max,reason:'Ein einzelner Schreibvorgang ist von der gemeldeten Schreiblänge abgedeckt.'});
+  }
   class ReadOnlySession{
     constructor({sync2=SYNC2_GEN3,gen2=false,board=BOARD_BLE}={}){this.sync2=sync2;this.board=board;this.crypto=new CryptoState({sync2,gen2});this.serial='';this.authenticated=false;this.authParameter=null;}
     async prepare(serial,authParameter,passwordHex){
@@ -136,6 +149,19 @@
       this.serial=serial;this.authParameter=auth.slice();this.crypto.setAuth(auth);this.crypto.startSession();
       await this.crypto.setKey(password,auth);
       const serialBytes=new TextEncoder().encode(serial);if(serialBytes.length>14)throw new Error('Seriennummer ist länger als das G3-Protokollfeld (14 Byte).');const payload=new Uint8Array(14);payload.set(serialBytes);return this.crypto.encrypt(buildFrame(this.board,CMD_AUTH,0,payload,this.sync2));
+    }
+    async prepareFromPreComm(preComm,passwordHex){
+      if(!preComm||preComm.checksumOk!==true||preComm.responseHeaderOk!==true||preComm.trailerOk!==true)
+        throw new Error('AUTH-Vorbereitung gesperrt: PRE_COMM-Antwort ist nicht vollständig strukturell bestätigt.');
+      if(preComm.sourceBoard!==BOARD_BLE||preComm.target!==BT_ID||preComm.command!==CMD_PRE_COMM||preComm.index!==1)
+        throw new Error('AUTH-Vorbereitung gesperrt: PRE_COMM-Board, Ziel, Kommando oder Index stimmt nicht.');
+      if(preComm.authParameterLength!==16||bytes(preComm.authParameter).length!==16)
+        throw new Error('AUTH-Vorbereitung gesperrt: 16 gültige Auth-Parameter fehlen.');
+      if(preComm.hasStoredPasswordFlag!==true)
+        throw new Error('AUTH-Vorbereitung gesperrt: Das Gerät meldet kein gespeichertes Pairing-Passwort.');
+      if(!preComm.serial||!/^([A-Za-z0-9-]{8,20})$/.test(String(preComm.serial)))
+        throw new Error('AUTH-Vorbereitung gesperrt: Seriennummer fehlt oder ist ungültig.');
+      return this.prepare(preComm.serial,preComm.authParameter,passwordHex);
     }
     async verifyAuthResponse(raw){
       const plain=await this.crypto.decrypt(raw),frame=parseFrame(plain);
@@ -184,5 +210,5 @@
     if(!blocked||!voltageBlocked)throw new Error('Read-only-Register-Allowlist hat ein nicht bestätigtes Register nicht gesperrt.');
     return Object.freeze({aesKnownAnswer:'OK',encryption2Roundtrip:'OK',macRejection:'OK',gen3PreCommBuild:'OK',gen3PreCommMultiBlockDecode:'OK',readOnlyRegisterGuard:'OK',gen3PreCommAlternateBoard:'OK',gen3ResponseAddressing:'OK',scope:'Lokale Kryptografie- und PRE_COMM-Simulationstests; kein BLE-Zugriff und keine Roller-Authentifizierung.'});
   }
-  return Object.freeze({CryptoState,ReadOnlySession,buildFrame,parseFrame,buildPreComm,decodePreComm,hexToBytes,selfTest,constants:Object.freeze({BOARD_BLE,BOARD_VCU,CMD_READ,CMD_READ_ACK,CMD_AUTH,SYNC2_GEN2,SYNC2_GEN3,SYNC2_WIFI_V2,READ_ONLY_REGISTERS})});
+  return Object.freeze({CryptoState,ReadOnlySession,buildFrame,parseFrame,buildPreComm,decodePreComm,hexToBytes,checkSingleWriteCapacity,selfTest,constants:Object.freeze({BOARD_BLE,BOARD_VCU,CMD_READ,CMD_READ_ACK,CMD_AUTH,SYNC2_GEN2,SYNC2_GEN3,SYNC2_WIFI_V2,READ_ONLY_REGISTERS})});
 });
