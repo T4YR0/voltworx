@@ -6,6 +6,7 @@
   window.__VW_CONNECT_BRIDGE_BUILD='20261230-g3-legacy-auth-preflight-visible05';
   window.__VW_CONNECT_BRIDGE_DIAG={loadedAt:new Date().toISOString(),bindCount:0,clickCount:0,pointerCount:0,lastStage:'script loaded'};
   let targetWin=null,targetDoc=null,device=null,bluetoothWindow=null,active=[],busy=false;
+  let reconnecting=false,reconnectTimer=null,reconnectAttempts=0;
   const clickBoundDocuments=new WeakSet();
   // Bind delegated handlers in the current document, its same-origin ancestors,
   // and every reachable child frame. The visible Connect page can be hosted in
@@ -2294,6 +2295,80 @@
     const lp=targetDoc.createElement('div');lp.id='vwConnectLivePacketList';lp.style.cssText='font:11px monospace;overflow-wrap:anywhere;margin-top:7px;color:#9ce7c0';lp.textContent='Noch keine Notify-Daten empfangen.';live.appendChild(lp);root.appendChild(live);
     renderLive();
   };
+  const scheduleGattRecovery=reason=>{
+    if(reconnectTimer||!device||pageVisibility==='hidden')return;
+    reconnectTimer=setTimeout(()=>{
+      reconnectTimer=null;
+      recoverGattConnection(reason).catch(error=>log('BLE-Wiederverbindung fehlgeschlagen',error?.message||String(error)));
+    },900);
+  };
+  const attachDisconnectHandler=chosen=>{
+    if(!chosen||chosen.__vwDisconnectHandlerBound)return;
+    chosen.__vwDisconnectHandlerBound=true;
+    device.addEventListener('gattserverdisconnected',()=>{
+      if(device!==chosen)return;
+      lastGattDisconnectAt=new Date().toISOString();
+      active=[];
+      g30PairAction=null;g30TelemetryAction=null;g30PrePairProbeAction=null;
+      log('GATT-Verbindung unterbrochen','Roller bleibt eingeschaltet. VOLT WORX versucht bei sichtbarer Seite automatisch, die BLE-Verbindung wiederherzustellen.');
+      status('Bluetooth kurz unterbrochen · automatische Wiederverbindung wird versucht …','#f0d18a');
+      button('vwConnectBack',true);updateG30Monitor();rootStatusDisconnected();persistRecoverySnapshot();
+      scheduleGattRecovery('GATT-Abbruch');
+    });
+  };
+  async function recoverGattConnection(reason='Wiederaufnahme'){
+    if(busy){scheduleGattRecovery(reason);return;}
+    if(reconnecting||!device||!device.gatt||device.gatt.connected||pageVisibility==='hidden')return;
+    reconnecting=true;
+    const candidate=device;
+    try{
+      for(let attempt=1;attempt<=3;attempt++){
+        if(candidate!==device||pageVisibility==='hidden')return;
+        reconnectAttempts=attempt;
+        status('BLE-Wiederverbindung · Versuch '+attempt+'/3 …','#f0d18a');
+        try{
+          const server=await candidate.gatt.connect();
+          if(candidate!==device)return;
+          const list=[];active=[];
+          let gatt=[];
+          try{gatt=await server.getPrimaryServices();}catch(_){}
+          if(!gatt.length){
+            for(const uuid of services){
+              try{const svc=await server.getPrimaryService(uuid);if(!gatt.some(x=>x.uuid===svc.uuid))gatt.push(svc);}catch(_){}
+            }
+          }
+          for(const svc of gatt){
+            const chars=await svc.getCharacteristics();
+            list.push({uuid:svc.uuid,service:svc,characteristics:chars.map(c=>({uuid:c.uuid,properties:c.properties,characteristic:c}))});
+            for(const ch of chars){
+              if(ch.properties.notify||ch.properties.indicate){
+                try{
+                  await ch.startNotifications();
+                  const fn=e=>recordPacket(svc,ch,e.target.value);
+                  ch.addEventListener('characteristicvaluechanged',fn);
+                  active.push({ch,fn});
+                }catch(error){log('Notify nach Wiederverbindung '+ch.uuid,error?.message||String(error));}
+              }
+            }
+          }
+          if(candidate!==device||!candidate.gatt.connected)throw new Error('Verbindung während der Wiederaufnahme erneut verloren.');
+          render(list);button('vwConnectBack',true);
+          if(window.VWG3Probe?.mount)window.VWG3Probe.mount({device:candidate,server,doc:targetDoc});
+          reconnectAttempts=0;
+          log('BLE-Verbindung automatisch wiederhergestellt',reason+' · '+list.length+' Dienst(e) · '+active.length+' Notify-Kanal/Kanäle');
+          status('Bluetooth wieder verbunden · '+(candidate.name||'Roller')+' · '+list.length+' BLE-Dienste · Notify aktiv. Bisherige Messwerte bleiben gespeichert.','#7fe0a2');
+          updateG30Monitor();persistRecoverySnapshot();
+          return;
+        }catch(error){
+          log('BLE-Wiederverbindung Versuch '+attempt+'/3 fehlgeschlagen',error?.message||String(error));
+          if(attempt<3)await sleep(attempt*1200);
+        }
+      }
+      status('Bluetooth bleibt getrennt. Automatische Wiederverbindung nach 3 Versuchen fehlgeschlagen. Tippe auf „Erneut verbinden“.','#f0d18a');
+    }finally{
+      reconnecting=false;
+    }
+  }
   async function scan(){
     if(busy)return;busy=true;
     const b=el('vwConnectScan');if(b){b.disabled=true;b.textContent='Bluetooth-Auswahl wird geöffnet …';}
@@ -2325,6 +2400,7 @@
       status('Ausgewählt: '+(device.name||'Unbekanntes Gerät')+'. GATT-Verbindung wird aufgebaut …');
       if(!device.gatt)throw new Error('Das ausgewählte Gerät bietet keine GATT-Verbindung.');
       const server=await device.gatt.connect();
+      attachDisconnectHandler(device);
       status('Verbunden mit '+(device.name||'E-Scooter')+'. Prüfe verfügbare Datenkanäle …','#7fe0a2');
       const list=[];active=[];protocolBuffers.clear();protocolFrames.length=0;protocolStats.ninebot=0;protocolStats.legacy=0;protocolStats.invalid=0;g30Variant='auto';let gatt=[],primaryError='';
       try{gatt=await server.getPrimaryServices();}catch(e){primaryError=e?.message||String(e);}
@@ -2360,7 +2436,7 @@
       render(list);button('vwConnectBack',true);if(window.VWG3Probe?.mount)window.VWG3Probe.mount({device,server,doc:targetDoc});
       const detailText=list.map((s,i)=>'Dienst '+(i+1)+': '+s.uuid+'\\n'+s.characteristics.map(c=>'  '+c.uuid+' ['+propertyNames(c.properties).join(', ')+']').join('\\n')).join('\\n');
        status((list.length?'Verbunden mit '+(device.name||'Roller')+' · '+list.length+' BLE-Dienste gefunden.':'Verbunden mit '+(device.name||'Roller')+' · keine BLE-Dienste vom Browser geliefert.')+(detailText?'\\n\\n'+detailText:''),'#'+(list.length?'7fe0a2':'f0d18a'));
-      device.addEventListener('gattserverdisconnected',()=>{lastGattDisconnectAt=new Date().toISOString();active=[];g30PairAction=null;g30TelemetryAction=null;g30PrePairProbeAction=null;log('GATT-Verbindung unterbrochen','Bisherige Messwerte und Diagnoseberichte bleiben erhalten. Für neue Abfragen erneut verbinden und INIT/PING starten.');status('Bluetooth-Verbindung unterbrochen. Bisherige Messwerte bleiben gespeichert. Zum Fortsetzen erneut verbinden und INIT/PING starten.','#f0d18a');button('vwConnectBack',true);updateG30Monitor();rootStatusDisconnected();persistRecoverySnapshot();});
+      attachDisconnectHandler(device);
     }catch(e){
       const name=e?.name||'';
       if(name==='NotFoundError'||name==='AbortError')status('Bluetooth-Auswahl abgebrochen. Tippe erneut auf „Bluetooth-Geräte suchen“.','#f0d18a');
@@ -2384,7 +2460,7 @@
     button('vwConnectBack',false);
     scan();
   }
-  const notePageLifecycle=()=>{pageVisibility=targetDoc?.visibilityState||document.visibilityState||'unbekannt';if(pageVisibility==='hidden'){lastPageHideAt=new Date().toISOString();persistRecoverySnapshot();}else{log('VOLT WORX wieder aktiv','Sichtbarkeit: '+pageVisibility+' · GATT '+(device?.gatt?.connected?'weiter verbunden':'nicht verbunden'));restoreRecoveryNotice();}};
+  const notePageLifecycle=()=>{pageVisibility=targetDoc?.visibilityState||document.visibilityState||'unbekannt';if(pageVisibility==='hidden'){lastPageHideAt=new Date().toISOString();persistRecoverySnapshot();}else{log('VOLT WORX wieder aktiv','Sichtbarkeit: '+pageVisibility+' · GATT '+(device?.gatt?.connected?'weiter verbunden':'nicht verbunden'));restoreRecoveryNotice();if(device?.gatt&&!device.gatt.connected)scheduleGattRecovery('Rückkehr in VOLT WORX');}};
   document.addEventListener('visibilitychange',notePageLifecycle);
   targetDoc?.addEventListener('visibilitychange',notePageLifecycle);
   window.addEventListener('pagehide',()=>{lastPageHideAt=new Date().toISOString();persistRecoverySnapshot();});
