@@ -73,16 +73,15 @@ test("v73 preview cache-busts the corrected bridge and loads Encryption2", async
   assert.match(html, /connect\.js\?v=20261230-g3-compare-visible-anchor01/);
 });
 
-test("G3 comparison panel mounts immediately when constructed, before later diagnostic rendering", async () => {
+test("G3 comparison panel has a stable visible mount before protocol-specific rendering", async () => {
   const bridge = await read("connect.js");
-  assert.match(bridge, /let g3TransportComparePanel=null/);
-  assert.match(bridge, /g3TransportComparePanel=comparePanel/);
-  assert.match(bridge, /g3CompareMount\.id='vwG3TransportCompareMount'/);\n  assert.match(bridge, /root\.appendChild\(g3CompareMount\)/);\n  assert.match(bridge, /g3CompareMount\.replaceChildren\(comparePanel\)/);
-  assert.ok(bridge.indexOf("root.appendChild(comparePanel)") < bridge.indexOf("const g3NoKeyPanel"));
+  assert.match(bridge, /g3CompareMount\.id='vwG3TransportCompareMount'/);
+  assert.match(bridge, /root\.appendChild\(g3CompareMount\)/);
+  assert.match(bridge, /g3CompareMount\.replaceChildren\(comparePanel\)/);
+  assert.ok(bridge.indexOf("root.appendChild(g3CompareMount)") < bridge.indexOf("const g3LegacyService"));
   assert.match(bridge, /data-vw-visible-mount','immediate'/);
   assert.doesNotMatch(bridge, /root\.prepend\(comparePanel\)/);
 });
-
 test("G3 transport comparison runs Legacy PRE_COMM before Gen3 Custom-BLE and stays read-only", async () => {
   const bridge = await read("connect.js");
   assert.match(bridge, /G3 · LEGACY \/ GEN3 DIREKTVERGLEICH/);
