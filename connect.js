@@ -3,7 +3,7 @@
   // app-v55-test.html currently includes this bridge twice. Keep one live instance only.
   if(window.__VW_CONNECT_BRIDGE_ACTIVE)return;
   window.__VW_CONNECT_BRIDGE_ACTIVE=true;
-  window.__VW_CONNECT_BRIDGE_BUILD='20261230-g3-legacy-auth-preflight-visible03';
+  window.__VW_CONNECT_BRIDGE_BUILD='20261230-g3-legacy-auth-preflight-visible04';
   window.__VW_CONNECT_BRIDGE_DIAG={loadedAt:new Date().toISOString(),bindCount:0,clickCount:0,pointerCount:0,lastStage:'script loaded'};
   let targetWin=null,targetDoc=null,device=null,bluetoothWindow=null,active=[],busy=false;
   const clickBoundDocuments=new WeakSet();
@@ -1929,7 +1929,8 @@
       });
       targetDoc.addEventListener('vw:g3-finding-updated',updateLegacyAuthPreflight);
       updateLegacyAuthPreflight();
-      liveAuthPanel.appendChild(legacyAuthPreflight);
+      // Mount the preflight as its own visible card immediately below the Gen3 session card.
+      // This keeps it independent of the inner panel's layout and later child updates.
       const liveAuthInput=targetDoc.createElement('input');liveAuthInput.type='password';liveAuthInput.id='vwG3PairingKeyInput';liveAuthInput.autocomplete='off';liveAuthInput.autocapitalize='off';liveAuthInput.spellcheck=false;liveAuthInput.inputMode='text';liveAuthInput.placeholder='SERIAL_decrypt · 32 Hex-Zeichen';liveAuthInput.maxLength=32;liveAuthInput.style.cssText='display:block;width:100%;box-sizing:border-box;min-height:44px;padding:10px 12px;border:1px solid #47717b;border-radius:8px;background:#08151b;color:#eaffff;font:14px monospace;letter-spacing:1px';
       const liveAuthButton=targetDoc.createElement('button');liveAuthButton.type='button';liveAuthButton.textContent='G3 GEN3 PRE_COMM prüfen · Nur lesen';liveAuthButton.disabled=false;liveAuthButton.title='Einmalige Gen3-PRE_COMM-Anfrage über 5A B5. Dieser Test endet hier; kein Pairing-Code erforderlich.';liveAuthButton.style.cssText='display:block;width:100%;min-height:46px;margin:9px 0;padding:11px;border:1px solid #39dce5;border-radius:9px;background:#0b343a;color:#dffeff;font-size:12px;font-weight:800;cursor:pointer';
       const liveAuthResult=targetDoc.createElement('div');liveAuthResult.id='vwG3ReadOnlyAuthResult';liveAuthResult.style.cssText='font:11px/1.55 monospace;white-space:pre-wrap;overflow-wrap:anywhere;color:#cce9ec;margin-top:8px';liveAuthResult.textContent='Bereit. Ein Klick sendet genau eine Gen3-PRE_COMM-Anfrage über 5A B5 auf RX 0004. Danach ist AUTH nur mit dem eigenen Pairing-Passwort möglich; ohne Passwort bleibt es bei PRE_COMM.';
@@ -2078,6 +2079,7 @@
       });
       liveAuthInput.hidden=true;liveAuthPanel.append(liveAuthButton,liveAuthResult);
       root.prepend(liveAuthPanel);
+      root.insertBefore(legacyAuthPreflight,liveAuthPanel.nextSibling);
       const preCommButton=targetDoc.createElement('button');preCommButton.id='vwG3PreCommStartButton';preCommButton.type='button';preCommButton.textContent='G3 PRE_COMM / INIT-Test starten';preCommButton.disabled=true;preCommButton.style.cssText='padding:9px 12px;font-size:12px;font-weight:700;border:1px solid #39dce5;border-radius:8px;background:#0b343a;color:#dffeff';
       preCommButton.title='Zuerst den lokalen PRE_COMM-Audit erfolgreich ausführen. Erst danach wird der separate Handshake-Test freigegeben.';
       preCommButton.addEventListener('click',async()=>{
