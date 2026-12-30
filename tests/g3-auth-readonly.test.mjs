@@ -15,7 +15,7 @@ test("active G3 PRE_COMM flow uses the reference Gen3 Custom BLE transport", asy
   assert.match(bridge, /writeValueWithResponse/);
   assert.match(bridge, /6e400002-0000-0000-006e-696e65626f74/);
   assert.match(bridge, /6e400004-0000-0000-006e-696e65626f74/);
-  assert.match(bridge, /__VW_CONNECT_BRIDGE_BUILD='20261230-g3-compare-always-visible-button01'/);
+  assert.match(bridge, /__VW_CONNECT_BRIDGE_BUILD='20261230-g3-legacy-auth-preflight-ui01'/);
 });
 
 test("hardware flow stops after PRE_COMM and sends no AUTH or pairing command", async () => {
@@ -70,7 +70,7 @@ test("v73 preview cache-busts the corrected bridge and loads Encryption2", async
   const html = await read("app-v73-preview.html");
   assert.match(html, /VOLT WORX v73/);
   assert.match(html, /g3-encryption2\.js\?v=20261229-g3-encryption2-core12/);
-  assert.match(html, /connect\.js\?v=20261230-g3-compare-always-visible-button01/);
+  assert.match(html, /connect\.js\?v=20261230-g3-legacy-auth-preflight-ui01/);
 });
 
 test("G3 comparison panel has a stable visible mount before protocol-specific rendering", async () => {
