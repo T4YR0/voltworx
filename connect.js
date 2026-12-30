@@ -2317,6 +2317,7 @@
     });
   };
   async function recoverGattConnection(reason='Wiederaufnahme'){
+    if(busy){scheduleGattRecovery(reason);return;}
     if(reconnecting||!device||!device.gatt||device.gatt.connected||pageVisibility==='hidden')return;
     reconnecting=true;
     const candidate=device;
