@@ -324,7 +324,8 @@ test("Legacy 5AA5 read-only session completes AUTH then one allowlisted READ in 
   const authRequest = await session.prepare(serial, auth, password);
   const authPlain = await scooter.decrypt(authRequest);
   assert.equal(authPlain[1], SYNC2_GEN2);
-  assert.equal(authPlain[3], BOARD_BLE);
+  assert.equal(authPlain[3], 0x3E);
+  assert.equal(authPlain[4], BOARD_BLE);
   assert.equal(authPlain[5], constants.CMD_AUTH);
   assert.equal(authPlain[6], 0);
   const authReply = await reply(constants.CMD_AUTH, 1);
@@ -334,7 +335,8 @@ test("Legacy 5AA5 read-only session completes AUTH then one allowlisted READ in 
   const readRequest = await session.buildRead(BOARD_VCU, 0x55, 2);
   const readPlain = await scooter.decrypt(readRequest);
   assert.equal(readPlain[1], SYNC2_GEN2);
-  assert.equal(readPlain[3], BOARD_VCU);
+  assert.equal(readPlain[3], 0x3E);
+  assert.equal(readPlain[4], BOARD_VCU);
   assert.equal(readPlain[5], constants.CMD_READ);
   assert.equal(readPlain[6], 0x55);
   assert.deepEqual(Array.from(readPlain.slice(7)), [2]);
