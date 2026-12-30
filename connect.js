@@ -3,7 +3,7 @@
   // app-v55-test.html currently includes this bridge twice. Keep one live instance only.
   if(window.__VW_CONNECT_BRIDGE_ACTIVE)return;
   window.__VW_CONNECT_BRIDGE_ACTIVE=true;
-  window.__VW_CONNECT_BRIDGE_BUILD='20261230-g3-legacy-auth-preflight-ui01';
+  window.__VW_CONNECT_BRIDGE_BUILD='20261230-g3-legacy-auth-preflight-visible02';
   window.__VW_CONNECT_BRIDGE_DIAG={loadedAt:new Date().toISOString(),bindCount:0,clickCount:0,pointerCount:0,lastStage:'script loaded'};
   let targetWin=null,targetDoc=null,device=null,bluetoothWindow=null,active=[],busy=false;
   const clickBoundDocuments=new WeakSet();
@@ -1822,6 +1822,56 @@
       const g3Panel=targetDoc.createElement('section');g3Panel.id='vwG3PassivePingPanel';g3Panel.style.cssText='margin-top:10px;padding:12px;border:1px solid #39dce5;border-radius:12px;background:#102027';
       const g3Title=targetDoc.createElement('b');g3Title.textContent='Ninebot G3 · bestätigter Legacy-PRE_COMM-Pfad';g3Panel.appendChild(g3Title);
       const g3Hint=targetDoc.createElement('div');g3Hint.style.cssText='font-size:11px;color:#a9bdc4;line-height:1.5;margin:6px 0 9px';g3Hint.textContent='Der Einmal-Check nutzt den bereits bestätigten Legacy-UART-Pfad: 13-Byte-Anfrage 5A A5 über TX 0002. RX 0003, 0004 und 0006 werden während derselben Anfrage parallel überwacht. Keine AUTH-Sitzung und keine Einstellungsänderung.';g3Panel.appendChild(g3Hint);
+      // Legacy G3 AUTH preflight: creates and audits a 27-byte frame locally only.
+      // It deliberately never calls a GATT write method.
+      const legacyAuthPreflight=targetDoc.createElement('section');legacyAuthPreflight.id='vwG3LegacyAuthPreflight';legacyAuthPreflight.style.cssText='margin-top:10px;padding:12px;border:1px solid #31515a;border-radius:10px;background:#101b22;color:#d9eef0;font-size:11px;line-height:1.55';
+      const legacyAuthTitle=targetDoc.createElement('b');legacyAuthTitle.textContent='G3 · LEGACY AUTH-RAHMEN VORBEREITEN';legacyAuthTitle.style.cssText='color:#39dce5;letter-spacing:.5px';legacyAuthPreflight.appendChild(legacyAuthTitle);
+      const legacyAuthHint=targetDoc.createElement('div');legacyAuthHint.style.cssText='margin:7px 0;color:#a9bdc4';legacyAuthHint.textContent='Nutzt ausschließlich eine zuvor bestätigte Legacy-PRE_COMM-Antwort (5A A5 / Nordic UART). Mit einem bereits rechtmäßig vorhandenen 32-stelligen Pairing-Passwort wird der 27-Byte-AUTH-Rahmen lokal erzeugt und geprüft. Es wird nichts an den Roller gesendet; Passwort und Rahmen werden danach aus dem Arbeitsspeicher entfernt.';legacyAuthPreflight.appendChild(legacyAuthHint);
+      const legacyAuthInput=targetDoc.createElement('input');legacyAuthInput.type='password';legacyAuthInput.id='vwG3LegacyPairingPassword';legacyAuthInput.autocomplete='off';legacyAuthInput.autocapitalize='off';legacyAuthInput.spellcheck=false;legacyAuthInput.inputMode='text';legacyAuthInput.maxLength=32;legacyAuthInput.placeholder='Vorhandenes Pairing-Passwort · 32 Hex-Zeichen';legacyAuthInput.style.cssText='display:block;width:100%;box-sizing:border-box;min-height:44px;padding:10px 12px;border:1px solid #47717b;border-radius:8px;background:#08151b;color:#eaffff;font:14px monospace;letter-spacing:1px';legacyAuthPreflight.appendChild(legacyAuthInput);
+      const legacyAuthButton=targetDoc.createElement('button');legacyAuthButton.type='button';legacyAuthButton.id='vwG3LegacyAuthPrepareButton';legacyAuthButton.textContent='AUTH-RAHMEN LOKAL PRÜFEN · NICHT SENDEN';legacyAuthButton.disabled=true;legacyAuthButton.style.cssText='display:block;width:100%;min-height:44px;margin:9px 0;padding:10px;border:1px solid #39dce5;border-radius:9px;background:#0b343a;color:#dffeff;font-size:11px;font-weight:800;cursor:pointer';legacyAuthPreflight.appendChild(legacyAuthButton);
+      const legacyAuthResult=targetDoc.createElement('div');legacyAuthResult.id='vwG3LegacyAuthPrepareResult';legacyAuthResult.style.cssText='font:11px monospace;white-space:pre-wrap;overflow-wrap:anywhere;color:#9ce7c0;margin-top:8px';legacyAuthResult.textContent='Wartet auf eine bestätigte Legacy-PRE_COMM-Antwort. Kein AUTH wird gesendet.';legacyAuthPreflight.appendChild(legacyAuthResult);
+      const updateLegacyAuthPreflight=()=>{
+        const ready=!!(g3PreCommLastResponseEvidence&&g3PreCommLastResponseEvidence.checksumOk&&g3PreCommLastResponseEvidence.responseHeaderOk&&g3PreCommLastResponseEvidence.authParameterLength===16);
+        legacyAuthButton.disabled=!ready;
+        if(!ready)legacyAuthResult.textContent='Noch keine gültige Legacy-PRE_COMM-Evidenz für diese Verbindung. Zuerst den bestätigten PRE_COMM-Test ausführen.';
+        else legacyAuthResult.textContent='PRE_COMM-Evidenz vorhanden · Board 0x04 · 16 Auth-Parameter intern vorhanden · Passwortstatus '+(g3PreCommLastResponseEvidence.hasStoredPasswordFlag?'gesetzt':'nicht gesetzt')+'. AUTH bleibt bis zur lokalen Vorprüfung gesperrt.';
+      };
+      legacyAuthButton.addEventListener('click',async()=>{
+        if(legacyAuthButton.disabled)return;
+        const password=legacyAuthInput.value.trim();
+        const api=targetWin?.VWG3Encryption2||window.VWG3Encryption2;
+        let session=null,frame=null;
+        legacyAuthButton.disabled=true;legacyAuthButton.textContent='AUTH-RAHMEN WIRD LOKAL GEPRÜFT …';
+        try{
+          if(!api?.ReadOnlySession||typeof api.checkSingleWriteCapacity!=='function')throw new Error('Sitzungsmodul oder Schreiblängenprüfung fehlt. Seite vollständig neu laden.');
+          session=new api.ReadOnlySession({sync2:0xA5,gen2:true,board:0x04});
+          frame=await session.prepareFromPreComm(g3PreCommLastResponseEvidence,password);
+          const capacity=api.checkSingleWriteCapacity(g3Write?.characteristic,frame);
+          legacyAuthResult.textContent=[
+            'LEGACY AUTH-RAHMEN · LOKALE PRÜFUNG ERFOLGREICH',
+            'PRE_COMM: strukturell bestätigt · Board 0x04 · Seriennummer '+g3PreCommLastResponseEvidence.serial,
+            'AUTH-Rahmen: '+frame.length+' Byte · Header 5A A5 · intern erzeugt',
+            'Einmal-Schreibgrenze: '+(capacity.maxWriteValueLength===null?'unbekannt':capacity.maxWriteValueLength+' Byte'),
+            'Übertragungs-Vorprüfung: '+(capacity.ok?'Länge wäre abgedeckt':'GESPERRT · '+capacity.reason),
+            '',
+            'WICHTIG: Kein BLE-Schreibaufruf erfolgt. AUTH nicht gesendet, Sitzung nicht authentifiziert, keine Register gelesen.'
+          ].join('\n');
+          log('G3 Legacy AUTH lokal vorbereitet', '27-Byte-Rahmen erstellt · BLE-Übertragung ausdrücklich nicht ausgeführt · '+capacity.reason);
+        }catch(error){
+          legacyAuthResult.textContent='AUTH-Vorbereitung gesperrt: '+(error?.message||String(error))+'\n\nKein BLE-Schreibzugriff.';
+        }finally{
+          legacyAuthInput.value='';
+          if(frame)frame.fill(0);
+          if(session)session.close();
+          legacyAuthButton.disabled=!g3PreCommLastResponseEvidence;
+          legacyAuthButton.textContent='AUTH-RAHMEN LOKAL PRÜFEN · NICHT SENDEN';
+        }
+      });
+      targetDoc.addEventListener('vw:g3-finding-updated',updateLegacyAuthPreflight);
+      updateLegacyAuthPreflight();
+      g3Panel.appendChild(legacyAuthPreflight);
+
+
       const g3Result=targetDoc.createElement('div');g3Result.id='vwG3PassivePingResult';g3Result.style.cssText='font:11px monospace;white-space:pre-wrap;overflow-wrap:anywhere;color:#9ce7c0;margin-top:8px';g3Result.textContent=g3PreCommReport;
       const g3ProfileCard=targetDoc.createElement('div');g3ProfileCard.id='vwG3ValidatedProfile';g3ProfileCard.style.cssText='margin-top:12px;padding:12px;border:1px solid #31515a;border-radius:10px;background:#0b171d;color:#d9eef0;font-size:11px;line-height:1.55';
       const g3FindingTitle=targetDoc.createElement('div');g3FindingTitle.style.cssText='display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap';
@@ -1872,55 +1922,6 @@
       authReviewButton.addEventListener('click',runAuthOfflineAudit);
       authReviewButton.addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();runAuthOfflineAudit();}});
       authReviewPanel.append(authReviewButton,authReviewResult);g3Panel.appendChild(authReviewPanel);
-
-      // Legacy G3 AUTH preflight: creates and audits a 27-byte frame locally only.
-      // It deliberately never calls a GATT write method.
-      const legacyAuthPreflight=targetDoc.createElement('section');legacyAuthPreflight.id='vwG3LegacyAuthPreflight';legacyAuthPreflight.style.cssText='margin-top:10px;padding:12px;border:1px solid #31515a;border-radius:10px;background:#101b22;color:#d9eef0;font-size:11px;line-height:1.55';
-      const legacyAuthTitle=targetDoc.createElement('b');legacyAuthTitle.textContent='G3 · LEGACY AUTH-RAHMEN VORBEREITEN';legacyAuthTitle.style.cssText='color:#39dce5;letter-spacing:.5px';legacyAuthPreflight.appendChild(legacyAuthTitle);
-      const legacyAuthHint=targetDoc.createElement('div');legacyAuthHint.style.cssText='margin:7px 0;color:#a9bdc4';legacyAuthHint.textContent='Nutzt ausschließlich eine zuvor bestätigte Legacy-PRE_COMM-Antwort (5A A5 / Nordic UART). Mit einem bereits rechtmäßig vorhandenen 32-stelligen Pairing-Passwort wird der 27-Byte-AUTH-Rahmen lokal erzeugt und geprüft. Es wird nichts an den Roller gesendet; Passwort und Rahmen werden danach aus dem Arbeitsspeicher entfernt.';legacyAuthPreflight.appendChild(legacyAuthHint);
-      const legacyAuthInput=targetDoc.createElement('input');legacyAuthInput.type='password';legacyAuthInput.id='vwG3LegacyPairingPassword';legacyAuthInput.autocomplete='off';legacyAuthInput.autocapitalize='off';legacyAuthInput.spellcheck=false;legacyAuthInput.inputMode='text';legacyAuthInput.maxLength=32;legacyAuthInput.placeholder='Vorhandenes Pairing-Passwort · 32 Hex-Zeichen';legacyAuthInput.style.cssText='display:block;width:100%;box-sizing:border-box;min-height:44px;padding:10px 12px;border:1px solid #47717b;border-radius:8px;background:#08151b;color:#eaffff;font:14px monospace;letter-spacing:1px';legacyAuthPreflight.appendChild(legacyAuthInput);
-      const legacyAuthButton=targetDoc.createElement('button');legacyAuthButton.type='button';legacyAuthButton.id='vwG3LegacyAuthPrepareButton';legacyAuthButton.textContent='AUTH-RAHMEN LOKAL PRÜFEN · NICHT SENDEN';legacyAuthButton.disabled=true;legacyAuthButton.style.cssText='display:block;width:100%;min-height:44px;margin:9px 0;padding:10px;border:1px solid #39dce5;border-radius:9px;background:#0b343a;color:#dffeff;font-size:11px;font-weight:800;cursor:pointer';legacyAuthPreflight.appendChild(legacyAuthButton);
-      const legacyAuthResult=targetDoc.createElement('div');legacyAuthResult.id='vwG3LegacyAuthPrepareResult';legacyAuthResult.style.cssText='font:11px monospace;white-space:pre-wrap;overflow-wrap:anywhere;color:#9ce7c0;margin-top:8px';legacyAuthResult.textContent='Wartet auf eine bestätigte Legacy-PRE_COMM-Antwort. Kein AUTH wird gesendet.';legacyAuthPreflight.appendChild(legacyAuthResult);
-      const updateLegacyAuthPreflight=()=>{
-        const ready=!!(g3PreCommLastResponseEvidence&&g3PreCommLastResponseEvidence.checksumOk&&g3PreCommLastResponseEvidence.responseHeaderOk&&g3PreCommLastResponseEvidence.authParameterLength===16);
-        legacyAuthButton.disabled=!ready;
-        if(!ready)legacyAuthResult.textContent='Noch keine gültige Legacy-PRE_COMM-Evidenz für diese Verbindung. Zuerst den bestätigten PRE_COMM-Test ausführen.';
-        else legacyAuthResult.textContent='PRE_COMM-Evidenz vorhanden · Board 0x04 · 16 Auth-Parameter intern vorhanden · Passwortstatus '+(g3PreCommLastResponseEvidence.hasStoredPasswordFlag?'gesetzt':'nicht gesetzt')+'. AUTH bleibt bis zur lokalen Vorprüfung gesperrt.';
-      };
-      legacyAuthButton.addEventListener('click',async()=>{
-        if(legacyAuthButton.disabled)return;
-        const password=legacyAuthInput.value.trim();
-        const api=targetWin?.VWG3Encryption2||window.VWG3Encryption2;
-        let session=null,frame=null;
-        legacyAuthButton.disabled=true;legacyAuthButton.textContent='AUTH-RAHMEN WIRD LOKAL GEPRÜFT …';
-        try{
-          if(!api?.ReadOnlySession||typeof api.checkSingleWriteCapacity!=='function')throw new Error('Sitzungsmodul oder Schreiblängenprüfung fehlt. Seite vollständig neu laden.');
-          session=new api.ReadOnlySession({sync2:0xA5,gen2:true,board:0x04});
-          frame=await session.prepareFromPreComm(g3PreCommLastResponseEvidence,password);
-          const capacity=api.checkSingleWriteCapacity(g3Write?.characteristic,frame);
-          legacyAuthResult.textContent=[
-            'LEGACY AUTH-RAHMEN · LOKALE PRÜFUNG ERFOLGREICH',
-            'PRE_COMM: strukturell bestätigt · Board 0x04 · Seriennummer '+g3PreCommLastResponseEvidence.serial,
-            'AUTH-Rahmen: '+frame.length+' Byte · Header 5A A5 · intern erzeugt',
-            'Einmal-Schreibgrenze: '+(capacity.maxWriteValueLength===null?'unbekannt':capacity.maxWriteValueLength+' Byte'),
-            'Übertragungs-Vorprüfung: '+(capacity.ok?'Länge wäre abgedeckt':'GESPERRT · '+capacity.reason),
-            '',
-            'WICHTIG: Kein BLE-Schreibaufruf erfolgt. AUTH nicht gesendet, Sitzung nicht authentifiziert, keine Register gelesen.'
-          ].join('\n');
-          log('G3 Legacy AUTH lokal vorbereitet', '27-Byte-Rahmen erstellt · BLE-Übertragung ausdrücklich nicht ausgeführt · '+capacity.reason);
-        }catch(error){
-          legacyAuthResult.textContent='AUTH-Vorbereitung gesperrt: '+(error?.message||String(error))+'\n\nKein BLE-Schreibzugriff.';
-        }finally{
-          legacyAuthInput.value='';
-          if(frame)frame.fill(0);
-          if(session)session.close();
-          legacyAuthButton.disabled=!g3PreCommLastResponseEvidence;
-          legacyAuthButton.textContent='AUTH-RAHMEN LOKAL PRÜFEN · NICHT SENDEN';
-        }
-      });
-      targetDoc.addEventListener('vw:g3-finding-updated',updateLegacyAuthPreflight);
-      updateLegacyAuthPreflight();
-      g3Panel.appendChild(legacyAuthPreflight);
 
       // Real, user-supplied app-key authentication. The key stays in this page's
       // memory only; no SET_PWD, PAIR, configuration or ride command is exposed.
