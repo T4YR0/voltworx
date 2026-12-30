@@ -1615,6 +1615,19 @@
     let g3TransportComparePanel=null;
     lastGattList=list||[];
     root.replaceChildren();
+    // Stable visible mount point for the G3 transport comparison. It is created
+    // before any protocol-specific branch so later panel construction cannot hide it.
+    const g3CompareMount=targetDoc.createElement('section');
+    g3CompareMount.id='vwG3TransportCompareMount';
+    g3CompareMount.style.cssText='display:block!important;visibility:visible!important;opacity:1!important;position:relative;z-index:5;margin:12px 0;padding:10px;border:1px dashed #39dce5;border-radius:11px;background:#0d1b22;color:#dffeff';
+    const g3CompareMountLabel=targetDoc.createElement('b');
+    g3CompareMountLabel.textContent='G3 · LEGACY / GEN3 DIREKTVERGLEICH';
+    g3CompareMount.appendChild(g3CompareMountLabel);
+    const g3CompareMountHint=targetDoc.createElement('div');
+    g3CompareMountHint.style.cssText='font-size:11px;line-height:1.5;color:#b5c9ce;margin-top:6px';
+    g3CompareMountHint.textContent='Vergleichsbereich wird für die erkannte G3-Verbindung vorbereitet. Nur PRE_COMM/INIT – kein Pairing und keine Authentifizierung.';
+    g3CompareMount.appendChild(g3CompareMountHint);
+    root.appendChild(g3CompareMount);
     const title=targetDoc.createElement('div');title.style.cssText='padding:12px;border:1px solid #29424b;border-radius:12px;margin-top:12px';
     const heading=targetDoc.createElement('b');heading.textContent='Erkannte BLE-Dienste';title.appendChild(heading);
     const summary=targetDoc.createElement('div');summary.style.cssText='font-size:12px;color:#a9bdc4;margin-top:5px';
@@ -2121,7 +2134,11 @@
       comparePanel.style.position='relative';
       comparePanel.style.zIndex='4';
       comparePanel.setAttribute('data-vw-visible-mount','immediate');
-      root.appendChild(comparePanel);
+      g3CompareMount.replaceChildren(comparePanel);
+      g3CompareMount.style.cssText='display:block!important;visibility:visible!important;opacity:1!important;position:relative;z-index:5;margin:12px 0;padding:0;border:0;background:transparent;color:#dffeff';
+      comparePanel.style.display='block';
+      comparePanel.style.visibility='visible';
+      comparePanel.style.opacity='1';
 
       // No-key G3 diagnostics: only public standard GATT reads, no auth and no BLE writes.
       const g3NoKeyPanel=targetDoc.createElement('section');g3NoKeyPanel.id='vwG3NoKeyReadOnlyPanel';g3NoKeyPanel.style.cssText='margin-top:12px;padding:13px;border:1px solid #39dce5;border-radius:11px;background:#0d2027;color:#e5f7f8';
