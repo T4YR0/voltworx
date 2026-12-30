@@ -297,3 +297,55 @@ test("ReadOnlySession completes a simulated AUTH-to-READ exchange before allowin
   session.close();
   assert.equal(session.authenticated, false);
 });
+
+
+test("Legacy 5AA5 read-only session completes AUTH then one allowlisted READ in simulation", async () => {
+  const source = await read("g3-encryption2.js");
+  const sandbox = { module: { exports: {} }, TextEncoder, TextDecoder, Uint8Array, crypto: webcrypto };
+  sandbox.globalThis = sandbox;
+  runInNewContext(source, sandbox, { filename: "g3-encryption2.js" });
+  const api = sandbox.module.exports;
+  const { CryptoState, ReadOnlySession, constants } = api;
+  const { SYNC2_GEN2, BOARD_BLE, BOARD_VCU } = constants;
+  const serial = "1CGBF2524C1093";
+  const password = "00112233445566778899AABBCCDDEEFF";
+  const auth = Uint8Array.from({ length: 16 }, (_, i) => 0x30 + i);
+  const session = new ReadOnlySession({ sync2: SYNC2_GEN2, gen2: true, board: BOARD_BLE });
+  const scooter = new CryptoState({ sync2: SYNC2_GEN2, gen2: true });
+  scooter.setAuth(auth);
+  scooter.startSession();
+  await scooter.setKey(Uint8Array.from(password.match(/../g), x => parseInt(x, 16)), auth);
+
+  const reply = async (command, index, payload = new Uint8Array(0)) => {
+    const plain = Uint8Array.of(0x5A, SYNC2_GEN2, payload.length, BOARD_BLE, 0x3E, command, index, ...payload);
+    return scooter.encrypt(plain);
+  };
+
+  const authRequest = await session.prepare(serial, auth, password);
+  const authPlain = await scooter.decrypt(authRequest);
+  assert.equal(authPlain[1], SYNC2_GEN2);
+  assert.equal(authPlain[3], BOARD_BLE);
+  assert.equal(authPlain[5], constants.CMD_AUTH);
+  assert.equal(authPlain[6], 0);
+  const authReply = await reply(constants.CMD_AUTH, 1);
+  const authResult = await session.verifyAuthResponse(authReply);
+  assert.equal(authResult.authenticated, true);
+
+  const readRequest = await session.buildRead(BOARD_VCU, 0x55, 2);
+  const readPlain = await scooter.decrypt(readRequest);
+  assert.equal(readPlain[1], SYNC2_GEN2);
+  assert.equal(readPlain[3], BOARD_VCU);
+  assert.equal(readPlain[5], constants.CMD_READ);
+  assert.equal(readPlain[6], 0x55);
+  assert.deepEqual(Array.from(readPlain.slice(7)), [2]);
+
+  const readReplyPlain = Uint8Array.of(0x5A, SYNC2_GEN2, 2, BOARD_VCU, 0x3E, constants.CMD_READ_ACK, 0x55, 87, 0);
+  const readReply = await scooter.encrypt(readReplyPlain);
+  const value = await session.verifyReadResponse(readReply, BOARD_VCU, 0x55, 2);
+  assert.deepEqual(Array.from(value), [87, 0]);
+  await assert.rejects(() => session.crypto.decrypt(readReply), /Replay|Zähler/i);
+
+  await assert.rejects(() => session.buildRead(BOARD_VCU, 0x45, 2), /gesperrt|freigegeben/i);
+  session.close();
+  assert.equal(session.authenticated, false);
+});
